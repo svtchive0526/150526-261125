@@ -4117,7 +4117,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .v344-center-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,900px);text-align:center;color:#FF7171;font:800 clamp(34px,5vw,72px) Pretendard,sans-serif;letter-spacing:-.02em;z-index:7;line-height:1.35}
 
 /* v74: independent opaque backing guarantees the mail UI cannot bleed through transitions. */
-#shindo-story-backdrop{position:fixed;inset:0;z-index:29999;background:#050607 center center / cover no-repeat;display:none;opacity:1;pointer-events:none;transition:opacity 1.05s ease}
+#shindo-story-backdrop{position:fixed;inset:0;z-index:29999;background:#050607 center bottom / cover no-repeat;display:none;opacity:1;pointer-events:none;transition:opacity 1.05s ease}
 #shindo-story-backdrop.visible{display:block}
 /* V127: The opaque shield stays visible when only the photograph fades.
    It prevents the underlying mail/login UI from bleeding into scene transitions. */
@@ -4182,6 +4182,9 @@ let currentSceneBackdropKey="";
 let backdropSwapTimer=null;
 let backdropChangeToken=0;
 function setSceneBackdropImage(file){
+ // Keep the Junhui ending illustration's previous centered framing.
+ // All ordinary story backgrounds use center-bottom on PC and mobile.
+ storyBackdrop.style.backgroundPosition=file==='bg-junhui-ending.png'?'center center':'';
  if(file){
   storyBackdrop.style.backgroundImage=`linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)), url("story-backgrounds/${file}")`;
  }else{
