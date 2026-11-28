@@ -3989,7 +3989,7 @@ const style=document.createElement('style');style.textContent=`
 /* V114 -- special scene two-character composition and memory presentation */
 #shindo-vn .vn-duo{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
 #shindo-vn .vn-duo.is-active{display:block}
-#shindo-vn .vn-duo img{position:absolute;bottom:clamp(155px,23vh,245px);height:min(47vh,560px);width:auto;max-width:48vw;object-fit:contain;object-position:bottom;transform-origin:center bottom}
+#shindo-vn .vn-duo img{position:absolute;bottom:clamp(155px,23vh,245px);height:min(60vh,720px);width:auto;max-width:61vw;object-fit:contain;object-position:bottom;transform-origin:center bottom}
 #shindo-vn .vn-duo .duo-left{left:31%;transform:translateX(-50%)}
 #shindo-vn .vn-duo .duo-right{left:69%;transform:translateX(-50%)}
 #shindo-vn .vn-duo img.is-shadow{filter:brightness(0)!important}
@@ -4376,11 +4376,11 @@ function v367DuoReferenceTopY(){
   const paintedHeight=Math.min(vh*.45,440);
   return vh-bottomAnchor-paintedHeight;
  }
- // V361 current PC duo holds the original 47vh / 48vw / bottom values
+ // V370 PC duo uses 60vh / 61vw and preserves its existing bottom position.
  // and shifts the LOWER head up to the higher head without resizing images.
  const bottom=Math.max(155,Math.min(vh*.23,245));
- const cssHeight=Math.min(vh*.47,560);
- const maxWidth=vw*.48;
+ const cssHeight=Math.min(vh*.60,720);
+ const maxWidth=vw*.61;
  const tops=V367_DUO_REFERENCE_KEYS.map(relative=>{
   const metrics=V359_SOLO_METRICS[relative];
   const head=V360_DUO_BOUNDS[relative]?.[0];
@@ -4417,9 +4417,9 @@ function v368SoloLayout(name,relative,metrics){
   const nativeHeadY=vh-bottom-cssHeight*(1-headTop);
   offsetY=v367DuoReferenceTopY()-nativeHeadY;
  }else{
-  // V361 two-person PC uses 47vh, 48vw and no additional per-person scale.
-  cssHeight=Math.min(vh*.47,560);
-  const maxW=vw*.48;
+  // V370 PC solo uses the same 60vh / 61vw limits as PC duo.
+  cssHeight=Math.min(vh*.60,720);
+  const maxW=vw*.61;
   maxWidth=`${maxW}px`;
   paintedHeight=Math.min(cssHeight,maxW*naturalH/naturalW);
   bottom=Math.max(155,Math.min(vh*.23,245));
