@@ -4590,6 +4590,8 @@ function v365FaceDuoBounds(relative,bounds,detected){
 const V359_SOLO_RUNTIME_CACHE=new Map();
 let v359PreviousSoloGhost=null;
 let v359GhostCleanupTimer=null;
+// V376: a brief, continuous dissolve. Do not restart the animation per dialogue.
+const V376_SOLO_DISSOLVE_MS=350;
 function v359SoloMetricsForKey(key){
  const relative=officialKeyToFilename(key);
  if(!relative)return null;
@@ -4695,14 +4697,21 @@ function v359RemoveSoloGhost(){
  if(v359PreviousSoloGhost){v359PreviousSoloGhost.remove();v359PreviousSoloGhost=null}
 }
 function v359MakeSoloGhost(img){
+ if(img.hidden||!img.getAttribute('src')){v359RemoveSoloGhost();return null;}
+ // If the player advances mid-dissolve, retain whichever layer is more
+ // visible. Never leave a fully transparent frame between expressions.
+ const previous=v359PreviousSoloGhost;
+ const imageOpacity=parseFloat(getComputedStyle(img).opacity)||0;
+ const ghostOpacity=previous?(parseFloat(getComputedStyle(previous).opacity)||0):0;
+ const source=previous&&ghostOpacity>imageOpacity?previous:img;
+ const ghost=source.cloneNode(false);
  v359RemoveSoloGhost();
- if(img.hidden||!img.getAttribute('src')||getComputedStyle(img).opacity==='0')return null;
- const ghost=img.cloneNode(false);
  ghost.removeAttribute('id');
  ghost.removeAttribute('data-official-request');
+ ghost.removeAttribute('data-official-pending-key');
  ghost.classList.add('v359-solo-ghost');
  ghost.style.pointerEvents='none';
- ghost.style.transition='opacity 230ms ease';
+ ghost.style.transition='none';
  ghost.style.opacity='1';
  overlay.insertBefore(ghost,img);
  v359PreviousSoloGhost=ghost;
@@ -4712,32 +4721,44 @@ function v359FinishSoloSwap(img,name,relative,path,metrics){
  const oldSrc=img.getAttribute('src');
  const oldRelative=img.dataset.officialDisplayedKey;
  const changed=!!oldSrc&&oldRelative!==relative;
- const ghost=changed?v359MakeSoloGhost(img):null;
- // The old portrait must retain its own geometry until a replacement is ready.
+ const entrance=!!scenes[index]?.livingJihoonEntrance;
+ // Keep the old decoded image on-screen while a different one loads.
+ // Clone the *actual old position* before applying the new expression layout.
+ const ghost=changed&&!entrance?v359MakeSoloGhost(img):null;
  img.classList.toggle('special-solo',img.dataset.pendingSpecialSolo==='1');
- // Apply the final correct position synchronously BEFORE the browser paints
- // the next image, instead of correcting an image that was already visible.
  v359ApplySoloProfile(name,metrics);
  if(img.getAttribute('src')!==path)img.src=path;
  img.dataset.officialDisplayedKey=relative;
  img.dataset.officialValid='1';
  img.hidden=false;
- const entrance=!!scenes[index]?.livingJihoonEntrance;
- if(!entrance){
-  img.style.transition=changed?'none':img.style.transition;
-  if(changed||!oldSrc)img.style.opacity='0';
-  if(changed||!oldSrc){
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(img.dataset.officialDisplayedKey!==relative||img.hidden)return;
-    img.style.transition='opacity 230ms ease';
-    img.style.opacity='1';
-    if(ghost){ghost.style.opacity='0';v359GhostCleanupTimer=setTimeout(()=>{
-     if(v359PreviousSoloGhost===ghost)v359PreviousSoloGhost=null;
-     ghost.remove();v359GhostCleanupTimer=null;
-    },280)}
-   }));
+ if(entrance){
+  if(ghost){ghost.remove();if(v359PreviousSoloGhost===ghost)v359PreviousSoloGhost=null;}
+  // The corridor entrance has its own deliberately timed 1.05s reveal.
+  return;
+ }
+ if(!changed&&oldSrc){
+  // Repeated lines using an identical PNG must not restart loading or fading.
+  return;
+ }
+ img.style.transition='none';
+ img.style.opacity='0';
+ const request=img.dataset.officialRequest;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(img.dataset.officialRequest!==request||img.dataset.officialDisplayedKey!==relative||img.hidden){
+   if(ghost&&v359PreviousSoloGhost===ghost)v359RemoveSoloGhost();
+   return;
   }
- }else if(ghost){ghost.remove();v359PreviousSoloGhost=null}
+  img.style.transition=`opacity ${V376_SOLO_DISSOLVE_MS}ms ease-in-out`;
+  img.style.opacity='1';
+  if(ghost){
+   ghost.style.transition=`opacity ${V376_SOLO_DISSOLVE_MS}ms ease-in-out`;
+   ghost.style.opacity='0';
+   v359GhostCleanupTimer=setTimeout(()=>{
+    if(v359PreviousSoloGhost===ghost)v359PreviousSoloGhost=null;
+    ghost.remove();v359GhostCleanupTimer=null;
+   },V376_SOLO_DISSOLVE_MS+80);
+  }
+ }));
 }
 window.addEventListener('resize',()=>{
  if(currentPortrait&&!portrait.hidden){
@@ -4897,17 +4918,35 @@ function assignOfficialPortrait(img,key){
   img.hidden=true;img.removeAttribute('src');
  }
  // A text-only scene may follow a portraited scene: keep source warm but hide it.
- if(!requestedShow){img.hidden=true;return true;}
+ if(!requestedShow){
+  // A still-loading request must not strand the next scene in a pending state.
+  if(img.dataset.officialPendingKey){
+   img.dataset.officialRequest=String((Number(img.dataset.officialRequest)||0)+1);
+   delete img.dataset.officialPendingKey;
+   delete img.dataset.officialPendingRequest;
+  }
+  img.hidden=true;return true;
+ }
  // Do not touch the DOM if the same official artwork is already on screen.
  if(img.dataset.officialDisplayedKey===relative && img.getAttribute('src')){
+  // Cancel a newer, still-pending expression if the script returned to this one.
+  if(img.dataset.officialPendingKey && img.dataset.officialPendingKey!==relative){
+   img.dataset.officialRequest=String((Number(img.dataset.officialRequest)||0)+1);
+   delete img.dataset.officialPendingKey;
+   delete img.dataset.officialPendingRequest;
+  }
   img.hidden=false;
   if(img===portrait)v359ApplySoloProfile(String(key).replace(/^solo-/,''),v359SoloMetricsForKey(key));
   revealLivingJihoonOnBackgroundFade(img);
   return true;
  }
+ // Multiple dialogue renders while a PNG is loading share the same request.
+ if(img.dataset.officialPendingKey===relative && img.dataset.officialPendingRequest===img.dataset.officialRequest)return true;
  img.dataset.officialRequest=String((Number(img.dataset.officialRequest)||0)+1);
  const request=img.dataset.officialRequest;
- // Deliberately DO NOT set img.hidden or remove src here: this is the flicker fix.
+ img.dataset.officialPendingKey=relative;
+ img.dataset.officialPendingRequest=request;
+ // Keep the previous picture visible until the replacement has decoded.
  preloadOfficialPortrait(key).then(async path=>{
   if(img.dataset.officialRequest!==request || img.dataset.officialShouldShow==='0')return;
   if(img===portrait){
@@ -4921,9 +4960,12 @@ function assignOfficialPortrait(img,key){
    img.dataset.officialValid='1';
    img.hidden=false;
   }
+  if(img.dataset.officialRequest===request){delete img.dataset.officialPendingKey;delete img.dataset.officialPendingRequest;}
   revealLivingJihoonOnBackgroundFade(img);
  }).catch(error=>{
   if(img.dataset.officialRequest!==request)return;
+  delete img.dataset.officialPendingKey;
+  delete img.dataset.officialPendingRequest;
   console.error('[SHINDO V140] Official image load failed:',key,error);
   if(key==='mingyu-body1-neutral'){img.hidden=true;img.removeAttribute('src');img.dataset.officialDisplayedKey='';return;}
   // Keep the last valid image, if any. Never display the browser's broken icon.
@@ -6791,10 +6833,15 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   if(portrait.hidden||portrait.dataset.officialDisplayedKey===requestedRelative){
    v359ApplySoloProfile(currentPortrait,v359SoloMetricsForKey(currentPortrait));
   }
-  // Do not allow the silhouette to flash ahead of the corridor photo.
-  // Reset the one-shot opacity on every later scene, including refreshes.
-  portrait.style.transition=scene.livingJihoonEntrance?'opacity 1.05s ease':'';
-  portrait.style.opacity=scene.livingJihoonEntrance?'0':'';
+  // V376: never reset an existing dissolve on every dialogue line.
+  // Preserve the corridor silhouette's original one-shot entrance.
+  if(scene.livingJihoonEntrance && portrait.dataset.v376EntranceKey!==requestedRelative){
+   portrait.dataset.v376EntranceKey=requestedRelative;
+   portrait.style.transition='opacity 1.05s ease';
+   portrait.style.opacity='0';
+  }else if(!scene.livingJihoonEntrance){
+   delete portrait.dataset.v376EntranceKey;
+  }
   portrait.dataset.pendingSpecialSolo=specialSolo?'1':'0';
   if(portrait.hidden||portrait.dataset.officialDisplayedKey===requestedRelative)
    portrait.classList.toggle('special-solo',specialSolo);
