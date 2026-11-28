@@ -4248,7 +4248,7 @@ const style=document.createElement('style');style.textContent=`
  }
 }
 
-/* V379: desktop-only adjustment for short half-body character artwork.
+/* V380 note: retain the V379 desktop-only portrait lowering and add PC backdrop framing tweak.
    Preserve the V378 subtitle and gradient.  Use individual CSS translate,
    so the V359/V368 inline bottom offsets and expression crossfades stay intact.
    Includes both solo and duo portrait layers, but not full-scene illustrations. */
@@ -4264,10 +4264,16 @@ const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story
 let currentSceneBackdropKey="";
 let backdropSwapTimer=null;
 let backdropChangeToken=0;
+function getSceneBackdropPosition(file){
+ // Endings keep their original framing.  Ordinary story backdrops now keep
+ // the cover fit but sit slightly below center on desktop, matching the
+ // approved 생활관 외부 preview.  Mobile remains unchanged.
+ if(file==='bg-junhui-ending.png')return 'center center';
+ if(file&&window.matchMedia&&window.matchMedia('(min-width:751px)').matches)return 'center 58%';
+ return 'center bottom';
+}
 function setSceneBackdropImage(file){
- // Keep the Junhui ending illustration's previous centered framing.
- // All ordinary story backgrounds use center-bottom on PC and mobile.
- storyBackdrop.style.backgroundPosition=file==='bg-junhui-ending.png'?'center center':'';
+ storyBackdrop.style.backgroundPosition=getSceneBackdropPosition(file);
  if(file){
   storyBackdrop.style.backgroundImage=`linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)), url("story-backgrounds/${file}")`;
  }else{
