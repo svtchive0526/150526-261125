@@ -3989,7 +3989,7 @@ const style=document.createElement('style');style.textContent=`
 /* V114 -- special scene two-character composition and memory presentation */
 #shindo-vn .vn-duo{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
 #shindo-vn .vn-duo.is-active{display:block}
-#shindo-vn .vn-duo img{position:absolute;bottom:clamp(155px,23vh,245px);height:min(60vh,720px);width:auto;max-width:61vw;object-fit:contain;object-position:bottom;transform-origin:center bottom}
+#shindo-vn .vn-duo img{position:absolute;bottom:clamp(155px,23vh,245px);height:min(75vh,900px);width:auto;max-width:76.25vw;object-fit:contain;object-position:bottom;transform-origin:center bottom}
 #shindo-vn .vn-duo .duo-left{left:31%;transform:translateX(-50%)}
 #shindo-vn .vn-duo .duo-right{left:69%;transform:translateX(-50%)}
 #shindo-vn .vn-duo img.is-shadow{filter:brightness(0)!important}
@@ -4373,14 +4373,14 @@ function v367DuoReferenceTopY(){
  // V360 current MOBILE duo makes the painted top exactly equal to this value.
  if(vw<=650){
   const bottomAnchor=Math.min(230,Math.max(165,vh*.21));
-  const paintedHeight=Math.min(vh*.45,440);
+  const paintedHeight=Math.min(vh*.60,600);
   return vh-bottomAnchor-paintedHeight;
  }
- // V370 PC duo uses 60vh / 61vw and preserves its existing bottom position.
+ // V371 PC duo uses 75vh / 76.25vw and preserves its existing bottom position.
  // and shifts the LOWER head up to the higher head without resizing images.
  const bottom=Math.max(155,Math.min(vh*.23,245));
- const cssHeight=Math.min(vh*.60,720);
- const maxWidth=vw*.61;
+ const cssHeight=Math.min(vh*.75,900);
+ const maxWidth=vw*.7625;
  const tops=V367_DUO_REFERENCE_KEYS.map(relative=>{
   const metrics=V359_SOLO_METRICS[relative];
   const head=V360_DUO_BOUNDS[relative]?.[0];
@@ -4405,8 +4405,8 @@ function v368SoloLayout(name,relative,metrics){
  const naturalW=metrics?.width||2550,naturalH=metrics?.height||2112;
  let cssHeight,paintedHeight,maxWidth,bottom,offsetY;
  if(mobile){
-  // V360 two-person mobile shows 45vh worth of VISIBLE portrait art.
-  const visibleHeight=Math.min(vh*.45,440);
+  // V371 two-person mobile shows 60vh worth of VISIBLE portrait art.
+  const visibleHeight=Math.min(vh*.60,600);
   const fraction=Math.max(.08,alphaBottom-top);
   cssHeight=visibleHeight/fraction;
   paintedHeight=cssHeight; // mobile duo removes image max-width
@@ -4417,9 +4417,9 @@ function v368SoloLayout(name,relative,metrics){
   const nativeHeadY=vh-bottom-cssHeight*(1-headTop);
   offsetY=v367DuoReferenceTopY()-nativeHeadY;
  }else{
-  // V370 PC solo uses the same 60vh / 61vw limits as PC duo.
-  cssHeight=Math.min(vh*.60,720);
-  const maxW=vw*.61;
+  // V371 PC solo uses the same 75vh / 76.25vw limits as PC duo.
+  cssHeight=Math.min(vh*.75,900);
+  const maxW=vw*.7625;
   maxWidth=`${maxW}px`;
   paintedHeight=Math.min(cssHeight,maxW*naturalH/naturalW);
   bottom=Math.max(155,Math.min(vh*.23,245));
@@ -4955,7 +4955,7 @@ function v360ApplyDuoPositions(bounds){
  if(!v360IsMobileDuo())return;
  const screenH=window.innerHeight;
  const bottomAnchor=Math.min(230,Math.max(165,screenH*.21));
- const paintedHeight=Math.min(screenH*.45,440);
+ const paintedHeight=Math.min(screenH*.60,600);
  [duoLeft,duoRight].forEach((img,i)=>{
   const [alphaTop,alphaBottom,centerOffset]=bounds[i];
   const key=i===0?duoLeft.dataset.portraitKey:duoRight.dataset.portraitKey;
@@ -6000,7 +6000,7 @@ function v363ApplyPatrolMobileLayout(bounds){
  if(window.innerWidth>650||!v363IsPatrolActive())return false;
  const screenH=window.innerHeight;
  const bottomAnchor=Math.min(230,Math.max(165,screenH*.21));
- const paintedHeight=Math.min(screenH*.45,440);
+ const paintedHeight=Math.min(screenH*.60,600);
  [duoLeft,duoRight].forEach((img,i)=>{
   const [alphaTop,alphaBottom,centerOffset]=bounds[i];
   const path=officialKeyToFilename(img.dataset.portraitKey);
