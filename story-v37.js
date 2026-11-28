@@ -4247,6 +4247,17 @@ const style=document.createElement('style');style.textContent=`
   left:21px;margin:0;
  }
 }
+
+/* V379: desktop-only adjustment for short half-body character artwork.
+   Preserve the V378 subtitle and gradient.  Use individual CSS translate,
+   so the V359/V368 inline bottom offsets and expression crossfades stay intact.
+   Includes both solo and duo portrait layers, but not full-scene illustrations. */
+@media (min-width:751px){
+ #shindo-vn .vn-portrait,
+ #shindo-vn .vn-duo img{
+  translate:0 15vh;
+ }
+}
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
