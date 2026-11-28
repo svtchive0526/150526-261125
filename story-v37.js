@@ -3990,8 +3990,8 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .vn-duo{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
 #shindo-vn .vn-duo.is-active{display:block}
 #shindo-vn .vn-duo img{position:absolute;bottom:clamp(155px,23vh,245px);height:min(75vh,900px);width:auto;max-width:76.25vw;object-fit:contain;object-position:bottom;transform-origin:center bottom}
-#shindo-vn .vn-duo .duo-left{left:31%;transform:translateX(-50%)}
-#shindo-vn .vn-duo .duo-right{left:69%;transform:translateX(-50%)}
+#shindo-vn .vn-duo .duo-left{left:36.5%;transform:translateX(-50%)}
+#shindo-vn .vn-duo .duo-right{left:63.5%;transform:translateX(-50%)}
 #shindo-vn .vn-duo img.is-shadow{filter:brightness(0)!important}
 #shindo-vn.is-recall .vn-portrait{filter:grayscale(1) brightness(.75)!important}
 #shindo-vn.is-recall .vn-box{filter:grayscale(1)}
@@ -3999,7 +3999,8 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .special-memory-kicker{position:absolute;top:11%;left:50%;transform:translateX(-50%);color:#888;letter-spacing:.24em;font-size:12px;z-index:8;display:none}
 #shindo-vn.is-recall .special-memory-kicker{display:block}
 #shindo-vn .art-branch-options .shindo-special-test{border:1px dashed #956868!important;color:#e0b0b0!important;margin-top:13px}
-@media(max-width:650px){#shindo-vn .vn-duo img{height:min(32vh,375px);width:auto;max-width:47vw;bottom:clamp(165px,21vh,230px)}#shindo-vn .vn-duo .duo-left{left:29%}#shindo-vn .vn-duo .duo-right{left:71%}}
+/* V381: symmetrical visible-center spacing: desktop 27%, mobile 45%. */
+@media(max-width:650px){#shindo-vn .vn-duo img{height:min(32vh,375px);width:auto;max-width:47vw;bottom:clamp(165px,21vh,230px)}#shindo-vn .vn-duo .duo-left{left:27.5%}#shindo-vn .vn-duo .duo-right{left:72.5%}}
 
 #shindo-vn{position:fixed;inset:0;z-index:30000;background:transparent;color:#fff;display:none;align-items:flex-end;justify-content:center;font-family:Pretendard,'Pretendard Variable',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
 #shindo-vn.active{display:flex;animation:shindo-story-fade-in 1.1s ease both}@keyframes shindo-story-fade-in{from{opacity:0}to{opacity:1}}
@@ -5100,7 +5101,7 @@ function v360ApplyDuoPositions(bounds){
   const blankBottom=(1-alphaBottom)*cssHeight;
   const bottom=bottomAnchor-blankBottom;
   const offset=centerOffset*cssHeight;
-  const anchor=i===0?29:71;
+  const anchor=i===0?27.5:72.5;
   img.style.height=cssHeight.toFixed(2)+'px';
   img.style.width='auto';img.style.maxWidth='none';
   img.style.bottom=bottom.toFixed(2)+'px';
@@ -5169,9 +5170,9 @@ function v360ResizeDuo(){
 }
 window.addEventListener('resize',v360ResizeDuo,{passive:true});
 
-// V363: PC duo uses the 31% / 69% centers for the actual visible art, not
+// V381: PC duo uses the 36.5% / 63.5% centers for the actual visible art, not
 // for the transparent PNG canvases. V361's head-top equalization and the
-// existing portrait scale/width are preserved. Mobile duo is unchanged.
+// existing portrait scale/width are preserved. Mobile duo has separate V381 anchors.
 let v361PcDuoPair='',v361PcDuoSerial=0,v361PcDuoReady=false;
 let v361PcDuoPending=-1,v361PcDuoBounds=null;
 function v361IsPcDuo(){return window.innerWidth>650&&!duoLayer.classList.contains('v178-patrol')}
@@ -5216,11 +5217,11 @@ function v361AlignPcDuo(bounds){
   // The 3rd V360 bound is (PNG center - visible alpha center) / PNG height.
   // fitH is the actual image content height after object-fit:contain, so
   // multiplying by fitH converts it to the correct screen-pixel correction.
-  // This preserves the existing 31%/69% anchor, height and width on PC.
+  // This preserves the V381 36.5%/63.5% anchor, height and width on PC.
   const rect=img.getBoundingClientRect();
   const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
   const dx=(Number(bounds[i][2])||0)*fitH;
-  const anchor=i===0?31:69;
+  const anchor=i===0?36.5:63.5;
   const rounded=Math.round(Math.abs(dx)*100)/100;
   img.style.left=rounded>=0.01?`calc(${anchor}% ${dx<0?'-':'+'} ${rounded}px)`:anchor+'%';
   img.style.bottom=(baseline+upward).toFixed(2)+'px';
@@ -6144,7 +6145,7 @@ function v363ApplyPatrolMobileLayout(bounds){
   const blankBottom=(1-alphaBottom)*cssHeight;
   const bottom=bottomAnchor-blankBottom;
   const offset=(Number(centerOffset)||0)*cssHeight;
-  const anchor=i===0?29:71;
+  const anchor=i===0?27.5:72.5;
   img.style.height=cssHeight.toFixed(2)+'px';
   img.style.width='auto';img.style.maxWidth='none';
   img.style.bottom=bottom.toFixed(2)+'px';
@@ -6176,7 +6177,7 @@ function v363ApplyPatrolPcLayout(bounds){
   const rect=img.getBoundingClientRect();
   const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
   const dx=(Number(bounds[i][2])||0)*fitH;
-  const anchor=i===0?31:69;
+  const anchor=i===0?36.5:63.5;
   const rounded=Math.round(Math.abs(dx)*100)/100;
   img.style.left=rounded>=0.01?`calc(${anchor}% ${dx<0?'-':'+'} ${rounded}px)`:anchor+'%';
   img.style.bottom=(baseline+upward).toFixed(2)+'px';
