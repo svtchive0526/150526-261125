@@ -4176,16 +4176,18 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:750px){#shindo-vn .vn-box .shindo-area-skip{right:9px;top:6px;font-size:11px;min-width:70px;padding:3px 7px}}
 #shindo-vn .vn-portrait.evening-shadow{filter:brightness(var(--evening-portrait-brightness,1))!important;transition:filter .35s ease!important}
 
-/* V374 · Chosen B prototype: cinematic bottom subtitles, NO framed text panel.
-   These declarations change only the VN display. Font sizes above match V371.
-   The dialog/narration/branch engine and per-scene inline fontScale stay intact. */
+/* V375 · B cinematic subtitles, lifted for PC and mobile; 1.25x V374 typography.
+   Lift the gradient start and the subtitle group by the SAME 8vh.
+   Only VN UI styling changes; per-scene fontScale/branching stays intact. */
 #shindo-vn .vn-box{
- width:100%;height:43vh;min-height:230px;max-height:none;
+ --v375-subtitle-lift:8vh;
+ width:100%;height:calc(43vh + var(--v375-subtitle-lift));min-height:230px;max-height:none;
  flex:0 0 auto;margin:0;box-sizing:border-box;
- padding:0 clamp(24px,9vw,180px) clamp(35px,5vh,70px);
+ padding:0 clamp(24px,9vw,180px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift));
  border:0;border-radius:0;box-shadow:none;
  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 22%,rgba(0,0,0,.70) 48%,rgba(0,0,0,.95) 84%,#000 100%);
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+ font-size:clamp(20px,2.0625vw,25px);
  line-height:1.55;letter-spacing:-.055em;
 }
 #shindo-vn .vn-speaker{
@@ -4194,7 +4196,7 @@ const style=document.createElement('style');style.textContent=`
  padding:0;margin:0 0 clamp(9px,1.5vh,18px) 0;
  border:0;border-radius:0;background:none;
  text-align:left;line-height:1.4;
- font-size:16px;font-weight:700;
+ font-size:20px;font-weight:700;
  color:#f4f3f4;text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 #shindo-vn .vn-speaker:empty{display:none}
@@ -4205,23 +4207,24 @@ const style=document.createElement('style');style.textContent=`
  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 #shindo-vn .vn-box:after{
- right:clamp(24px,8vw,160px);bottom:clamp(26px,4.6vh,66px);
+ right:clamp(24px,8vw,160px);bottom:calc(clamp(26px,4.6vh,66px) + var(--v375-subtitle-lift));
  color:rgba(255,255,255,.7);
 }
 /* The tiny click instruction belongs to the retired bordered UI. */
 #shindo-vn .vn-hint{visibility:hidden}
 @media(max-width:750px){
  #shindo-vn .vn-box{
-  width:100%;height:40vh;min-height:260px;
-  margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom));
+  width:100%;height:calc(40vh + var(--v375-subtitle-lift));min-height:260px;
+  margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift));
+  font-size:17.5px;
   line-height:1.62;letter-spacing:-.065em;
  }
  #shindo-vn .vn-speaker{
   top:auto;left:auto;min-width:0;padding:0;
-  margin:0 0 15px 0;font-size:13px;line-height:1.4;
+  margin:0 0 15px 0;font-size:16.25px;line-height:1.4;
  }
  #shindo-vn .vn-text{line-height:1.62}
- #shindo-vn .vn-box:after{right:21px;bottom:calc(39px + env(safe-area-inset-bottom))}
+ #shindo-vn .vn-box:after{right:21px;bottom:calc(39px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift))}
 }
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
