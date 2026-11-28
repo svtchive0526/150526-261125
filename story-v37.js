@@ -4383,7 +4383,7 @@ function v367DuoReferenceTopY(){
  const maxWidth=vw*.48;
  const tops=V367_DUO_REFERENCE_KEYS.map(relative=>{
   const metrics=V359_SOLO_METRICS[relative];
-  const head=v366HeadTopEntry(relative);
+  const head=V360_DUO_BOUNDS[relative]?.[0];
   if(!metrics||!Number.isFinite(head))return NaN;
   const paintedHeight=Math.min(cssHeight,maxWidth*metrics[2]/metrics[1]);
   return vh-bottom-paintedHeight*(1-head);
@@ -4398,7 +4398,9 @@ function v368SoloLayout(name,relative,metrics){
  const mobile=vw<=650;  // duo breakpoint, not the old 750px solo breakpoint
  const alphaBounds=V360_DUO_BOUNDS[relative];
  const validHead=v366HeadTopRatio(relative,metrics?.headTopRatio,metrics?.faceData);
- const top=Number.isFinite(validHead)?validHead:(alphaBounds?.[0]??0.12);
+ const headTop=Number.isFinite(validHead)?validHead:(alphaBounds?.[0]??0.12);
+ // Use the unchanged V365 2-person alpha bounds for the artwork's scale.
+ const top=alphaBounds?.[0]??headTop;
  const alphaBottom=Math.max(top+.08,Math.min(1,alphaBounds?.[1]??metrics?.bottomRatio??.99));
  const naturalW=metrics?.width||2550,naturalH=metrics?.height||2112;
  let cssHeight,paintedHeight,maxWidth,bottom,offsetY;
@@ -4411,7 +4413,9 @@ function v368SoloLayout(name,relative,metrics){
   maxWidth='none';
   const bottomAnchor=Math.min(230,Math.max(165,vh*.21));
   bottom=bottomAnchor-(1-alphaBottom)*cssHeight;
-  offsetY=0; // The native mobile duo top is exactly vh-anchor-visibleHeight
+  // Normalize the SOLO head position after applying DUO-equivalent scale.
+  const nativeHeadY=vh-bottom-cssHeight*(1-headTop);
+  offsetY=v367DuoReferenceTopY()-nativeHeadY;
  }else{
   // V361 two-person PC uses 47vh, 48vw and no additional per-person scale.
   cssHeight=Math.min(vh*.47,560);
@@ -4419,7 +4423,7 @@ function v368SoloLayout(name,relative,metrics){
   maxWidth=`${maxW}px`;
   paintedHeight=Math.min(cssHeight,maxW*naturalH/naturalW);
   bottom=Math.max(155,Math.min(vh*.23,245));
-  const nativeHeadY=vh-bottom-paintedHeight*(1-top);
+  const nativeHeadY=vh-bottom-paintedHeight*(1-headTop);
   offsetY=v367DuoReferenceTopY()-nativeHeadY;
  }
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
@@ -4558,6 +4562,9 @@ function v359ApplySoloProfile(name,metrics){
  let shift=metrics?metrics.shiftRatio*layout.paintedHeight:junhuiCenterCompensation(name);
  if(/^elder-/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
  shift=v365ClampSoloFaceShift(shift,metrics,name);
+ // V369: screenshot-calibrated correction for only the elder's 3 expressions.
+ // V365's estimated face center still appears left of the actual frame center on mobile.
+ if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.102;
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
  portrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
@@ -4953,8 +4960,7 @@ function v360ApplyDuoPositions(bounds){
   const [alphaTop,alphaBottom,centerOffset]=bounds[i];
   const key=i===0?duoLeft.dataset.portraitKey:duoRight.dataset.portraitKey;
   const relative=officialKeyToFilename(key);
-  const headTop=v366HeadTopForDuo(relative,bounds[i]);
-  const top=V360_DUO_HEAD_TOP_OVERRIDES[relative]??headTop??alphaTop;
+  const top=V360_DUO_HEAD_TOP_OVERRIDES[relative]??alphaTop;
   const visibleFraction=Math.max(.08,alphaBottom-top);
   const cssHeight=paintedHeight/visibleFraction;
   const blankBottom=(1-alphaBottom)*cssHeight;
@@ -5065,8 +5071,7 @@ function v361AlignPcDuo(bounds){
   if(!rect.width||!rect.height||!img.naturalWidth||!img.naturalHeight)return NaN;
   const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
   const path=officialKeyToFilename(img.dataset.portraitKey);
-  const headTop=v366HeadTopForDuo(path,bounds[i]);
-  const top=V360_DUO_HEAD_TOP_OVERRIDES[path]??headTop??bounds[i][0];
+  const top=V360_DUO_HEAD_TOP_OVERRIDES[path]??bounds[i][0];
   return rect.bottom-fitH+top*fitH;
  });
  if(topYs.some(y=>!Number.isFinite(y)))return false;
@@ -6026,8 +6031,7 @@ function v363ApplyPatrolPcLayout(bounds){
   if(!rect.width||!rect.height||!img.naturalWidth||!img.naturalHeight)return NaN;
   const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
   const path=officialKeyToFilename(img.dataset.portraitKey);
-  const headTop=v366HeadTopForDuo(path,bounds[i]);
-  const top=V360_DUO_HEAD_TOP_OVERRIDES[path]??headTop??bounds[i][0];
+  const top=V360_DUO_HEAD_TOP_OVERRIDES[path]??bounds[i][0];
   return rect.bottom-fitH+top*fitH;
  });
  if(topYs.some(y=>!Number.isFinite(y)))return false;
