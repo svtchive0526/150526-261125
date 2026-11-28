@@ -4004,15 +4004,15 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn{position:fixed;inset:0;z-index:30000;background:transparent;color:#fff;display:none;align-items:flex-end;justify-content:center;font-family:Pretendard,'Pretendard Variable',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
 #shindo-vn.active{display:flex;animation:shindo-story-fade-in 1.1s ease both}@keyframes shindo-story-fade-in{from{opacity:0}to{opacity:1}}
 #shindo-vn.day{background:transparent;transition:background 2s}
-#shindo-vn .vn-box{width:min(1000px,calc(100% - 36px));min-height:210px;margin:0 auto clamp(40px,10vh,110px);border:1px solid #777;background:rgba(15,16,18,.985);border-radius:8px;padding:30px 34px 27px;box-sizing:border-box;display:flex;align-items:center;position:relative;line-height:1.85;font-size:clamp(24px,2.475vw,30px);letter-spacing:-.055em}
+#shindo-vn .vn-box{width:min(1000px,calc(100% - 36px));min-height:155px;margin:0 auto clamp(40px,10vh,110px);border:1px solid #777;background:rgba(15,16,18,.985);border-radius:8px;padding:30px 34px 27px;box-sizing:border-box;display:flex;align-items:center;position:relative;line-height:1.85;font-size:clamp(16px,1.65vw,20px);letter-spacing:-.055em}
 #shindo-vn .vn-box:after{content:'▼';position:absolute;right:20px;bottom:10px;font-size:11px;color:#aaa;animation:vn-pulse 1.2s infinite}
 #shindo-vn .vn-center{align-self:center;margin:auto;text-align:center;font-size:clamp(27px,5vw,52px);font-weight:700;letter-spacing:-.055em}
 #shindo-vn .vn-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);color:#aaa;font-size:12px;white-space:nowrap}
 @keyframes vn-pulse{50%{opacity:.25}}
-@media(max-width:750px){#shindo-vn .vn-box{padding:19px 17px 26px;min-height:190px;margin-bottom:calc(35px + env(safe-area-inset-bottom));font-size:21px;letter-spacing:-.065em;line-height:1.7}#shindo-vn .vn-center{font-size:clamp(27px,8vw,40px);letter-spacing:-.065em}#shindo-vn .vn-hint{font-size:10px}}
+@media(max-width:750px){#shindo-vn .vn-box{padding:19px 17px 26px;min-height:145px;margin-bottom:calc(35px + env(safe-area-inset-bottom));font-size:14px;letter-spacing:-.065em;line-height:1.7}#shindo-vn .vn-center{font-size:clamp(27px,8vw,40px);letter-spacing:-.065em}#shindo-vn .vn-hint{font-size:10px}}
 
-#shindo-vn .vn-box{z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:72px}
-#shindo-vn .vn-speaker{position:absolute;top:-36px;left:25px;padding:10px 38px;border:1px solid #777;border-radius:6px;background:#202124;font-weight:700;font-size:32px;min-width:108px;text-align:center}
+#shindo-vn .vn-box{z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:38px}
+#shindo-vn .vn-speaker{position:absolute;top:-18px;left:25px;padding:5px 19px;border:1px solid #777;border-radius:6px;background:#202124;font-weight:700;font-size:16px;min-width:54px;text-align:center}
 #shindo-vn .vn-speaker:empty{display:none}
 #shindo-vn .vn-portrait{position:absolute;bottom:clamp(160px,23vh,245px);left:50%;transform:translate(var(--portrait-offset-x,-50%),var(--portrait-offset-y,0px)) scale(var(--portrait-scale,1));transform-origin:center bottom;height:min(66vh,740px);width:auto;max-width:95vw;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:1}
 #shindo-vn .vn-portrait[hidden]{display:none}
@@ -4027,7 +4027,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.sanctuary .vn-box,#shindo-vn.sanctuary .vn-portrait,#shindo-vn.sanctuary .vn-illustration,#shindo-vn.sanctuary .vn-hint{z-index:2}
 #shindo-vn.sanctuary-leaving{transition:background 1.5s ease}
 #shindo-vn .vn-text.vn-inner{font-style:italic;color:#e3e3e3}
-@media(max-width:750px){#shindo-vn .vn-portrait{height:min(60vh,620px);bottom:170px}#shindo-vn .vn-speaker{top:-34px;left:12px;font-size:26px;padding:8px 26px;min-width:108px}#shindo-vn .vn-box{padding-top:56px}}
+@media(max-width:750px){#shindo-vn .vn-portrait{height:min(60vh,620px);bottom:170px}#shindo-vn .vn-speaker{top:-17px;left:12px;font-size:13px;padding:4px 13px}#shindo-vn .vn-box{padding-top:29px}}
 
 #shindo-vn .vn-illustration{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(92vw,960px);max-height:70vh;object-fit:contain;z-index:1;pointer-events:none}
 #shindo-vn .vn-illustration[hidden]{display:none}
@@ -4175,6 +4175,54 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .vn-box .shindo-area-skip[hidden]{display:none!important}
 @media(max-width:750px){#shindo-vn .vn-box .shindo-area-skip{right:9px;top:6px;font-size:11px;min-width:70px;padding:3px 7px}}
 #shindo-vn .vn-portrait.evening-shadow{filter:brightness(var(--evening-portrait-brightness,1))!important;transition:filter .35s ease!important}
+
+/* V374 · Chosen B prototype: cinematic bottom subtitles, NO framed text panel.
+   These declarations change only the VN display. Font sizes above match V371.
+   The dialog/narration/branch engine and per-scene inline fontScale stay intact. */
+#shindo-vn .vn-box{
+ width:100%;height:43vh;min-height:230px;max-height:none;
+ flex:0 0 auto;margin:0;box-sizing:border-box;
+ padding:0 clamp(24px,9vw,180px) clamp(35px,5vh,70px);
+ border:0;border-radius:0;box-shadow:none;
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 22%,rgba(0,0,0,.70) 48%,rgba(0,0,0,.95) 84%,#000 100%);
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+ line-height:1.55;letter-spacing:-.055em;
+}
+#shindo-vn .vn-speaker{
+ position:static;display:block;flex:0 0 auto;
+ top:auto;left:auto;min-width:0;
+ padding:0;margin:0 0 clamp(9px,1.5vh,18px) 0;
+ border:0;border-radius:0;background:none;
+ text-align:left;line-height:1.4;
+ font-size:16px;font-weight:700;
+ color:#f4f3f4;text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+#shindo-vn .vn-speaker:empty{display:none}
+#shindo-vn .vn-text{
+ position:relative;z-index:2;display:block;width:100%;
+ white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;
+ font-weight:480;line-height:1.55;
+ color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+#shindo-vn .vn-box:after{
+ right:clamp(24px,8vw,160px);bottom:clamp(26px,4.6vh,66px);
+ color:rgba(255,255,255,.7);
+}
+/* The tiny click instruction belongs to the retired bordered UI. */
+#shindo-vn .vn-hint{visibility:hidden}
+@media(max-width:750px){
+ #shindo-vn .vn-box{
+  width:100%;height:40vh;min-height:260px;
+  margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom));
+  line-height:1.62;letter-spacing:-.065em;
+ }
+ #shindo-vn .vn-speaker{
+  top:auto;left:auto;min-width:0;padding:0;
+  margin:0 0 15px 0;font-size:13px;line-height:1.4;
+ }
+ #shindo-vn .vn-text{line-height:1.62}
+ #shindo-vn .vn-box:after{right:21px;bottom:calc(39px + env(safe-area-inset-bottom))}
+}
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
