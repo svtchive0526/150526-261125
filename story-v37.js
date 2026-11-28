@@ -4227,6 +4227,26 @@ const style=document.createElement('style');style.textContent=`
  #shindo-vn .vn-text{line-height:1.62}
  #shindo-vn .vn-box:after{right:21px;bottom:calc(39px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift))}
 }
+/* V378: mobile-only fixed first-line anchor. The V377 flex-end layout kept
+   the LAST line at a fixed height, pushing the first line and speaker upward
+   whenever more text wrapped (including during the typewriter animation).
+   Position the speaker and FIRST text line independently, at the exact V377
+   one-line coordinates. Further wrapped lines grow DOWN without any vertical
+   movement of the first line or speaker. Desktop remains completely unchanged.
+   One standard mobile line = 17.5px * 1.62 = 28.35px.
+   One speaker line = 18.6875px * 1.4 = 26.1625px; existing gap = 15px. */
+@media(max-width:750px){
+ #shindo-vn .vn-text{
+  position:absolute;
+  top:calc(100% - 50px - env(safe-area-inset-bottom) - var(--v375-subtitle-lift) - 28.35px);
+  left:21px;right:21px;width:auto;
+ }
+ #shindo-vn .vn-speaker{
+  position:absolute;
+  top:calc(100% - 50px - env(safe-area-inset-bottom) - var(--v375-subtitle-lift) - 28.35px - 15px - 26.1625px);
+  left:21px;margin:0;
+ }
+}
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
