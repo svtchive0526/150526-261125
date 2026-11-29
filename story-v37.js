@@ -4228,7 +4228,7 @@ const style=document.createElement('style');style.textContent=`
  }
  #shindo-vn .vn-speaker{
   top:auto;left:auto;min-width:0;padding:0;
-  margin:0 0 15px 0;font-size:18.6875px;line-height:1.4;
+  margin:0 0 15px 0;font-size:22.75px;line-height:1.4; /* V405: mobile speaker = 1.3 * standard 17.5px dialogue size. */
  }
  #shindo-vn .vn-text{line-height:1.62}
  #shindo-vn .vn-box:after{right:21px;bottom:calc(39px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift))}
@@ -4240,7 +4240,8 @@ const style=document.createElement('style');style.textContent=`
    one-line coordinates. Further wrapped lines grow DOWN without any vertical
    movement of the first line or speaker. Desktop remains completely unchanged.
    One standard mobile line = 17.5px * 1.62 = 28.35px.
-   One speaker line = 18.6875px * 1.4 = 26.1625px; existing gap = 15px. */
+   V405 speaker line = 22.75px * 1.4 = 31.85px; existing gap = 15px.
+   The first dialogue line and the gap remain fixed as the speaker grows upward. */
 @media(max-width:750px){
  #shindo-vn .vn-text{
   position:absolute;
@@ -4249,7 +4250,7 @@ const style=document.createElement('style');style.textContent=`
  }
  #shindo-vn .vn-speaker{
   position:absolute;
-  top:calc(100% - 50px - env(safe-area-inset-bottom) - var(--v375-subtitle-lift) - 28.35px - 15px - 26.1625px);
+  top:calc(100% - 50px - env(safe-area-inset-bottom) - var(--v375-subtitle-lift) - 28.35px - 15px - 31.85px);
   left:21px;margin:0;
  }
 }
