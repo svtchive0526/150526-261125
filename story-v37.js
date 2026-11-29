@@ -2651,8 +2651,7 @@ function v312ShowPrayerChoice(){
   menu.style.display='none';locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();
  };
 }
-// V313 — Temporary Day 4 offering bypass. Keep the V312 boundary scene
-// as the insertion point for a future authored offering ceremony.
+// V406: Existing Day-4 morning menu, now shown after the offering story.
 function v312StopBeforeOffering(){
  // Day 4 morning begins only after the Day 4 dawn prayer outcome is recorded.
  localStorage.setItem('shindo_current_story_day_v109','4');
@@ -3264,6 +3263,27 @@ scenes.push(
 );
 const V352_HYUNGJE_HANSOL_SQUARE_START=V346_PM_HYUNGJE_HANSOL_DAYTITLE_START+1;
 const V352_HYUNGJE_HANSOL_SQUARE_END=scenes.length;
+
+
+// V406: Day-4 offering — append only; never shift any existing saved scene index.
+// Both Day-4 dawn paths reach this dedicated seven-line sequence. Its last
+// checkpoint returns to the existing V313 Day-4 morning-activity menu.
+const V406_DAY4_OFFERING_START=scenes.length;
+const v406OfferingLine=(kind,text,speaker,extra={})=>({
+ kind,text,...(speaker?{speaker}:{}),v312Day4:true,v406Day4Offering:true,
+ backdrop:'bg-central-square.jpg',clearPortrait:true,...extra
+});
+scenes.push(
+ v406OfferingLine('narration','오늘 공양은 유독 길었다.',null,{gongyangBell:'01',gongyangBellMs:6400,v406OfferingBellStart:true}),
+ v406OfferingLine('narration','공양자가 결백을 주장하며 버틴 탓이었다.'),
+ v406OfferingLine('narration','누군가 거짓 고발로 자신을 모함했다며,'),
+ v406OfferingLine('narration','누구보다 이곳의 독실한 신도라고 호소했다.'),
+ v406OfferingLine('dialogue','(공양자를 어떻게 정하나 했더니, 역시 고발이었구나.)','주인공',{boldWord:'고발'}),
+ v406OfferingLine('narration','사제들이 그를 금세 제압했다.'),
+ v406OfferingLine('narration','아침은, 아무 일 없다는 듯 이어졌다.'),
+ {kind:'v406-day4-offering-end',v312Day4:true,v406Day4Offering:true,
+  backdrop:'bg-central-square.jpg',clearPortrait:true}
+);
 
 // Later days reuse the same authored dialogue without duplicating or renumbering it.
 // Only day 4 currently has a playable entrance; days 5 and 6 use this registration.
@@ -6662,7 +6682,7 @@ const squareBellStart=scenes.findIndex(x=>x.text==='그때였다.' && x.gongyang
 const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.branch===1);
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
-if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment){
+if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering){
  stopGongyangBell();
  stopLeaderShout();
 }
@@ -6792,7 +6812,12 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v312-day4-route'){locked=false;index=v312OfficePatrolDay3()?V312_DAY4_JOSHUA_START:V312_DAY4_NORMAL_START;save();render();return;}
  if(scene.kind==='v312-day4-prayer-choice'){v312ShowPrayerChoice();return;}
  if(scene.kind==='v312-day4-joshua-end'){v312ApplyDay4Prayer(true);locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();return;}
- if(scene.kind==='v312-day4-before-offering'){v312StopBeforeOffering();return;}
+ if(scene.kind==='v312-day4-before-offering'){
+  // Preserve the completed dawn/prayer choice and enter the newly authored ceremony.
+  localStorage.setItem('shindo_current_story_day_v109','4');
+  locked=false;index=V406_DAY4_OFFERING_START;save();render();return;
+ }
+ if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='evening-choice'){startEveningTick();showEveningChoice();return}
  if(scene.kind==='evening-end'){stopEveningTick();showEveningEnd();return}
  if(scene.kind==='seungkwan-choice'){showSeungkwanChoice();return}
@@ -6819,7 +6844,7 @@ if(scene.square)overlay.classList.remove("confession-blackout");
 // V155: all central-square dialogue keeps the background visible; no mid-scene blackouts.
 if(scene.wakeShake){sound('wake-rustle');overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),2000)}
 if(scene.screenShake){overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),800)}
-if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!scene.v335GyeolsokArt);
+if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!(scene.v335GyeolsokArt||scene.v406OfferingBellStart));
 if(scene.leaderShout)playLeaderShout();
 if(scene.gongyangApplause==='start')startGongyangApplause();
 if(gongyangApplauseAudio && scene.gongyangApplause!=='start' && scene.gongyangApplause!=='continue')stopGongyangApplause();
