@@ -8708,16 +8708,8 @@ function v411ShowMorningContinuation(){
 // Store all shindo_* keys before preview and restore exactly on exit or reload.
 let v412MingyuTestOriginal=null;
 let v412MingyuTestExitControl=null;
-function v412BuildMingyuTestControl(){
- if(v412MingyuTestExitControl)return;
- const el=document.createElement('div');el.id='shindo-v412-mingyu-test-tools';
- el.style.cssText='position:fixed;z-index:33500;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:9px;background:rgba(10,10,12,.88);border:1px solid #7f7f86;border-radius:10px;padding:8px 10px;color:#fff;font:700 13px Pretendard,system-ui,sans-serif;pointer-events:auto';
- const label=document.createElement('span');label.textContent='민규 엔딩 테스트';
- const close=document.createElement('button');close.type='button';close.textContent='테스트 종료';
- close.style.cssText='border:1px solid #aaa;border-radius:7px;color:white;background:#343434;padding:8px 10px;cursor:pointer;font:inherit';
- close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v412ExitMingyuTest()});
- el.append(label,close);document.body.appendChild(el);v412MingyuTestExitControl=el;
-}
+// V417: No floating [테스트 종료] control during the Mingyu preview.
+function v412BuildMingyuTestControl(){return;}
 function v412StopMingyuTestMedia(){
  clearTimeout(timer);timer=null;stopVnTyping(false);clearConfessionQuestionTimers();
  v411StopMingyuBgm();stopGongyangBell();v218StopOfferingBell();
@@ -8760,7 +8752,7 @@ function v412StartMingyuFeedbackTest(replay=false){
 function v412ShowMingyuFeedbackResult(branch){
  if(!v412MingyuTestActive())return false;
  v412StopMingyuTestMedia();
- v316ShowChoices('민규 엔딩 테스트 · '+branch+' 확인 완료',['처음부터 다시 보기','테스트 종료'],choice=>{
+ v316ShowChoices('민규 엔딩 테스트 · '+branch+' 확인 완료',['처음부터 다시 보기','게임으로 돌아가기'],choice=>{
   if(choice===0)v412StartMingyuFeedbackTest(true);
   else v412ExitMingyuTest();
  });
@@ -9976,89 +9968,147 @@ function v393AddInventoryButton(){
  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
  content.appendChild(button);
 }
-// V415: Restore the V410 inventory > feedback > test button set,
-// then append the new [민규 엔딩] test into the same two-column block.
-// Keep the normal '피드백 페이지 열기' / '아예 처음부터 다시 하기'
-// buttons untouched, and never replace other unrelated feedback content.
-const V415_FEEDBACK_TESTS=[
- ['shindo-v413-day4-confession','4일차 고해소','SHINDO_startDay4ConfessionTestV317'],
- ['shindo-v413-jilsi','질시 엔딩','SHINDO_startJilsiEndingTestV303'],
- ['shindo-v413-hyungje','형제 엔딩','SHINDO_startHyungjeEndingTestV351'],
- ['shindo-v393-standing-button','스탠딩비교','__internal_standing__'],
- ['shindo-v412-mingyu-test-button','민규 엔딩','__internal_mingyu__']
+// V417: Feedback testing menu -- EXACT author-supplied 24 entries, 2 columns.
+// Existing large feedback shortcut / standing comparison remain full-width.
+const V417_FEEDBACK_TESTS=[
+ ['full_reset','전체초기화'],['mail_reset','초기화'],
+ ['day1_intro','1일차 도입'],['day1_sanctuary','1일차 본당'],
+ ['day1_confession','1일차 고해소'],['day2_intro','2일차 도입'],
+ ['day2_offering','2일차 공양제'],['day2_morning','2일차 오전활동'],
+ ['day2_confession','2일차 고해소'],['day2_contact','2일차 승관접선'],
+ ['day2_afternoon','2일차 오후활동'],['day3_intro','3일차 도입'],
+ ['day3_joshua','3일차 조슈아'],['day3_morning','3일차 오전활동'],
+ ['day3_confession','3일차 고해소'],['day3_afternoon','3일차 오후활동'],
+ ['day4_intro','4일차 도입'],['day4_morning','4일차 오전활동'],
+ ['day4_confession','4일차 고해소'],['day4_afternoon','4일차 오후활동'],
+ ['gyeolsok','결속 엔딩'],['hyungje','형제 엔딩'],
+ ['mingyu','민규 엔딩'],['jilsi','질시 엔딩']
 ];
-function v415RunFeedbackTest(fnName,event){
- event?.preventDefault?.();event?.stopPropagation?.();
- let ran=false;
- if(fnName==='__internal_standing__'){
-  v393OpenStanding();
-  ran=true;
- }else if(fnName==='__internal_mingyu__'){
-  ran=v412StartMingyuFeedbackTest()!==false;
- }else{
-  const fn=window[fnName];
-  if(typeof fn!=='function'){
-   console.warn('[SHINDO V415] 피드백 테스트 함수 없음:',fnName);
-   return false;
+// Reset destinations are distinct: full -> title scene, mail -> email login.
+function v417ResetTo(target){
+ if(target!=='title'&&target!=='mail')return false;
+ const gameKey=/^(?:shindo[_-]|svter[_-]|kamille[_-]|sh[_-]browser[_-])/i;
+ for(let i=localStorage.length-1;i>=0;i--){
+  const key=localStorage.key(i);
+  if(gameKey.test(key))localStorage.removeItem(key);
+ }
+ for(let i=sessionStorage.length-1;i>=0;i--){
+  const key=sessionStorage.key(i);
+  if(gameKey.test(key))sessionStorage.removeItem(key);
+ }
+ sessionStorage.setItem('shindo_v417_boot_target',target);
+ window.location.reload();return true;
+}
+// Use the established V343 saved-state preview mechanism for new checkpoints too.
+function v417DirectPreview(id){
+ if(!v343CreatePreviewBackup())return false;
+ try{
+  v277ClearTransientScenes();
+  v411StopMingyuBgm();stopEveningTick();v316StopTick();
+  v322StopTimerIng();v320StopTimerDone();
+  const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
+  const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
+  overlay.classList.add('active');
+  overlay.classList.remove('confession-blackout','v293-day4-title','v411-mingyu-art','v414-mingyu-art-intro','v414-mingyu-text-fading');
+  box.style.opacity='';box.style.transition='';
+  illustration.hidden=true;portrait.hidden=true;currentPortrait='';
+  storyBackdrop.style.opacity='1';storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
+  switch(id){
+   case 'day4_intro':
+    localStorage.setItem('shindo_current_story_day_v109','4');
+    localStorage.removeItem(V219_MODE_KEY);
+    index=V293_DAY4_TITLE;locked=false;save();render();return true;
+   case 'day4_morning':
+    localStorage.setItem('shindo_current_story_day_v109','4');
+    index=scenes.findIndex((x,i)=>i>=V406_DAY4_OFFERING_START&&x.kind==='v406-day4-offering-end');
+    if(index<0)return false;
+    locked=false;save();render();return true;
+   case 'day4_confession':
+    return v317StartDay4ConfessionTest()===true;
+   case 'day4_afternoon':
+    v407EnterDay4Afternoon();return true;
+   case 'gyeolsok':
+    localStorage.setItem(V316_PM_DAY_KEY,'4');
+    localStorage.setItem('shindo_current_story_day_v109','4');
+    index=V335_PM_GYEOLSOK_DAYTITLE_START;locked=false;save();render();return true;
+   case 'hyungje':
+    return v351StartHyungjeEndingTest()===true;
+   case 'jilsi':
+    return v303StartJilsiEndingTest()===true;
+   default:return false;
   }
-  ran=fn()!==false;
- }
- if(ran){
-  phoneDrawer.classList.remove('is-open');
-  phoneToggle.setAttribute('aria-expanded','false');
- }
- return ran;
+ }catch(error){console.error('[SHINDO V417] Test preview failed',id,error);return false}
 }
-function v415EnsureFeedbackButton(entry){
- const [id,label,fnName]=entry;
- if(!v393Panel)return null;
- const content=v393Panel.querySelector('#shindo-inv-content');
- if(!content)return null;
- let btn=content.querySelector('#'+id);
- if(!btn)btn=[...content.querySelectorAll('button')].find(b=>b.textContent.trim()===label)||null;
- if(!btn){
-  btn=document.createElement('button');
-  btn.type='button';btn.id=id;btn.className='inv-feedback';btn.textContent=label;
+function v417StartFeedbackTest(id){
+ if(v412MingyuTestActive()&&id!=='mingyu')v412ExitMingyuTest();
+ if(id==='full_reset')return v417ResetTo('title');
+ if(id==='mail_reset')return v417ResetTo('mail');
+ if(id==='mingyu')return v412StartMingyuFeedbackTest()!==false;
+ if(Object.prototype.hasOwnProperty.call(V282_CHECKPOINT_LABELS,id)){
+  return window.SHINDO_startCheckpointPreviewV343(id)===true;
  }
- if(!btn.dataset.v415Bound){
-  btn.addEventListener('click',event=>v415RunFeedbackTest(fnName,event));
-  btn.dataset.v415Bound='1';
- }
- btn.classList.add('v415-feedback-test-button');
- btn.style.width='100%';btn.style.marginTop='0';
- return btn;
+ return v417DirectPreview(id);
 }
-function v415EnsureFeedbackGrid(){
+function v417CloseInventory(){
+ phoneDrawer.classList.remove('is-open');
+ phoneToggle.setAttribute('aria-expanded','false');
+}
+function v417EnsureFeedbackLayout(){
  if(!v393Panel)return;
  const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
  const content=v393Panel.querySelector('#shindo-inv-content');
  if(!selected||!content)return;
- let grid=content.querySelector('.v415-feedback-test-grid');
+ let grid=content.querySelector('.v417-feedback-test-grid');
  if(!grid){
-  grid=document.createElement('div');grid.className='v415-feedback-test-grid';
-  const intro=content.querySelector('.inv-muted');
-  if(intro&&intro.parentElement===content)intro.insertAdjacentElement('afterend',grid);
+  grid=document.createElement('div');grid.className='v417-feedback-test-grid';
+  const lead=content.querySelector('.inv-muted');
+  if(lead&&lead.parentElement===content)lead.insertAdjacentElement('afterend',grid);
   else content.prepend(grid);
  }
- for(let n=0;n<V415_FEEDBACK_TESTS.length;n++){
-  const btn=v415EnsureFeedbackButton(V415_FEEDBACK_TESTS[n]);
-  if(btn && grid.children[n]!==btn)grid.insertBefore(btn,grid.children[n]||null);
+ for(let n=0;n<V417_FEEDBACK_TESTS.length;n++){
+  const [id,label]=V417_FEEDBACK_TESTS[n];
+  let b=grid.querySelector('button[data-v417-test="'+id+'"]');
+  if(!b){
+   b=document.createElement('button');b.type='button';b.className='inv-feedback v417-feedback-test-button';
+   b.dataset.v417Test=id;b.textContent=label;
+   b.addEventListener('click',event=>{
+    event.stopPropagation();event.preventDefault();
+    if(v417StartFeedbackTest(id)!==false)v417CloseInventory();
+   });
+  }
+  if(grid.children[n]!==b)grid.insertBefore(b,grid.children[n]||null);
  }
-}
-function v415UpdateFeedbackButtons(){
- v415EnsureFeedbackGrid();
+ // Preserve the original linked feedback page button and its original handler.
+ let wide=content.querySelector('.v417-feedback-fullwidth');
+ if(!wide){wide=document.createElement('div');wide.className='v417-feedback-fullwidth';grid.insertAdjacentElement('afterend',wide)}
+ let feedback=content.querySelector('.inv-feedback:not(.v417-feedback-test-button):not(.inv-feedback-reset):not(#shindo-v393-standing-button)');
+ if(feedback){
+  if(feedback.textContent!=='피드백 페이지 바로가기')feedback.textContent='피드백 페이지 바로가기';
+  feedback.classList.add('v417-feedback-wide-button');
+  if(feedback.parentElement!==wide)wide.appendChild(feedback);
+ }
+ // The 2nd full-width control is the original standing comparison button.
+ v393AddInventoryButton();
+ const standing=content.querySelector('#shindo-v393-standing-button');
+ if(standing){
+  if(standing.textContent!=='스탠딩 비교')standing.textContent='스탠딩 비교';standing.classList.add('v417-feedback-wide-button');
+  if(standing.parentElement!==wide)wide.appendChild(standing);
+ }
+ // The legacy standalone reset is replaced by the two explicitly requested reset entries.
+ content.querySelector('.inv-feedback-reset')?.remove();
 }
 if(v393Panel){
- const prior=document.getElementById('shindo-v413-feedback-grid-style');
- if(prior)prior.remove();
- const style=document.createElement('style');style.id='shindo-v415-feedback-grid-style';
+ const prev=document.getElementById('shindo-v415-feedback-grid-style');if(prev)prev.remove();
+ const style=document.createElement('style');style.id='shindo-v417-feedback-style';
  style.textContent=`
- #shindo-phone-panel .v415-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
- #shindo-phone-panel .v415-feedback-test-grid .v415-feedback-test-button{display:block;min-width:0;min-height:44px;padding:10px 6px;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+ #shindo-phone-panel .v417-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
+ #shindo-phone-panel .v417-feedback-test-button{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:10px 6px;margin:0;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+ #shindo-phone-panel .v417-feedback-fullwidth{display:flex;flex-direction:column;gap:9px;margin:12px 0}
+ #shindo-phone-panel .v417-feedback-wide-button{box-sizing:border-box;display:block;width:100%;margin:0!important;padding:14px 10px;min-height:49px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
  `;
  document.head.appendChild(style);
- new MutationObserver(v415UpdateFeedbackButtons).observe(v393Panel,{childList:true,subtree:true});
- v415UpdateFeedbackButtons();
+ new MutationObserver(v417EnsureFeedbackLayout).observe(v393Panel,{childList:true,subtree:true});
+ v417EnsureFeedbackLayout();
 }
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
