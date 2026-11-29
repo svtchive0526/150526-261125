@@ -8113,10 +8113,15 @@ function showMainChoice(){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
- el.innerHTML='<h2>어디부터 살펴볼까?</h2><div class="shindo-morning-options"><button type="button" data-main="1">사무실</button><button type="button" data-main="2">도서실</button></div>';
+ // V420: The 2-day library item scene is also single-acquisition.
+ // Day 3+ already hides its distinct '도서실 조사' choice when the map is owned.
+ const v420LibraryInvestigationAvailable=!hasEvidenceItem('destroyed-document-2');
+ el.innerHTML='<h2>어디부터 살펴볼까?</h2><div class="shindo-morning-options"><button type="button" data-main="1">사무실</button>'+(v420LibraryInvestigationAvailable?'<button type="button" data-main="2">도서실</button>':'')+'</div>';
  el.style.display='flex';
  el.querySelectorAll('[data-main]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();mainBranch=Number(b.dataset.main);localStorage.setItem('shindo_main_branch_v160',String(mainBranch));
+  e.stopPropagation();mainBranch=Number(b.dataset.main);
+  if(mainBranch===2&&hasEvidenceItem('destroyed-document-2')){showMainChoice();return;}
+  localStorage.setItem('shindo_main_branch_v160',String(mainBranch));
   window.SHINDO_addPlayRecord?.('선택','본당 탐색: '+(mainBranch===1?'사무실':'도서실'));
   if(mainBranch===1)window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 사무실',getMorningAffinityDay());
   const target=scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===mainBranch);
@@ -9191,11 +9196,17 @@ function showArtChoice(){
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid');el.classList.add('shindo-art-grid');
  const options=['호랑이 그림 보기','캔버스 옮기기','예술당 조사하기'];
- el.innerHTML='<h2>눈길이 가는 곳이 많다. 뭐부터 해볼까?</h2><div class="art-branch-options">'+options.map((text,i)=>'<button data-art="'+(i+1)+'">'+text+'</button>').join('')+'<button type="button" class="shindo-special-test">[테스트] 명호 친밀도 60+ 특별 대화</button></div>';
+ // V420: Once 파기된 문서3 has been acquired on a prior investigation,
+ // never offer the one-time '예술당 조사하기' item route again on later mornings.
+ const v420ArtInvestigationAvailable=!hasEvidenceItem('destroyed-document-3');
+ el.innerHTML='<h2>눈길이 가는 곳이 많다. 뭐부터 해볼까?</h2><div class="art-branch-options">'+options.map((text,i)=>(i===2&&!v420ArtInvestigationAvailable)?'':'<button data-art="'+(i+1)+'">'+text+'</button>').join('')+'<button type="button" class="shindo-special-test">[테스트] 명호 친밀도 60+ 특별 대화</button></div>';
  el.style.display='flex';
  el.querySelector('.shindo-special-test').onclick=e=>{e.stopPropagation();startMinghaoSpecial(true)};
  el.querySelectorAll('[data-art]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();stopArtAudio();stopVnTyping(false);artBranch=Number(b.dataset.art);window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1]);artLocation='main';artImage='';
+  e.stopPropagation();stopArtAudio();stopVnTyping(false);artBranch=Number(b.dataset.art);
+  // Do not re-enter a stale item button rendered before inventory changed.
+  if(artBranch===3&&hasEvidenceItem('destroyed-document-3')){showArtChoice();return;}
+  window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1]);artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
   if(artBranch===2&&getMinghaoAffinity()>=60){startMinghaoSpecial(false);return}
    // Day 3 revisits follow the actual Day 2 morning canvas selection, not name unlock.
