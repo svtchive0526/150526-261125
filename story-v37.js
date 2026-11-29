@@ -3363,7 +3363,7 @@ scenes.push(
 const V411_MINGYU_S01_START=scenes.length;
 scenes.push(
  {"kind":"dialogue","text":"…알았어, 대신 이번 딱 한 번만이야.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile","v411FadeAfter":true},
- {"kind":"narration","text":"그 말에 민규는 날아갈 듯이 기뻐했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","v411Art":true,"v414ArtIntro":true,"illustration":"ending-mingyu","portrait":"mingyu-body1-eyesmile","portraitFadeOutAfter":true},
+ {"kind":"narration","text":"그 말에 민규는 날아갈 듯이 기뻐했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","v411Art":true,"v414ArtIntro":true,"illustration":"ending-mingyu","clearPortrait":true},
  {"kind":"narration","text":"그 모습을 보고 있자니 기분이 좋아지는 것도 사실이었다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu"},
  {"kind":"dialogue","text":"(그래. 얼마나 답답했겠어.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v411ArtLast":true},
  {"kind":"narration","text":"민규는 분명, ‘나갔다 오는 방법을 다 안다’라고 했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"boldWord":"‘나갔다 오는 방법을 다 안다’"},
@@ -9976,80 +9976,89 @@ function v393AddInventoryButton(){
  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
  content.appendChild(button);
 }
-function v412AddMingyuFeedbackButton(){
- if(!v393Panel)return;
- const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
- const content=v393Panel.querySelector('#shindo-inv-content');
- if(!selected||!content||content.querySelector('#shindo-v412-mingyu-test-button'))return;
- const button=document.createElement('button');button.id='shindo-v412-mingyu-test-button';
- button.type='button';button.className='inv-feedback';button.textContent='민규 엔딩';
- button.style.cssText='width:100%;margin-top:12px;padding:14px 10px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750';
- button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v412StartMingyuFeedbackTest()});
- content.appendChild(button);
-}
-// V413: The existing feedback test entries belong in ONE two-column grid.
-// V412 appended a wide standalone button instead; retain all older entries,
-// including those rendered by other installed versions, without replacing them.
-const V413_FEEDBACK_TESTS=[
+// V415: Restore the V410 inventory > feedback > test button set,
+// then append the new [민규 엔딩] test into the same two-column block.
+// Keep the normal '피드백 페이지 열기' / '아예 처음부터 다시 하기'
+// buttons untouched, and never replace other unrelated feedback content.
+const V415_FEEDBACK_TESTS=[
  ['shindo-v413-day4-confession','4일차 고해소','SHINDO_startDay4ConfessionTestV317'],
  ['shindo-v413-jilsi','질시 엔딩','SHINDO_startJilsiEndingTestV303'],
  ['shindo-v413-hyungje','형제 엔딩','SHINDO_startHyungjeEndingTestV351'],
- ['shindo-v393-standing-button','스탠딩비교',null],
- ['shindo-v412-mingyu-test-button','민규 엔딩',null]
+ ['shindo-v393-standing-button','스탠딩비교','__internal_standing__'],
+ ['shindo-v412-mingyu-test-button','민규 엔딩','__internal_mingyu__']
 ];
-function v413EnsureFeedbackGrid(){
+function v415RunFeedbackTest(fnName,event){
+ event?.preventDefault?.();event?.stopPropagation?.();
+ let ran=false;
+ if(fnName==='__internal_standing__'){
+  v393OpenStanding();
+  ran=true;
+ }else if(fnName==='__internal_mingyu__'){
+  ran=v412StartMingyuFeedbackTest()!==false;
+ }else{
+  const fn=window[fnName];
+  if(typeof fn!=='function'){
+   console.warn('[SHINDO V415] 피드백 테스트 함수 없음:',fnName);
+   return false;
+  }
+  ran=fn()!==false;
+ }
+ if(ran){
+  phoneDrawer.classList.remove('is-open');
+  phoneToggle.setAttribute('aria-expanded','false');
+ }
+ return ran;
+}
+function v415EnsureFeedbackButton(entry){
+ const [id,label,fnName]=entry;
+ if(!v393Panel)return null;
+ const content=v393Panel.querySelector('#shindo-inv-content');
+ if(!content)return null;
+ let btn=content.querySelector('#'+id);
+ if(!btn)btn=[...content.querySelectorAll('button')].find(b=>b.textContent.trim()===label)||null;
+ if(!btn){
+  btn=document.createElement('button');
+  btn.type='button';btn.id=id;btn.className='inv-feedback';btn.textContent=label;
+ }
+ if(!btn.dataset.v415Bound){
+  btn.addEventListener('click',event=>v415RunFeedbackTest(fnName,event));
+  btn.dataset.v415Bound='1';
+ }
+ btn.classList.add('v415-feedback-test-button');
+ btn.style.width='100%';btn.style.marginTop='0';
+ return btn;
+}
+function v415EnsureFeedbackGrid(){
  if(!v393Panel)return;
  const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
  const content=v393Panel.querySelector('#shindo-inv-content');
  if(!selected||!content)return;
- let grid=content.querySelector('.v413-feedback-test-grid');
+ let grid=content.querySelector('.v415-feedback-test-grid');
  if(!grid){
-  grid=document.createElement('div');grid.className='v413-feedback-test-grid';
+  grid=document.createElement('div');grid.className='v415-feedback-test-grid';
   const intro=content.querySelector('.inv-muted');
   if(intro&&intro.parentElement===content)intro.insertAdjacentElement('afterend',grid);
   else content.prepend(grid);
  }
- for(let n=0;n<V413_FEEDBACK_TESTS.length;n++){
-  const [id,label,fnName]=V413_FEEDBACK_TESTS[n];
-  let btn=content.querySelector('#'+id);
-  // Preserve an existing button from an older layout, including its handler.
-  if(!btn)btn=[...content.querySelectorAll('button')].find(b=>b.textContent.trim()===label)||null;
-  if(!btn){
-   btn=document.createElement('button');btn.type='button';btn.id=id;
-   btn.className='inv-feedback';btn.textContent=label;
-   if(fnName)btn.addEventListener('click',event=>{
-    event.preventDefault();event.stopPropagation();
-    const fn=window[fnName];
-    if(typeof fn!=='function'){
-     console.warn('[SHINDO V413] 피드백 테스트 함수 없음:',fnName);
-     return;
-    }
-    const ran=fn();
-    if(ran!==false){
-     phoneDrawer.classList.remove('is-open');
-     phoneToggle.setAttribute('aria-expanded','false');
-    }
-   });
-  }
-  btn.classList.add('v413-feedback-test-button');
-  btn.style.width='100%';btn.style.marginTop='0';
-  // Avoid moving a node on every MutationObserver callback.
-  if(grid.children[n]!==btn)grid.insertBefore(btn,grid.children[n]||null);
+ for(let n=0;n<V415_FEEDBACK_TESTS.length;n++){
+  const btn=v415EnsureFeedbackButton(V415_FEEDBACK_TESTS[n]);
+  if(btn && grid.children[n]!==btn)grid.insertBefore(btn,grid.children[n]||null);
  }
 }
-function v412UpdateFeedbackButtons(){
- v393AddInventoryButton();v412AddMingyuFeedbackButton();
- v413EnsureFeedbackGrid();
+function v415UpdateFeedbackButtons(){
+ v415EnsureFeedbackGrid();
 }
 if(v393Panel){
- const style=document.createElement('style');style.id='shindo-v413-feedback-grid-style';
+ const prior=document.getElementById('shindo-v413-feedback-grid-style');
+ if(prior)prior.remove();
+ const style=document.createElement('style');style.id='shindo-v415-feedback-grid-style';
  style.textContent=`
- #shindo-phone-panel .v413-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
- #shindo-phone-panel .v413-feedback-test-grid .v413-feedback-test-button{display:block;min-width:0;min-height:44px;padding:10px 6px;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+ #shindo-phone-panel .v415-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
+ #shindo-phone-panel .v415-feedback-test-grid .v415-feedback-test-button{display:block;min-width:0;min-height:44px;padding:10px 6px;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
  `;
  document.head.appendChild(style);
- new MutationObserver(v412UpdateFeedbackButtons).observe(v393Panel,{childList:true,subtree:true});
- v412UpdateFeedbackButtons();
+ new MutationObserver(v415UpdateFeedbackButtons).observe(v393Panel,{childList:true,subtree:true});
+ v415UpdateFeedbackButtons();
 }
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
