@@ -4667,21 +4667,22 @@ function v359SoloBoxContentHeight(name,metrics){
  return v368SoloLayout(name,relative,metrics).paintedHeight;
 }
 
-function v359ApplySoloProfile(name,metrics){
- const relative=officialKeyToFilename((portrait.classList.contains('special-solo')?'solo-':'')+name)||officialKeyToFilename(name);
+function v359ApplySoloProfile(name,metrics,targetPortrait){
+ const profilePortrait=targetPortrait||portrait;
+ const relative=officialKeyToFilename((profilePortrait.classList.contains('special-solo')?'solo-':'')+name)||officialKeyToFilename(name);
  const layout=v368SoloLayout(name,relative,metrics);
  // CSS's old .special-solo height/bottom !important values must not override
  // these dimensions. Apply the finalized layout before rendering the PNG.
- portrait.style.setProperty('--portrait-scale','1','important');
- portrait.style.setProperty('height',`${layout.cssHeight.toFixed(3)}px`,'important');
- portrait.style.setProperty('max-width',layout.maxWidth,'important');
- portrait.style.setProperty('width','auto');
- portrait.style.setProperty('bottom',`${layout.bottom.toFixed(3)}px`,'important');
+ profilePortrait.style.setProperty('--portrait-scale','1','important');
+ profilePortrait.style.setProperty('height',`${layout.cssHeight.toFixed(3)}px`,'important');
+ profilePortrait.style.setProperty('max-width',layout.maxWidth,'important');
+ profilePortrait.style.setProperty('width','auto');
+ profilePortrait.style.setProperty('bottom',`${layout.bottom.toFixed(3)}px`,'important');
  // V392: Change vertical anchoring only. Moving the portrait's current
  // visible bottom to Mingyu's V391 bottom keeps its existing PNG size and X.
  const currentVisibleBottom=layout.bottom-layout.offsetY+(1-layout.alphaBottom)*layout.paintedHeight;
  const alignedOffsetY=layout.offsetY+currentVisibleBottom-v392MingyuVisibleBottom();
- portrait.style.setProperty('--portrait-offset-y',`${alignedOffsetY.toFixed(2)}px`);
+ profilePortrait.style.setProperty('--portrait-offset-y',`${alignedOffsetY.toFixed(2)}px`);
  let shift=metrics?metrics.shiftRatio*layout.paintedHeight:junhuiCenterCompensation(name);
  // V383: Keep the V369 elder compensation and correct the remaining
  // slight left shift seen in the supplied mobile screenshot. Scoped to elder
@@ -4697,7 +4698,7 @@ function v359ApplySoloProfile(name,metrics){
  if(/^elder-/.test(name))shift+=window.innerWidth*(window.innerWidth<=750?-.011:.046);
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
- portrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
+ profilePortrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
 }
 
 function v359AnalyzeNewSoloImage(path){
@@ -9148,6 +9149,184 @@ function next(userAdvance=false){
  index=nextIndex;save();render();
 }
 overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();if(v178BellWanted&&!v178BellStarted){prepareV178BellFromGesture();if(v178BellBuffer)startV178Bell();}next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
+
+// V393: A feedback-tab-only 13-person standing comparison. The viewer is
+// completely separate from the live VN: its own <img>, backdrop, and dialogue
+// markup prevent story-index updates, portrait fades, audio or save mutations.
+// Every pose uses the exact V392 solo placement calculation above; portrait
+// scale/height/X and shared Mingyu visible-bottom anchoring are untouched.
+const V393_STANDING_PEOPLE=Object.freeze([
+ ['승철','seungcheol-body1-default'],['정한','jeonghan-body1-default'],
+ ['조슈아','joshua-바디1-leader-기본-member'],['준휘','junhui-body1-default'],
+ ['순영','soonyoung-body1-default'],['원우','wonwoo-body1-default'],
+ ['지훈','jihoon-body1-default'],['명호','minghao-body1-default'],
+ ['민규','mingyu-body1-default'],['석민','seokmin-body1-default'],
+ ['승관','seungkwan-body1-default'],['한솔','hansol-body1-default'],
+ ['찬','chan-body1-default']
+]);
+let v393StandingOverlay=null;
+let v393StandingIndex=0;
+let v393StandingRequest=0;
+let v393LastFocus=null;
+const v393StandingCss=document.createElement('style');
+// Reuse the shipping B-style dialogue layout (including V388 gradient,
+// V390 desktop name sizing, V391 side padding, and the mobile text anchors).
+const v393CssStart=style.textContent.indexOf('/* V377 · B cinematic subtitles.');
+const v393CssEnd=style.textContent.indexOf('/* V380 note:',v393CssStart);
+const v393DialogueCss=v393CssStart>=0&&v393CssEnd>v393CssStart
+ ?style.textContent.slice(v393CssStart,v393CssEnd).replaceAll('#shindo-vn','#shindo-standing-compare')
+ :'';
+v393StandingCss.textContent=v393DialogueCss+`
+#shindo-standing-compare{position:fixed;inset:0;z-index:2147483643;display:none;
+ color:#fff;background:#050607;font-family:Pretendard,'Pretendard Variable',system-ui,sans-serif;
+ align-items:flex-end;justify-content:center;isolation:isolate;overflow:hidden;touch-action:manipulation}
+#shindo-standing-compare.is-open{display:flex}
+#shindo-standing-compare .v393-backdrop{position:absolute;inset:0;z-index:0;
+ background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)),url('story-backgrounds/bg-living-quarters-exterior.png');
+ background-position:center 58%;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+#shindo-standing-compare .vn-portrait{position:absolute;left:50%;z-index:1;
+ transform:translate(var(--portrait-offset-x,-50%),var(--portrait-offset-y,0px)) scale(var(--portrait-scale,1));
+ transform-origin:center bottom;width:auto;object-fit:contain;object-position:center bottom;
+ pointer-events:none;user-select:none;translate:0 15vh}
+#shindo-standing-compare .vn-portrait[hidden]{display:none}
+#shindo-standing-compare .vn-box{position:relative;z-index:2;pointer-events:none}
+#shindo-standing-compare .vn-box:after{content:none!important}
+#shindo-standing-compare .v393-controls{position:absolute;z-index:5;
+ top:calc(15px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ max-width:calc(100% - 24px);padding:9px 12px;border-radius:12px;
+ background:rgba(13,13,16,.85);border:1px solid rgba(255,255,255,.23);backdrop-filter:blur(8px)}
+#shindo-standing-compare .v393-controls button{font:700 15px Pretendard,sans-serif;white-space:nowrap;
+ color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;
+ background:rgba(55,55,63,.9);padding:9px 14px;cursor:pointer}
+#shindo-standing-compare .v393-controls button:disabled{opacity:.3;cursor:default}
+#shindo-standing-compare .v393-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#shindo-standing-compare .v393-count{font:750 15px Pretendard,sans-serif;min-width:128px;
+ text-align:center;white-space:nowrap}
+#shindo-standing-compare .v393-status{position:absolute;z-index:5;top:86px;
+ left:50%;transform:translateX(-50%);font-size:13px;color:#ddd;text-align:center;
+ text-shadow:0 1px 3px #000;pointer-events:none}
+@media(max-width:750px){
+ #shindo-standing-compare .v393-backdrop{background-position:center bottom}
+ #shindo-standing-compare .vn-portrait{translate:0 0}
+ #shindo-standing-compare .v393-controls{gap:5px;padding:7px;max-width:calc(100% - 12px)}
+ #shindo-standing-compare .v393-controls button{font-size:12px;padding:7px 8px}
+ #shindo-standing-compare .v393-count{font-size:12px;min-width:76px}
+ #shindo-standing-compare .v393-status{top:73px;font-size:11px}
+}
+`;
+document.head.appendChild(v393StandingCss);
+function v393RefreshStanding(){
+ if(!v393StandingOverlay?.classList.contains('is-open'))return;
+ const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex];
+ const img=v393StandingOverlay.querySelector('.vn-portrait');
+ const count=v393StandingOverlay.querySelector('.v393-count');
+ const note=v393StandingOverlay.querySelector('.v393-status');
+ const request=++v393StandingRequest;
+ count.textContent=`${name} · ${v393StandingIndex+1} / ${V393_STANDING_PEOPLE.length}`;
+ v393StandingOverlay.querySelector('[data-v393="prev"]').disabled=v393StandingIndex===0;
+ v393StandingOverlay.querySelector('[data-v393="next"]').disabled=v393StandingIndex===V393_STANDING_PEOPLE.length-1;
+ v393StandingOverlay.querySelector('.vn-speaker').textContent=name;
+ img.alt=`${name} 바디1 기본 일러스트`;
+ img.hidden=true;
+ note.textContent='일러스트를 불러오는 중…';
+ const metrics=v359SoloMetricsForKey(key);
+ if(!metrics||!officialKeyToFilename(key)){
+  note.textContent='일러스트 데이터를 찾을 수 없습니다.';return;
+ }
+ // The visible height and center are calculated by the same V392 function
+ // used for the actual in-game solo portrait, but applied to an independent img.
+ v359ApplySoloProfile(key,metrics,img);
+ preloadOfficialPortrait(key).then(path=>{
+  if(request!==v393StandingRequest||!v393StandingOverlay.classList.contains('is-open'))return;
+  img.src=path;img.hidden=false;note.textContent='바디1 · 기본 | V392 배치 기준';
+ }).catch(error=>{
+  if(request!==v393StandingRequest)return;
+  note.textContent='일러스트 로드 실패 — 파일 경로를 확인해주세요.';
+  console.warn('[SHINDO V393] Standing comparison image unavailable:',key,error);
+ });
+}
+function v393OpenStanding(){
+ if(!v393StandingOverlay){
+  const el=document.createElement('section');
+  el.id='shindo-standing-compare';el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');el.setAttribute('aria-label','스탠딩비교');
+  el.innerHTML='<div class="v393-backdrop" aria-hidden="true"></div>'+
+   '<img class="vn-portrait" alt="" hidden>'+
+   '<div class="vn-box"><div class="vn-speaker"></div><span class="vn-text">스탠딩 크기와 위치를 비교하는 예시 화면입니다.</span></div>'+
+   '<div class="v393-controls"><button type="button" data-v393="prev">◀ 이전</button>'+
+   '<span class="v393-count" aria-live="polite"></span>'+
+   '<button type="button" data-v393="next">다음 ▶</button>'+
+   '<button type="button" data-v393="close">닫기</button></div>'+
+   '<div class="v393-status" role="status" aria-live="polite"></div>';
+  document.body.appendChild(el);
+  v393StandingOverlay=el;
+  el.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-v393]');
+   if(!button)return;
+   event.stopPropagation();event.preventDefault();
+   if(button.dataset.v393==='close'){v393CloseStanding();return}
+   const next=v393StandingIndex+(button.dataset.v393==='next'?1:-1);
+   if(next>=0&&next<V393_STANDING_PEOPLE.length){v393StandingIndex=next;v393RefreshStanding()}
+  });
+ }
+ v393LastFocus=document.activeElement;
+ v393StandingIndex=0;
+ v393StandingOverlay.classList.add('is-open');
+ v393RefreshStanding();
+ v393StandingOverlay.querySelector('[data-v393="next"]').focus();
+}
+function v393CloseStanding(){
+ if(!v393StandingOverlay)return;
+ ++v393StandingRequest;
+ v393StandingOverlay.classList.remove('is-open');
+ v393StandingOverlay.querySelector('.vn-portrait').hidden=true;
+ if(v393LastFocus?.isConnected)v393LastFocus.focus();
+}
+// Capture game-wide Space/Enter handlers while the modal is open. The live VN
+// is never advanced by testing a pose or by pressing comparison controls.
+document.addEventListener('keydown',event=>{
+ if(!v393StandingOverlay?.classList.contains('is-open'))return;
+ const key=event.key;
+ if(['ArrowLeft','ArrowRight','Escape','Enter',' '].includes(key)){
+  event.preventDefault();event.stopImmediatePropagation();
+  if(key==='Escape'){v393CloseStanding();return}
+  if(key==='ArrowLeft'&&v393StandingIndex>0){--v393StandingIndex;v393RefreshStanding()}
+  if(key==='ArrowRight'&&v393StandingIndex<V393_STANDING_PEOPLE.length-1){++v393StandingIndex;v393RefreshStanding()}
+  if((key==='Enter'||key===' ')&&event.target?.closest?.('button[data-v393]')){
+   event.target.click();
+  }
+ }
+},true);
+window.addEventListener('resize',()=>{
+ if(v393StandingOverlay?.classList.contains('is-open')){
+  const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex];
+  const img=v393StandingOverlay.querySelector('.vn-portrait');
+  const metrics=v359SoloMetricsForKey(key);
+  if(metrics)v359ApplySoloProfile(key,metrics,img);
+ }
+},{passive:true});
+// The inventory's feedback view is rendered by inventory-v109.js after this
+// script. Observe only its content and add our button after its normal render;
+// no inventory source, unlock state, or existing feedback button is altered.
+const v393Panel=document.getElementById('shindo-phone-panel');
+function v393AddInventoryButton(){
+ if(!v393Panel)return;
+ const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
+ const content=v393Panel.querySelector('#shindo-inv-content');
+ if(!selected||!content||content.querySelector('#shindo-v393-standing-button'))return;
+ const button=document.createElement('button');
+ button.type='button';button.id='shindo-v393-standing-button';
+ button.className='inv-feedback';button.textContent='스탠딩비교';
+ button.style.cssText='width:100%;margin-top:12px;padding:14px 10px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750';
+ button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
+ content.appendChild(button);
+}
+if(v393Panel){
+ new MutationObserver(v393AddInventoryButton).observe(v393Panel,{childList:true,subtree:true});
+ v393AddInventoryButton();
+}
+
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
