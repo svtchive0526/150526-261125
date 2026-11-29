@@ -3363,7 +3363,7 @@ scenes.push(
 const V411_MINGYU_S01_START=scenes.length;
 scenes.push(
  {"kind":"dialogue","text":"…알았어, 대신 이번 딱 한 번만이야.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile","v411FadeAfter":true},
- {"kind":"narration","text":"그 말에 민규는 날아갈 듯이 기뻐했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","v411Art":true,"illustration":"ending-mingyu","portrait":"mingyu-body1-eyesmile"},
+ {"kind":"narration","text":"그 말에 민규는 날아갈 듯이 기뻐했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","v411Art":true,"v414ArtIntro":true,"illustration":"ending-mingyu","portrait":"mingyu-body1-eyesmile","portraitFadeOutAfter":true},
  {"kind":"narration","text":"그 모습을 보고 있자니 기분이 좋아지는 것도 사실이었다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu"},
  {"kind":"dialogue","text":"(그래. 얼마나 답답했겠어.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v411ArtLast":true},
  {"kind":"narration","text":"민규는 분명, ‘나갔다 오는 방법을 다 안다’라고 했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"boldWord":"‘나갔다 오는 방법을 다 안다’"},
@@ -3392,7 +3392,7 @@ scenes.push(
  {"kind":"narration","text":"그렇게 민규는 공양자로 선정되어,","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","portraitFadeOutAfter":true},
  {"kind":"narration","text":"신도들에 이끌려 공양실로 향했다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"boldAll":true,"v411FadeAfter":true},
  {"kind":"narration","text":"분명 내 책임이 있었음에도, 막을 수 없었다.","v411Mingyu":true,"backdrop":"","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","gongyangBell":"01","gongyangBellMs":6350,"v411BellStart":true,"v344AutoAdvanceMs":2300},
- {"kind":"narration","text":"뎅- 종이 울릴 때마다 토기가 밀려 올라왔다.","v411Mingyu":true,"backdrop":"","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v344AutoAdvanceMs":2300},
+ {"kind":"narration","text":"뎅- 종이 울릴 때마다 토기가 밀려 올라왔다.","v411Mingyu":true,"backdrop":"","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v344AutoAdvanceMs":2300,"v414DialogueFade":true},
  {"kind":"v411-art-hold","text":"","v411Mingyu":true,"backdrop":"","v411Art":true,"illustration":"ending-mingyu"},
  {"kind":"narration","text":"그럼에도 이를 악물고 참아냈다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
  {"kind":"narration","text":"나는 아직 살아있고, 카밀레교는 아직 굳건하니 말이다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
@@ -4904,6 +4904,12 @@ function v359ApplySoloProfile(name,metrics,targetPortrait){
  // only; this changes neither the face-center metrics nor other characters.
  if(/^elder-/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
  shift=v365ClampSoloFaceShift(shift,metrics,name);
+ // V414: this specific offering pose has a different face/painted-body offset.
+ // Use the precomputed painted-art center instead of its face-center metric.
+ if(name==='mingyu/민규_바디3_공포,공양' && scenes[index]?.v411Mingyu){
+  const artCenter=V359_SOLO_METRICS[relative]?.[0];
+  if(Number.isFinite(artCenter))shift=artCenter*layout.paintedHeight;
+ }
  if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.142;
  // V384: Elder only. Match the actual visible center from the two V383
  // screenshots (desktop / mobile), without changing the existing scale,
@@ -5555,6 +5561,15 @@ function getMinghaoAffinity(){
  const raw=data['명호']??data.minghao??0;return Math.max(0,Math.min(100,Number(raw)||0))}catch(_){return 0}
 }
 const v411Style=document.createElement('style');v411Style.textContent="\n/* V411: full-bleed Mingyu authored illustration; no change to normal portraits. */\n#shindo-vn.v411-mingyu-art .vn-illustration{inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:none!important;opacity:1}\n#shindo-vn.v411-mingyu-art .vn-box{z-index:5}\n#shindo-vn.v411-fading::after{content:\"\";position:absolute;inset:0;background:#000;opacity:1;z-index:30;pointer-events:none}\n#shindo-vn .vn-portrait.v411-offering-silhouette{filter:brightness(0)!important}\n#shindo-phone-panel .inv-person.inv-deceased{opacity:.46}\n";document.head.appendChild(v411Style);
+// V414: Mingyu ending illustration entrance and dialogue-only fade are isolated
+// from the other endings and the normal portrait layout.
+const v414Style=document.createElement('style');v414Style.textContent=`
+@keyframes v414MingyuArtAppear{from{opacity:0}to{opacity:1}}
+#shindo-vn.v411-mingyu-art.v414-mingyu-art-intro{background:#000}
+#shindo-vn.v411-mingyu-art.v414-mingyu-art-intro .vn-illustration{opacity:0;animation:v414MingyuArtAppear 1.15s ease-out forwards!important}
+#shindo-vn.v411-mingyu-art.v414-mingyu-art-intro .vn-portrait{z-index:3}
+#shindo-vn.v414-mingyu-text-fading .vn-box{opacity:0!important;transition:opacity .85s ease!important}
+`;document.head.appendChild(v414Style);
 const illustration=document.createElement('img');illustration.className='vn-illustration';illustration.alt='';illustration.hidden=true;overlay.insertBefore(illustration,box);
 // V256: neutral fallback until the authored 4-officer illustration is supplied.
 const v256PolicePhotoFallback=document.createElement('div');
@@ -6651,7 +6666,11 @@ function render(){clearTimeout(timer);clearConfessionQuestionTimers();stopVnTypi
  const scene=scenes[index];
  if(v411MingyuBgmAudio && (!scene?.v411Mingyu || index<V411_MINGYU_BGM_START_INDEX || index>V411_MINGYU_BGM_LAST_INDEX))v411StopMingyuBgm();
  if(scene?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
- overlay.classList.toggle('v411-mingyu-art',!!scene?.v411Art);portrait.classList.remove('v178-fadeout');if(!scene){v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();finish();return}
+ overlay.classList.toggle('v411-mingyu-art',!!scene?.v411Art);
+ overlay.classList.toggle('v414-mingyu-art-intro',!!scene?.v414ArtIntro);
+ overlay.classList.remove('v414-mingyu-text-fading');
+ box.style.opacity='';box.style.transition='';
+ portrait.classList.remove('v178-fadeout');if(!scene){v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();finish();return}
  if(!scene.v344Hyungje&&v354HyungjePlaying.size)v354StopHyungjeSfx();
  if(scene.v354HyungjeSfx)v354PlayHyungjeSfx(scene.v354HyungjeSfx);
  // V352: the two accusation variants have separate square scenes; both share the same ending.
@@ -7157,7 +7176,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   if(portrait.hidden||portrait.dataset.officialDisplayedKey===requestedRelative)
    portrait.classList.toggle('special-solo',specialSolo);
   portrait.dataset.portraitKey=(specialSolo?'solo-':'')+currentPortrait;
-  portrait.dataset.officialShouldShow=scene.illustration||duoVisible?'0':'1';
+  portrait.dataset.officialShouldShow=(scene.illustration&&!scene.v414ArtIntro)||duoVisible?'0':'1';
   assignOfficialPortrait(portrait,portrait.dataset.portraitKey);
   portrait.classList.toggle('prayer-silhouette',!!scene.silhouette&&!scene.v178);
   portrait.classList.toggle('art-silhouette',!!(scene.artHall&&scene.silhouette));
@@ -7213,7 +7232,15 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
  const v335TypingComplete=scene.v344AutoAdvanceMs?(()=>{
     locked=true;
-    timer=setTimeout(()=>{if(scene.v354PlayOnAdvance)v354PlayHyungjeSfx(scene.v354PlayOnAdvance);locked=false;index++;save();render();},scene.v344AutoAdvanceMs);
+    timer=setTimeout(()=>{
+     if(scene.v414DialogueFade){
+      overlay.classList.add('v414-mingyu-text-fading');
+      timer=setTimeout(()=>{if(scenes[index]!==scene)return;locked=false;index++;save();render()},850);
+      return;
+     }
+     if(scene.v354PlayOnAdvance)v354PlayHyungjeSfx(scene.v354PlayOnAdvance);
+     locked=false;index++;save();render();
+    },scene.v344AutoAdvanceMs);
    }):(scene.v299JilsiArt?(()=>{
     locked=true;
     timer=setTimeout(()=>{
@@ -8587,18 +8614,18 @@ function v411EnsureMingyuBgm(){
    promise.then(()=>{
     if(audio!==v411MingyuBgmAudio)return;
     v411MingyuBgmPromise=null;v411MingyuBgmPlaying=true;
-    v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,5000);
+    v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,7500);
    }).catch(()=>{
     if(audio!==v411MingyuBgmAudio)return;
     v411MingyuBgmPromise=null; // retry on the next real user advance
    });
-  }else{v411MingyuBgmPlaying=true;v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,5000);}
+  }else{v411MingyuBgmPlaying=true;v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,7500);}
  }catch(_){v411MingyuBgmPromise=null;}
 }
 function v411FinishMingyuBgm(done){
- // Don't show the next morning activity menu until the 3-second exit fade ends.
+ // Keep the menu hidden until the full 4.5-second exit fade is complete.
  if(!v411MingyuBgmAudio){done();return;}
- v411TweenMingyuBgm(0,3000,()=>{v411StopMingyuBgm();done();});
+ v411TweenMingyuBgm(0,4500,()=>{v411StopMingyuBgm();done();});
 }
 function v411NextDay(){return Math.max(2,Math.floor(Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2)+1)}
 function v411Go(sceneIndex){
@@ -8615,8 +8642,8 @@ function v411ShowDayTitle(){
  localStorage.setItem('shindo_current_story_day_v109',String(v411NextDay()));
  stopGongyangBell();overlay.classList.add('confession-blackout');
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
- const center=overlay.querySelector('.vn-center');if(!center)return;
- center.textContent=v411NextDay()+'일차';center.style.display='block';locked=true;
+ const center=overlay.querySelector('.vn-center')||(()=>{const n=document.createElement('div');n.className='vn-center';overlay.appendChild(n);return n})();
+ center.textContent=(v412MingyuTestActive()?5:v411NextDay())+'일차';center.style.display='block';locked=true;
  areaSkipButton.hidden=true;
  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-day-title')return;
   center.style.display='none';overlay.classList.remove('confession-blackout');
@@ -8635,7 +8662,12 @@ function v411ShowPrayerChoice(){
   if(ok!==true&&!recorded)return;
   localStorage.setItem(V411_MINGYU_PRAYER_KEY,answer);
   window.SHINDO_addPlayRecord?.('선택',d+'일차 새벽기도: '+answer,d);
-  v411Go(index+1);
+  // V414: 2-second non-skippable hold after selection, with no second click.
+  locked=true;
+  const selection=overlay.querySelector('.shindo-choices');
+  if(selection){selection.querySelectorAll('button').forEach(btn=>btn.disabled=true);selection.style.display='none';}
+  const prayerIndex=index;
+  timer=setTimeout(()=>{if(index!==prayerIndex)return;v411Go(prayerIndex+1)},2000);
  });
 }
 function v411ShowArtHold(){
@@ -8645,7 +8677,7 @@ function v411ShowArtHold(){
   // Fade the illustration out before returning to the square photograph.
   illustration.style.transition='opacity .7s ease';illustration.style.opacity='0';
   timer=setTimeout(()=>{locked=false;index++;save();render()},700);
- },2000);
+ },4000);
 }
 function v411LockMingyu(dead){
  const key='shindo_affinity_locks_v222';
@@ -8697,7 +8729,8 @@ function v412PrepareMingyuTestScene(){
  v412StopMingyuTestMedia();
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
- overlay.classList.remove('confession-blackout','v411-fading','v411-mingyu-art','v293-day4-title','sleep-fadeout','sleep-fadein');
+ overlay.classList.remove('confession-blackout','v411-fading','v411-mingyu-art','v414-mingyu-art-intro','v414-mingyu-text-fading','v293-day4-title','sleep-fadeout','sleep-fadein');
+ box.style.opacity='';box.style.transition='';
  storyBackdrop.classList.remove('v339-gyeolsok-hidden');storyBackdrop.style.opacity='1';
  illustration.style.transition='';illustration.style.opacity='';illustration.hidden=true;
  portrait.hidden=true;currentPortrait='';
