@@ -2271,10 +2271,8 @@ scenes.push(
  {"kind":"v287-day4-library-end","v287Day4Library":true,"mainHall":true,"mainLocation":"library","clearPortrait":true}
 );
 function v287CanOpenDay4Library(){
- return localStorage.getItem('shindo_current_story_day_v109')==='4' &&
-  localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='2' &&
-  localStorage.getItem('shindo_day3_location_v219')==='본당' &&
-  localStorage.getItem(V219_MAIN_KEY)==='3';
+ return v422MorningPriorVisits('main:library')>=1 &&
+  localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='2';
 }
 // A Day-4 morning selector can use this route when the later-day chapter is connected.
 function v287EnterDay4Library(){
@@ -2320,10 +2318,8 @@ scenes.push(
  {"kind":"v287-day4-library-end","v288Day4Library":true,"mainHall":true,"mainLocation":"library","clearPortrait":true}
 );
 function v288CanOpenDay4Library(){
- return localStorage.getItem('shindo_current_story_day_v109')==='4' &&
-  localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1' &&
-  localStorage.getItem('shindo_day3_location_v219')==='본당' &&
-  localStorage.getItem(V219_MAIN_KEY)==='3';
+ return v422MorningPriorVisits('main:library')>=1 &&
+  localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1';
 }
 function v288CanOpenAnyDay4Library(){return v287CanOpenDay4Library()||v288CanOpenDay4Library()}
 function v288EnterDay4Library(){
@@ -7358,6 +7354,7 @@ function restartFromDay3(){localStorage.removeItem('shindo_checkpoint_states_v29
  if(exact===null){
   v289DropMorningVisitsFrom(3);
   v290DropGongyangVisitsFrom(3);
+  v422DropMorningVisitsFrom(3);
   // Do not guess or rewrite past affinity and evidence on old saves.
   // Remove only current Day-3 navigation selections; existing award ledgers
   // remain intact so replays cannot double-credit already earned events.
@@ -7396,6 +7393,7 @@ function restartFromDay1(){
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
+ localStorage.removeItem(V422_MORNING_VISITS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
@@ -7459,6 +7457,7 @@ function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStor
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
+ localStorage.removeItem(V422_MORNING_VISITS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
@@ -7515,6 +7514,7 @@ function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStor
  // Evidence and character discoveries authored on Day 2 reset; Day 1 encounters stay unlocked.
  const resetKeys=[
   'shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_art_branch_v105',
+  V422_MORNING_VISITS_KEY,
   'shindo_living_branch_v156','shindo_main_branch_v160','shindo_confession_morning_branch_v163',
   'shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_evidence_items_v105',
   'shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_joshua_known_v160',
@@ -7542,6 +7542,7 @@ function restartFromDay2Afternoon(startAtConfessional=false){localStorage.remove
  v289StopForestCue();
  v289DropMorningVisitsFrom(3);
  v290DropGongyangVisitsFrom(3);
+ v422DropMorningVisitsFrom(3);
  localStorage.removeItem(V277_DAY3_SNAPSHOT);
  // Day-2 confession must never inherit a later ending's active sounds.
  v270StopMusic();v270StopBell();v273StopKnock();v207StopEscapeMusic();
@@ -7974,6 +7975,97 @@ function v219WasMetDay2(name){
  if(name==='준휘')return room==='공양실';
  const rule=mapped[name];return !!rule&&room===rule[0]&&localStorage.getItem(rule[1])===rule[2];
 }
+// V422 — morning *dialogue* progress follows distinct visits to each
+// subactivity, not the calendar day on which it happens. Days still govern
+// scheduling, affinity awards, afternoon stories, and locked-option expiry.
+const V422_MORNING_VISITS_KEY='shindo_morning_subactivity_visits_v422';
+const V422_VISIT_LABELS={
+ 'prayer:1':['기도관 활동: 단상 위 청소'],'prayer:2':['기도관 활동: 자는 사람 깨우기'],
+ 'prayer:3':['기도관 활동: 성경 한 장 넘기기'],'prayer:4':['기도관 활동: 청소 돕기'],
+ 'art:1':['예술당 활동: 호랑이 그림 보기'],'art:2':['예술당 활동: 캔버스 옮기기'],
+ 'art:3':['예술당 활동: 예술당 조사하기'],
+ 'living:1':['생활관 활동: 방에서 자료 정리'],
+ 'living:2':['생활관 활동: ??의 방에서 대화','생활관 활동: 은재의 방에서 대화'],
+ 'living:3':['생활관 활동: 말 걸기'],'living:4':['생활관 활동: 빨래 수거'],
+ 'main:office':['본당 탐색: 사무실','3일차 본당: 사무실'],
+ 'main:library':['3일차 본당: 도서실','4일차 본당: 도서실'],
+ 'main:investigate':['본당 탐색: 도서실','3일차 본당: 도서실 조사']
+};
+function v422Day(){return v421MorningDay()}
+function v422Map(){
+ try{
+  const data=JSON.parse(localStorage.getItem(V422_MORNING_VISITS_KEY)||'{}');
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+ }catch(_){return {}}
+}
+function v422MorningVisitDays(key){
+ const valid=d=>Number.isInteger(d)&&d>=2&&d<=13;
+ const days=new Set((Array.isArray(v422Map()[key])?v422Map()[key]:[]).filter(valid));
+ let history=[];
+ try{const parsed=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');if(Array.isArray(parsed))history=parsed}catch(_){}
+ const labels=V422_VISIT_LABELS[key]||[];
+ for(const item of history){
+  const day=Number(item?.day);
+  if(valid(day)&&item?.type==='선택'&&labels.includes(item?.label))days.add(day);
+ }
+ // Exact pre-V422 branch flags from the original Day-2 menu are safe
+ // even when old play-history records are incomplete.
+ const day2=localStorage.getItem('shindo_day2_morning');
+ const day3=localStorage.getItem('shindo_day3_location_v219');
+ const map={prayer:['기도관','shindo_prayer_branch_v99','shindo_day3_prayer_branch_v219'],
+  art:['예술당','shindo_art_branch_v105','shindo_day3_art_branch_v219'],
+  living:['생활관','shindo_living_branch_v156','shindo_day3_living_branch_v219']};
+ const [section,branch]=String(key).split(':');
+ if(map[section]){
+  const [room,k2,k3]=map[section];
+  if(day2===room&&localStorage.getItem(k2)===branch)days.add(2);
+  // A Day-4+ route can reuse the Day-3 branch key. If Day-3 has an
+  // explicit play-history choice for this room, trust THAT record instead.
+  const day3HasRoomHistory=history.some(item=>Number(item?.day)===3&&item?.type==='선택'&&
+   String(item?.label||'').startsWith(({prayer:'기도관 활동:',art:'예술당 활동:',living:'생활관 활동:'})[section]));
+  // Art's Day-3 flag can be overwritten by a later visit. If old
+  // history is missing, never claim an uncertain historical art choice.
+  if(day3===room&&!day3HasRoomHistory&&(section!=='art'||v422Day()<=3)&&
+     localStorage.getItem(k3)===branch)days.add(3);
+ }else if(section==='main'){
+  if(day2==='본당'&&localStorage.getItem('shindo_main_branch_v160')===(branch==='office'?'1':branch==='investigate'?'2':'3'))days.add(2);
+  const day3HasRoomHistory=history.some(item=>Number(item?.day)===3&&item?.type==='선택'&&String(item?.label||'').startsWith('3일차 본당:'));
+  // V219_MAIN_KEY is reused on later days. Without Day-3 history, it
+  // cannot prove a Day-3 choice after Day 3 has ended.
+  if(day3==='본당'&&!day3HasRoomHistory&&v422Day()<=3&&
+     localStorage.getItem(V219_MAIN_KEY)===(branch==='office'?'1':branch==='library'?'3':'2'))days.add(3);
+ }
+ return [...days].sort((a,b)=>a-b);
+}
+function v422MorningPriorVisits(key){
+ const day=v422Day();return v422MorningVisitDays(key).filter(d=>d<day).length;
+}
+function v422RecordMorningVisit(key){
+ if(!Object.prototype.hasOwnProperty.call(V422_VISIT_LABELS,key))return;
+ const day=v422Day();
+ const all=v422Map();const days=v422MorningVisitDays(key);
+ if(!days.includes(day))days.push(day);
+ all[key]=[...new Set(days)].sort((a,b)=>a-b);
+ localStorage.setItem(V422_MORNING_VISITS_KEY,JSON.stringify(all));
+}
+function v422DropMorningVisitsFrom(day){
+ const all=v422Map();
+ for(const [key,days] of Object.entries(all)){
+  if(Array.isArray(days))all[key]=days.filter(d=>Number.isInteger(d)&&d<day);
+ }
+ localStorage.setItem(V422_MORNING_VISITS_KEY,JSON.stringify(all));
+ // A reset must not reimport obsolete visits from the legacy play log.
+ // Remove only per-activity morning selections, leaving other history intact.
+ try{
+  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(history)){
+   const known=new Set(Object.values(V422_VISIT_LABELS).flat());
+   localStorage.setItem('shindo_play_history_v107',JSON.stringify(history.filter(item=>
+    Number(item?.day)<day||item?.type!=='선택'||!known.has(item?.label))));
+  }
+ }catch(error){console.warn('[SHINDO V422] 과거 방문 이력 정리에 실패했습니다.',error)}
+}
+
 // V222: Seungkwan is now part of the authored Day-3 main-hall roster.
 // All grants use one common handler; locked characters cannot be modified.
 function v219MarkMorningRoom(room){
@@ -8057,6 +8149,7 @@ function v219ShowMainChoice(){
     menu.innerHTML='<h2>도서실</h2><p>현재 선택 이력에 해당하는 4일차 도서실 대화는 아직 구현되지 않았습니다.</p>';
     return;
    }
+   v422RecordMorningVisit('main:library');
    window.SHINDO_addPlayRecord?.('선택','4일차 본당: 도서실');
    if(v288CanOpenDay4Library())v288EnterDay4Library();
    else v287EnterDay4Library();
@@ -8074,7 +8167,10 @@ function v219ShowMainChoice(){
  for(const b of el.querySelectorAll('[data-v219-main]'))b.onclick=e=>{
   e.stopPropagation();const branch=Number(b.dataset.v219Main);
   if(branch===2&&hasEvidenceItem('destroyed-document-2')){v219ShowMainChoice();return;}
+  const v422MainKey=branch===1?'main:office':branch===3?'main:library':'main:investigate';
+  const v422Previous=v422MorningPriorVisits(v422MainKey);
   mainBranch=branch;localStorage.setItem(V219_MAIN_KEY,String(branch));
+  v422RecordMorningVisit(v422MainKey);
   window.SHINDO_addPlayRecord?.('선택','3일차 본당: '+({1:'사무실',2:'도서실 조사',3:'도서실'}[branch]));
   if(branch===3){
    window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 도서실',3);
@@ -8086,7 +8182,7 @@ function v219ShowMainChoice(){
    // ② visited + no ledger: V225 dialogue.
    // ③ not visited + ledger: existing V224 dialogue.
    // ④ not visited + no ledger: original Day-2 first-meeting dialogue.
-   const visitedOfficeOnDay2=v219WasMetDay2('조슈아');
+   const visitedOfficeOnDay2=v422Previous>0;
    const acquiredLedgerOnDay2=hasEvidenceItem('accounting-ledger');
    if(visitedOfficeOnDay2 && acquiredLedgerOnDay2){
     index=V226_DAY3_OFFICE_TYPE1_START;
@@ -8174,7 +8270,9 @@ function showMainChoice(){
  el.querySelectorAll('[data-main]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();mainBranch=Number(b.dataset.main);
   if(mainBranch===2&&hasEvidenceItem('destroyed-document-2')){showMainChoice();return;}
-  localStorage.setItem('shindo_main_branch_v160',String(mainBranch));
+  const v422MainKey=mainBranch===1?'main:office':'main:investigate';
+   v422RecordMorningVisit(v422MainKey);
+   localStorage.setItem('shindo_main_branch_v160',String(mainBranch));
   window.SHINDO_addPlayRecord?.('선택','본당 탐색: '+(mainBranch===1?'사무실':'도서실'));
   if(mainBranch===1)window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 사무실',getMorningAffinityDay());
   const target=scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===mainBranch);
@@ -9005,6 +9103,7 @@ function showLivingChoice(){
  if(v272Day3LivingTest)el.querySelector('[data-v270-wiban-test]').onclick=e=>{e.stopPropagation();v270EnterEnding(true)};
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();livingBranch=Number(b.dataset.living);
+  const v422Previous=v422MorningPriorVisits('living:'+livingBranch);
   if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':(v256LaterDay?'shindo_later_living_branch_v256':'shindo_living_branch_v156'),String(livingBranch));
   // V260: decide the actual Day-3 Jeonghan story BEFORE granting affinity.
@@ -9014,10 +9113,11 @@ function showLivingChoice(){
   const v260IsDay3Living=v219IsDay3Activity();
   const v260JeonghanChoice=v260IsDay3Living&&livingBranch===2;
   const v260JeonghanPolice=v260JeonghanChoice&&v241MetSeokminAtPoliceDay2();
-  const v260Day2Jeonghan=v260JeonghanChoice&&v219WasMetDay2('정한');
+  const v260Day2Jeonghan=v260JeonghanChoice&&v422Previous>=1;
   const v260JeonghanCase2=v260JeonghanChoice&&!v260JeonghanPolice&&v260Day2Jeonghan;
   if(v260JeonghanChoice)localStorage.setItem('shindo_day3_jeonghan_case_v260',
    v260JeonghanPolice?(v260Day2Jeonghan?'1':'3'):(v260Day2Jeonghan?'2':'4'));
+  v422RecordMorningVisit('living:'+livingBranch);
   window.SHINDO_addPlayRecord?.('선택','생활관 활동: '+options[livingBranch-1]);
   // Room entrance still credits Jihoon/Mingyu +5. Jeonghan's +5 is deferred
   // until this selection so case ② never receives it in the first place.
@@ -9077,7 +9177,7 @@ function showLivingChoice(){
    if((Number(localStorage.getItem(countKey))||0)>=3){
     v270EnterEnding(false);return;
    }
-   if(day3&&didDay2){
+   if(v422Previous>=1){
     // Revisit: use the new Day-3 five-line scene in Bongbong's room.
     el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
     index=V255_DAY3_LIVING_RESEARCH_REPEAT_START;
@@ -9085,14 +9185,14 @@ function showLivingChoice(){
    }
   }
   if(livingBranch===2&&(v219IsDay3Activity()||v256LaterDay)){
-   const metDay2=v219WasMetDay2('정한');
+   const metDay2=v422Previous>=1;
    const metPolice=v241MetSeokminAtPoliceDay2();
    const currentDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3);
    // This later-day handler is prepared for when Day 4+ becomes playable.
-   const revisitingSearchedRoom=currentDay>=4&&!metPolice&&metDay2&&
+   const revisitingSearchedRoom=v422Previous>=2&&!metPolice&&
     localStorage.getItem('shindo_jeonghan_room_search_v256')==='1'&&hasEscapePackage();
    const target=revisitingSearchedRoom?V256_DAY4_JEONGHAN_SEARCH_REVISIT_START:
-    metPolice?(currentDay>=5?V262_DAY5_EUNJAE_CASE13_START:(currentDay===4?V256_DAY4_EUNJAE_CASE13_START:V257_DAY3_JEONGHAN_POLICE_PACKAGE_START)):
+    metPolice?(v422Previous>=3?V262_DAY5_EUNJAE_CASE13_START:(v422Previous>=2?V256_DAY4_EUNJAE_CASE13_START:V257_DAY3_JEONGHAN_POLICE_PACKAGE_START)):
     metDay2?V256_DAY3_JEONGHAN_CASE2_START:-1;
    if(target>=0){
     el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
@@ -9103,14 +9203,14 @@ function showLivingChoice(){
   // V269: Day-3 Jihoon follow-up only after the actual Day-2 living-quarters
   // '말 걸기' activity. The original Day-2 Jihoon script remains the first
   // encounter when that choice was not made on Day 2.
-  if(v219IsDay3Activity()&&livingBranch===3&&v219WasMetDay2('지훈')){
+  if(v422Previous>=1&&livingBranch===3){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    index=V269_DAY3_LIVING_JIHOON_FOLLOWUP_START;
    locked=false;save();render();return;
   }
   // V286: Day-3 laundry conversation is a follow-up ONLY after Day-2 laundry.
   // The pre-existing first-encounter script is reused otherwise.
-  if(v219IsDay3Activity()&&livingBranch===4&&v219WasMetDay2('민규')){
+  if(v422Previous>=1&&livingBranch===4){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    index=V286_DAY3_LIVING_MINGYU_FOLLOWUP_START;
    locked=false;save();render();return;
@@ -9178,48 +9278,38 @@ function showPrayerChoice(){
  el.classList.remove('shindo-morning-grid');el.classList.add('shindo-prayer-grid');
  const options=['단상 위 청소','자는 사람 깨우기','성경 한 장 넘기기','청소 돕기'];
  el.innerHTML='<h2>뭐부터 거들어 볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>'<button data-prayer="'+(i+1)+'">'+t+'</button>').join('')+'</div>';
- el.style.display='flex';el.querySelectorAll('[data-prayer]').forEach(b=>b.onclick=e=>{e.stopPropagation();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopVnTyping(false);prayerBranch=Number(b.dataset.prayer);window.SHINDO_addPlayRecord?.('선택','기도관 활동: '+options[prayerBranch-1]);const morningDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||2);
-  // Read historical visit choices before writing today's choice (Day 4 must
-  // never overwrite the Day-3 branch used by future repeat-visit routing).
-  const v314EarlierVisits=morningDay===4&&prayerBranch===3?v314Day4SeokminEarlierVisits():null;
-  localStorage.setItem(morningDay>=4?'shindo_day'+morningDay+'_prayer_branch_v314':v219IsDay3Activity()?'shindo_day3_prayer_branch_v219':'shindo_prayer_branch_v99',String(prayerBranch));window.SHINDO_applyAffinityEvent?.('person','기도관 활동: '+options[prayerBranch-1],getMorningAffinityDay());const branchStart=findPrayerBranchStart(prayerBranch);
-  if(morningDay===4 && prayerBranch===3){
-   v314RouteDay4Seokmin(v314EarlierVisits,v241MetSeokminAtPoliceDay2(),branchStart);
-   return;
-  }
-  // V311: prioritize the locked-relationship follow-up over earlier Chan encounters.
-  // Selective route: S01 was completed on an earlier day; S02 or same-day never triggers it.
-  if(prayerBranch===4 && v311ShouldPlayChanFollowup()){
+ el.style.display='flex';el.querySelectorAll('[data-prayer]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopVnTyping(false);
+  prayerBranch=Number(b.dataset.prayer);
+  const morningDay=v422Day();
+  const previous=v422MorningPriorVisits('prayer:'+prayerBranch);
+  window.SHINDO_addPlayRecord?.('선택','기도관 활동: '+options[prayerBranch-1]);
+  localStorage.setItem(morningDay>=4?'shindo_day'+morningDay+'_prayer_branch_v314':v219IsDay3Activity()?'shindo_day3_prayer_branch_v219':'shindo_prayer_branch_v99',String(prayerBranch));
+  v422RecordMorningVisit('prayer:'+prayerBranch);
+  window.SHINDO_applyAffinityEvent?.('person','기도관 활동: '+options[prayerBranch-1],getMorningAffinityDay());
+  const branchStart=findPrayerBranchStart(prayerBranch);
+  // The special Chan follow-up still has higher precedence than regular visits.
+  if(prayerBranch===4&&v311ShouldPlayChanFollowup()){
    el.style.display='none';el.classList.remove('shindo-prayer-grid');
    currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-   index=V311_JILSI_S01_PRAYER_FOLLOWUP_START;
-   locked=false;save();render();return;
+   index=V311_JILSI_S01_PRAYER_FOLLOWUP_START;locked=false;save();render();return;
   }
-  // V242: Prior Day-2 morning visit + Day-2 police meeting decides ① vs ④.
-  // v219WasMetDay2 checks the morning activity itself, never mere name unlock.
-  if(v219IsDay3Activity()&&prayerBranch===3&&v219WasMetDay2('석민')){
-   el.style.display='none';el.classList.remove('shindo-prayer-grid');
-   currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-   index=v241MetSeokminAtPoliceDay2()
-    ? V242_DAY3_PRAYER_SEOKMIN_CASE1_START
-    : V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
-   locked=false;save();render();return;
+  let target=-1;
+  if(prayerBranch===3){
+   const policeMet=v241MetSeokminAtPoliceDay2();
+   if(previous>=2)target=V314_DAY4_SEOKMIN_SINGLE_VISIT_START;
+   else if(previous===1)target=policeMet?V242_DAY3_PRAYER_SEOKMIN_CASE1_START:V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
+   else if(policeMet)target=V241_DAY3_PRAYER_SEOKMIN_CASE3_START;
+  }else if(previous>=1){
+   target=prayerBranch===1?V230_DAY3_PRAYER_CLEAN_START:
+    prayerBranch===2?V230_DAY3_PRAYER_WAKE_START:V243_DAY3_PRAYER_CHAN_FOLLOWUP_START;
   }
- // Case ③: no Day-2 morning Seok-min activity + actually met at police base.
- if(v219IsDay3Activity()&&prayerBranch===3&&!v219WasMetDay2('석민')&&v241MetSeokminAtPoliceDay2()){
-  el.style.display='none';el.classList.remove('shindo-prayer-grid');currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-  index=V241_DAY3_PRAYER_SEOKMIN_CASE3_START;locked=false;save();render();return;
- }
- if(v219IsDay3Activity()&&v219WasMetDay2(({1:'한솔',2:'승철',3:'석민',4:'찬'})[prayerBranch])){
-  if(prayerBranch===1||prayerBranch===2||prayerBranch===4){
-   el.style.display='none';el.classList.remove('shindo-prayer-grid');
-   currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-   index=prayerBranch===1?V230_DAY3_PRAYER_CLEAN_START:
-     prayerBranch===2?V230_DAY3_PRAYER_WAKE_START:V243_DAY3_PRAYER_CHAN_FOLLOWUP_START;
-   locked=false;save();render();return;
-  }
-  v219ShowMorningEnd('이 인물의 3일차 신규 대화는 추후 추가됩니다.');return;
- }el.style.display='none';el.classList.remove('shindo-prayer-grid');currentPortrait='';portrait.hidden=true;illustration.hidden=true;if(branchStart!==-1){index=branchStart;locked=false;save();render();return}locked=false;next()});
+  if(target<0)target=branchStart;
+  el.style.display='none';el.classList.remove('shindo-prayer-grid');
+  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+  if(target>=0){index=target;locked=false;save();render();return}
+  locked=false;next();
+ });
 }
 
 function returnToMorningActivities(){
@@ -9261,18 +9351,20 @@ function showArtChoice(){
  el.querySelector('.shindo-special-test').onclick=e=>{e.stopPropagation();startMinghaoSpecial(true)};
  el.querySelectorAll('[data-art]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();stopArtAudio();stopVnTyping(false);artBranch=Number(b.dataset.art);
+   const v422Previous=v422MorningPriorVisits('art:'+artBranch);
   // Do not re-enter a stale item button rendered before inventory changed.
   if(artBranch===3&&hasEvidenceItem('destroyed-document-3')){showArtChoice();return;}
+   v422RecordMorningVisit('art:'+artBranch);
   window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1]);artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
   if(artBranch===2&&getMinghaoAffinity()>=60){startMinghaoSpecial(false);return}
    // Day 3 revisits follow the actual Day 2 morning canvas selection, not name unlock.
-   if(v219IsDay3Activity()&&artBranch===2&&v219WasMetDay2('명호')){
+   if(v422Previous>=1&&artBranch===2){
     currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
     index=V247_DAY3_ART_MINGHAO_FOLLOWUP_START;locked=false;save();render();return;
    }
-  if(v219IsDay3Activity()&&artBranch===1){
-   const wasMet=v219WasMetDay2('순영');
+  if(artBranch===1){
+    const wasMet=v422Previous>=1;
    const policeMet=v241MetSeokminAtPoliceDay2(); // The same three-member Day-2 police meeting.
    const target=wasMet?(policeMet?V244_ART_CASE1_START:V244_ART_CASE2_START):
      (policeMet?V244_ART_CASE3_START:-1);
@@ -9282,7 +9374,6 @@ function showArtChoice(){
    }
    // Case ④ falls through into the existing Day-2 art-branch-1 scene.
   }
-  if(v219IsDay3Activity()&&artBranch!==1&&v219WasMetDay2(({2:'명호'})[artBranch])){v219ShowMorningEnd('이 인물의 3일차 신규 대화는 추후 추가됩니다.');return;}
   const target=scenes.findIndex((x,i)=>i>ART_SCENE_START&&x.artBranch===artBranch);
   currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
   if(target>=0){index=target;locked=false;save();render()}
