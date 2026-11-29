@@ -4183,11 +4183,11 @@ const style=document.createElement('style');style.textContent=`
    Per-scene fontScale, branching, animations, and all portrait transitions are unchanged. */
 #shindo-vn .vn-box{
  --v375-subtitle-lift:14vh;
- width:100%;height:calc(43vh + var(--v375-subtitle-lift));min-height:230px;max-height:none;
+ width:100%;height:calc(40vh + var(--v375-subtitle-lift));min-height:220px;max-height:none;
  flex:0 0 auto;margin:0;box-sizing:border-box;
  padding:0 clamp(24px,9vw,180px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift));
  border:0;border-radius:0;box-shadow:none;
- background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 22%,rgba(0,0,0,.70) 48%,rgba(0,0,0,.95) 84%,#000 100%);
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 18%,rgba(0,0,0,.82) 44%,rgba(0,0,0,.985) 76%,#000 100%);
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
  font-size:clamp(20px,2.0625vw,25px);
  line-height:1.55;letter-spacing:-.055em;
@@ -4214,11 +4214,12 @@ const style=document.createElement('style');style.textContent=`
 }
 /* The tiny click instruction belongs to the retired bordered UI. */
 #shindo-vn .vn-hint{visibility:hidden}
-/* V382: mobile-only +4vh subtitle/gradient lift (8vh -> 12vh).
+/* V388: subtitle gradient darkened while the overall gradient panel is slightly shorter.
+   V382: mobile-only +4vh subtitle/gradient lift (8vh -> 12vh).
    The V378 first-line and speaker anchors share the same variable; PC is untouched. */
 @media(max-width:750px){
  #shindo-vn .vn-box{
-  width:100%;--v375-subtitle-lift:12vh;height:calc(40vh + var(--v375-subtitle-lift));min-height:260px;
+  width:100%;--v375-subtitle-lift:12vh;height:calc(38vh + var(--v375-subtitle-lift));min-height:248px;
   margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift));
   font-size:17.5px;
   line-height:1.62;letter-spacing:-.065em;
