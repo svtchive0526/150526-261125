@@ -8261,6 +8261,9 @@ function showV178Holding(type){
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
    if(value===1)window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
    if(!day4&&((day3&&value===3)||(!day3&&value===4)))localStorage.setItem(day3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
+   // V409: only Day-4 S02 sleep receives the new team-wide affinity event.
+   // The inventory engine records it as a once-only Day-4 event (0..100 capped).
+   if(day4&&value===3)window.SHINDO_applyAffinityEvent?.('day4-sleep','그냥 자자',4);
    if(day3&&value===3){v293EndActivity();return;}
    const targets={1:V197_DENY_TRASH_OFFSET,2:V201_PATROL_START,3:V205_ESCAPE_START,4:V208_SLEEP_START};const target=targets[value];
    if(Number.isInteger(target)){if(value===3)v207StartEscapeMusic();else v207StopEscapeMusic();el.style.display='none';locked=false;index=target;save();render();}});
