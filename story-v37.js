@@ -2701,7 +2701,7 @@ function v312StopBeforeOffering(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
- const places=['기도관','예술당','생활관','본당','고해소','공양실'];
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(v421MorningDay()));
  let menu=overlay.querySelector('.shindo-choices');
  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-prayer-grid','shindo-art-grid');
@@ -7396,6 +7396,8 @@ function restartFromDay1(){
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
+ localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
+ localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
  localStorage.removeItem('shindo_limbo_known_v290');
  localStorage.removeItem(V277_DAY3_SNAPSHOT);
@@ -7457,6 +7459,8 @@ function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStor
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
+ localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
+ localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
  localStorage.removeItem('shindo_limbo_known_v290');
  localStorage.removeItem(V277_DAY3_SNAPSHOT);
@@ -7881,6 +7885,52 @@ window.SHINDO_CHECKPOINT_LABELS_V282=V282_CHECKPOINT_LABELS;
 // V223: This flag is shared by Days 3–13 and is written only after
 // the final line has been read. Refresh mid-scene resumes at the saved line.
 const V223_JUNHUI_LOCKED_FIRST_SEEN='shindo_junhui_locked_morning_seen_v223';
+// V421: A lock does not hide an option on the day it occurs.
+// A completed locked-Junhui morning visit hides Gongyang Hall starting the NEXT day;
+// unlocked Junhui never hides the location.
+const V421_JUNHUI_LOCKED_VISIT_DAY='shindo_junhui_locked_visit_completed_day_v421';
+const V421_JEONGHAN_LOCK_DAY='shindo_jeonghan_affinity_lock_day_v421';
+function v421ValidDay(value){
+ const day=Number(value);
+ return value!==null&&Number.isInteger(day)&&day>=2&&day<=13?day:0;
+}
+function v421MorningDay(){
+ return v421ValidDay(localStorage.getItem('shindo_current_story_day_v109'))||2;
+}
+function v421JeonghanIsLocked(){
+ if(typeof window.SHINDO_isAffinityLocked==='function')return window.SHINDO_isAffinityLocked('정한')===true;
+ try{
+  const locks=JSON.parse(localStorage.getItem('shindo_affinity_locks_v222')||'{}');
+  return !!locks&&typeof locks==='object'&&!Array.isArray(locks)&&locks['정한']===true;
+ }catch(_){return false}
+}
+function v421LockedGongyangCompletedDay(){
+ const stored=v421ValidDay(localStorage.getItem(V421_JUNHUI_LOCKED_VISIT_DAY));
+ if(stored)return stored;
+ // V420 compatibility: the old one-time completion flag existed but had no date.
+ // Infer the date only from already recorded distinct Gongyang morning visits.
+ if(localStorage.getItem(V223_JUNHUI_LOCKED_FIRST_SEEN)!=='1')return 0;
+ const days=v290MorningGongyangDays().filter(d=>d>=3);
+ return days.length?Math.max(...days):0;
+}
+function v421HideGongyangOnDay(day){
+ return v223JunhuiIsLocked() && localStorage.getItem(V223_JUNHUI_LOCKED_FIRST_SEEN)==='1' &&
+  v421LockedGongyangCompletedDay()>0 && day>v421LockedGongyangCompletedDay();
+}
+function v421JeonghanLockDay(){
+ const stored=v421ValidDay(localStorage.getItem(V421_JEONGHAN_LOCK_DAY));
+ if(stored)return stored;
+ // V420's only implemented Jeonghan lock is the Day 4+ suspicious-room ending.
+ // An existing V420 save can have completed that route on Day 4 before V421.
+ // Do not hide it on Day 4; respect the next-day rule on Day 5+.
+ if(v421JeonghanIsLocked()&&localStorage.getItem('shindo_jeonghan_room_search_v256')==='1')return 4;
+ return 0;
+}
+function v421HideJeonghanOptionOnDay(day){
+ const lockedDay=v421JeonghanLockDay();
+ return v421JeonghanIsLocked() && lockedDay>0 && day>lockedDay;
+}
+
 function v223JunhuiIsLocked(){
  if(localStorage.getItem('shindo_junhui_affinity_locked_v205')==='1')return true;
  return window.SHINDO_isAffinityLocked?.('준휘')===true;
@@ -7889,8 +7939,7 @@ function v223OpenLockedJunhuiMorning(){
  // Called only for a Day 3–13 morning Gongyang Hall selection.
  if(localStorage.getItem(V223_JUNHUI_LOCKED_FIRST_SEEN)==='1'){
   const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
-  index=V223_LOCKED_JUNHUI_REVISIT_WAIT;
-  locked=false;save();render();return;
+  v219ShowMorningEnd('공양실을 둘러봤습니다.');return;
  }
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
@@ -7900,6 +7949,8 @@ function v223OpenLockedJunhuiMorning(){
 function v223FinishLockedJunhuiMorning(){
  // Do not mark completed on entering, only after player finishes all 12 lines.
  localStorage.setItem(V223_JUNHUI_LOCKED_FIRST_SEEN,'1');
+ if(!v421ValidDay(localStorage.getItem(V421_JUNHUI_LOCKED_VISIT_DAY)))
+  localStorage.setItem(V421_JUNHUI_LOCKED_VISIT_DAY,String(v421MorningDay()));
  save();
  v219ShowMorningEnd('공양실을 둘러봤습니다. 이후 오전 활동 이야기는 추후 추가됩니다.');
 }
@@ -7939,6 +7990,8 @@ function v219ShowMorningEnd(message){
 }
 function v219StartLocation(room){
   const currentMorningDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3);
+  // V421: blocked location never records a new visit or awards affinity.
+  if(room==='공양실'&&v421HideGongyangOnDay(currentMorningDay))return;
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
   const v287MainOnDay4=room==='본당' && currentMorningDay===4;
   const v289ConfDay=room==='고해소'?currentMorningDay:0;
@@ -7978,7 +8031,7 @@ function v219StartLocation(room){
 function v219ShowDay3MorningMenu(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
- const places=['기도관','예술당','생활관','본당','고해소','공양실'];
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(v421MorningDay()));
  el.classList.remove('shindo-prayer-grid','shindo-art-grid');el.classList.add('shindo-morning-grid');
  el.innerHTML='<h2>오전 활동이다. 어디로 가볼까?</h2><div class="shindo-morning-options">'+places.map((name,i)=>'<button type="button" data-v219-room="'+i+'">'+name+'</button>').join('')+'</div>';
  el.style.display='flex';
@@ -8056,7 +8109,7 @@ function getMorningAffinityDay(){
  return Math.max(2,Math.min(13,stored));
 }
 function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
- const prayer=type==='prayer';const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'];
+ const prayer=type==='prayer';const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(2));
  el.classList.toggle('shindo-morning-grid',!prayer);
  el.innerHTML='<h2>'+(prayer?'새벽기도에 참석할까?':'오전 활동이다. 어디로 가볼까?')+'</h2>'+(prayer?options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join(''):'<div class="shindo-morning-options">'+options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join('')+'</div><button type="button" class="shindo-gongyang-package-test">[테스트] 탈출패키지 획득 후 공양실</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button>');el.style.display='flex';
  if(!prayer){
@@ -8941,16 +8994,18 @@ function showLivingChoice(){
  const v256LaterDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||2)>=4;
  const v256PoliceContact=(v219IsDay3Activity()||v256LaterDay)&&v241MetSeokminAtPoliceDay2();
  const options=['방에서 자료 정리',v256PoliceContact?'은재의 방에서 대화':'??의 방에서 대화','말 걸기','빨래 수거'];
+ const v421HideJeonghan=v421HideJeonghanOptionOnDay(v421MorningDay());
  // V272: Preview-only control is shown inside the Day-3 생활관 activity menu,
  // not on the shared Day-3 morning location-selection screen.
  const v272Day3LivingTest=v219IsDay3Activity()&&
   Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)===3;
- el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>'+
+ el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>i===1&&v421HideJeonghan?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>'+
   (v272Day3LivingTest?'<button type="button" class="v270-wiban-test" data-v270-wiban-test>［테스트］ 위반 엔딩 (6일차 아침 표시)</button>':'');
  el.style.display='flex';
  if(v272Day3LivingTest)el.querySelector('[data-v270-wiban-test]').onclick=e=>{e.stopPropagation();v270EnterEnding(true)};
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();livingBranch=Number(b.dataset.living);
+  if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':(v256LaterDay?'shindo_later_living_branch_v256':'shindo_living_branch_v156'),String(livingBranch));
   // V260: decide the actual Day-3 Jeonghan story BEFORE granting affinity.
   // ②: snoop in his room without police contact -> Jeonghan +0, not locked.
@@ -9103,6 +9158,8 @@ function showLivingEnd(){
     document.dispatchEvent(new Event('shindo-inventory-change'));
    }catch(_){}
   }
+  if(v421JeonghanIsLocked()&&!v421ValidDay(localStorage.getItem(V421_JEONGHAN_LOCK_DAY)))
+   localStorage.setItem(V421_JEONGHAN_LOCK_DAY,String(v421MorningDay()));
  }
   if(v292ContinueAfterMorning())return;
  locked=true;box.style.display='none';portrait.hidden=true;currentPortrait='';illustration.hidden=true;
@@ -9281,6 +9338,8 @@ function showJilsiEnding(){
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
 function v335RestartAfterEnding(){
+ localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
+ localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  v411StopMingyuBgm();
  stopEndingBell();stopConfessionTick();v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();
  localStorage.removeItem('shindo_confession_branch');localStorage.removeItem('shindo_day2_prayer');localStorage.removeItem('shindo_day2_morning');
