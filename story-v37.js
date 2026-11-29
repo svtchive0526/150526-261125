@@ -4187,7 +4187,7 @@ const style=document.createElement('style');style.textContent=`
  flex:0 0 auto;margin:0;box-sizing:border-box;
  padding:0 calc(clamp(24px,9vw,180px) + 110px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift)); /* V398 PC: narrow the text width by 100px from V396 (+50px padding on EACH side). Mobile keeps its 21px override. */
  border:0;border-radius:0;box-shadow:none;
- background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 18%,rgba(0,0,0,.82) 44%,rgba(0,0,0,.985) 76%,#000 100%);
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 34.640523vh),#000 calc(100% - 25.303455vh),#000 100%);
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
  font-size:clamp(20px,2.0625vw,25px);
  line-height:1.55;letter-spacing:-.055em;
