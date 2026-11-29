@@ -4221,8 +4221,8 @@ const style=document.createElement('style');style.textContent=`
  #shindo-vn .vn-box{
   width:100%;--v375-subtitle-lift:10vh;height:calc(38vh + var(--v375-subtitle-lift));min-height:248px;
   margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift));
-  /* V403: move the mobile fade start AND full-black point 17px downward; keep the fade length unchanged. */
-  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 34.640523vh + 17px),#000 calc(100% - 25.303455vh + 17px),#000 100%);
+  /* V404: mobile fade begins at 600px on a 844px-tall viewport; the original 9.337068vh transition length remains unchanged. */
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) calc(100% - 28.909953vh),#000 calc(100% - 19.572885vh),#000 100%);
   font-size:17.5px;
   line-height:1.62;letter-spacing:-.065em;
  }
