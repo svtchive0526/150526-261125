@@ -4214,9 +4214,11 @@ const style=document.createElement('style');style.textContent=`
 }
 /* The tiny click instruction belongs to the retired bordered UI. */
 #shindo-vn .vn-hint{visibility:hidden}
+/* V382: mobile-only +4vh subtitle/gradient lift (8vh -> 12vh).
+   The V378 first-line and speaker anchors share the same variable; PC is untouched. */
 @media(max-width:750px){
  #shindo-vn .vn-box{
-  width:100%;--v375-subtitle-lift:8vh;height:calc(40vh + var(--v375-subtitle-lift));min-height:260px;
+  width:100%;--v375-subtitle-lift:12vh;height:calc(40vh + var(--v375-subtitle-lift));min-height:260px;
   margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift));
   font-size:17.5px;
   line-height:1.62;letter-spacing:-.065em;
