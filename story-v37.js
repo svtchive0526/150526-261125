@@ -512,6 +512,8 @@ scenes.push(
  {"kind":"dialogue","livingHall":true,"text":"얼른 가요~ 바이바이~","livingBranch":2,"portrait":"jeonghan-body1-eyesmile","livingLocation":"eunjae","speaker":"정한"},
  {"kind":"dialogue","livingHall":true,"text":"정신 차리고 나니 생활관 밖으로 나와버렸네..","livingBranch":2,"livingLocation":"exterior","speaker":"주인공","clearPortrait":true},
  {"kind":"dialogue","livingHall":true,"text":"뭔가에 홀린 기분이야...","livingBranch":2,"livingLocation":"exterior","speaker":"주인공"},
+ {"kind":"dialogue","livingHall":true,"text":"잠깐. 나 방금 내쫓긴 거지? 말도 못 하고?","livingBranch":2,"livingLocation":"exterior","speaker":"주인공"},
+ {"kind":"dialogue","livingHall":true,"text":"수상하다. 한 번 더 가 보는 게 좋을지도.","livingBranch":2,"livingLocation":"exterior","speaker":"주인공"},
  {"kind":"living-end","livingHall":true,"livingBranch":2,"livingLocation":"exterior"},
  {"kind":"narration","livingHall":true,"text":"복도 한가운데 멍하니 서 있는 남자가 있다.","livingBranch":3,"portrait":"jihoon-body1-default","livingLocation":"corridor","livingSilhouette":true,"livingJihoonEntrance":true},
  {"kind":"narration","livingHall":true,"text":"어라? 아는 얼굴이다.","livingBranch":3,"portrait":"jihoon-body1-default","livingLocation":"corridor","livingSilhouette":true},
