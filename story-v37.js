@@ -4533,6 +4533,19 @@ function v368SoloLayout(name,relative,metrics){
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
 }
 
+// V392: Keep the current solo Mingyu body1/default drawing exactly where it
+// appears in V391, then use its *visible painted bottom* (not transparent PNG
+// canvas bottom) as the shared vertical reference for every standard portrait.
+// The reference is calculated separately at each viewport size. Do not alter
+// any existing image dimensions or horizontal face-center offsets.
+const V392_MINGYU_BASELINE_RELATIVE='mingyu/민규_바디1_기본.png';
+function v392MingyuVisibleBottom(){
+ const values=V359_SOLO_METRICS[V392_MINGYU_BASELINE_RELATIVE];
+ const layout=v368SoloLayout('mingyu-body1-default',V392_MINGYU_BASELINE_RELATIVE,
+  {width:values[1],height:values[2]});
+ return layout.bottom-layout.offsetY+(1-layout.alphaBottom)*layout.paintedHeight;
+}
+
 function v366HeadTopForDuo(relative,bounds){
  return v366HeadTopRatio(relative,Array.isArray(bounds)?bounds[0]:null,null);
 }
@@ -4664,7 +4677,11 @@ function v359ApplySoloProfile(name,metrics){
  portrait.style.setProperty('max-width',layout.maxWidth,'important');
  portrait.style.setProperty('width','auto');
  portrait.style.setProperty('bottom',`${layout.bottom.toFixed(3)}px`,'important');
- portrait.style.setProperty('--portrait-offset-y',`${layout.offsetY.toFixed(2)}px`);
+ // V392: Change vertical anchoring only. Moving the portrait's current
+ // visible bottom to Mingyu's V391 bottom keeps its existing PNG size and X.
+ const currentVisibleBottom=layout.bottom-layout.offsetY+(1-layout.alphaBottom)*layout.paintedHeight;
+ const alignedOffsetY=layout.offsetY+currentVisibleBottom-v392MingyuVisibleBottom();
+ portrait.style.setProperty('--portrait-offset-y',`${alignedOffsetY.toFixed(2)}px`);
  let shift=metrics?metrics.shiftRatio*layout.paintedHeight:junhuiCenterCompensation(name);
  // V383: Keep the V369 elder compensation and correct the remaining
  // slight left shift seen in the supplied mobile screenshot. Scoped to elder
@@ -5219,30 +5236,27 @@ function v361AlignPcDuo(bounds){
  // Measure native CSS geometry, including its existing 48vw max-width and
  // object-fit:contain, object-position:bottom. Do NOT change image dimensions.
  images.forEach(img=>{img.style.bottom='';});
- const topYs=images.map((img,i)=>{
+ // V392: Match the visible painted lower edge of both portraits to the
+ // unchanged Mingyu solo baseline, instead of equalizing their head tops.
+ // Width, height and existing V381 horizontal compensation are untouched.
+ const fitHeights=images.map(img=>{
   const rect=img.getBoundingClientRect();
   if(!rect.width||!rect.height||!img.naturalWidth||!img.naturalHeight)return NaN;
-  const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
-  const path=officialKeyToFilename(img.dataset.portraitKey);
-  const top=V360_DUO_HEAD_TOP_OVERRIDES[path]??bounds[i][0];
-  return rect.bottom-fitH+top*fitH;
+  return Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
  });
- if(topYs.some(y=>!Number.isFinite(y)))return false;
- const targetTop=Math.min(...topYs);
+ if(fitHeights.some(fitH=>!Number.isFinite(fitH)))return false;
+ const targetVisibleBottom=v392MingyuVisibleBottom();
  images.forEach((img,i)=>{
-  const baseline=parseFloat(getComputedStyle(img).bottom);
-  const upward=Math.max(0,topYs[i]-targetTop);
   // The 3rd V360 bound is (PNG center - visible alpha center) / PNG height.
   // fitH is the actual image content height after object-fit:contain, so
   // multiplying by fitH converts it to the correct screen-pixel correction.
   // This preserves the V381 36.5%/63.5% anchor, height and width on PC.
-  const rect=img.getBoundingClientRect();
-  const fitH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
+  const fitH=fitHeights[i];
   const dx=(Number(bounds[i][2])||0)*fitH;
   const anchor=i===0?36.5:63.5;
   const rounded=Math.round(Math.abs(dx)*100)/100;
   img.style.left=rounded>=0.01?`calc(${anchor}% ${dx<0?'-':'+'} ${rounded}px)`:anchor+'%';
-  img.style.bottom=(baseline+upward).toFixed(2)+'px';
+  img.style.bottom=(targetVisibleBottom-(1-bounds[i][1])*fitH).toFixed(2)+'px';
  });
  return true;
 }
