@@ -6882,7 +6882,7 @@ function render(){
  if(scene.v289MorningConf&&scene.kind==='conf-morning-end'){showConfMorningEnd();return;}
  if(DAY2_MORNING_AUTO_EVENING_ENDS.has(scene.kind)){if(v292ContinueAfterMorning())return;v219ShowMorningEnd('오전 활동을 마쳤습니다. 오후 스토리 연결 조건을 확인할 수 없습니다.');return}
  // Keep the day in sync with real story progress, including refreshed sessions.
- try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
+ try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
  if(index===DAY2_START)localStorage.setItem(SKIP_REACHED,'1');
  updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
  if(index===DAY2_START&&!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169')){
@@ -9297,10 +9297,15 @@ function showPrayerChoice(){
    index=V311_JILSI_S01_PRAYER_FOLLOWUP_START;locked=false;save();render();return;
   }
   let target=-1;
-  if(prayerBranch===3){
+  // V425: all three supplied prayer-hall activities switch to their authored
+  // third-and-later-visit scripts, independently of the calendar day.
+  if(previous>=2&&prayerBranch>=1&&prayerBranch<=3){
+   target=prayerBranch===1
+    ?(previous===2?V425_HANSOL_THIRD_START:V425_HANSOL_REPEAT_START)
+    :prayerBranch===2?V425_SEUNGCHEOL_REPEAT_START:V425_SEOKMIN_REPEAT_START;
+  }else if(prayerBranch===3){
    const policeMet=v241MetSeokminAtPoliceDay2();
-   if(previous>=2)target=V314_DAY4_SEOKMIN_SINGLE_VISIT_START;
-   else if(previous===1)target=policeMet?V242_DAY3_PRAYER_SEOKMIN_CASE1_START:V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
+   if(previous===1)target=policeMet?V242_DAY3_PRAYER_SEOKMIN_CASE1_START:V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
    else if(policeMet)target=V241_DAY3_PRAYER_SEOKMIN_CASE3_START;
   }else if(previous>=1){
    target=prayerBranch===1?V230_DAY3_PRAYER_CLEAN_START:
@@ -10437,6 +10442,51 @@ if(v393Panel){
  new MutationObserver(v417EnsureFeedbackLayout).observe(v393Panel,{childList:true,subtree:true});
  v417EnsureFeedbackLayout();
 }
+
+// V425 — Prayer hall, third and later visits to the SAME selected activity.
+// Append only: all older saved scene indexes must remain unchanged.
+const v425Prayer=(branch,text,extra={})=>({
+ kind:'narration',text,prayerRoom:true,prayerBranch:branch,v425PrayerRepeat:true,...extra
+});
+const v425PrayerEnd=branch=>({
+ kind:'prayer-end',text:'',prayerRoom:true,prayerBranch:branch,
+ v425PrayerRepeat:true,clearPortrait:true
+});
+// S01: third visit alone has the extra philosophical observation.
+const V425_HANSOL_THIRD_START=scenes.length;
+scenes.push(
+ v425Prayer(1,'오늘도 청소를 하며 한솔과 대화했다.',{portrait:'hansol/한솔_바디2_눈웃음'}),
+ v425Prayer(1,'알아갈수록 재밌는 친구같다.',{portrait:'hansol/한솔_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v425Prayer(1,'4차원같지만, 확고한 철학이 있어보인다.',{clearPortrait:true}),
+ v425Prayer(1,'오늘도 조금 더 친해진 느낌이 든다.',{clearPortrait:true}),
+ v425PrayerEnd(1)
+);
+// S01: visit 4 onward skips only the visit-3-exclusive line.
+const V425_HANSOL_REPEAT_START=scenes.length;
+scenes.push(
+ v425Prayer(1,'오늘도 청소를 하며 한솔과 대화했다.',{portrait:'hansol/한솔_바디2_눈웃음'}),
+ v425Prayer(1,'알아갈수록 재밌는 친구같다.',{portrait:'hansol/한솔_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v425Prayer(1,'오늘도 조금 더 친해진 느낌이 든다.',{clearPortrait:true}),
+ v425PrayerEnd(1)
+);
+// S02: visit 3 onward.
+const V425_SEUNGCHEOL_REPEAT_START=scenes.length;
+scenes.push(
+ v425Prayer(2,'오늘도 승철은 졸고 있었다.',{clearPortrait:true}),
+ v425Prayer(2,'이젠 매일 깨워주는게 하루 루틴이 된 기분.',{portrait:'seungcheol/승철_바디1_눈웃음'}),
+ v425Prayer(2,'승철과도 꽤 가까워진 것 같다.',{portrait:'seungcheol/승철_바디2_눈웃음',portraitFadeOutAfter:true}),
+ v425Prayer(2,'그와는 계속 친해질 필요가 있어 보인다.',{clearPortrait:true}),
+ v425PrayerEnd(2)
+);
+// S03: visit 3 onward.
+const V425_SEOKMIN_REPEAT_START=scenes.length;
+scenes.push(
+ v425Prayer(3,'맨날 허둥지둥대던 석민도 이제 적응한 듯 하다.',{clearPortrait:true}),
+ v425Prayer(3,'석민과는 예배 후 항상 이야기를 나누고 있다.',{portrait:'seokmin/석민_바디2_은은미소'}),
+ v425Prayer(3,'적응을 해서 그런가, 묘하게 능글맞아지고 있다.',{portrait:'seokmin/석민_바디2_윙크',portraitFadeOutAfter:true}),
+ v425Prayer(3,'그런데도 묘한 느낌이 든다. 이유가 뭐지?',{clearPortrait:true}),
+ v425PrayerEnd(3)
+);
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
