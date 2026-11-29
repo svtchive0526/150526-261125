@@ -4671,6 +4671,12 @@ function v359ApplySoloProfile(name,metrics){
  if(/^elder-/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
  shift=v365ClampSoloFaceShift(shift,metrics,name);
  if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.142;
+ // V384: Elder only. Match the actual visible center from the two V383
+ // screenshots (desktop / mobile), without changing the existing scale,
+ // height, bottom or expression-specific artwork. All three elder expressions
+ // share this same horizontal correction so changing the face cannot jump.
+ // Desktop: 4.6vw right; mobile: 1.1vw left relative to V383.
+ if(/^elder-/.test(name))shift+=window.innerWidth*(window.innerWidth<=750?-.011:.046);
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
  portrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
