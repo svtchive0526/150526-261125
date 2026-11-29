@@ -4185,7 +4185,7 @@ const style=document.createElement('style');style.textContent=`
  --v375-subtitle-lift:14vh;
  width:100%;height:calc(40vh + var(--v375-subtitle-lift));min-height:220px;max-height:none;
  flex:0 0 auto;margin:0;box-sizing:border-box;
- padding:0 clamp(24px,9vw,180px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift));
+ padding:0 calc(clamp(24px,9vw,180px) + 24px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift)); /* V391 PC: +24px at both horizontal edges; mobile override below stays unchanged. */
  border:0;border-radius:0;box-shadow:none;
  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 18%,rgba(0,0,0,.82) 44%,rgba(0,0,0,.985) 76%,#000 100%);
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
