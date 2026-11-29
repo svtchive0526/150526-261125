@@ -4209,7 +4209,7 @@ const style=document.createElement('style');style.textContent=`
  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 #shindo-vn .vn-box:after{
- right:clamp(24px,8vw,160px);bottom:calc(clamp(26px,4.6vh,66px) + var(--v375-subtitle-lift));
+ right:calc(clamp(24px,9vw,180px) + 110px);bottom:calc(clamp(26px,4.6vh,66px) + var(--v375-subtitle-lift)); /* V400 PC: align the advance arrow with the dialogue text right edge; mobile retains its 21px override. */
  color:rgba(255,255,255,.7);
 }
 /* The tiny click instruction belongs to the retired bordered UI. */
