@@ -4501,17 +4501,16 @@ function v368SoloLayout(name,relative,metrics){
  const naturalW=metrics?.width||2550,naturalH=metrics?.height||2112;
  let cssHeight,paintedHeight,maxWidth,bottom,offsetY;
  if(mobile){
-  // V371 two-person mobile shows 60vh worth of VISIBLE portrait art.
-  const visibleHeight=Math.min(vh*.60,600);
-  const fraction=Math.max(.08,alphaBottom-top);
-  cssHeight=visibleHeight/fraction;
-  paintedHeight=cssHeight; // mobile duo removes image max-width
+  // V394: use the SAME PNG canvas scale for every character on mobile,
+  // rather than making each drawing's visible top-to-bottom span 60vh.
+  // Mingyu body1/default retains his previous mobile scale; different PNG
+  // silhouette heights are now preserved. The face-center X logic is intact.
+  cssHeight=v394MobileCanvasHeight()*(naturalH/2112);
+  paintedHeight=cssHeight; // mobile: no max-width rescaling
   maxWidth='none';
-  const bottomAnchor=Math.min(230,Math.max(165,vh*.21));
-  bottom=bottomAnchor-(1-alphaBottom)*cssHeight;
-  // Normalize the SOLO head position after applying DUO-equivalent scale.
-  const nativeHeadY=vh-bottom-cssHeight*(1-headTop);
-  offsetY=v367DuoReferenceTopY()-nativeHeadY;
+  bottom=v392MingyuVisibleBottom()-(1-alphaBottom)*paintedHeight;
+  // No head-top normalization: vertical alignment is bottom-only.
+  offsetY=0;
   // V383: Only the elder's three original expressions have an unusual
   // tall/offset composition on phones. Reduce their image height slightly
   // and lower the whole portrait without moving any other character.
@@ -4533,17 +4532,26 @@ function v368SoloLayout(name,relative,metrics){
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
 }
 
-// V392: Keep the current solo Mingyu body1/default drawing exactly where it
-// appears in V391, then use its *visible painted bottom* (not transparent PNG
-// canvas bottom) as the shared vertical reference for every standard portrait.
-// The reference is calculated separately at each viewport size. Do not alter
-// any existing image dimensions or horizontal face-center offsets.
+// V394: position the visible painted bottom at 850/1071 of viewport height.
+// On a 2048×1071 PC this is y=850 CSS px from the top; mobile uses the same
+// proportional baseline (390×844 => y≈670). PC V380 adds a visual +15vh
+// translation, so the CSS bottom offset compensates without changing that rule.
+// The original face-centered X positioning and duo left/right anchors remain.
 const V392_MINGYU_BASELINE_RELATIVE='mingyu/민규_바디1_기본.png';
+const V394_VISIBLE_BOTTOM_RATIO=1-850/1071;
 function v392MingyuVisibleBottom(){
- const values=V359_SOLO_METRICS[V392_MINGYU_BASELINE_RELATIVE];
- const layout=v368SoloLayout('mingyu-body1-default',V392_MINGYU_BASELINE_RELATIVE,
-  {width:values[1],height:values[2]});
- return layout.bottom-layout.offsetY+(1-layout.alphaBottom)*layout.paintedHeight;
+ const vh=window.innerHeight;
+ return vh*(V394_VISIBLE_BOTTOM_RATIO+(window.innerWidth>750?.15:0));
+}
+// Use one *source-canvas* scale instead of a fixed visible head height.
+// Match Mingyu's old V393 mobile rendered canvas height. Most official
+// PNGs use a 2550×2112 canvas; seven have different intrinsic dimensions.
+// Preserve pixel scale using naturalH/2112 for each portrait and pair.
+// Different alpha-top margins now reveal the true apparent height gap.
+function v394MobileCanvasHeight(){
+ const bounds=V360_DUO_BOUNDS[V392_MINGYU_BASELINE_RELATIVE];
+ const visibleFraction=Math.max(.08,(bounds?.[1]??.9914773)-(bounds?.[0]??0));
+ return Math.min(window.innerHeight*.60,600)/visibleFraction;
 }
 
 function v366HeadTopForDuo(relative,bounds){
@@ -5124,16 +5132,16 @@ function v360BoundsFor(key,path){
 }
 function v360ApplyDuoPositions(bounds){
  if(!v360IsMobileDuo())return;
- const screenH=window.innerHeight;
- const bottomAnchor=Math.min(230,Math.max(165,screenH*.21));
- const paintedHeight=Math.min(screenH*.60,600);
+ // V394: mobile duo uses exactly the solo canvas scale and bottom baseline.
+ // Never scale an individual sprite to make its head reach a fixed top.
+ const bottomAnchor=v392MingyuVisibleBottom();
+ const baseCanvasHeight=v394MobileCanvasHeight();
  [duoLeft,duoRight].forEach((img,i)=>{
   const [alphaTop,alphaBottom,centerOffset]=bounds[i];
   const key=i===0?duoLeft.dataset.portraitKey:duoRight.dataset.portraitKey;
   const relative=officialKeyToFilename(key);
-  const top=V360_DUO_HEAD_TOP_OVERRIDES[relative]??alphaTop;
-  const visibleFraction=Math.max(.08,alphaBottom-top);
-  const cssHeight=paintedHeight/visibleFraction;
+  const naturalHeight=V359_SOLO_METRICS[relative]?.[2]||2112;
+  const cssHeight=baseCanvasHeight*(naturalHeight/2112);
   const blankBottom=(1-alphaBottom)*cssHeight;
   const bottom=bottomAnchor-blankBottom;
   const offset=centerOffset*cssHeight;
@@ -9239,7 +9247,7 @@ function v393RefreshStanding(){
  v359ApplySoloProfile(key,metrics,img);
  preloadOfficialPortrait(key).then(path=>{
   if(request!==v393StandingRequest||!v393StandingOverlay.classList.contains('is-open'))return;
-  img.src=path;img.hidden=false;note.textContent='바디1 · 기본 | V392 배치 기준';
+  img.src=path;img.hidden=false;note.textContent='바디1 · 기본 | V394 하단 정렬 기준';
  }).catch(error=>{
   if(request!==v393StandingRequest)return;
   note.textContent='일러스트 로드 실패 — 파일 경로를 확인해주세요.';
