@@ -3300,6 +3300,88 @@ scenes.push({kind:'v407-day4-activity-choice',v407Day4Afternoon:true,eveningLoca
 const V407_DAY4_PM_PENDING=scenes.length;
 scenes.push({kind:'v407-day4-activity-pending',v407Day4Afternoon:true,eveningLocation:'living',clearPortrait:true});
 
+// V411: Mingyu affinity-70 first-time laundry event; append-only to preserve saved scene indices.
+const V411_MINGYU_SEEN_KEY='shindo_mingyu_special_seen_v411';
+const V411_MINGYU_DAY_KEY='shindo_mingyu_special_day_v411';
+const V411_MINGYU_PRAYER_KEY='shindo_mingyu_special_prayer_v411';
+const V411_MINGYU_STATUS_KEY='shindo_character_status_v299';
+const V411_MINGYU_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"세탁실에 자주 드나들다 보니, 어느덧 민규와 제법 친해졌다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"처음 봤을 때도 느낀 건데, 얘는 진짜 성격이 좋다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"이런저런 이야기를 나누다 보면 이상하게 마음이 풀렸다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"꿈도 많고 재능도 많고, 호기심도 많은 사람이다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"이런 곳에 갇혀만 있기엔 아까운.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"boldAll":true},
+ {"kind":"narration","text":"오늘도 민규와 같이 빨래를 정리하고 있다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"민규가 빨래 바구니를 정리하다 말고 이쪽을 힐끔거렸다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body1-default"},
+ {"kind":"dialogue","text":"…저기 봉봉아. 부탁이 있는데.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body1-pleading"},
+ {"kind":"dialogue","text":"나, 밖에 나가 보고 싶어.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading","boldWord":"밖에 나가 보고 싶어"},
+ {"kind":"dialogue","text":"진짜 너무 답답해서 미쳐버릴 거 같아.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading"},
+ {"kind":"dialogue","text":"오늘 야간 순찰, 나 대신 서주면 안 될까?","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading"},
+ {"kind":"dialogue","text":"딱 하루만, 진짜 몇 시간만 몰래 나갔다 올게.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile"},
+ {"kind":"dialogue","text":"방법은 내가 다 알아. 나 여기 평생 살았는걸.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile"},
+ {"kind":"dialogue","text":"새벽 3시 전에는 돌아올게. 부탁해, 응?","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading","boldAll":true},
+ {"kind":"v411-choice","text":"너무 간절해 보인다. 어떡할까?","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg"}
+);
+const V411_MINGYU_S01_START=scenes.length;
+scenes.push(
+ {"kind":"dialogue","text":"…알았어, 대신 이번 딱 한 번만이야.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile","v411FadeAfter":true},
+ {"kind":"narration","text":"그 말에 민규는 날아갈 듯이 기뻐했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","v411Art":true,"illustration":"ending-mingyu","portrait":"mingyu-body1-eyesmile"},
+ {"kind":"narration","text":"그 모습을 보고 있자니 기분이 좋아지는 것도 사실이었다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu"},
+ {"kind":"dialogue","text":"(그래. 얼마나 답답했겠어.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v411ArtLast":true},
+ {"kind":"narration","text":"민규는 분명, ‘나갔다 오는 방법을 다 안다’라고 했다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true,"boldWord":"‘나갔다 오는 방법을 다 안다’"},
+ {"kind":"dialogue","text":"(안전히 다녀오고 나면 탈출 루트를 물어봐야겠다.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"dialogue","text":"봉봉아, 진짜 너무너무 고마워.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-eyesmile"},
+ {"kind":"dialogue","text":"이 은혜는 평생 안 잊을게!","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body1-eyesmile","boldAll":true,"portraitFadeOutAfter":true},
+ {"kind":"narration","text":"아무 걱정 없이 웃으며 민규를 보냈다.","v411Mingyu":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"narration","text":"…그랬으면 안 됐는데.","v411Mingyu":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"boldAll":true,"fontScale":1.2,"textColor":"#BE7171"},
+ {"kind":"narration","text":"오늘도 어김없이 고해소에 왔다.","v411Mingyu":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"sound":"confessionDoor"},
+ {"kind":"dialogue","text":"신도님,","v411Mingyu":true,"speaker":"원우","backdrop":"bg-confession-inside.png","portrait":"wonwoo-body2-eyes-closed"},
+ {"kind":"dialogue","text":"지나친 호기심은 파멸을 불러오기도 하는 법입니다.","v411Mingyu":true,"speaker":"원우","backdrop":"bg-confession-inside.png","portrait":"wonwoo-body2-glare","boldAll":true,"fontScale":1.1},
+ {"kind":"dialogue","text":"성실히 고해하시길 바라겠습니다.","v411Mingyu":true,"speaker":"원우","backdrop":"bg-confession-inside.png","portrait":"wonwoo-body2-glare","boldAll":true,"fontScale":1.1,"textColor":"#BE7171"},
+ {"kind":"dialogue","text":"(…뭐야, 불길하게.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-confession-inside.png","portrait":"wonwoo-body2-glare","portraitFadeOutAfter":true},
+ {"kind":"dialogue","text":"민규 그 자식. 별일 없는 거겠지?","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-confession-outside.png","clearPortrait":true},
+ {"kind":"narration","text":"불안한 마음으로 고해소를 나섰다.","v411Mingyu":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v411FadeAfter":true},
+ {"kind":"v411-day-title","text":"","v411Mingyu":true,"backdrop":""},
+ {"kind":"dialogue","text":"아, 꿈자리도 사나웠고 뭐지...","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"wakeFadeIn":true},
+ {"kind":"dialogue","text":"일단 아침기도 시간이네...","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},
+ {"kind":"v411-prayer-choice","text":"","v411Mingyu":true,"backdrop":"bg-bongbong-room.jpg"},
+ {"kind":"dialogue","text":"??","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","livingSilhouette":true,"gongyangBell":"01","gongyangBellMs":6350,"v411BellStart":true},
+ {"kind":"narration","text":"아침이 되어서야 민규는 돌아왔다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","livingSilhouette":true},
+ {"kind":"narration","text":"새벽 3시에 온다던 약속을 어기고.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","boldAll":true,"fontScale":1.1,"textColor":"#BE7171"},
+ {"kind":"narration","text":"제 발로가 아닌, 외부 순찰에 붙잡혀 끌려왔다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양"},
+ {"kind":"narration","text":"교주는 그를 향해 끝없는 비난을 쏟아냈다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양"},
+ {"kind":"narration","text":"탁한 것이자 불온자, 돌이킬 수 없는 죄를 지은 어리석은 것.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","boldAll":true},
+ {"kind":"narration","text":"그렇게 민규는 공양자로 선정되어,","v411Mingyu":true,"backdrop":"bg-central-square.jpg","portrait":"mingyu/민규_바디3_공포,공양","portraitFadeOutAfter":true},
+ {"kind":"narration","text":"신도들에 이끌려 공양실로 향했다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"boldAll":true,"v411FadeAfter":true},
+ {"kind":"narration","text":"분명 내 책임이 있었음에도, 막을 수 없었다.","v411Mingyu":true,"backdrop":"","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","gongyangBell":"01","gongyangBellMs":6350,"v411BellStart":true,"v344AutoAdvanceMs":2300},
+ {"kind":"narration","text":"뎅- 종이 울릴 때마다 토기가 밀려 올라왔다.","v411Mingyu":true,"backdrop":"","clearPortrait":true,"v411Art":true,"illustration":"ending-mingyu","v344AutoAdvanceMs":2300},
+ {"kind":"v411-art-hold","text":"","v411Mingyu":true,"backdrop":"","v411Art":true,"illustration":"ending-mingyu"},
+ {"kind":"narration","text":"그럼에도 이를 악물고 참아냈다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
+ {"kind":"narration","text":"나는 아직 살아있고, 카밀레교는 아직 굳건하니 말이다.","v411Mingyu":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
+ {"kind":"v411-s01-end","text":"","v411Mingyu":true,"backdrop":"bg-central-square.jpg"}
+);
+const V411_MINGYU_S02_START=scenes.length;
+scenes.push(
+ {"kind":"dialogue","text":"아니. 못 들은 걸로 할게.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading"},
+ {"kind":"dialogue","text":"뭐…?","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-default"},
+ {"kind":"dialogue","text":"봉봉아 너… 네가 어떻게 나한테 이럴 수가 있어.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading"},
+ {"kind":"dialogue","text":"그간 했던 말을 다 잊은 거야?","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading"},
+ {"kind":"dialogue","text":"내가 얼마나 나가고 싶어 했는지 너는 알잖아.","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pleading","boldAll":true},
+ {"kind":"dialogue","text":"야 김봉봉, 네가 나한테 이럴 순 없는 거잖아….","v411Mingyu":true,"speaker":"민규","backdrop":"bg-living-laundry.jpg","portrait":"mingyu-body2-pouting","boldAll":true,"portraitFadeOutAfter":true},
+ {"kind":"narration","text":"안타까운 것과는 별개로, 민규의 부탁을 들어줄 수는 없다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"너무 위험했으니까.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"narration","text":"그 후로 민규는 더는 나를 아는 체하지 않았다.","v411Mingyu":true,"backdrop":"bg-living-laundry.jpg","clearPortrait":true},
+ {"kind":"dialogue","text":"실망할 줄은 알았는데, 이렇게까지 상처 입을 줄이야.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"(다른 선택을 했더라면, 달라졌을까?)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"(글쎄. 영영 알 수 없다.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"(그저 나는 내 목적을 향해 달릴 뿐이다.)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"(기필코 <카밀레교>의 비밀을 밝혀내고,)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"(이 집단을 무너트리고야 말겠다….)","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"dialogue","text":"그럼 민규도 내 진심을 알아주겠지.","v411Mingyu":true,"speaker":"주인공","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+ {"kind":"v411-s02-end","text":"","v411Mingyu":true,"backdrop":"bg-living-quarters-exterior.png"}
+);
+
 function v407PreviouslySelectedActivities(){
  const visited=new Set();
  // This history is recorded at the ORIGINAL Day-2 and Day-3 menu clicks.
@@ -5435,6 +5517,7 @@ function getMinghaoAffinity(){
  try{const data=JSON.parse(localStorage.getItem('shindo_affinity_v107')||'{}');
  const raw=data['명호']??data.minghao??0;return Math.max(0,Math.min(100,Number(raw)||0))}catch(_){return 0}
 }
+const v411Style=document.createElement('style');v411Style.textContent="\n/* V411: full-bleed Mingyu authored illustration; no change to normal portraits. */\n#shindo-vn.v411-mingyu-art .vn-illustration{inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:none!important;opacity:1}\n#shindo-vn.v411-mingyu-art .vn-box{z-index:5}\n#shindo-vn.v411-fading::after{content:\"\";position:absolute;inset:0;background:#000;opacity:1;z-index:30;pointer-events:none}\n#shindo-vn .vn-portrait.v411-offering-silhouette{filter:brightness(0)!important}\n#shindo-phone-panel .inv-person.inv-deceased{opacity:.46}\n";document.head.appendChild(v411Style);
 const illustration=document.createElement('img');illustration.className='vn-illustration';illustration.alt='';illustration.hidden=true;overlay.insertBefore(illustration,box);
 // V256: neutral fallback until the authored 4-officer illustration is supplied.
 const v256PolicePhotoFallback=document.createElement('div');
@@ -6107,6 +6190,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
+ if(scenes[index]?.v411Mingyu){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=index;
  areaSkipButton.dataset.skipTarget=String(target);
@@ -6527,7 +6611,10 @@ function render(){clearTimeout(timer);clearConfessionQuestionTimers();stopVnTypi
     localStorage.getItem('shindo_current_story_day_v109')==='3'){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
- const scene=scenes[index];portrait.classList.remove('v178-fadeout');if(!scene){v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();finish();return}
+ const scene=scenes[index];
+ if(v411MingyuBgmAudio && (!scene?.v411Mingyu || index<V411_MINGYU_BGM_START_INDEX || index>V411_MINGYU_BGM_LAST_INDEX))v411StopMingyuBgm();
+ if(scene?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
+ overlay.classList.toggle('v411-mingyu-art',!!scene?.v411Art);portrait.classList.remove('v178-fadeout');if(!scene){v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();finish();return}
  if(!scene.v344Hyungje&&v354HyungjePlaying.size)v354StopHyungjeSfx();
  if(scene.v354HyungjeSfx)v354PlayHyungjeSfx(scene.v354HyungjeSfx);
  // V352: the two accusation variants have separate square scenes; both share the same ending.
@@ -6556,7 +6643,7 @@ function render(){clearTimeout(timer);clearConfessionQuestionTimers();stopVnTypi
   if(!scene.v336GyeolsokBlack&&scene.endingRoute!=='gyeolsok')overlay.classList.remove('v339-gyeolsok-ending');
   overlay.classList.toggle('v335-gyeolsok-art',!!scene.v335GyeolsokArt);
   storyBackdrop.classList.toggle('v339-gyeolsok-hidden',!!scene.v335GyeolsokArt||!!scene.v336GyeolsokBlack||scene.endingRoute==='gyeolsok');
-  if(!scene.v299JilsiArt && !scene.v335GyeolsokArt){illustration.style.transition='';illustration.style.opacity='';}
+  if(!scene.v299JilsiArt && !scene.v335GyeolsokArt && !scene.v411Art){illustration.style.transition='';illustration.style.opacity='';}
  if(!scene.v270Wiban)overlay.classList.remove('v283-wiban-end-black','v283-wiban-day-black','v283-wiban-day-transition');
  overlay.classList.toggle('v283-wiban-recall',!!scene.v283RecallCount);
  overlay.classList.toggle('v287-library-recall',!!scene.v287Recall);
@@ -6744,7 +6831,7 @@ const squareBellStart=scenes.findIndex(x=>x.text==='그때였다.' && x.gongyang
 const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.branch===1);
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
-if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering){
+if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v411Mingyu){
  stopGongyangBell();
  stopLeaderShout();
 }
@@ -6881,6 +6968,18 @@ if(scene.kind==='day2-morning-choice'){
   localStorage.setItem('shindo_current_story_day_v109','4');
   locked=false;index=V406_DAY4_OFFERING_START;save();render();return;
  }
+ if(scene.v411Mingyu){
+  overlay.classList.remove('confession-blackout');
+  areaSkipButton.hidden=true;
+  overlay.classList.toggle('v411-mingyu-art',!!scene.v411Art);
+  // Keep the square bell playing across line changes and until its own fade completes.
+  if(scene.kind==='v411-choice'){v411ShowChoice();return}
+  if(scene.kind==='v411-day-title'){v411ShowDayTitle();return}
+  if(scene.kind==='v411-prayer-choice'){v411ShowPrayerChoice();return}
+  if(scene.kind==='v411-art-hold'){v411ShowArtHold();return}
+  if(scene.kind==='v411-s01-end'){v411LockMingyu(true);v411ShowMorningContinuation();return}
+  if(scene.kind==='v411-s02-end'){v411LockMingyu(false);showLivingEnd();return}
+ }else overlay.classList.remove('v411-mingyu-art');
  if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='evening-choice'){startEveningTick();showEveningChoice();return}
  if(scene.kind==='evening-end'){stopEveningTick();showEveningEnd();return}
@@ -6908,7 +7007,7 @@ if(scene.square)overlay.classList.remove("confession-blackout");
 // V155: all central-square dialogue keeps the background visible; no mid-scene blackouts.
 if(scene.wakeShake){sound('wake-rustle');overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),2000)}
 if(scene.screenShake){overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),800)}
-if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!(scene.v335GyeolsokArt||scene.v406OfferingBellStart));
+if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!(scene.v335GyeolsokArt||scene.v406OfferingBellStart||scene.v411BellStart));
 if(scene.leaderShout)playLeaderShout();
 if(scene.gongyangApplause==='start')startGongyangApplause();
 if(gongyangApplauseAudio && scene.gongyangApplause!=='start' && scene.gongyangApplause!=='continue')stopGongyangApplause();
@@ -6990,7 +7089,7 @@ if(scene.specialMinghao){
   window.SHINDO_markCharacterMet?.('한솔');
  }
 }
-if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje)&&(scene.portrait||duoVisible))){
+if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
  if(scene.clearPortrait||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';portrait.hidden=true}
  if(duoVisible){v359RemoveSoloGhost();currentPortrait='';portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
@@ -7026,6 +7125,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   portrait.classList.toggle('prayer-silhouette',!!scene.silhouette&&!scene.v178);
   portrait.classList.toggle('art-silhouette',!!(scene.artHall&&scene.silhouette));
   portrait.classList.toggle('living-silhouette',!!scene.livingSilhouette);
+  portrait.classList.toggle('v411-offering-silhouette',!!(scene.v411Mingyu&&scene.livingSilhouette));
   portrait.classList.toggle('main-silhouette',!!scene.mainSilhouette);
   portrait.classList.toggle('v205-pale-silhouette',!!scene.escapePale);
   portrait.classList.toggle('v205-dark-silhouette',!!(scene.silhouette&&!scene.escapePale&&scene.v178));
@@ -7193,7 +7293,8 @@ window.SHINDO_hasDay3RestartSnapshot=()=>{
 };
 
 // Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
-function restartFromDay1(){sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
+function restartFromDay1(){
+ v411StopMingyuBgm();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
@@ -7221,6 +7322,7 @@ function restartFromDay1(){sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336
  if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
  if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
  const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
+ overlay.classList.remove('v411-mingyu-art','v411-fading');
  overlay.classList.remove('sanctuary','sanctuary-leaving','day','confession-blackout','confession-fade','day2-shake','sleep-fadeout','sleep-fadein');
  box.classList.remove('box-shake-soft');
  const end=overlay.querySelector('.shindo-ending');if(end)end.remove();overlay.querySelectorAll('.shindo-evidence-overlay').forEach(x=>x.remove());
@@ -7285,6 +7387,7 @@ function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStor
  const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
  overlay.querySelector('.shindo-ending')?.remove();overlay.querySelectorAll('.shindo-evidence-overlay').forEach(el=>el.remove());
  endingTimers.forEach(clearTimeout);endingTimers=[];
+ overlay.classList.remove('v411-mingyu-art','v411-fading');
  overlay.classList.remove('sanctuary','sanctuary-leaving','day','confession-blackout','confession-fade','day2-shake','sleep-fadeout','sleep-fadein');
  box.classList.remove('box-shake-soft');
  // Preserve the successful Day 1 confession path, because Day 2 is reached through it.
@@ -8399,6 +8502,139 @@ function showGongyangEnd(){
 
 }
 
+
+// V411: Uses exactly the same saved affinity scores and once-per-day event ledger
+// as existing morning activities. This branch has its own intertitle and offering.
+// V411 Mingyu S01 music: the supplied track is pre-trimmed to 03:20, not a seek
+// within the full original. Preserve the original song's remaining length.
+const V411_MINGYU_BGM_SRC='story-audio/mingyu-route-bgm.mp3';
+const V411_MINGYU_BGM_START_INDEX=scenes.findIndex(x=>x.v411Mingyu&&x.text==='아, 꿈자리도 사나웠고 뭐지...');
+const V411_MINGYU_BGM_LAST_INDEX=scenes.findIndex(x=>x.v411Mingyu&&x.text==='나는 아직 살아있고, 카밀레교는 아직 굳건하니 말이다.');
+const V411_MINGYU_BGM_LEVEL=.20;
+let v411MingyuBgmAudio=null,v411MingyuBgmFade=0,v411MingyuBgmPlaying=false,v411MingyuBgmPromise=null;
+function v411CancelMingyuBgmFade(){
+ if(v411MingyuBgmFade){cancelAnimationFrame(v411MingyuBgmFade);v411MingyuBgmFade=0;}
+}
+function v411StopMingyuBgm(){
+ v411CancelMingyuBgmFade();
+ const audio=v411MingyuBgmAudio;v411MingyuBgmAudio=null;
+ v411MingyuBgmPlaying=false;v411MingyuBgmPromise=null;
+ if(audio){try{audio.pause();audio.currentTime=0}catch(_){}}
+}
+function v411TweenMingyuBgm(to,ms,done){
+ v411CancelMingyuBgmFade();
+ const audio=v411MingyuBgmAudio;
+ if(!audio){if(typeof done==='function')done();return;}
+ const begin=performance.now(),from=audio.volume;
+ const tick=now=>{
+  if(audio!==v411MingyuBgmAudio)return;
+  const t=Math.max(0,Math.min(1,(now-begin)/Math.max(1,ms)));
+  const eased=t*t*(3-2*t); // slow, natural fade-in/out
+  audio.volume=Math.max(0,Math.min(1,from+(to-from)*eased));
+  if(t<1)v411MingyuBgmFade=requestAnimationFrame(tick);
+  else{v411MingyuBgmFade=0;if(typeof done==='function')done();}
+ };
+ v411MingyuBgmFade=requestAnimationFrame(tick);
+}
+function v411EnsureMingyuBgm(){
+ if(!v411MingyuBgmAudio){
+  const audio=new Audio(V411_MINGYU_BGM_SRC);audio.preload='auto';audio.loop=true;audio.volume=0;
+  v411MingyuBgmAudio=audio;
+ }
+ if(v411MingyuBgmPlaying||v411MingyuBgmPromise)return;
+ const audio=v411MingyuBgmAudio;
+ try{
+  const promise=audio.play();
+  if(promise?.then){
+   v411MingyuBgmPromise=promise;
+   promise.then(()=>{
+    if(audio!==v411MingyuBgmAudio)return;
+    v411MingyuBgmPromise=null;v411MingyuBgmPlaying=true;
+    v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,5000);
+   }).catch(()=>{
+    if(audio!==v411MingyuBgmAudio)return;
+    v411MingyuBgmPromise=null; // retry on the next real user advance
+   });
+  }else{v411MingyuBgmPlaying=true;v411TweenMingyuBgm(V411_MINGYU_BGM_LEVEL,5000);}
+ }catch(_){v411MingyuBgmPromise=null;}
+}
+function v411FinishMingyuBgm(done){
+ // Don't show the next morning activity menu until the 3-second exit fade ends.
+ if(!v411MingyuBgmAudio){done();return;}
+ v411TweenMingyuBgm(0,3000,()=>{v411StopMingyuBgm();done();});
+}
+function v411NextDay(){return Math.max(2,Math.floor(Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2)+1)}
+function v411Go(sceneIndex){
+ const el=overlay.querySelector('.shindo-choices');if(el)el.style.display='none';
+ locked=false;index=sceneIndex;save();render();
+}
+function v411ShowChoice(){
+ v316ShowChoices('너무 간절해 보인다. 어떡할까?',['승낙한다.','승낙하지 않는다.'],which=>{
+  window.SHINDO_addPlayRecord?.('선택','민규 부탁: '+(which===0?'승낙한다.':'승낙하지 않는다.'),Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2);
+  v411Go(which===0?V411_MINGYU_S01_START:V411_MINGYU_S02_START);
+ });
+}
+function v411ShowDayTitle(){
+ localStorage.setItem('shindo_current_story_day_v109',String(v411NextDay()));
+ stopGongyangBell();overlay.classList.add('confession-blackout');
+ box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ const center=overlay.querySelector('.vn-center');if(!center)return;
+ center.textContent=v411NextDay()+'일차';center.style.display='block';locked=true;
+ areaSkipButton.hidden=true;
+ timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-day-title')return;
+  center.style.display='none';overlay.classList.remove('confession-blackout');
+  locked=false;index++;save();render();
+ },2300);
+}
+function v411ShowPrayerChoice(){
+ const d=v411NextDay();
+ const prior=localStorage.getItem(V411_MINGYU_PRAYER_KEY);
+ if(prior==='참석'||prior==='불참'){v411Go(index+1);return;}
+ v316ShowChoices('새벽기도에 참석할까?',['참석한다.','참석하지 않는다.'],which=>{
+  const answer=which===0?'참석':'불참';
+  const ok=window.SHINDO_applyAffinityEvent?.('prayer',answer,d);
+  let recorded=false;
+  try{recorded=JSON.parse(localStorage.getItem('shindo_affinity_events_v111')||'[]').includes(d+'|새벽기도')}catch(_){}
+  if(ok!==true&&!recorded)return;
+  localStorage.setItem(V411_MINGYU_PRAYER_KEY,answer);
+  window.SHINDO_addPlayRecord?.('선택',d+'일차 새벽기도: '+answer,d);
+  v411Go(index+1);
+ });
+}
+function v411ShowArtHold(){
+ locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-art-hold')return;
+  // Fade the illustration out before returning to the square photograph.
+  illustration.style.transition='opacity .7s ease';illustration.style.opacity='0';
+  timer=setTimeout(()=>{locked=false;index++;save();render()},700);
+ },2000);
+}
+function v411LockMingyu(dead){
+ const key='shindo_affinity_locks_v222';
+ try{const raw=JSON.parse(localStorage.getItem(key)||'{}');const locks=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};locks['민규']=true;localStorage.setItem(key,JSON.stringify(locks))}catch(_){localStorage.setItem(key,'{"민규":true}')}
+ if(dead){let status={};try{status=JSON.parse(localStorage.getItem(V411_MINGYU_STATUS_KEY)||'{}')||{}}catch(_){}
+  status['민규']='사망';localStorage.setItem(V411_MINGYU_STATUS_KEY,JSON.stringify(status));
+ }
+ window.SHINDO_lockAffinity?.('민규');
+ document.dispatchEvent(new Event('shindo-inventory-change'));
+}
+function v411ShowMorningContinuation(){
+ const d=v411NextDay();
+ if(d>13){locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
+  const el=overlay.querySelector('.shindo-choices');if(el){el.innerHTML='<h2>'+d+'일차</h2><p>이후 오전 활동 스크립트는 아직 등록되지 않았습니다.</p>';el.style.display='flex'}
+  return;
+ }
+ localStorage.setItem('shindo_current_story_day_v109',String(d));
+ localStorage.setItem(V219_MODE_KEY,'1');
+ locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
+ const el=overlay.querySelector('.shindo-choices');if(!el)return;
+ const choices=['기도관','예술당','생활관','본당','고해소','공양실'];
+ el.classList.add('shindo-morning-grid');
+ el.innerHTML='<h2>'+d+'일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+choices.map((name,i)=>'<button data-v411-location="'+i+'">'+name+'</button>').join('')+'</div>';
+ el.style.display='flex';el.querySelectorAll('[data-v411-location]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const room=choices[Number(btn.dataset.v411Location)];window.SHINDO_addPlayRecord?.('선택',d+'일차 오전 활동 장소: '+room,d);v219StartLocation(room)});
+}
+
 function showLivingChoice(){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
@@ -8448,6 +8684,16 @@ function showLivingChoice(){
   }else if(livingBranch!==1&&!v260JeonghanCase2){
    // Preserve every preexisting generic dialogue reward in cases ②/④.
    window.SHINDO_applyAffinityEvent?.('person','생활관 활동: '+(livingBranch===2?'??의 방에서 대화':options[livingBranch-1]),getMorningAffinityDay());
+  }
+  // V411: grant the existing laundry +15 FIRST, then evaluate Mingyu's new score.
+  // A character entering at 55..69 must branch immediately if this click brings them to 70+.
+  if(livingBranch===4 && localStorage.getItem(V411_MINGYU_SEEN_KEY)!=='1' &&
+     Number(v298GetAffinityMap()['민규']||0)>=70){
+   localStorage.setItem(V411_MINGYU_SEEN_KEY,'1');
+   localStorage.setItem(V411_MINGYU_DAY_KEY,String(v263Day));
+   el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+   areaSkipButton.hidden=true;
+   locked=false;index=V411_MINGYU_START;save();render();return;
   }
   if(livingBranch===1){
    // V255: Jihoon's hidden bad-ending condition is credited once per story day.
@@ -8730,6 +8976,7 @@ function showJilsiEnding(){
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
 function v335RestartAfterEnding(){
+ v411StopMingyuBgm();
  stopEndingBell();stopConfessionTick();v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();
  localStorage.removeItem('shindo_confession_branch');localStorage.removeItem('shindo_day2_prayer');localStorage.removeItem('shindo_day2_morning');
  localStorage.removeItem('shindo_affinity_v107');localStorage.removeItem('shindo_affinity_events_v111');localStorage.removeItem('shindo_affinity_unread_v125');
@@ -9192,6 +9439,7 @@ function next(userAdvance=false){
  if(v205HammerBlocked)return;
  if(locked)return;
  if(scenes[index]?.v344AutoAdvanceMs)return;
+ if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
  // V341: the three Seungcheol illustration lines advance on user clicks.
  // Only after the third line is fully displayed does clicking trigger the fade.
@@ -9213,6 +9461,20 @@ function next(userAdvance=false){
   timer=setTimeout(()=>{overlay.classList.add('confession-blackout','v293-day4-title');overlay.classList.remove('sleep-fadeout');locked=false;index=V293_DAY4_TITLE;save();render();},950);return;
  }
  if(scenes[index]?.v346JumpAftermath){locked=true;overlay.classList.add('confession-blackout');timer=setTimeout(()=>{locked=false;index=V348_HYUNGJE_AFTER_CENTRAL_START;save();render();},420);return;}
+ if(index===V411_MINGYU_BGM_LAST_INDEX && scenes[index]?.v411Mingyu){
+  locked=true;
+  v411FinishMingyuBgm(()=>{locked=false;index++;save();render();});
+  return;
+ }
+ if(scenes[index]?.v411FadeAfter){
+  locked=true;overlay.classList.add('v411-fading');
+  timer=setTimeout(()=>{locked=false;index++;save();render();overlay.classList.remove('v411-fading')},650);
+  return;
+ }
+ if(scenes[index]?.v411ArtLast){
+  locked=true;illustration.style.transition='opacity .7s ease';illustration.style.opacity='0';
+  timer=setTimeout(()=>{locked=false;index++;save();render()},700);return;
+ }
  if(scenes[index]?.v344CutToBlackNext){locked=true;overlay.classList.add('confession-blackout');timer=setTimeout(()=>{locked=false;index++;save();render();},20);return;}
  if(scenes[index]?.v344FadeToBlackNext){locked=true;overlay.classList.add('confession-blackout');timer=setTimeout(()=>{locked=false;index++;save();render();},420);return;}
  if(scenes[index]?.v287TransitionAfter){v287FadeIntoNext();return;}

@@ -109,7 +109,8 @@
   '기도관 활동: 성경 한 장 넘기기':'석민',
   '기도관 활동: 청소 돕기':'찬',
   '예술당 활동: 호랑이 그림 보기':'순영',
-  '예술당 활동: 캔버스 옮기기':'명호'
+  '예술당 활동: 캔버스 옮기기':'명호',
+  '생활관 활동: 빨래 수거':'민규'
  };
  // All participants start at zero except Joshua. Do not wipe existing scores on upgrades.
  function getAffinity(){const result=load(AFFINITY,{});if(!result||typeof result!=='object'||Array.isArray(result))return {};
@@ -149,6 +150,7 @@
   const values=getAffinity();
   const changed=[];
   for(const [name,delta] of changes){
+   if(name==='민규'){const locks=load('shindo_affinity_locks_v222',{});if(locks?.[name])continue;}
    const before=Number(values[name])||0;
    const after=Math.max(0,Math.min(100,Math.round(before+delta)));
    values[name]=after;
@@ -161,6 +163,7 @@
   return true;
  }
  window.SHINDO_applyAffinityEvent=grantAffinity;
+ if(typeof window.SHINDO_lockAffinity!=='function')window.SHINDO_lockAffinity=(person)=>{if(!PEOPLE.some(p=>p[0]===person))return;const locks=load('shindo_affinity_locks_v222',{});locks[person]=true;save('shindo_affinity_locks_v222',locks);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Repair existing V107-V110 saves using only recorded, actually selected actions.
  // Inferred progress positions are NOT sufficient evidence for an affinity grant.
  function restoreAffinityFromHistory(){
@@ -177,7 +180,7 @@
     else if(/참석/.test(label))grantAffinity('prayer','참석',2);
    }
    if(label.startsWith('오전 활동 장소: '))grantAffinity('room',label.slice('오전 활동 장소: '.length),2);
-   if(PERSON_EVENTS[label]){
+   if(PERSON_EVENTS[label] && label!=='생활관 활동: 빨래 수거'){
     const room=label.startsWith('기도관')?'기도관':'예술당';
     // Room visit is implied by an authored individual selection.
     grantAffinity('room',room,2);
@@ -230,6 +233,7 @@
   if(!hasRoom)return;
   const actual=getAffinity();let changed=false;
   for(const [name,value] of Object.entries(expected)){
+   if(name==='민규'&&load('shindo_affinity_locks_v222',{})?.[name])continue;
    if(value>(Number(actual[name])||0)){
     actual[name]=value;changed=true;
    }
@@ -295,6 +299,7 @@
   const known=isMet(name);
   const score=Math.max(0,Math.min(100,Number(values[name])||0));
   const card=make('div','inv-card inv-person');
+  if(name==='민규'){let state={};try{state=load('shindo_character_status_v299',{})}catch(_){}if(state?.[name]==='사망')card.classList.add('inv-deceased')}
   if(unread.has(name) && known){
    card.classList.add('shindo-affinity-unread');
    card.setAttribute('role','button');
