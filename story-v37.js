@@ -8247,7 +8247,8 @@ function showV178Holding(type){
   const allOptions=day3?['쓰레기장','야간순찰 자원','그냥 자자']:['쓰레기장','야간순찰 자원','탈출 시도','그냥 자자'];
   const excluded=day4?v407PreviouslySelectedActivities():new Set();
   // Keep the underlying original choice numbers while hiding prior activities.
-  const available=allOptions.map((name,i)=>({name,value:i+1})).filter(choice=>!excluded.has(choice.name));
+  // V408: Day-4 S02 always offers [그냥 자자], even if selected on Day 2 or 3.
+  const available=allOptions.map((name,i)=>({name,value:i+1})).filter(choice=>!excluded.has(choice.name)||(day4&&choice.name==='그냥 자자'));
   el.innerHTML='<h2>일단 저녁 시간이니까, 움직이자.</h2><p>저녁 활동이다. 어디로 가볼까?</p><div class="shindo-morning-options">'+available.map(choice=>'<button type="button" data-v197-night="'+choice.value+'">'+choice.name+'</button>').join('')+'</div>';
   if(!available.length){
    el.innerHTML='<h2>4일차 오후 활동</h2><p>2~3일차에 선택하지 않은 활동이 없습니다.</p>';
