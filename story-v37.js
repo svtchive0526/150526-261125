@@ -6654,7 +6654,9 @@ function v354StopHyungjeSfx(){
  v354HyungjePlaying.clear();
 }
 
-function render(){clearTimeout(timer);clearConfessionQuestionTimers();stopVnTyping(false);
+function render(){
+ if(scenes[index]?.kind!=='v411-art-hold'&&v418MingyuMeltCanvas)v418StopMingyuMelt();
+ clearTimeout(timer);clearConfessionQuestionTimers();stopVnTyping(false);
  // V323: leaving the accusation screen must also stop its own media objects.
  if(scenes[index]?.kind!=='v316-target-select')v323StopAccusationAudioAndTimers();
  // V257: migrate a save paused inside the former Day-3 ①/③ script to its new Day-3 scene.
@@ -8670,13 +8672,130 @@ function v411ShowPrayerChoice(){
   timer=setTimeout(()=>{if(index!==prayerIndex)return;v411Go(prayerIndex+1)},2000);
  });
 }
+// V418: The approved Mingyu ending transition has the artwork run down the
+// screen like liquid. Reveal the *existing* central-square photo under it,
+// not the placeholder image from the standalone visual demo.
+const V418_MINGYU_MELT_MS=2200;
+let v418MingyuMeltCanvas=null,v418MingyuMeltFrame=null,v418MingyuMeltResize=null,v418MingyuMeltToken=0;
+const v418MingyuMeltStyle=document.createElement('style');
+v418MingyuMeltStyle.textContent='#shindo-vn .v418-mingyu-melt{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}';
+document.head.appendChild(v418MingyuMeltStyle);
+function v418StopMingyuMelt(){
+ ++v418MingyuMeltToken;
+ if(v418MingyuMeltFrame!==null){cancelAnimationFrame(v418MingyuMeltFrame);v418MingyuMeltFrame=null}
+ if(v418MingyuMeltResize){window.removeEventListener('resize',v418MingyuMeltResize);v418MingyuMeltResize=null}
+ v418MingyuMeltCanvas?.remove();v418MingyuMeltCanvas=null;
+}
+function v418PrepareMingyuSquare(){
+ const file='bg-central-square.jpg';
+ // Invalidate any delayed photo replacement from the preceding scene.
+ ++backdropChangeToken;
+ if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null}
+ currentSceneBackdropKey=file;
+ setSceneBackdropImage(file);
+ storyBackdrop.classList.add('visible');storyUnderlay.classList.add('visible');
+ // The final square stays identical when the next dialogue is rendered.
+ storyBackdrop.style.transition='none';storyBackdrop.style.opacity='1';
+ void storyBackdrop.offsetWidth;
+ storyBackdrop.style.transition='';
+}
+function v418MeltBoundary(x,p,clock,w,h){
+ const r=x/w;
+ const ripple=(Math.sin(r*42+clock*4.3)*.45+Math.sin(r*95-clock*2.4)*.28+Math.sin(r*17+.7)*.3)*h*.018;
+ const drops=Math.pow(Math.max(0,Math.sin(r*31+1.1)),10)*h*.052+
+  Math.pow(Math.max(0,Math.sin(r*67+2.2)),12)*h*.028;
+ const t=Math.max(0,Math.min(1,p)),ease=t*t*(3-2*t);
+ return -h*.08+ease*h*1.16+ripple+drops;
+}
+function v418DrawMingyuMelt(ctx,art,w,h,p,clock){
+ ctx.clearRect(0,0,w,h);
+ if(p>=1)return;
+ ctx.save();
+ if(p>0){
+  ctx.beginPath();ctx.moveTo(0,h);
+  const step=Math.max(4,w/180);
+  for(let x=0;x<w;x+=step)ctx.lineTo(x,v418MeltBoundary(x,p,clock,w,h));
+  ctx.lineTo(w,v418MeltBoundary(w,p,clock,w,h));
+  ctx.lineTo(w,h);ctx.closePath();ctx.clip();
+ }
+ // Exact same object-fit:cover and center alignment as the original artwork.
+ const factor=Math.max(w/art.naturalWidth,h/art.naturalHeight);
+ const width=art.naturalWidth*factor,height=art.naturalHeight*factor;
+ ctx.drawImage(art,(w-width)/2,(h-height)/2+p*h*.08,width,height);
+ ctx.restore();
+ if(p>0&&p<1){
+  ctx.save();ctx.globalAlpha=(1-p)*Math.min(1,p*7)*.22;
+  ctx.strokeStyle='#b5b4af';ctx.lineWidth=Math.max(1,w*.002);
+  for(let j=0;j<28;j++){
+   const x=w*(j+.4)/28,y=v418MeltBoundary(x,p,clock,w,h);
+   if(y>0&&y<h){
+    const length=h*(.024+(j*13%9)/270);
+    ctx.beginPath();ctx.moveTo(x,y-5);
+    ctx.bezierCurveTo(x+4,y+length*.25,x-3,y+length*.7,x,y+length);
+    ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+}
+function v418StartMingyuMelt(art){
+ if(scenes[index]?.kind!=='v411-art-hold')return;
+ v418StopMingyuMelt();
+ if(!art.naturalWidth||!art.naturalHeight){
+  // Missing art must never leave the ending stuck at this checkpoint.
+  illustration.style.transition='opacity .7s ease';illustration.style.opacity='0';
+  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-art-hold')return;locked=false;index++;save();render()},700);
+  return;
+ }
+ const canvas=document.createElement('canvas');canvas.className='v418-mingyu-melt';
+ overlay.insertBefore(canvas,box);
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx){canvas.remove();locked=false;index++;save();render();return}
+ v418MingyuMeltCanvas=canvas;
+ let width=window.innerWidth,height=window.innerHeight;
+ const resize=()=>{
+  width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
+  // Cap physical canvas resolution for smooth mobile/desktop frame rates.
+  const dpr=Math.min(window.devicePixelRatio||1,1.5,1900/Math.max(width,height));
+  const actualDpr=Math.max(.5,dpr);
+  canvas.width=Math.max(1,Math.round(width*actualDpr));
+  canvas.height=Math.max(1,Math.round(height*actualDpr));
+  ctx.setTransform(actualDpr,0,0,actualDpr,0,0);
+ };
+ resize();
+ const token=v418MingyuMeltToken;
+ const started=performance.now();
+ v418DrawMingyuMelt(ctx,art,width,height,0,started/1000);
+ // Transfer a fully drawn frame before removing the normal illustration.
+ illustration.hidden=true;
+ v418MingyuMeltResize=()=>{if(token===v418MingyuMeltToken)resize()};
+ window.addEventListener('resize',v418MingyuMeltResize);
+ const frame=now=>{
+  if(token!==v418MingyuMeltToken||scenes[index]?.kind!=='v411-art-hold')return;
+  const progress=Math.min(1,(now-started)/V418_MINGYU_MELT_MS);
+  v418DrawMingyuMelt(ctx,art,width,height,progress,now/1000);
+  if(progress>=1){
+   v418StopMingyuMelt();
+   locked=false;index++;save();render();return;
+  }
+  v418MingyuMeltFrame=requestAnimationFrame(frame);
+ };
+ v418MingyuMeltFrame=requestAnimationFrame(frame);
+}
 function v411ShowArtHold(){
+ v418StopMingyuMelt();
  locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
- timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-art-hold')return;
-  // Fade the illustration out before returning to the square photograph.
-  illustration.style.transition='opacity .7s ease';illustration.style.opacity='0';
-  timer=setTimeout(()=>{locked=false;index++;save();render()},700);
+ // This explicit setup also supports loading a saved game on the hold scene.
+ illustration.setAttribute('src','story-illustrations/ending-mingyu.png');
+ illustration.style.transition='';illustration.style.opacity='1';illustration.hidden=false;
+ v418PrepareMingyuSquare();
+ const art=new Image();art.src=illustration.currentSrc||illustration.src;
+ // Unskippable: show only the illustration for the full four seconds.
+ timer=setTimeout(()=>{
+  if(scenes[index]?.kind!=='v411-art-hold')return;
+  if(art.complete&&art.naturalWidth){v418StartMingyuMelt(art);return}
+  art.decode().catch(()=>{}).then(()=>{if(scenes[index]?.kind==='v411-art-hold')v418StartMingyuMelt(art)});
  },4000);
 }
 function v411LockMingyu(dead){
@@ -8711,6 +8830,7 @@ let v412MingyuTestExitControl=null;
 // V417: No floating [테스트 종료] control during the Mingyu preview.
 function v412BuildMingyuTestControl(){return;}
 function v412StopMingyuTestMedia(){
+ v418StopMingyuMelt();
  clearTimeout(timer);timer=null;stopVnTyping(false);clearConfessionQuestionTimers();
  v411StopMingyuBgm();stopGongyangBell();v218StopOfferingBell();
  if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null;}
