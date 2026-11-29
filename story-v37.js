@@ -4198,7 +4198,7 @@ const style=document.createElement('style');style.textContent=`
  padding:0;margin:0 0 clamp(9px,1.5vh,18px) 0;
  border:0;border-radius:0;background:none;
  text-align:left;line-height:1.4;
- font-size:23px;font-weight:700;
+ font-size:clamp(26px,2.68125vw,32.5px);font-weight:700; /* V390: PC speaker = 1.3 * base dialogue clamp(20px,2.0625vw,25px), independent of per-scene text effects. */
  color:#f4f3f4;text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 #shindo-vn .vn-speaker:empty{display:none}
