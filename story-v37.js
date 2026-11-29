@@ -4511,14 +4511,9 @@ function v368SoloLayout(name,relative,metrics){
   bottom=v392MingyuVisibleBottom()-(1-alphaBottom)*paintedHeight;
   // No head-top normalization: vertical alignment is bottom-only.
   offsetY=0;
-  // V383: Only the elder's three original expressions have an unusual
-  // tall/offset composition on phones. Reduce their image height slightly
-  // and lower the whole portrait without moving any other character.
-  if(/^elder-/.test(name||'')){
-   cssHeight*=.95;
-   paintedHeight*=.95;
-   offsetY+=vh*.10;
-  }
+  // V399: The elder now uses the same source-canvas scale and visible
+  // bottom baseline as every other standing portrait on mobile.
+  // No separate elder resize, head-top match, or vertical offset.
  }else{
   // V371 PC solo uses the same 75vh / 76.25vw limits as PC duo.
   cssHeight=Math.min(vh*.75,900);
@@ -4526,8 +4521,16 @@ function v368SoloLayout(name,relative,metrics){
   maxWidth=`${maxW}px`;
   paintedHeight=Math.min(cssHeight,maxW*naturalH/naturalW);
   bottom=Math.max(155,Math.min(vh*.23,245));
-  const nativeHeadY=vh-bottom-paintedHeight*(1-headTop);
-  offsetY=v367DuoReferenceTopY()-nativeHeadY;
+  if(/^elder-/.test(name||'')){
+   // V399: Anchor all three elder expressions to the actual painted bottom,
+   // exactly like V394 mobile. Do not normalize their heads on PC.
+   // V380's visual +15vh translate is already compensated by this anchor.
+   bottom=v392MingyuVisibleBottom()-(1-alphaBottom)*paintedHeight;
+   offsetY=0;
+  }else{
+   const nativeHeadY=vh-bottom-paintedHeight*(1-headTop);
+   offsetY=v367DuoReferenceTopY()-nativeHeadY;
+  }
  }
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
 }
