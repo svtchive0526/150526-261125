@@ -4185,7 +4185,7 @@ const style=document.createElement('style');style.textContent=`
  --v375-subtitle-lift:14vh;
  width:100%;height:calc(40vh + var(--v375-subtitle-lift));min-height:220px;max-height:none;
  flex:0 0 auto;margin:0;box-sizing:border-box;
- padding:0 calc(clamp(24px,9vw,180px) - 12px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift)); /* V395 PC: both edges 36px inward less than V394 (V391 +24px -> V395 -12px); mobile override below stays unchanged. */
+ padding:0 calc(clamp(24px,9vw,180px) + 60px) calc(clamp(35px,5vh,70px) + var(--v375-subtitle-lift)); /* V396 PC: increase BOTH side margins by 72px from V395. Mobile keeps its 21px override. */
  border:0;border-radius:0;box-shadow:none;
  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.38) 18%,rgba(0,0,0,.82) 44%,rgba(0,0,0,.985) 76%,#000 100%);
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
@@ -9161,8 +9161,10 @@ overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLo
 // V393: A feedback-tab-only 13-person standing comparison. The viewer is
 // completely separate from the live VN: its own <img>, backdrop, and dialogue
 // markup prevent story-index updates, portrait fades, audio or save mutations.
-// Every pose uses the exact V392 solo placement calculation above; portrait
-// scale/height/X and shared Mingyu visible-bottom anchoring are untouched.
+// Individual poses use the original V392/V394 solo placement calculation.
+// V396 adds a PC-only 0th screen: all 13 poses rendered together with one
+// UNSCALED in-game solo size, maintaining the exact game sizes and the
+// shared painted-bottom baseline. Live VN layout and portrait rules are untouched.
 const V393_STANDING_PEOPLE=Object.freeze([
  ['승철','seungcheol-body1-default'],['정한','jeonghan-body1-default'],
  ['조슈아','joshua-바디1-leader-기본-member'],['준휘','junhui-body1-default'],
@@ -9173,8 +9175,10 @@ const V393_STANDING_PEOPLE=Object.freeze([
  ['찬','chan-body1-default']
 ]);
 let v393StandingOverlay=null;
-let v393StandingIndex=0;
+let v393StandingIndex=1;
 let v393StandingRequest=0;
+const v396IsPcStanding=()=>window.innerWidth>750;
+const v396MinStandingIndex=()=>v396IsPcStanding()?0:1;
 let v393LastFocus=null;
 const v393StandingCss=document.createElement('style');
 // Reuse the shipping B-style dialogue layout (including V388 gradient,
@@ -9214,7 +9218,25 @@ v393StandingCss.textContent=v393DialogueCss+`
 #shindo-standing-compare .v393-status{position:absolute;z-index:5;top:86px;
  left:50%;transform:translateX(-50%);font-size:13px;color:#ddd;text-align:center;
  text-shadow:0 1px 3px #000;pointer-events:none}
+/* V396: isolated PC-only 0th comparison page at true, UNSCALED story sizes. Sprites are behind the
+   unchanged dialogue gradient; name markers stay readable above it. */
+#shindo-standing-compare .v396-all-sprites,
+#shindo-standing-compare .v396-all-labels{position:absolute;inset:0;display:none;pointer-events:none}
+#shindo-standing-compare .v396-all-sprites{z-index:1}
+#shindo-standing-compare .v396-all-labels{z-index:4}
+#shindo-standing-compare .v396-all-sprites.is-active,
+#shindo-standing-compare .v396-all-labels.is-active{display:block}
+#shindo-standing-compare .v396-sprite{position:absolute;width:auto;
+ object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none}
+#shindo-standing-compare .v396-sprite[hidden]{display:none}
+#shindo-standing-compare .v396-label{position:absolute;transform:translateX(-50%);
+ padding:3px 4px;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;
+ white-space:nowrap;text-align:center;font:700 clamp(10px,.66vw,14px) Pretendard,sans-serif;
+ text-shadow:0 1px 2px #000}
 @media(max-width:750px){
+ #shindo-standing-compare .v396-all-sprites,
+ #shindo-standing-compare .v396-all-labels{display:none!important}
+ #shindo-standing-compare .v396-all-button{display:none!important}
  #shindo-standing-compare .v393-backdrop{background-position:center bottom}
  #shindo-standing-compare .vn-portrait{translate:0 0}
  #shindo-standing-compare .v393-controls{gap:5px;padding:7px;max-width:calc(100% - 12px)}
@@ -9224,17 +9246,109 @@ v393StandingCss.textContent=v393DialogueCss+`
 }
 `;
 document.head.appendChild(v393StandingCss);
+// V396: PC-only 0th comparison: all 13 PNGs use their EXACT individual
+// in-game V394 size, horizontal center correction and painted-bottom anchor.
+// Only the anchor left position differs, distributing full-size sprites across
+// the screen. Shoulder/body overlap is intentional; no preview scale is used.
+function v396LayoutAllStanding(){
+ if(!v393StandingOverlay||!v396IsPcStanding())return;
+ const sprites=v393StandingOverlay.querySelector('.v396-all-sprites');
+ const labels=v393StandingOverlay.querySelector('.v396-all-labels');
+ const vw=window.innerWidth,vh=window.innerHeight;
+ const edge=Math.max(24,Math.min(105,vw*.035));
+ const step=(vw-edge*2)/V393_STANDING_PEOPLE.length;
+ V393_STANDING_PEOPLE.forEach(([name,key],i)=>{
+  const img=sprites.children[i];
+  const metrics=v359SoloMetricsForKey(key);
+  if(!img||!metrics)return;
+  // Same function as the real VN and individual comparison: exact height,
+  // alpha-bottom alignment, face-centered X correction and PC +15vh translate.
+  v359ApplySoloProfile(key,metrics,img);
+  const center=edge+(i+.5)*step;
+  img.style.left=center.toFixed(2)+'px';
+  img.style.zIndex=String(i+1);
+  const tag=labels.children[i];
+  if(tag){
+   tag.style.left=center.toFixed(2)+'px';
+   tag.style.bottom=Math.max(14,vh*.08).toFixed(2)+'px';
+  }
+ });
+}
+function v396RefreshAllStanding(request){
+ const all=v393StandingOverlay.querySelector('.v396-all-sprites');
+ const labels=v393StandingOverlay.querySelector('.v396-all-labels');
+ const status=v393StandingOverlay.querySelector('.v393-status');
+ if(!all.children.length){
+  V393_STANDING_PEOPLE.forEach(([name],i)=>{
+   const img=document.createElement('img');
+   img.className='vn-portrait v396-sprite';img.alt=`${name} 바디1 기본`;img.hidden=true;
+   img.decoding='async';all.appendChild(img);
+   const tag=document.createElement('span');
+   tag.className='v396-label';tag.textContent=`${i+1}. ${name}`;
+   labels.appendChild(tag);
+  });
+ }
+ all.classList.add('is-active');labels.classList.add('is-active');
+ v396LayoutAllStanding();
+ let loaded=0,failed=0;
+ status.textContent='13명의 일러스트를 불러오는 중…';
+ V393_STANDING_PEOPLE.forEach(([name,key],i)=>{
+  const img=all.children[i];
+  // Return visits use the successfully cached image without flickering.
+  if(img.dataset.v396Key===key&&img.getAttribute('src')&&img.complete&&img.naturalWidth){
+   img.hidden=false;loaded++;
+   status.textContent=loaded===13?'바디1 · 기본 | 13명 전체 비교':`로드 중 ${loaded}/13`;
+   return;
+  }
+  img.hidden=true;
+  preloadOfficialPortrait(key).then(path=>{
+   if(request!==v393StandingRequest||v393StandingIndex!==0||!v393StandingOverlay.classList.contains('is-open'))return;
+   let settled=false;
+   const finish=(ok)=>{
+    if(settled||request!==v393StandingRequest||v393StandingIndex!==0||!v393StandingOverlay.classList.contains('is-open'))return;
+    settled=true;
+    img.hidden=!ok;
+    if(ok)loaded++;else failed++;
+    status.textContent=loaded+failed===13?(failed?`일러스트 ${loaded}명 표시 · ${failed}명 불러오기 실패`:'바디1 · 기본 | 13명 전체 비교'):`로드 중 ${loaded+failed}/13`;
+   };
+   img.onload=()=>finish(true);
+   img.onerror=()=>{finish(false);console.warn('[SHINDO V396] Standing image failed:',key)};
+   img.dataset.v396Key=key;
+   img.src=path;
+   if(img.complete&&img.naturalWidth)finish(true);
+  }).catch(error=>{
+   if(request!==v393StandingRequest||v393StandingIndex!==0)return;
+   failed++;
+   status.textContent=`일러스트 ${loaded}명 표시 · ${failed}명 불러오기 실패`;
+   console.warn('[SHINDO V396] Standing image unavailable:',key,error);
+  });
+ });
+}
 function v393RefreshStanding(){
  if(!v393StandingOverlay?.classList.contains('is-open'))return;
- const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex];
  const img=v393StandingOverlay.querySelector('.vn-portrait');
  const count=v393StandingOverlay.querySelector('.v393-count');
  const note=v393StandingOverlay.querySelector('.v393-status');
  const request=++v393StandingRequest;
- count.textContent=`${name} · ${v393StandingIndex+1} / ${V393_STANDING_PEOPLE.length}`;
- v393StandingOverlay.querySelector('[data-v393="prev"]').disabled=v393StandingIndex===0;
- v393StandingOverlay.querySelector('[data-v393="next"]').disabled=v393StandingIndex===V393_STANDING_PEOPLE.length-1;
+ v393StandingOverlay.querySelector('[data-v393="prev"]').disabled=v393StandingIndex===v396MinStandingIndex();
+ v393StandingOverlay.querySelector('[data-v393="next"]').disabled=v393StandingIndex===V393_STANDING_PEOPLE.length;
+ const showAll=v393StandingIndex===0&&v396IsPcStanding();
+ const all=v393StandingOverlay.querySelector('.v396-all-sprites');
+ const labels=v393StandingOverlay.querySelector('.v396-all-labels');
+ all.classList.toggle('is-active',showAll);
+ labels.classList.toggle('is-active',showAll);
+ if(showAll){
+  count.textContent='0 · 전체 비교';
+  v393StandingOverlay.querySelector('.vn-speaker').textContent='스탠딩 전체 비교';
+  v393StandingOverlay.querySelector('.vn-text').textContent='13명의 바디1 · 기본 일러스트를 한 화면에서 비교합니다.';
+  img.hidden=true;
+  v396RefreshAllStanding(request);
+  return;
+ }
+ const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex-1];
+ count.textContent=`${name} · ${v393StandingIndex} / ${V393_STANDING_PEOPLE.length}`;
  v393StandingOverlay.querySelector('.vn-speaker').textContent=name;
+ v393StandingOverlay.querySelector('.vn-text').textContent='스탠딩 크기와 위치를 비교하는 예시 화면입니다.';
  img.alt=`${name} 바디1 기본 일러스트`;
  img.hidden=true;
  note.textContent='일러스트를 불러오는 중…';
@@ -9242,8 +9356,7 @@ function v393RefreshStanding(){
  if(!metrics||!officialKeyToFilename(key)){
   note.textContent='일러스트 데이터를 찾을 수 없습니다.';return;
  }
- // The visible height and center are calculated by the same V392 function
- // used for the actual in-game solo portrait, but applied to an independent img.
+ // Existing individual screenshot: leave V392/V394 placement unaltered.
  v359ApplySoloProfile(key,metrics,img);
  preloadOfficialPortrait(key).then(path=>{
   if(request!==v393StandingRequest||!v393StandingOverlay.classList.contains('is-open'))return;
@@ -9260,9 +9373,12 @@ function v393OpenStanding(){
   el.id='shindo-standing-compare';el.setAttribute('role','dialog');
   el.setAttribute('aria-modal','true');el.setAttribute('aria-label','스탠딩비교');
   el.innerHTML='<div class="v393-backdrop" aria-hidden="true"></div>'+
+   '<div class="v396-all-sprites" aria-hidden="true"></div>'+
+   '<div class="v396-all-labels" aria-hidden="true"></div>'+
    '<img class="vn-portrait" alt="" hidden>'+
    '<div class="vn-box"><div class="vn-speaker"></div><span class="vn-text">스탠딩 크기와 위치를 비교하는 예시 화면입니다.</span></div>'+
-   '<div class="v393-controls"><button type="button" data-v393="prev">◀ 이전</button>'+
+   '<div class="v393-controls"><button type="button" class="v396-all-button" data-v393="all">0번 전체</button>'+
+   '<button type="button" data-v393="prev">◀ 이전</button>'+
    '<span class="v393-count" aria-live="polite"></span>'+
    '<button type="button" data-v393="next">다음 ▶</button>'+
    '<button type="button" data-v393="close">닫기</button></div>'+
@@ -9274,12 +9390,16 @@ function v393OpenStanding(){
    if(!button)return;
    event.stopPropagation();event.preventDefault();
    if(button.dataset.v393==='close'){v393CloseStanding();return}
+   if(button.dataset.v393==='all'){
+    if(v396IsPcStanding()){v393StandingIndex=0;v393RefreshStanding()}
+    return;
+   }
    const next=v393StandingIndex+(button.dataset.v393==='next'?1:-1);
-   if(next>=0&&next<V393_STANDING_PEOPLE.length){v393StandingIndex=next;v393RefreshStanding()}
+   if(next>=v396MinStandingIndex()&&next<=V393_STANDING_PEOPLE.length){v393StandingIndex=next;v393RefreshStanding()}
   });
  }
  v393LastFocus=document.activeElement;
- v393StandingIndex=0;
+ v393StandingIndex=v396MinStandingIndex();
  v393StandingOverlay.classList.add('is-open');
  v393RefreshStanding();
  v393StandingOverlay.querySelector('[data-v393="next"]').focus();
@@ -9299,8 +9419,8 @@ document.addEventListener('keydown',event=>{
  if(['ArrowLeft','ArrowRight','Escape','Enter',' '].includes(key)){
   event.preventDefault();event.stopImmediatePropagation();
   if(key==='Escape'){v393CloseStanding();return}
-  if(key==='ArrowLeft'&&v393StandingIndex>0){--v393StandingIndex;v393RefreshStanding()}
-  if(key==='ArrowRight'&&v393StandingIndex<V393_STANDING_PEOPLE.length-1){++v393StandingIndex;v393RefreshStanding()}
+  if(key==='ArrowLeft'&&v393StandingIndex>v396MinStandingIndex()){--v393StandingIndex;v393RefreshStanding()}
+  if(key==='ArrowRight'&&v393StandingIndex<V393_STANDING_PEOPLE.length){++v393StandingIndex;v393RefreshStanding()}
   if((key==='Enter'||key===' ')&&event.target?.closest?.('button[data-v393]')){
    event.target.click();
   }
@@ -9308,7 +9428,12 @@ document.addEventListener('keydown',event=>{
 },true);
 window.addEventListener('resize',()=>{
  if(v393StandingOverlay?.classList.contains('is-open')){
-  const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex];
+  if(v393StandingIndex===0){
+   if(!v396IsPcStanding()){v393StandingIndex=1;v393RefreshStanding()}
+   else v396LayoutAllStanding();
+   return;
+  }
+  const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex-1];
   const img=v393StandingOverlay.querySelector('.vn-portrait');
   const metrics=v359SoloMetricsForKey(key);
   if(metrics)v359ApplySoloProfile(key,metrics,img);
