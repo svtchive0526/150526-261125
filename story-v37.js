@@ -9297,12 +9297,15 @@ function showPrayerChoice(){
    index=V311_JILSI_S01_PRAYER_FOLLOWUP_START;locked=false;save();render();return;
   }
   let target=-1;
-  // V425: all three supplied prayer-hall activities switch to their authored
-  // third-and-later-visit scripts, independently of the calendar day.
-  if(previous>=2&&prayerBranch>=1&&prayerBranch<=3){
+  // V426: all FOUR prayer-hall activities use their authored third-and-
+  // later-visit scripts, independently of the calendar day. Retain the
+  // exceptional V311 Chan follow-up above this ordinary routing.
+  if(previous>=2&&prayerBranch>=1&&prayerBranch<=4){
    target=prayerBranch===1
     ?(previous===2?V425_HANSOL_THIRD_START:V425_HANSOL_REPEAT_START)
-    :prayerBranch===2?V425_SEUNGCHEOL_REPEAT_START:V425_SEOKMIN_REPEAT_START;
+    :prayerBranch===2?V425_SEUNGCHEOL_REPEAT_START
+    :prayerBranch===3?V425_SEOKMIN_REPEAT_START
+    :(previous===2?V426_CHAN_THIRD_START:V426_CHAN_REPEAT_START);
   }else if(prayerBranch===3){
    const policeMet=v241MetSeokminAtPoliceDay2();
    if(previous===1)target=policeMet?V242_DAY3_PRAYER_SEOKMIN_CASE1_START:V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
@@ -10486,6 +10489,28 @@ scenes.push(
  v425Prayer(3,'적응을 해서 그런가, 묘하게 능글맞아지고 있다.',{portrait:'seokmin/석민_바디2_윙크',portraitFadeOutAfter:true}),
  v425Prayer(3,'그런데도 묘한 느낌이 든다. 이유가 뭐지?',{clearPortrait:true}),
  v425PrayerEnd(3)
+);
+
+// V426 — Prayer-hall S04 [청소 돕기], third and later visits.
+// Add after all V425 scenes to preserve existing absolute save indices.
+// v425Prayer preserves the existing hall backdrop and calendar day.
+const V426_CHAN_THIRD_START=scenes.length;
+scenes.push(
+ v425Prayer(4,'오늘도 찬은 열심히 청소를 하고 있다.',{clearPortrait:true}),
+ v425Prayer(4,'거들어준다 해도 항상 해맑은 얼굴로 사양한다.',{portrait:'chan/찬_바디1_눈웃음'}),
+ v425Prayer(4,'열정이 가득하다. 더 도움이 되고 싶은 목표가 있다나.',{portrait:'chan/찬_바디2_의지가득',portraitFadeOutAfter:true}),
+ v425Prayer(4,'그 목표가 뭔진 아직 잘 모르겠지만...',{clearPortrait:true}),
+ v425Prayer(4,'조금 더 친해져서 가까워지면 좋을 것 같다.',{clearPortrait:true}),
+ v425PrayerEnd(4)
+);
+// Visit four onward: omit only the third-visit-exclusive fourth line.
+const V426_CHAN_REPEAT_START=scenes.length;
+scenes.push(
+ v425Prayer(4,'오늘도 찬은 열심히 청소를 하고 있다.',{clearPortrait:true}),
+ v425Prayer(4,'거들어준다 해도 항상 해맑은 얼굴로 사양한다.',{portrait:'chan/찬_바디1_눈웃음'}),
+ v425Prayer(4,'열정이 가득하다. 더 도움이 되고 싶은 목표가 있다나.',{portrait:'chan/찬_바디2_의지가득',portraitFadeOutAfter:true}),
+ v425Prayer(4,'조금 더 친해져서 가까워지면 좋을 것 같다.',{clearPortrait:true}),
+ v425PrayerEnd(4)
 );
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
