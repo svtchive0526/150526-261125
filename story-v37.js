@@ -1,6 +1,43 @@
 /* SHINDO v37 — VN story, after the new Kamille mail is read. */
 (()=>{
 const KEY='shindo_story_progress_v37';
+// V412: A feedback-only story test must not consume the one-time Mingyu event
+// or permanently affect affinity, death, prayer, records or day progression.
+const V412_MINGYU_TEST_BACKUP='shindo_v412_mingyu_feedback_snapshot';
+const V412_MINGYU_TEST_ACTIVE='shindo_v412_mingyu_feedback_active';
+function v412CaptureStoryStorage(){
+ const values={};
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);
+  if(key?.startsWith('shindo_'))values[key]=localStorage.getItem(key);
+ }
+ return values;
+}
+function v412RestoreStoryStorage(){
+ const raw=sessionStorage.getItem(V412_MINGYU_TEST_BACKUP);
+ if(!raw)return false;
+ let snapshot;
+ try{snapshot=JSON.parse(raw)}catch(error){console.warn('[SHINDO V412] 테스트 백업 읽기 실패',error);return false}
+ const values=snapshot?.values;
+ if(!values||typeof values!=='object'||Array.isArray(values))return false;
+ for(let i=localStorage.length-1;i>=0;i--){
+  const key=localStorage.key(i);
+  if(key?.startsWith('shindo_')&&!Object.prototype.hasOwnProperty.call(values,key))localStorage.removeItem(key);
+ }
+ for(const [key,value] of Object.entries(values))localStorage.setItem(key,value);
+ document.dispatchEvent(new Event('shindo-inventory-change'));
+ return true;
+}
+function v412MingyuTestActive(){return sessionStorage.getItem(V412_MINGYU_TEST_ACTIVE)==='1'}
+// A refresh mid-test restores the save before the story/inventory initialize.
+if(v412MingyuTestActive()){
+ if(v412RestoreStoryStorage()){
+  sessionStorage.removeItem(V412_MINGYU_TEST_ACTIVE);
+  sessionStorage.removeItem(V412_MINGYU_TEST_BACKUP);
+ }else{
+  console.warn('[SHINDO V412] 테스트 백업이 없어서 자동 복원하지 못했습니다.');
+ }
+}
 // v61: slide-out phone panel. Visible only after the story has begun.
 const inventoryStyle=document.createElement('style');
 inventoryStyle.textContent=`
@@ -6977,8 +7014,8 @@ if(scene.kind==='day2-morning-choice'){
   if(scene.kind==='v411-day-title'){v411ShowDayTitle();return}
   if(scene.kind==='v411-prayer-choice'){v411ShowPrayerChoice();return}
   if(scene.kind==='v411-art-hold'){v411ShowArtHold();return}
-  if(scene.kind==='v411-s01-end'){v411LockMingyu(true);v411ShowMorningContinuation();return}
-  if(scene.kind==='v411-s02-end'){v411LockMingyu(false);showLivingEnd();return}
+  if(scene.kind==='v411-s01-end'){if(v412ShowMingyuFeedbackResult('S01'))return;v411LockMingyu(true);v411ShowMorningContinuation();return}
+  if(scene.kind==='v411-s02-end'){if(v412ShowMingyuFeedbackResult('S02'))return;v411LockMingyu(false);showLivingEnd();return}
  }else overlay.classList.remove('v411-mingyu-art');
  if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='evening-choice'){startEveningTick();showEveningChoice();return}
@@ -8635,6 +8672,86 @@ function v411ShowMorningContinuation(){
  el.style.display='flex';el.querySelectorAll('[data-v411-location]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const room=choices[Number(btn.dataset.v411Location)];window.SHINDO_addPlayRecord?.('선택',d+'일차 오전 활동 장소: '+room,d);v219StartLocation(room)});
 }
 
+// V412: Play the full V411 event from the feedback tab, with selectable S01/S02.
+// Store all shindo_* keys before preview and restore exactly on exit or reload.
+let v412MingyuTestOriginal=null;
+let v412MingyuTestExitControl=null;
+function v412BuildMingyuTestControl(){
+ if(v412MingyuTestExitControl)return;
+ const el=document.createElement('div');el.id='shindo-v412-mingyu-test-tools';
+ el.style.cssText='position:fixed;z-index:33500;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;align-items:center;gap:9px;background:rgba(10,10,12,.88);border:1px solid #7f7f86;border-radius:10px;padding:8px 10px;color:#fff;font:700 13px Pretendard,system-ui,sans-serif;pointer-events:auto';
+ const label=document.createElement('span');label.textContent='민규 엔딩 테스트';
+ const close=document.createElement('button');close.type='button';close.textContent='테스트 종료';
+ close.style.cssText='border:1px solid #aaa;border-radius:7px;color:white;background:#343434;padding:8px 10px;cursor:pointer;font:inherit';
+ close.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v412ExitMingyuTest()});
+ el.append(label,close);document.body.appendChild(el);v412MingyuTestExitControl=el;
+}
+function v412StopMingyuTestMedia(){
+ clearTimeout(timer);timer=null;stopVnTyping(false);clearConfessionQuestionTimers();
+ v411StopMingyuBgm();stopGongyangBell();v218StopOfferingBell();
+ if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null;}
+ if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null;}
+ if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null;}
+}
+function v412PrepareMingyuTestScene(){
+ v412StopMingyuTestMedia();
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
+ overlay.classList.remove('confession-blackout','v411-fading','v411-mingyu-art','v293-day4-title','sleep-fadeout','sleep-fadein');
+ storyBackdrop.classList.remove('v339-gyeolsok-hidden');storyBackdrop.style.opacity='1';
+ illustration.style.transition='';illustration.style.opacity='';illustration.hidden=true;
+ portrait.hidden=true;currentPortrait='';
+ phoneDrawer.classList.remove('is-open');phoneToggle.setAttribute('aria-expanded','false');
+ overlay.classList.add('active');storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
+ areaSkipButton.hidden=true;
+}
+function v412StartMingyuFeedbackTest(replay=false){
+ if(!replay){
+  if(v412MingyuTestActive())return;
+  const values=v412CaptureStoryStorage();
+  const snapshot={values,day:Number(localStorage.getItem('shindo_current_story_day_v109'))||2};
+  try{sessionStorage.setItem(V412_MINGYU_TEST_BACKUP,JSON.stringify(snapshot));sessionStorage.setItem(V412_MINGYU_TEST_ACTIVE,'1');}
+  catch(error){console.error('[SHINDO V412] 테스트 백업 실패',error);return;}
+  v412MingyuTestOriginal={index,day2Prayer,day2Morning,livingBranch,mainBranch,prayerBranch,artBranch,selectedBranch,confMorningBranch,eveningBranch,wasOverlayActive:overlay.classList.contains('active')};
+ }else{
+  if(!v412MingyuTestActive()||!v412RestoreStoryStorage())return;
+ }
+ const raw=sessionStorage.getItem(V412_MINGYU_TEST_BACKUP);
+ let startingDay=2;
+ try{startingDay=Number(JSON.parse(raw).day)||2}catch(_){ }
+ v412PrepareMingyuTestScene();v412BuildMingyuTestControl();
+ localStorage.setItem(V411_MINGYU_DAY_KEY,String(startingDay));
+ // Do not mark the story as 'seen' during this preview. On exit all edits revert.
+ locked=false;index=V411_MINGYU_START;save();render();
+}
+function v412ShowMingyuFeedbackResult(branch){
+ if(!v412MingyuTestActive())return false;
+ v412StopMingyuTestMedia();
+ v316ShowChoices('민규 엔딩 테스트 · '+branch+' 확인 완료',['처음부터 다시 보기','테스트 종료'],choice=>{
+  if(choice===0)v412StartMingyuFeedbackTest(true);
+  else v412ExitMingyuTest();
+ });
+ return true;
+}
+function v412ExitMingyuTest(){
+ if(!v412MingyuTestActive())return;
+ v412StopMingyuTestMedia();
+ const restored=v412RestoreStoryStorage();
+ if(!restored){console.warn('[SHINDO V412] 미복원 백업을 유지합니다.');return;}
+ sessionStorage.removeItem(V412_MINGYU_TEST_ACTIVE);
+ sessionStorage.removeItem(V412_MINGYU_TEST_BACKUP);
+ v412MingyuTestExitControl?.remove();v412MingyuTestExitControl=null;
+ v412PrepareMingyuTestScene();
+ const state=v412MingyuTestOriginal;v412MingyuTestOriginal=null;
+ if(state){
+  ({day2Prayer,day2Morning,livingBranch,mainBranch,prayerBranch,artBranch,selectedBranch,confMorningBranch,eveningBranch}=state);
+  index=state.index;
+  if(!state.wasOverlayActive){overlay.classList.remove('active');return;}
+ }else{index=Number(localStorage.getItem(KEY))||0;}
+ locked=false;render();
+ phoneDrawer.classList.add('is-open');phoneToggle.setAttribute('aria-expanded','true');
+}
+
 function showLivingChoice(){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
@@ -9826,9 +9943,21 @@ function v393AddInventoryButton(){
  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
  content.appendChild(button);
 }
+function v412AddMingyuFeedbackButton(){
+ if(!v393Panel)return;
+ const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
+ const content=v393Panel.querySelector('#shindo-inv-content');
+ if(!selected||!content||content.querySelector('#shindo-v412-mingyu-test-button'))return;
+ const button=document.createElement('button');button.id='shindo-v412-mingyu-test-button';
+ button.type='button';button.className='inv-feedback';button.textContent='민규 엔딩';
+ button.style.cssText='width:100%;margin-top:12px;padding:14px 10px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750';
+ button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v412StartMingyuFeedbackTest()});
+ content.appendChild(button);
+}
+function v412UpdateFeedbackButtons(){v393AddInventoryButton();v412AddMingyuFeedbackButton()}
 if(v393Panel){
- new MutationObserver(v393AddInventoryButton).observe(v393Panel,{childList:true,subtree:true});
- v393AddInventoryButton();
+ new MutationObserver(v412UpdateFeedbackButtons).observe(v393Panel,{childList:true,subtree:true});
+ v412UpdateFeedbackButtons();
 }
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
