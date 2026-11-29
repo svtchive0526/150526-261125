@@ -3204,7 +3204,7 @@ scenes.push(
  v344Scene('narration','정갈한 사제의 모습은 온데간데없었다.','',{backdrop:'bg-central-square.jpg',portrait:'minghao-body1-despair'}),
  v344Scene('narration','준휘는 씁쓸하게 웃으며 고개를 가로저었다.','',{backdrop:'bg-central-square.jpg',portrait:'minghao-body1-despair'}),
  v344Scene('dialogue','바보야. 너까지 다치지 마.','준휘',{backdrop:'bg-central-square.jpg',portrait:'junhui-body4-eyesmile',boldAll:true}),
- v344Scene('narration','장난기 없는 의연한 얼굴이었다.','',{backdrop:'bg-central-square.jpg',portrait:'junhui-body1-default'}),
+ v344Scene('narration','장난기 없는 의연한 얼굴이었다.','',{backdrop:'bg-central-square.jpg',portrait:'junhui-body4-default'}),
  v344Scene('dialogue','급하기는. 냉정하게 굴어.','준휘',{backdrop:'bg-central-square.jpg',portrait:'junhui-body4-bitter-offering',boldAll:true,portraitFadeOutAfter:true}),
  v344Scene('narration','그 말을 마지막으로 준휘는 끌려갔다.','',{backdrop:'bg-central-square.jpg',clearPortrait:true}),
  v344Scene('narration','절규하는 명호를 끝까지 붙든 건… 원우였다.','',{backdrop:'bg-central-square.jpg',duo:['minghao-body1-despair','wonwoo-body2-default'],duoMask:'none',v257BoldPhrases:['명호','원우'],v344FadeToBlackNext:true}),
@@ -4113,7 +4113,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.v344-art-scene .vn-illustration{left:0!important;top:0!important;inset:0!important;transform:none!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center center;z-index:1}
 #shindo-vn.v344-art-scene .vn-box{position:relative;z-index:6}
 #shindo-vn .vn-portrait.v344-silhouette{filter:brightness(0)!important}
-#shindo-vn .v344-cn{display:inline-block;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+#shindo-vn .v344-cn{display:inline-block;text-decoration:none}
 #shindo-vn .v344-ko{display:inline-block;margin-top:8px;font-size:.74em;opacity:.95}
 #shindo-vn .v344-center-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,900px);text-align:center;color:#FF7171;font:800 clamp(34px,5vw,72px) Pretendard,sans-serif;letter-spacing:-.02em;z-index:7;line-height:1.35}
 
