@@ -101,7 +101,9 @@
  };
  const ROOMS={
   '기도관':['한솔','승철','석민','찬'],
-  '예술당':['순영','명호']
+  '예술당':['순영','명호'],
+  // V424: Selecting the living quarters always gives Jeonghan +5 once per day.
+  '생활관':['정한']
  };
  const PERSON_EVENTS={
   '기도관 활동: 단상 위 청소':'한솔',
@@ -110,7 +112,10 @@
   '기도관 활동: 청소 돕기':'찬',
   '예술당 활동: 호랑이 그림 보기':'순영',
   '예술당 활동: 캔버스 옮기기':'명호',
-  '생활관 활동: 빨래 수거':'민규'
+  '생활관 활동: 빨래 수거':'민규',
+  // V424: This is the ordinary per-visit +15; police contacts add OTHER people.
+  '생활관 활동: ??의 방에서 대화':'정한',
+  '생활관 활동: 은재의 방에서 대화':'정한'
  };
  // All participants start at zero except Joshua. Do not wipe existing scores on upgrades.
  function getAffinity(){const result=load(AFFINITY,{});if(!result||typeof result!=='object'||Array.isArray(result))return {};
@@ -136,17 +141,28 @@
    changes=[...GROUPS['경찰'].map(name=>[name,-10]),
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
+  }else if(kind==='eunjae-police-visit'){
+   // V424: The police-contact *special* award must never replace or duplicate
+   // the basic Jeonghan +15 for talking in the room. Only the extra character
+   // is awarded at the 1st/3rd police-contact visit, once for each ordinal.
+   if(label!=='1'&&label!=='3')return false;
+   eventId=d+'|은재경찰방문|'+label;
+   changes=label==='1'?[['순영',15]]:[['승관',15]];
   }else if(kind==='room'){
    if(!ROOMS[label])return false;
    eventId=d+'|장소|'+label;
    changes=ROOMS[label].map(name=>[name,5]);
   }else if(kind==='person'){
    const person=PERSON_EVENTS[label];if(!person)return false;
-   eventId=d+'|개별|'+label;
+   // Both the pre-contact and post-contact labels name the SAME activity.
+   // A day cannot grant Jeonghan's +15 twice by switching the displayed name.
+   const canonical=(label==='생활관 활동: 은재의 방에서 대화')?'생활관 활동: ??의 방에서 대화':label;
+   eventId=d+'|개별|'+canonical;
    changes=[[person,15]];
   }else return false;
   const ledger=load(AFFINITY_EVENTS,[]);if(!Array.isArray(ledger))return false;
   if(ledger.includes(eventId))return false;
+  if(kind==='eunjae-police-visit'&&ledger.some(id=>typeof id==='string'&&id.endsWith('|은재경찰방문|'+label)))return false;
   const values=getAffinity();
   const changed=[];
   for(const [name,delta] of changes){
@@ -164,6 +180,24 @@
  }
  window.SHINDO_applyAffinityEvent=grantAffinity;
  if(typeof window.SHINDO_lockAffinity!=='function')window.SHINDO_lockAffinity=(person)=>{if(!PEOPLE.some(p=>p[0]===person))return;const locks=load('shindo_affinity_locks_v222',{});locks[person]=true;save('shindo_affinity_locks_v222',locks);document.dispatchEvent(new Event('shindo-inventory-change'))};
+  // V424: V423 already paid Jeonghan +15 inside each police award.
+  // When upgrading, classify those paid +15 credits as the *ordinary* room
+  // conversation event, without adding points or making them collectible again.
+  // Newly created V424 police awards always carry the ordinary event too.
+  function v424MigratePreviouslyPaidJeonghan(){
+   const ledger=load(AFFINITY_EVENTS,[]);if(!Array.isArray(ledger))return;
+   let changed=false;
+   for(const id of [...ledger]){
+    if(typeof id!=='string')continue;
+    const match=/^(\d+)\|은재경찰방문\|[13]$/.exec(id);
+    if(!match)continue;
+    const canonical=match[1]+'|개별|생활관 활동: ??의 방에서 대화';
+    if(ledger.includes(canonical))continue;
+    ledger.push(canonical);changed=true;
+   }
+   if(changed)save(AFFINITY_EVENTS,ledger);
+  }
+  v424MigratePreviouslyPaidJeonghan();
  // Repair existing V107-V110 saves using only recorded, actually selected actions.
  // Inferred progress positions are NOT sufficient evidence for an affinity grant.
  function restoreAffinityFromHistory(){
@@ -180,7 +214,10 @@
     else if(/참석/.test(label))grantAffinity('prayer','참석',2);
    }
    if(label.startsWith('오전 활동 장소: '))grantAffinity('room',label.slice('오전 활동 장소: '.length),2);
-   if(PERSON_EVENTS[label] && label!=='생활관 활동: 빨래 수거'){
+   // The legacy migration has no trustworthy per-day visit attribution for
+   // living-quarters conversations. Do not invent a Day-2 visit from a
+   // Day-3+ record; only actual clicks and V423 paid credits are migrated.
+   if(PERSON_EVENTS[label] && !label.startsWith('생활관 활동:')){
     const room=label.startsWith('기도관')?'기도관':'예술당';
     // Room visit is implied by an authored individual selection.
     grantAffinity('room',room,2);
@@ -219,6 +256,10 @@
     changes=[...GROUPS['경찰'].map(name=>[name,-10]),
      ...GROUPS['사제'].map(name=>[name,10]),
      ...GROUPS['신도'].map(name=>[name,5])];
+   }else if(parts[1]==='은재경찰방문'){
+    // Jeonghan's own +15 is accounted for by the ordinary individual ledger.
+    if(parts[2]==='1')changes=[['순영',15]];
+    else if(parts[2]==='3')changes=[['승관',15]];
    }else if(parts[1]==='장소'&&ROOMS[parts.slice(2).join('|')]){
     hasRoom=true;
     changes=ROOMS[parts.slice(2).join('|')].map(n=>[n,5]);

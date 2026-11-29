@@ -8040,6 +8040,14 @@ function v422MorningVisitDays(key){
 function v422MorningPriorVisits(key){
  const day=v422Day();return v422MorningVisitDays(key).filter(d=>d<day).length;
 }
+// V423: Police contact occurs after the Day-2 morning. A prior visit to
+// Jeonghan's room *before* police contact is not counted as a police visit.
+// Count distinct Day-3+ morning visits from both the V422 ledger and verified
+// legacy choice records; display day and reward day never decide the story.
+function v423PriorPoliceRoomVisits(){
+ const today=v422Day();
+ return v422MorningVisitDays('living:2').filter(day=>day>=3&&day<today).length;
+}
 function v422RecordMorningVisit(key){
  if(!Object.prototype.hasOwnProperty.call(V422_VISIT_LABELS,key))return;
  const day=v422Day();
@@ -9104,12 +9112,14 @@ function showLivingChoice(){
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();livingBranch=Number(b.dataset.living);
   const v422Previous=v422MorningPriorVisits('living:'+livingBranch);
+  // Record the police-route visit ordinal *before* registering today's choice.
+  const v423PoliceRoom=livingBranch===2&&v241MetSeokminAtPoliceDay2();
+  const v423PoliceOrdinal=v423PoliceRoom?v423PriorPoliceRoomVisits()+1:0;
   if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':(v256LaterDay?'shindo_later_living_branch_v256':'shindo_living_branch_v156'),String(livingBranch));
-  // V260: decide the actual Day-3 Jeonghan story BEFORE granting affinity.
-  // ②: snoop in his room without police contact -> Jeonghan +0, not locked.
-  // ①/③: police cooperation -> Jeonghan +15 and Soonyoung +15 each.
-  // ④: original first meeting -> Jeonghan's ordinary +15 still applies.
+  // V260: preserve the authored Day-3 Jeonghan story case IDs.
+  // Affinity is now independent of these story cases: the ordinary room +15
+  // always applies, with only the extra police-contact awards using visit count.
   const v260IsDay3Living=v219IsDay3Activity();
   const v260JeonghanChoice=v260IsDay3Living&&livingBranch===2;
   const v260JeonghanPolice=v260JeonghanChoice&&v241MetSeokminAtPoliceDay2();
@@ -9119,25 +9129,18 @@ function showLivingChoice(){
    v260JeonghanPolice?(v260Day2Jeonghan?'1':'3'):(v260Day2Jeonghan?'2':'4'));
   v422RecordMorningVisit('living:'+livingBranch);
   window.SHINDO_addPlayRecord?.('선택','생활관 활동: '+options[livingBranch-1]);
-  // Room entrance still credits Jihoon/Mingyu +5. Jeonghan's +5 is deferred
-  // until this selection so case ② never receives it in the first place.
-  if(v260IsDay3Living&&!v260JeonghanCase2)
-   window.SHINDO_applyAffinityEvent?.('living3-room','정한',3);
-  // V263: The ordinary 생활관 room-entry +5 is independent and UNCHANGED.
-  // Conversation +15 belongs exclusively to the police-contact ①/③ story.
-  // Never apply it to ②/④, or substitute it for the base location reward.
-  const v263Day=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||2);
-  const v263EunjaeCase13=livingBranch===2&&v241MetSeokminAtPoliceDay2();
-  if(v263EunjaeCase13&&v263Day===3){
-   window.SHINDO_applyAffinityEvent?.('day3-eunjae-jeonghan','정한',3);
-   window.SHINDO_applyAffinityEvent?.('living3-police','순영',3);
-  }else if(v263EunjaeCase13&&v263Day===4){
-   window.SHINDO_applyAffinityEvent?.('day4-eunjae-jeonghan','정한',4);
-  }else if(v263EunjaeCase13&&v263Day===5){
-   window.SHINDO_applyAffinityEvent?.('day5-eunjae-duo','정한·승관',5);
-  }else if(livingBranch!==1&&!v260JeonghanCase2){
-   // Preserve every preexisting generic dialogue reward in cases ②/④.
-   window.SHINDO_applyAffinityEvent?.('person','생활관 활동: '+(livingBranch===2?'??의 방에서 대화':options[livingBranch-1]),getMorningAffinityDay());
+  // V424: The location itself ALWAYS awards Jeonghan +5 at location
+  // selection (the common 'room' rule, once per story day).
+  // Talking in his room adds the ordinary Jeonghan +15 on EVERY visit,
+  // with or without police contact. The first and third post-contact visits
+  // add Soonyoung +15 and Seungkwan +15 respectively, NOT another Jeonghan +15.
+  if(livingBranch===2){
+   window.SHINDO_applyAffinityEvent?.('person','생활관 활동: ??의 방에서 대화',getMorningAffinityDay());
+   if(v423PoliceRoom&&(v423PoliceOrdinal===1||v423PoliceOrdinal===3)){
+    window.SHINDO_applyAffinityEvent?.('eunjae-police-visit',String(v423PoliceOrdinal),v422Day());
+   }
+  }else if(livingBranch!==1){
+   window.SHINDO_applyAffinityEvent?.('person','생활관 활동: '+options[livingBranch-1],getMorningAffinityDay());
   }
   // V411: grant the existing laundry +15 FIRST, then evaluate Mingyu's new score.
   // A character entering at 55..69 must branch immediately if this click brings them to 70+.
@@ -9186,13 +9189,12 @@ function showLivingChoice(){
   }
   if(livingBranch===2&&(v219IsDay3Activity()||v256LaterDay)){
    const metDay2=v422Previous>=1;
-   const metPolice=v241MetSeokminAtPoliceDay2();
-   const currentDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3);
-   // This later-day handler is prepared for when Day 4+ becomes playable.
+   const metPolice=v423PoliceRoom;
+   // Both the script and affinity now use the same post-contact visit count.
    const revisitingSearchedRoom=v422Previous>=2&&!metPolice&&
     localStorage.getItem('shindo_jeonghan_room_search_v256')==='1'&&hasEscapePackage();
    const target=revisitingSearchedRoom?V256_DAY4_JEONGHAN_SEARCH_REVISIT_START:
-    metPolice?(v422Previous>=3?V262_DAY5_EUNJAE_CASE13_START:(v422Previous>=2?V256_DAY4_EUNJAE_CASE13_START:V257_DAY3_JEONGHAN_POLICE_PACKAGE_START)):
+    metPolice?(v423PoliceOrdinal>=3?V262_DAY5_EUNJAE_CASE13_START:(v423PoliceOrdinal===2?V256_DAY4_EUNJAE_CASE13_START:V257_DAY3_JEONGHAN_POLICE_PACKAGE_START)):
     metDay2?V256_DAY3_JEONGHAN_CASE2_START:-1;
    if(target>=0){
     el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
