@@ -6882,7 +6882,7 @@ function render(){
  if(scene.v289MorningConf&&scene.kind==='conf-morning-end'){showConfMorningEnd();return;}
  if(DAY2_MORNING_AUTO_EVENING_ENDS.has(scene.kind)){if(v292ContinueAfterMorning())return;v219ShowMorningEnd('오전 활동을 마쳤습니다. 오후 스토리 연결 조건을 확인할 수 없습니다.');return}
  // Keep the day in sync with real story progress, including refreshed sessions.
- try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
+ try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat&&!scene.v427ArtRepeat)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
  if(index===DAY2_START)localStorage.setItem(SKIP_REACHED,'1');
  updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
  if(index===DAY2_START&&!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169')){
@@ -7394,6 +7394,8 @@ function restartFromDay1(){
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
  localStorage.removeItem(V422_MORNING_VISITS_KEY);
+ localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
+ sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
@@ -7458,6 +7460,8 @@ function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStor
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
  localStorage.removeItem(V422_MORNING_VISITS_KEY);
+ localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
+ sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
@@ -8057,6 +8061,9 @@ function v422RecordMorningVisit(key){
  localStorage.setItem(V422_MORNING_VISITS_KEY,JSON.stringify(all));
 }
 function v422DropMorningVisitsFrom(day){
+ const finished=v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY));
+ if(finished>0&&finished>=day)localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
+ sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
  const all=v422Map();
  for(const [key,days] of Object.entries(all)){
   if(Array.isArray(days))all[key]=days.filter(d=>Number.isInteger(d)&&d<day);
@@ -9338,7 +9345,20 @@ function returnToMorningActivities(){
  index=scenes.findIndex(x=>x.kind==='day2-morning-choice');day2Morning='';localStorage.removeItem('shindo_day2_morning');
  locked=false;save();render();
 }
+// V427: Minghao's first 60+ confrontation must be completed once before
+// his dedicated post-confrontation revisits can begin. The date is used only
+// to order *subsequent* canvas visits, never to choose a calendar-script branch.
+const V427_MINGHAO_SPECIAL_DAY='shindo_minghao_special_complete_day_v427';
+const V427_MINGHAO_SPECIAL_TEST='shindo_minghao_special_test_v427';
+function v427MinghaoSpecialCompleted(){return v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY))>0}
+function v427MinghaoAfterSpecialVisits(){
+ const completed=v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY));
+ if(completed===0)return 0;
+ return v422MorningVisitDays('art:2').filter(day=>day>completed&&day<v422Day()).length;
+}
 function startMinghaoSpecial(isTest){
+ if(isTest)sessionStorage.setItem(V427_MINGHAO_SPECIAL_TEST,'1');
+ else sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
  stopArtAudio();stopVnTyping(false);clearTimeout(timer);
  artBranch=4;artLocation='main';artImage='';
  localStorage.setItem('shindo_art_branch_v105','4');
@@ -9367,15 +9387,33 @@ function showArtChoice(){
    v422RecordMorningVisit('art:'+artBranch);
   window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1]);artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
-  if(artBranch===2&&getMinghaoAffinity()>=60){startMinghaoSpecial(false);return}
+  if(artBranch===2&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted()){
+   startMinghaoSpecial(false);return;
+  }
+  // V427: after the 60+ conversation, the first subsequent canvas visit
+  // gets S02-2 once; later visits use S02-3. Before that event, visit 3+
+  // uses S02-1 without changing the original first/second-visit scripts.
+  if(artBranch===2&&(v427MinghaoSpecialCompleted()||v422Previous>=2)){
+   const target=v427MinghaoSpecialCompleted()
+    ?(v427MinghaoAfterSpecialVisits()===0?V427_MINGHAO_AFTER_FIRST_START:V427_MINGHAO_AFTER_REPEAT_START)
+    :V427_MINGHAO_BEFORE_START;
+   currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
+   index=target;locked=false;save();render();return;
+  }
    // Day 3 revisits follow the actual Day 2 morning canvas selection, not name unlock.
    if(v422Previous>=1&&artBranch===2){
     currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
     index=V247_DAY3_ART_MINGHAO_FOLLOWUP_START;locked=false;save();render();return;
    }
   if(artBranch===1){
+   const policeMet=v241MetSeokminAtPoliceDay2();
+   if(v422Previous>=2){
+    const target=policeMet?V427_SOONYOUNG_POLICE_START:V427_SOONYOUNG_NO_POLICE_START;
+    currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
+    index=target;locked=false;save();render();return;
+   }
     const wasMet=v422Previous>=1;
-   const policeMet=v241MetSeokminAtPoliceDay2(); // The same three-member Day-2 police meeting.
+   // Existing Day-2 police-contact evidence governs the second visit too.
    const target=wasMet?(policeMet?V244_ART_CASE1_START:V244_ART_CASE2_START):
      (policeMet?V244_ART_CASE3_START:-1);
    if(target>=0){
@@ -9390,6 +9428,14 @@ function showArtChoice(){
  });
 }
 function showArtEnd(){
+ // Record the 60+ conversation only after the player reaches its final scene.
+ // The dev-only '[테스트]' shortcut must not unlock the normal followups.
+ if(scenes[index]?.specialMinghao){
+  if(sessionStorage.getItem(V427_MINGHAO_SPECIAL_TEST)!=='1'){
+   localStorage.setItem(V427_MINGHAO_SPECIAL_DAY,String(v422Day()));
+  }
+  sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
+ }
  duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall');
  if(v292ContinueAfterMorning())return;
  locked=true;box.style.display='none';portrait.hidden=true;currentPortrait='';illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
@@ -10511,6 +10557,66 @@ scenes.push(
  v425Prayer(4,'열정이 가득하다. 더 도움이 되고 싶은 목표가 있다나.',{portrait:'chan/찬_바디2_의지가득',portraitFadeOutAfter:true}),
  v425Prayer(4,'조금 더 친해져서 가까워지면 좋을 것 같다.',{clearPortrait:true}),
  v425PrayerEnd(4)
+);
+
+
+// V427 — Art Hall, third and later visits. Append-only for saved indices.
+// All authored lines use narration (상황설명), keep the regular Art Hall backdrop,
+// and reuse the same 560ms portrait fade used in existing character scenes.
+const v427Art=(branch,text,extra={})=>({
+ kind:'narration',text,artHall:true,artBranch:branch,artLocation:'main',
+ v427ArtRepeat:true,...extra
+});
+const v427ArtEnd=branch=>({
+ kind:'art-end',text:'',artHall:true,artBranch:branch,artLocation:'main',
+ v427ArtRepeat:true,clearPortrait:true
+});
+// S01-1: Soonyoung, no contact with undercover police.
+const V427_SOONYOUNG_NO_POLICE_START=scenes.length;
+scenes.push(
+ v427Art(1,'매일 보는 햄... 아니 호랑이 그림.',{clearPortrait:true}),
+ v427Art(1,'매일 이야기를 나누고 있지만 참 신기한 사람이다.',{portrait:'soonyoung/순영_바디2_고민'}),
+ v427Art(1,'가끔 느껴지는 살기의 눈빛.',{portrait:'soonyoung/순영_바디1_노려봄',portraitFadeOutAfter:true}),
+ v427Art(1,'그는 대체 누굴까? 단순한 신도는 아닌 것 같다.',{clearPortrait:true}),
+ v427ArtEnd(1)
+);
+// S01-2: Soonyoung, police encounter completed.
+const V427_SOONYOUNG_POLICE_START=scenes.length;
+scenes.push(
+ v427Art(1,'매일 보는 햄... 아니 호랑이 그림.',{clearPortrait:true}),
+ v427Art(1,'매일 이야기를 나누고 있지만 참 신기한 사람이다.',{portrait:'soonyoung/순영_바디2_고민'}),
+ v427Art(1,'이런 사람이 경찰이라니.',{portrait:'soonyoung/순영_바디2_미소'}),
+ v427Art(1,'그럼에도 가끔 느껴지는 이 매서운 눈빛.',{portrait:'soonyoung/순영_바디1_노려봄',portraitFadeOutAfter:true}),
+ v427Art(1,'그를 인정할 수밖에 없게 만든다.',{clearPortrait:true}),
+ v427ArtEnd(1)
+);
+// S02-1: Minghao, 3rd+ canvas visit before first 60+ special conversation.
+const V427_MINGHAO_BEFORE_START=scenes.length;
+scenes.push(
+ v427Art(2,'오늘도 명호 사제를 거들어주고 있다.',{clearPortrait:true}),
+ v427Art(2,'부쩍 친해진건지, 그의 이야기를 자주 듣게 된다.',{portrait:'minghao/명호_바디3_미소'}),
+ v427Art(2,'묘하게 교회 시스템에 불만이 있어 보이기도.',{portrait:'minghao/명호_바디3_감은눈',portraitFadeOutAfter:true}),
+ v427Art(2,'조금 더 친해질 필요가 있어 보인다.',{clearPortrait:true}),
+ v427ArtEnd(2)
+);
+// S02-2: first canvas visit AFTER finishing the Minghao 60+ conversation.
+const V427_MINGHAO_AFTER_FIRST_START=scenes.length;
+scenes.push(
+ v427Art(2,'다투는 걸 엿듣고 나서일까.',{clearPortrait:true}),
+ v427Art(2,'이전과는 조금 다르게 보인다.',{portrait:'minghao/명호_바디1_미소'}),
+ v427Art(2,'사제도 교회에 불만을 품고 있다니.',{portrait:'minghao/명호_바디1_감은눈',portraitFadeOutAfter:true}),
+ v427Art(2,'조금 더 이야기를 나눠봐야겠다.',{clearPortrait:true}),
+ v427ArtEnd(2)
+);
+// S02-3: second and later canvas visits AFTER the special conversation.
+const V427_MINGHAO_AFTER_REPEAT_START=scenes.length;
+scenes.push(
+ v427Art(2,'꾸준히 명호 사제와 이야기하고 있다.',{clearPortrait:true}),
+ v427Art(2,'나에게 마음을 연 것일까.',{portrait:'minghao/명호_바디1_눈웃음'}),
+ v427Art(2,'부쩍 자신의 이야기를 해주는 횟수가 늘었다.',{portrait:'minghao/명호_바디1_미소'}),
+ v427Art(2,'꼭 정보를 캐내는 목적이 아니더라도...', {portrait:'minghao/명호_바디1_미소',portraitFadeOutAfter:true}),
+ v427Art(2,'예술당은 마음이 편안해지는 곳 같다.',{clearPortrait:true}),
+ v427ArtEnd(2)
 );
 
 window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
