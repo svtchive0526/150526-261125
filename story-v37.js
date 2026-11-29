@@ -4219,7 +4219,7 @@ const style=document.createElement('style');style.textContent=`
    The V378 first-line and speaker anchors share the same variable; PC is untouched. */
 @media(max-width:750px){
  #shindo-vn .vn-box{
-  width:100%;--v375-subtitle-lift:12vh;height:calc(38vh + var(--v375-subtitle-lift));min-height:248px;
+  width:100%;--v375-subtitle-lift:10vh;height:calc(38vh + var(--v375-subtitle-lift));min-height:248px;
   margin:0;padding:0 21px calc(50px + env(safe-area-inset-bottom) + var(--v375-subtitle-lift));
   font-size:17.5px;
   line-height:1.62;letter-spacing:-.065em;
