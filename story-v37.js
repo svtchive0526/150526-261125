@@ -4511,6 +4511,14 @@ function v368SoloLayout(name,relative,metrics){
   // Normalize the SOLO head position after applying DUO-equivalent scale.
   const nativeHeadY=vh-bottom-cssHeight*(1-headTop);
   offsetY=v367DuoReferenceTopY()-nativeHeadY;
+  // V383: Only the elder's three original expressions have an unusual
+  // tall/offset composition on phones. Reduce their image height slightly
+  // and lower the whole portrait without moving any other character.
+  if(/^elder-/.test(name||'')){
+   cssHeight*=.95;
+   paintedHeight*=.95;
+   offsetY+=vh*.10;
+  }
  }else{
   // V371 PC solo uses the same 75vh / 76.25vw limits as PC duo.
   cssHeight=Math.min(vh*.75,900);
@@ -4657,11 +4665,12 @@ function v359ApplySoloProfile(name,metrics){
  portrait.style.setProperty('bottom',`${layout.bottom.toFixed(3)}px`,'important');
  portrait.style.setProperty('--portrait-offset-y',`${layout.offsetY.toFixed(2)}px`);
  let shift=metrics?metrics.shiftRatio*layout.paintedHeight:junhuiCenterCompensation(name);
+ // V383: Keep the V369 elder compensation and correct the remaining
+ // slight left shift seen in the supplied mobile screenshot. Scoped to elder
+ // only; this changes neither the face-center metrics nor other characters.
  if(/^elder-/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
  shift=v365ClampSoloFaceShift(shift,metrics,name);
- // V369: screenshot-calibrated correction for only the elder's 3 expressions.
- // V365's estimated face center still appears left of the actual frame center on mobile.
- if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.102;
+ if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.142;
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
  portrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
