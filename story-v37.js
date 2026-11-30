@@ -3703,7 +3703,7 @@ function v316Unlocked(name){
  const progress=Number(localStorage.getItem('shindo_story_progress_v37'));
  return Number.isFinite(progress)&&(name==='승철'&&progress>=81||name==='지훈'&&progress>=99);
 }
-function v316TargetDescription(person){return person[3]&&v241MetSeokminAtPoliceDay2()?person[3]:person[2]}
+function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
 function v316ShowTargetSelection(){
  // A committed accusation survives a reload; never reopen selection or reroll.
  if(localStorage.getItem(V316_PM_TARGET_KEY)){
@@ -4051,7 +4051,7 @@ function v289DropMorningVisitsFrom(day){
  localStorage.setItem(V289_CONF_VISITS_KEY,JSON.stringify(days));
 }
 function v289CurrentVisitNumber(){return v289VisitedDays().length;}
-function v289ConfBranchTarget(){return hasEscapePackage()?V289_CONF_BRANCH_1:v241MetSeokminAtPoliceDay2()?V289_CONF_BRANCH_2:V289_CONF_BRANCH_3;}
+function v289ConfBranchTarget(){return hasEscapePackage()?V289_CONF_BRANCH_1:v441PoliceContact()?V289_CONF_BRANCH_2:V289_CONF_BRANCH_3;}
 let v289ForestAudio=null,v289ForestStartTimer=null,v289ForestFadeTimer=null;
 function v289StopForestCue(){
  clearTimeout(v289ForestStartTimer);clearInterval(v289ForestFadeTimer);
@@ -6792,7 +6792,7 @@ function render(){
  if(scene.kind!=='v205-day3'&&scene.kind!=='v178-day3-title')overlay.classList.remove('v276-day3-title');
  if(scene.kind!=='v293-day4-title'&&scene.kind!=='v293-day4-pending'&&scene.kind!=='v335-gyeolsok-day-title'&&scene.kind!=='v344-hyungje-day-title'&&scene.kind!=='v346-hyungje-hansol-day-title')overlay.classList.remove('v293-day4-title');
  if(scene.v270Wiban){areaSkipButton.hidden=true;
-  if(scene.v270PoliceOnly&&!v241MetSeokminAtPoliceDay2()){index++;save();render();return;}
+  if(scene.v270PoliceOnly&&!v441PoliceContact()){index++;save();render();return;}
   if(scene.kind==='v270-wiban-choice'){applySceneBackdrop(index,scene);v270ShowChoice();return;}
   if(scene.kind==='v270-wiban-day-title'){overlay.classList.add('v283-wiban-day-black');applySceneBackdrop(index,scene);v270ShowDayTitle();return;}
   if(scene.kind==='v270-wiban-ending'){v270ShowEnding();return;}
@@ -8015,14 +8015,13 @@ function v223FinishLockedJunhuiMorning(){
 }
 function v219IsDay3Activity(){return localStorage.getItem(V219_MODE_KEY)==='1'}
 
-// V241: A police encounter must be evidenced by reaching the secret meeting,
-// or by a completed police-cooperation choice on an older save. Generic name
-// unlock (possibly from Day 1) is NOT proof of a Day-2 police meeting.
-function v241MetSeokminAtPoliceDay2(){
- if(localStorage.getItem('shindo_day2_police_met_seokmin_v241')==='1')return true;
- const metAtPoliceChoice=localStorage.getItem('shindo_police_coop_v178');
- return localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1' &&
-  (metAtPoliceChoice==='1'||metAtPoliceChoice==='2');
+// V441: Unified police-contact STORY BRANCH. The sole authority is the
+// journalist disclosure choice made to Seungkwan on Day 2 afternoon:
+// 1 = disclosed (police contact), 2 = did not disclose (no police contact).
+// Physical encounters, identity unlocks, and later cooperation choices are
+// separate historical facts; they MUST NOT change these branch conditions.
+function v441PoliceContact(){
+ return localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1';
 }
 
 function v219WasMetDay2(name){
@@ -9168,7 +9167,7 @@ function showLivingChoice(){
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  const v256LaterDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||2)>=4;
- const v256PoliceContact=(v219IsDay3Activity()||v256LaterDay)&&v241MetSeokminAtPoliceDay2();
+ const v256PoliceContact=(v219IsDay3Activity()||v256LaterDay)&&v441PoliceContact();
  const options=['방에서 자료 정리',v256PoliceContact?'은재의 방에서 대화':'??의 방에서 대화','말 걸기','빨래 수거'];
  const v421HideJeonghan=v421HideJeonghanOptionOnDay(v421MorningDay());
  const v432HideLaundry=localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1';
@@ -9184,7 +9183,7 @@ function showLivingChoice(){
   e.stopPropagation();livingBranch=Number(b.dataset.living);
   const v422Previous=v422MorningPriorVisits('living:'+livingBranch);
   // Record the police-route visit ordinal *before* registering today's choice.
-  const v423PoliceRoom=livingBranch===2&&v241MetSeokminAtPoliceDay2();
+  const v423PoliceRoom=livingBranch===2&&v441PoliceContact();
   const v423PoliceOrdinal=v423PoliceRoom?v423PriorPoliceRoomVisits()+1:0;
   if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
   if(livingBranch===4&&localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1')return;
@@ -9194,7 +9193,7 @@ function showLivingChoice(){
   // always applies, with only the extra police-contact awards using visit count.
   const v260IsDay3Living=v219IsDay3Activity();
   const v260JeonghanChoice=v260IsDay3Living&&livingBranch===2;
-  const v260JeonghanPolice=v260JeonghanChoice&&v241MetSeokminAtPoliceDay2();
+  const v260JeonghanPolice=v260JeonghanChoice&&v441PoliceContact();
   const v260Day2Jeonghan=v260JeonghanChoice&&v422Previous>=1;
   const v260JeonghanCase2=v260JeonghanChoice&&!v260JeonghanPolice&&v260Day2Jeonghan;
   if(v260JeonghanChoice)localStorage.setItem('shindo_day3_jeonghan_case_v260',
@@ -9417,7 +9416,7 @@ function showPrayerChoice(){
     :prayerBranch===3?V425_SEOKMIN_REPEAT_START
     :(previous===2?V426_CHAN_THIRD_START:V426_CHAN_REPEAT_START);
   }else if(prayerBranch===3){
-   const policeMet=v241MetSeokminAtPoliceDay2();
+   const policeMet=v441PoliceContact();
    if(previous===1)target=policeMet?V242_DAY3_PRAYER_SEOKMIN_CASE1_START:V242_DAY3_PRAYER_SEOKMIN_CASE4_START;
    else if(policeMet)target=V241_DAY3_PRAYER_SEOKMIN_CASE3_START;
   }else if(previous>=1){
@@ -9509,7 +9508,7 @@ function showArtChoice(){
     index=V247_DAY3_ART_MINGHAO_FOLLOWUP_START;locked=false;save();render();return;
    }
   if(artBranch===1){
-   const policeMet=v241MetSeokminAtPoliceDay2();
+   const policeMet=v441PoliceContact();
    if(v422Previous>=2){
     const target=policeMet?V427_SOONYOUNG_POLICE_START:V427_SOONYOUNG_NO_POLICE_START;
     currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
