@@ -101,7 +101,7 @@ const scenes=[
  {kind:'line',text:'하필 이런 데서 졸다니. 사이비교 본거지로 걸어 들어가면서, 태평하게 쿨쿨 잠이나 자는 기자가 어디 있단 말이냐.'},
  {kind:'line',text:'...여기 있다.'},
  {kind:'line',text:'특종 쫓느라 며칠 밤낮으로 고생했더니 몸이 먼저 항복해버렸다.'},
- {kind:'line',text:'내 이름은 김봉봉. 어리버리한 새 신도인 척하고 있지만, 사실은 기자다.',follow:true},
+ {kind:'line',text:'내 이름은 김봉봉. 어리버리한 새 신도인 척하고 있지만, 사실은 기자다.'},
  {kind:'line',text:'그것도 특종에 아주 목마른.'},
  {kind:'line',text:'요즘 기삿거리라고 해 봤자 멧돼지 출몰 소식이나 이상 기상현상 따위가 고작이다.'},
  {kind:'line',text:'그런 판에 <카밀레교>라는 취재 아이템이 굴러왔다. 이게 웬 떡이냐.'},
@@ -7303,7 +7303,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  portrait.hidden=true;v359RemoveSoloGhost();portrait.classList.remove('evening-shadow','v270-shadow');
 }
 
- if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${v303JilsiTestActive()?7:Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
+ if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${v303JilsiTestActive()?7:Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
  portrait.classList.toggle('v344-silhouette',!!(scene.v344Hyungje&&scene.silhouette));
  const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}box.style.display='flex';overlay.querySelector('.vn-hint').style.display='block';box.classList.remove('box-shake-soft');if(scene.boxShakeSoft){void box.offsetWidth;box.classList.add('box-shake-soft')}let sceneText=scene.maskWonwoo?scene.text.replace('원우','??'):scene.text;if(scene.v335UseAccusationTarget){const target=v335AccusationTarget()||'OO';sceneText=String(sceneText||'').replace(/OO/g,target)}if(scene.v344BilingualLine){const lines=String(sceneText||'').split(/\n/);content.innerHTML='<span class="v344-cn">'+(lines[0]||'')+'</span><br><span class="v344-ko">'+(lines[1]||'')+'</span>';}else content.textContent=sceneText;
   // V247: reveal each visitor's name only after that specific character is known.
@@ -7357,7 +7357,6 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    }):(scene.recall?(()=>{timer=setTimeout(()=>{locked=false;next()},1300)}):(scene.delayedConfessionBlackout?startConfessionQuestionTransition:null)));
  if(scene.kind==='dialogue'||scene.kind==='narration'||scene.kind==='line')beginVnTyping(v335TypingComplete,scene.v435PrinterFinal?v435PrinterTypingProgress:null);
  if(scene.follow){locked=true;timer=setTimeout(()=>{locked=false;next()},1600)}
- else if(index===12){locked=true;timer=setTimeout(()=>{locked=false;next()},2000)}
  else locked=!!scene.delayedConfessionBlackout||!!scene.recall||!!scene.v299JilsiArt;
  if(scene.v270Bell){locked=true;timer=setTimeout(()=>{locked=false},7150);}
 }
