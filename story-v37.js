@@ -2709,9 +2709,78 @@ function v312ShowPrayerChoice(){
  for(const button of menu.querySelectorAll('[data-v312-prayer]'))button.onclick=e=>{
   e.stopPropagation();
   if(!v312ApplyDay4Prayer(button.dataset.v312Prayer==='1'))return;
-  menu.style.display='none';locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();
+  menu.style.display='none';
+  if(button.dataset.v312Prayer==='1')v450BeginDay4PrayerFade();
+  else{locked=false;index=V450_DAY4_SKIP_PRAYER_START;save();render();}
  };
 }
+// V450: Day-4 dawn transition. Existing prayer reward and offering remain unchanged.
+// A separate curtain prevents mail/login UI bleeding through the fade. No existing
+// scene index is moved; the two no-prayer dialogues are appended at the script end.
+function v450ResetDay4Curtain(){
+ ++v450Day4FadeToken;
+ v450Day4Curtain.classList.remove('is-visible');
+ v450Day4Curtain.style.transitionDuration='0ms';
+}
+function v450ShowDay4Offering(token){
+ if(token!==v450Day4FadeToken||!overlay.classList.contains('active'))return;
+ // Switching the already-preloaded photograph while fully black prevents the
+ // original asynchronous backdrop cross-fade from leaking the old room.
+ ++backdropChangeToken;
+ if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null;}
+ currentSceneBackdropKey='bg-central-square.jpg';
+ setSceneBackdropImage('bg-central-square.jpg');
+ storyBackdrop.style.opacity='1';
+ locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();
+ locked=true;
+ v450Day4Curtain.style.transitionDuration='550ms';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(token!==v450Day4FadeToken)return;
+  v450Day4Curtain.classList.remove('is-visible');
+  timer=setTimeout(()=>{if(token===v450Day4FadeToken)locked=false;},580);
+ }));
+}
+function v450FadeDay4Dawn({attend}){
+ const token=++v450Day4FadeToken;
+ locked=true;areaSkipButton.hidden=true;
+ box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const fadeMs=attend?3000:950;
+ // Preload the destination while the current room remains visible.
+ const offeringReady=primeBackdrop('bg-central-square.jpg');
+ const startFade=()=>{
+  if(token!==v450Day4FadeToken||!overlay.classList.contains('active'))return;
+  v450Day4Curtain.style.transitionDuration='0ms';
+  v450Day4Curtain.classList.remove('is-visible');
+  void v450Day4Curtain.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(token!==v450Day4FadeToken)return;
+   v450Day4Curtain.style.transitionDuration=fadeMs+'ms';
+   v450Day4Curtain.classList.add('is-visible');
+   timer=setTimeout(()=>{
+    if(token!==v450Day4FadeToken)return;
+    // For nonattendance, the picture becomes black before the 2s hold.
+    offeringReady.then(()=>{
+     if(token!==v450Day4FadeToken)return;
+     timer=setTimeout(()=>v450ShowDay4Offering(token),attend?0:2000);
+    });
+   },fadeMs);
+  }));
+ };
+ if(attend){
+  primeBackdrop('bg-prayer-hall-interior.jpg').then(()=>{
+   if(token!==v450Day4FadeToken||!overlay.classList.contains('active'))return;
+   ++backdropChangeToken;
+   if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null;}
+   currentSceneBackdropKey='bg-prayer-hall-interior.jpg';
+   setSceneBackdropImage('bg-prayer-hall-interior.jpg');
+   storyBackdrop.style.opacity='1';
+   overlay.classList.remove('confession-blackout');
+   startFade();
+  });
+ }else startFade();
+}
+function v450BeginDay4PrayerFade(){v450FadeDay4Dawn({attend:true});}
 // V406: Existing Day-4 morning menu, now shown after the offering story.
 function v312StopBeforeOffering(){
  // Day 4 morning begins only after the Day 4 dawn prayer outcome is recorded.
@@ -4159,6 +4228,9 @@ function getSceneBackdrop(sceneNumber,scene){
  return "";
 }
 const style=document.createElement('style');style.textContent=`
+/* V450: 4일차 새벽기도 후 기도관/봉봉이방 화면 전용 암전. */
+#shindo-vn .v450-day4-curtain{position:absolute;inset:0;z-index:9999;opacity:0;background:#000;pointer-events:none;transition:opacity 550ms ease}
+#shindo-vn .v450-day4-curtain.is-visible{opacity:1}
 /* V299: only the 질시 title/ending artwork gets these full-bleed rules. */
 #shindo-vn .v304-jilsi-curtain{position:absolute;inset:0;background:#000;opacity:0;z-index:9999;pointer-events:none;transition:opacity 1.12s ease}
 #shindo-vn .v304-jilsi-curtain.is-visible{opacity:1}
@@ -5586,6 +5658,8 @@ window.addEventListener('resize',v361ResizePcDuo,{passive:true});
 
 const recallKicker=document.createElement('div');recallKicker.className='special-memory-kicker';recallKicker.textContent='회상';overlay.appendChild(recallKicker);
 const v287Curtain=document.createElement('div');v287Curtain.className='v287-memory-curtain';overlay.appendChild(v287Curtain);
+let v450Day4FadeToken=0;
+const v450Day4Curtain=document.createElement('div');v450Day4Curtain.className='v450-day4-curtain';overlay.appendChild(v450Day4Curtain);
 function setSpecialPortraits(scene){
  overlay.classList.toggle('is-recall',!!scene.recall);
  if(!scene.duo){v361ClearPcDuo();v360ClearMobileDuo();duoLayer.classList.remove('is-active');for(const image of [duoLeft,duoRight]){image.dataset.officialRequest=String((Number(image.dataset.officialRequest)||0)+1);image.hidden=true;image.removeAttribute('src')}return false}
@@ -7392,7 +7466,7 @@ function v277RestoreDay3Snapshot(){
  return snapshot.index;
 }
 // Reset transient scene elements before teleporting to a non-linear checkpoint.
-function v277ClearTransientScenes(){v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();overlay.querySelector('.shindo-v316-targets')?.remove();localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');
+function v277ClearTransientScenes(){v450ResetDay4Curtain();v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();overlay.querySelector('.shindo-v316-targets')?.remove();localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');
  v289StopForestCue();
  v281ClearFinalArtwork();
  v270StopMusic();v270StopBell();v273StopKnock();v280ClearWibanCheckpoint();v207StopEscapeMusic();
@@ -10093,6 +10167,9 @@ function next(userAdvance=false){
   },970);
   return;
  }
+ if(scenes[index]?.v450Day4SkipPrayerLast){
+  v450FadeDay4Dawn({attend:false});return;
+ }
  if(scenes[index]?.v419FadeToDay5){
   locked=true;areaSkipButton.hidden=true;
   overlay.classList.add('sleep-fadeout');
@@ -10972,7 +11049,14 @@ scenes.push(
  v438LaundryScene('living-end','',null,{clearPortrait:true})
 );
 
-window.SHINDO_startStory=()=>{v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+// V450: append only; preserved V449 scene-index compatibility.
+const V450_DAY4_SKIP_PRAYER_START=scenes.length;
+scenes.push(
+ v312Room('잠이나 더 자야지.'),
+ v312Room('너무 졸리다.',{v450Day4SkipPrayerLast:true})
+);
+
+window.SHINDO_startStory=()=>{v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
