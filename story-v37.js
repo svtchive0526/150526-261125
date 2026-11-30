@@ -9310,16 +9310,15 @@ function showLivingChoice(){
     locked=false;save();render();return;
    }
   }
-  // V438: EXACTLY the third distinct morning selection of laundry.
+  // V440: the third and EVERY later distinct morning selection of laundry.
   // Keep the 70+ special scene and its accept/refuse aftermath ahead of this
-  // normal repeat, and preserve the existing later-visit fallback unchanged.
-  if(livingBranch===4&&v422Previous===2){
+  // normal repeat.  Earlier visits retain their original scenes.
+  if(livingBranch===4&&v422Previous>=2){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    index=V438_LAUNDRY_THIRD_START;
    locked=false;save();render();return;
   }
-  // V286: the second visit and visits after the one-time V438 third scene
-  // retain the existing follow-up until another script is authored.
+  // V286: the second visit retains its existing follow-up dialogue.
   if(v422Previous>=1&&livingBranch===4){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    index=V286_DAY3_LIVING_MINGYU_FOLLOWUP_START;
