@@ -4421,9 +4421,9 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .shindo-choices .shindo-morning-return{font-size:clamp(13px,1.6vw,16px);text-align:center}
 #shindo-vn .vn-box.box-shake-soft{animation:shindo-soft-box-shake .26s ease-in-out 1}
 @keyframes shindo-soft-box-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.5px,.5px)}40%{transform:translate(1.5px,-.5px)}60%{transform:translate(-1px,-.5px)}80%{transform:translate(1px,.5px)}}
-#shindo-vn .vn-box .shindo-area-skip{position:absolute;right:14px;top:8px;z-index:18;min-width:82px;padding:4px 10px;background:rgba(40,42,46,.96);border:1px solid #777;border-radius:7px;color:#f5f5f5;font-size:12px;font-weight:700;letter-spacing:-.04em;cursor:pointer;line-height:1.5}
+#shindo-vn .vn-box .shindo-area-skip{position:fixed;right:calc(30px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));top:auto;z-index:18;min-width:82px;padding:4px 10px;background:rgba(40,42,46,.96);border:1px solid #777;border-radius:7px;color:#f5f5f5;font-size:12px;font-weight:700;letter-spacing:-.04em;cursor:pointer;line-height:1.5}
 #shindo-vn .vn-box .shindo-area-skip[hidden]{display:none!important}
-@media(max-width:750px){#shindo-vn .vn-box .shindo-area-skip{right:9px;top:6px;font-size:11px;min-width:70px;padding:3px 7px}}
+@media(max-width:750px){#shindo-vn .vn-box .shindo-area-skip{right:calc(16px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));top:auto;font-size:11px;min-width:70px;padding:3px 7px}}
 #shindo-vn .vn-portrait.evening-shadow{filter:brightness(var(--evening-portrait-brightness,1))!important;transition:filter .35s ease!important}
 
 /* V377 · B cinematic subtitles. Desktop subtitle+gradient raised an additional 6vh
