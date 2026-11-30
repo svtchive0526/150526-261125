@@ -2709,7 +2709,7 @@ function v312StopBeforeOffering(){
   const room=places[Number(button.dataset.v313Day4Room)];
   if(!room)return;
   window.SHINDO_addPlayRecord?.('선택','4일차 오전 활동 장소: '+room,4);
-  v219StartLocation(room);
+  v219StartLocation(room,4);
  };
  // V315: Optional direct testing route. Do not register a morning choice or award room affinity.
  const afternoonSkip=menu.querySelector('[data-v315-day4-afternoon]');
@@ -8095,8 +8095,11 @@ function v219ShowMorningEnd(message){
  el.innerHTML='<h2>'+String(Math.max(3,Math.min(13,Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3))))+'일차 오전 활동</h2><p>'+message+'</p>';
  el.style.display='flex';
 }
-function v219StartLocation(room){
-  const currentMorningDay=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3);
+function v219StartLocation(room, selectedDay){
+  // V431: A morning-menu selection carries its own calendar day.  The shared
+  // Day-2 scene indices may rewrite the global day during render; do not use
+  // that mutable value as the sole source of truth for a later-day visit.
+  const currentMorningDay=v421ValidDay(selectedDay)||v421MorningDay();
   // V421: blocked location never records a new visit or awards affinity.
   if(room==='공양실'&&v421HideGongyangOnDay(currentMorningDay))return;
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
@@ -8145,7 +8148,7 @@ function v219ShowDay3MorningMenu(){
   for(const b of el.querySelectorAll('[data-v219-room]'))b.onclick=e=>{
   e.stopPropagation();const place=places[Number(b.dataset.v219Room)];
   window.SHINDO_addPlayRecord?.('선택','3일차 오전 활동 장소: '+place);
-  v219StartLocation(place);
+  v219StartLocation(place,3);
  };
 }
 function v219ShowMainChoice(){
@@ -9024,7 +9027,7 @@ function v411ShowMorningContinuation(){
  const choices=['기도관','예술당','생활관','본당','고해소','공양실'];
  el.classList.add('shindo-morning-grid');
  el.innerHTML='<h2>'+d+'일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+choices.map((name,i)=>'<button data-v411-location="'+i+'">'+name+'</button>').join('')+'</div>';
- el.style.display='flex';el.querySelectorAll('[data-v411-location]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const room=choices[Number(btn.dataset.v411Location)];window.SHINDO_addPlayRecord?.('선택',d+'일차 오전 활동 장소: '+room,d);v219StartLocation(room)});
+ el.style.display='flex';el.querySelectorAll('[data-v411-location]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const room=choices[Number(btn.dataset.v411Location)];window.SHINDO_addPlayRecord?.('선택',d+'일차 오전 활동 장소: '+room,d);v219StartLocation(room,d)});
 }
 
 // V412: Play the full V411 event from the feedback tab, with selectable S01/S02.
