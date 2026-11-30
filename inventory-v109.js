@@ -397,6 +397,19 @@
  #shindo-phone-panel .inv-evidence{display:flex;align-items:center;gap:13px;min-width:0}
  #shindo-phone-panel .inv-evidence-art{width:110px;height:102px;flex:none;object-fit:contain;display:block;background:#151515;border:1px solid #444;border-radius:6px;padding:5px}
  #shindo-phone-panel .inv-evidence-main{flex:1;min-width:0;overflow-wrap:anywhere}
+ /* V448: Open each earned item in a dedicated, readable detail popup. */
+ #shindo-phone-panel .inv-evidence[role="button"]{cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
+ #shindo-phone-panel .inv-evidence[role="button"]:hover{border-color:#969696;background:#303033}
+ #shindo-phone-panel .inv-evidence[role="button"]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ #shindo-phone-panel .inv-evidence-detail-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,24px);border-radius:inherit;background:rgba(0,0,0,.94);overflow-y:auto;overscroll-behavior:contain}
+ #shindo-phone-panel .inv-evidence-detail-card{width:100%;max-width:560px;max-height:100%;overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:16px;padding:clamp(18px,3vw,30px) clamp(15px,2.5vw,25px);border:1px solid #5a5a5d;border-radius:9px;background:#101012;color:#fff;text-align:center}
+ #shindo-phone-panel .inv-evidence-detail-kicker{color:#aaa;font-size:13px}
+ #shindo-phone-panel .inv-evidence-detail-title{font-weight:750;font-size:clamp(20px,3vw,28px);line-height:1.45;overflow-wrap:anywhere}
+ #shindo-phone-panel .inv-evidence-detail-art{display:block;width:100%;max-width:430px;height:auto;max-height:min(36vh,340px);object-fit:contain}
+ #shindo-phone-panel .inv-evidence-detail-desc{color:#ccc;font-size:clamp(14px,1.7vw,16px);line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
+ #shindo-phone-panel .inv-evidence-detail-close{padding:12px 34px;border:1px solid #666;border-radius:6px;background:#252529;color:#fff;font:inherit;cursor:pointer}
+ #shindo-phone-panel .inv-evidence-detail-close:hover{background:#333}
+ #shindo-phone-panel .inv-evidence-detail-close:focus-visible{outline:2px solid white;outline-offset:3px}
  #shindo-phone-panel .inv-person{display:flex;gap:12px;align-items:center}
  #shindo-phone-panel .inv-person.inv-deceased{opacity:.46}
  #shindo-phone-panel .inv-avatar{width:66px;height:78px;flex:none;object-fit:cover;object-position:top;background:#3f3f3f;border-radius:5px}
@@ -417,10 +430,51 @@
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
+ let evidenceDetail=null;
+ function closeEvidenceDetail(restoreFocus=true){
+  if(!evidenceDetail)return;
+  const {overlay,keydown,trigger}=evidenceDetail;
+  evidenceDetail=null;
+  document.removeEventListener('keydown',keydown,true);
+  overlay.remove();
+  if(restoreFocus&&drawer.classList.contains('is-open')&&trigger.isConnected)trigger.focus({preventScroll:true});
+ }
+ function showEvidenceDetail(info,trigger){
+  closeEvidenceDetail(false);
+  const overlay=make('div','inv-evidence-detail-overlay');
+  const card=make('div','inv-evidence-detail-card');
+  const kicker=make('div','inv-evidence-detail-kicker','증거품 상세');
+  const title=make('div','inv-evidence-detail-title',info.name);
+  const description=make('div','inv-evidence-detail-desc',info.description);
+  const close=make('button','inv-evidence-detail-close','닫기');close.type='button';
+  const titleId='shindo-inventory-evidence-detail-title';title.id=titleId;
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby',titleId);
+  card.append(kicker,title);
+  if(info.image){
+   const img=make('img','inv-evidence-detail-art');
+   img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';
+   img.addEventListener('error',()=>img.remove(),{once:true});
+   card.append(img);
+  }
+  card.append(description,close);overlay.append(card);
+  // Keep the dialog inside the inventory panel, not the running VN story.
+  panel.append(overlay);
+  const keydown=(event)=>{
+   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();closeEvidenceDetail()}
+   else if(event.key==='Tab'){event.preventDefault();close.focus()}
+  };
+  evidenceDetail={overlay,keydown,trigger};
+  document.addEventListener('keydown',keydown,true);
+  close.addEventListener('click',event=>{event.stopPropagation();closeEvidenceDetail()});
+  overlay.addEventListener('click',event=>{if(event.target===overlay){event.stopPropagation();closeEvidenceDetail()}});
+  close.focus({preventScroll:true});
+ }
  function evidence(){const items=load(EVIDENCE,[]);if(!Array.isArray(items)||!items.length){empty('아직 획득한 증거품이 없습니다.');return}
   items.forEach(id=>{
    const info=evidenceInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
    const card=make('div','inv-card inv-evidence');
+   card.setAttribute('role','button');card.setAttribute('tabindex','0');
+   card.setAttribute('aria-label',info.name+' 상세 정보 보기');
    if(info.image){
     const img=make('img','inv-evidence-art');
     img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';img.loading='lazy';
@@ -431,6 +485,8 @@
    const body=make('div','inv-evidence-main');
    body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
    card.append(body);content.append(card);
+   card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card)});
+   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card)}});
   })
  }
  function people(){const values=getAffinity();const unread=new Set(getUnread());PEOPLE.forEach(([name,portrait])=>{
@@ -488,9 +544,12 @@
   });
  }
  function feedback(){empty('기존 베타테스트 피드백 페이지로 이동합니다. 진행 중인 게임 기록은 유지됩니다.');const btn=make('button','inv-feedback','피드백 페이지 열기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);const restart=make('button','inv-feedback inv-feedback-reset','아예 처음부터 다시 하기');restart.type='button';restart.addEventListener('click',()=>window.SHINDO_restartFromOpening?.());content.append(restart)}
- function render(){panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,people,history,feedback})[active]()}
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,people,history,feedback})[active]()}
  panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;render()}));
  document.addEventListener('shindo-inventory-change',render);
- document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{render()});
+ document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});
+ document.getElementById('shindo-phone-putaway')?.addEventListener('click',()=>closeEvidenceDetail(false));
+ // Story transitions can close the drawer without going through the putaway button.
+ new MutationObserver(()=>{if(!drawer.classList.contains('is-open'))closeEvidenceDetail(false)}).observe(drawer,{attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',render);render();
 })();
