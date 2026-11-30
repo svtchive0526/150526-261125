@@ -8227,9 +8227,11 @@ function v219ShowMainChoice(){
    window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 도서실',actualDay);
    // V436: each DISTINCT library visit advances this activity independently.
    // 1st: original meeting, 2nd: journalist-disclosure follow-up,
-   // 3rd+: repeat selected by actual Day-2 police contact (not disclosure).
+   // 3rd+: "경찰 접선" means the journalist identity WAS disclosed to Seungkwan.
+   // "경찰 미접선" means it was NOT disclosed; do not use the separate
+   // physical-encounter flag to choose between these two library scripts.
    const truth=localStorage.getItem('shindo_seungkwan_truth_branch_v177');
-   index=previous>=2?(v241MetSeokminAtPoliceDay2()?V436_LIBRARY_POLICE_START:V436_LIBRARY_NO_POLICE_START):
+   index=previous>=2?(truth==='1'?V436_LIBRARY_POLICE_START:V436_LIBRARY_NO_POLICE_START):
      previous>=1&&truth==='1'?V288_DAY4_LIBRARY_TOLD_START:
      previous>=1&&truth==='2'?V287_DAY4_LIBRARY_START:V219_DAY3_LIBRARY_START;
   }else if(branch===1){
@@ -10872,8 +10874,9 @@ scenes.push(
 
 
 // V436 — Main Hall [도서실], 3rd+ DISTINCT visits.
-// Police contact is a separate condition from the reporter-identity reveal.
-// The original scene array is append-only so existing saved scene indices stay stable.
+// For these authored scripts, police contact = journalist identity revealed
+// (truth branch 1); no contact = identity not revealed (truth branch 2).
+// Keep the original scene array append-only for save-index compatibility.
 const v436LibraryScene=(kind,text,speaker=null,extra={})=>({
  kind,text,mainHall:true,mainLocation:'library',v436LibraryRepeat:true,
  ...(speaker?{speaker}:{}),...extra
