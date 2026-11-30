@@ -6693,6 +6693,11 @@ function render(){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
  const scene=scenes[index];
+ // V432: continue the 20% washer loop across dialogue lines and fade after the final line.
+ if(scene?.v432LaundryAccepted)v432EnsureWashingSound();
+ else if(scene?.v432LaundryAcceptedEnd)v432FadeWashingSound(1100);
+ else if(!v432WashingFadeStarted)v432StopWashingSound();
+ if(scene?.v432LaundryRefusalEnd)localStorage.setItem(V432_LAUNDRY_REFUSAL_DONE_KEY,'1');
  if(v411MingyuBgmAudio && (!scene?.v411Mingyu || index<V411_MINGYU_BGM_START_INDEX || index>V411_MINGYU_BGM_LAST_INDEX))v411StopMingyuBgm();
  if(scene?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  overlay.classList.toggle('v411-mingyu-art',!!scene?.v411Art);
@@ -6882,7 +6887,7 @@ function render(){
  if(scene.v289MorningConf&&scene.kind==='conf-morning-end'){showConfMorningEnd();return;}
  if(DAY2_MORNING_AUTO_EVENING_ENDS.has(scene.kind)){if(v292ContinueAfterMorning())return;v219ShowMorningEnd('오전 활동을 마쳤습니다. 오후 스토리 연결 조건을 확인할 수 없습니다.');return}
  // Keep the day in sync with real story progress, including refreshed sessions.
- try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat&&!scene.v427ArtRepeat)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
+ try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat&&!scene.v427ArtRepeat&&!scene.v432Living)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
  if(index===DAY2_START)localStorage.setItem(SKIP_REACHED,'1');
  updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
  if(index===DAY2_START&&!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169')){
@@ -8843,6 +8848,7 @@ function v411Go(sceneIndex){
 }
 function v411ShowChoice(){
  v316ShowChoices('너무 간절해 보인다. 어떡할까?',['승낙한다.','승낙하지 않는다.'],which=>{
+  localStorage.setItem(V432_MINGYU_CHOICE_KEY,which===0?'accept':'refuse');
   window.SHINDO_addPlayRecord?.('선택','민규 부탁: '+(which===0?'승낙한다.':'승낙하지 않는다.'),Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2);
   v411Go(which===0?V411_MINGYU_S01_START:V411_MINGYU_S02_START);
  });
@@ -9112,11 +9118,12 @@ function showLivingChoice(){
  const v256PoliceContact=(v219IsDay3Activity()||v256LaterDay)&&v241MetSeokminAtPoliceDay2();
  const options=['방에서 자료 정리',v256PoliceContact?'은재의 방에서 대화':'??의 방에서 대화','말 걸기','빨래 수거'];
  const v421HideJeonghan=v421HideJeonghanOptionOnDay(v421MorningDay());
+ const v432HideLaundry=localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1';
  // V272: Preview-only control is shown inside the Day-3 생활관 activity menu,
  // not on the shared Day-3 morning location-selection screen.
  const v272Day3LivingTest=v219IsDay3Activity()&&
   Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)===3;
- el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>i===1&&v421HideJeonghan?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>'+
+ el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>(i===1&&v421HideJeonghan)||(i===3&&v432HideLaundry)?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>'+
   (v272Day3LivingTest?'<button type="button" class="v270-wiban-test" data-v270-wiban-test>［테스트］ 위반 엔딩 (6일차 아침 표시)</button>':'');
  el.style.display='flex';
  if(v272Day3LivingTest)el.querySelector('[data-v270-wiban-test]').onclick=e=>{e.stopPropagation();v270EnterEnding(true)};
@@ -9127,6 +9134,7 @@ function showLivingChoice(){
   const v423PoliceRoom=livingBranch===2&&v241MetSeokminAtPoliceDay2();
   const v423PoliceOrdinal=v423PoliceRoom?v423PriorPoliceRoomVisits()+1:0;
   if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
+  if(livingBranch===4&&localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1')return;
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':(v256LaterDay?'shindo_later_living_branch_v256':'shindo_living_branch_v156'),String(livingBranch));
   // V260: preserve the authored Day-3 Jeonghan story case IDs.
   // Affinity is now independent of these story cases: the ordinary room +15
@@ -9204,6 +9212,16 @@ function showLivingChoice(){
     locked=false;save();render();return;
    }
   }
+  // V432: fourth/fifth distinct room visit, on Days 5–6 only, police route.
+  // Count total distinct visits (including a Day-2 pre-contact visit), not
+  // the post-contact ordinal used by the existing first-three police scripts.
+  const v432RoomVisit=v422Previous+1;
+  if(livingBranch===2&&v423PoliceRoom&&v422Day()>=5&&v422Day()<=6&&
+     (v432RoomVisit===4||v432RoomVisit===5)){
+   el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+   index=v432RoomVisit===4?V432_EUNJAE_FOURTH_START:V432_EUNJAE_FIFTH_START;
+   locked=false;save();render();return;
+  }
   if(livingBranch===2&&(v219IsDay3Activity()||v256LaterDay)){
    const metDay2=v422Previous>=1;
    const metPolice=v423PoliceRoom;
@@ -9224,8 +9242,20 @@ function showLivingChoice(){
   // encounter when that choice was not made on Day 2.
   if(v422Previous>=1&&livingBranch===3){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-   index=V269_DAY3_LIVING_JIHOON_FOLLOWUP_START;
+   index=v422Previous>=2?V432_JIHOON_THIRD_START:V269_DAY3_LIVING_JIHOON_FOLLOWUP_START;
    locked=false;save();render();return;
+  }
+  // V432: after the 70+ decision, show its outcome instead of old laundry dialogue.
+  // Accept => quiet laundry room (if ever revisited); refusal => one follow-up
+  // only. Refusal completion permanently removes this option.
+  const v432MingyuChoice=v432MingyuSavedDecision();
+  if(livingBranch===4&&v422Previous>=1&&v432MingyuChoice){
+   const refusal=v432MingyuChoice==='refuse';
+   if(!refusal||localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)!=='1'){
+    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+    index=refusal?V432_LAUNDRY_REFUSAL_START:V432_LAUNDRY_ACCEPT_START;
+    locked=false;save();render();return;
+   }
   }
   // V286: Day-3 laundry conversation is a follow-up ONLY after Day-2 laundry.
   // The pre-existing first-encounter script is reused otherwise.
@@ -9261,6 +9291,9 @@ function showLivingRecall(scene){
 }
 
 function showLivingEnd(){
+ if(scenes[index]?.v432LaundryRefusalEnd){
+  localStorage.setItem(V432_LAUNDRY_REFUSAL_DONE_KEY,'1');
+ }
  // V259: After the Day 4+ searched-room revisit ('다시 이 방을 찾는 게...' through
  // '의심을 산 것 같군.'), freeze Jeonghan's CURRENT affinity at morning completion.
  // Do not trigger during the dialogue, for an ordinary living-end, or for
@@ -10629,7 +10662,119 @@ scenes.push(
  v427ArtEnd(2)
 );
 
-window.SHINDO_startStory=()=>{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+
+// V432 — Living quarters authored additions. Append ONLY after V427 scenes
+// to preserve every previously persisted numeric scene index.
+const V432_MINGYU_CHOICE_KEY='shindo_mingyu_special_choice_v432';
+const V432_LAUNDRY_REFUSAL_DONE_KEY='shindo_mingyu_laundry_refusal_done_v432';
+function v432MingyuSavedDecision(){
+ const current=localStorage.getItem(V432_MINGYU_CHOICE_KEY);
+ if(current==='accept'||current==='refuse')return current;
+ // Compatibility with V411–V431 saves: the actual S01/S02 choice was recorded
+ // in play history, though no dedicated result key was stored.
+ let entries=[];
+ try{const data=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');if(Array.isArray(data))entries=data}catch(_){}
+ for(let i=entries.length-1;i>=0;i--){
+  const label=String(entries[i]?.label||'');
+  if(label==='민규 부탁: 승낙한다.')return 'accept';
+  if(label==='민규 부탁: 승낙하지 않는다.')return 'refuse';
+ }
+ return '';
+}
+let v432WashingAudio=null;
+let v432WashingFadeTimer=null;
+let v432WashingFadeStarted=false;
+function v432StopWashingSound(){
+ if(v432WashingFadeTimer!==null){clearInterval(v432WashingFadeTimer);v432WashingFadeTimer=null}
+ v432WashingFadeStarted=false;
+ if(v432WashingAudio){v432WashingAudio.pause();try{v432WashingAudio.currentTime=0}catch(_){}v432WashingAudio=null}
+}
+function v432EnsureWashingSound(){
+ if(v432WashingAudio&&!v432WashingFadeStarted)return;
+ v432StopWashingSound();
+ const clip=new Audio('story-audio/washing_sound.mp3');
+ clip.preload='auto';clip.loop=true;clip.volume=.20;
+ v432WashingAudio=clip;
+ clip.play().catch(()=>{if(v432WashingAudio===clip)v432StopWashingSound()});
+}
+function v432FadeWashingSound(ms=1100){
+ if(!v432WashingAudio||v432WashingFadeStarted)return;
+ v432WashingFadeStarted=true;
+ const clip=v432WashingAudio;
+ const started=Date.now();const startVolume=clip.volume;
+ v432WashingFadeTimer=setInterval(()=>{
+  if(v432WashingAudio!==clip){clearInterval(v432WashingFadeTimer);v432WashingFadeTimer=null;return}
+  const fraction=Math.min(1,(Date.now()-started)/ms);
+  clip.volume=Math.max(0,startVolume*(1-fraction));
+  if(fraction>=1)v432StopWashingSound();
+ },45);
+}
+const v432RoomScene=(text,extra={})=>v256LivingScene('narration',text,null,{
+ livingLocation:'eunjae',v432Eunjae:true,v432Living:true,...extra
+});
+const v432RoomEnd=()=>v256LivingScene('living-end','',null,{livingLocation:'eunjae',v432Eunjae:true,v432Living:true,clearPortrait:true});
+// S02: 4th total room visit, restricted to Days 5 and 6.
+const V432_EUNJAE_FOURTH_START=scenes.length;
+scenes.push(
+ v432RoomScene('오늘도 정한에게 정보를 공유했다.',{clearPortrait:true}),
+ v432RoomScene('소소한 잡담도... 나누었다.',{portrait:'jeonghan/정한_바디1_눈웃음'}),
+ v432RoomScene('가위바위보 내기로 벌레를 먹자나.',{portrait:'jeonghan/정한_바디2_미소'}),
+ v432RoomScene('괴상한 내기를 하자는 말에는 거절했지만...',{portrait:'jeonghan/정한_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v432RoomScene('내 표정을 본 정한은 빠르게 포기하고 석민을 데리러 갔다.',{clearPortrait:true}),
+ v432RoomEnd()
+);
+// S02: 5th total room visit, restricted to Days 5 and 6.
+const V432_EUNJAE_FIFTH_START=scenes.length;
+scenes.push(
+ v432RoomScene('오늘도 정한에게 정보를 공유했다.',{clearPortrait:true}),
+ v432RoomScene('소소한 잡담도... 나누었다.',{portrait:'jeonghan/정한_바디1_눈웃음'}),
+ v432RoomScene('볶음짬뽕은 몇 시에 먹어야 제일 좋은지라던가.',{portrait:'jeonghan/정한_바디2_눈웃음'}),
+ v432RoomScene('자꾸 새벽에 먹어야 한다던데.',{portrait:'jeonghan/정한_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v432RoomScene('한창 열띤 토론을 하다가 은재의 방을 나섰다.',{clearPortrait:true}),
+ v432RoomEnd()
+);
+// S03: 3rd and later distinct Jihoon corridor conversation.
+const v432JihoonScene=(kind,text,speaker=null,extra={})=>v269JihoonScene(kind,text,speaker,{v432Living:true,...extra});
+const V432_JIHOON_THIRD_START=scenes.length;
+scenes.push(
+ v432JihoonScene('narration','오늘도 복도에서 지훈과 마주쳤다.',null,{portrait:'jihoon/지훈_바디1_눈웃음'}),
+ v432JihoonScene('narration','전보다 훨씬 더 자주 웃어준다.',null,{portrait:'jihoon/지훈_바디2_미소'}),
+ v432JihoonScene('narration','자기 이야기를 할 때면 약간 부끄러워하지만...',null,{portrait:'jihoon/지훈_바디2_당황',portraitFadeOutAfter:true}),
+ v432JihoonScene('narration','지훈은 확실히 정이 많은 사람같다.',null,{clearPortrait:true}),
+ v432JihoonScene('living-end','',null,{clearPortrait:true})
+);
+// S04: accepted the 70+ request, later laundry selection. Continuous 20% loop.
+const V432_LAUNDRY_ACCEPT_START=scenes.length;
+const v432AcceptLine=(kind,text,speaker=null,extra={})=>v286MingyuScene(kind,text,speaker,{
+ livingLocation:'laundry',v432LaundryAccepted:true,v432Living:true,...extra
+});
+scenes.push(
+ v432AcceptLine('narration','텅 빈 세탁실에는 세탁기가 돌아가는 소리만 들린다.',null,{clearPortrait:true}),
+ v432AcceptLine('dialogue','....','주인공',{clearPortrait:true}),
+ v432AcceptLine('narration','인사를 해주던 밝은 목소리는 더 이상 없다.',null,{clearPortrait:true}),
+ v286MingyuScene('living-end','',null,{livingLocation:'laundry',v432LaundryAcceptedEnd:true,v432Living:true,clearPortrait:true})
+);
+// S04: rejected the 70+ request, the one and only follow-up. Hide option on completion.
+const V432_LAUNDRY_REFUSAL_START=scenes.length;
+const v432RefuseLine=(kind,text,speaker=null,extra={})=>v286MingyuScene(kind,text,speaker,{
+ livingLocation:'laundry',v432LaundryRefusal:true,v432Living:true,...extra
+});
+scenes.push(
+ v432RefuseLine('narration','상처받은 민규의 마음을 돌리고 싶다는 일념으로, 세탁실로 향했다.',null,{clearPortrait:true}),
+ v432RefuseLine('narration','보송한 빨래 냄새와 덜덜대는 탈수기 소리.',null,{clearPortrait:true}),
+ v432RefuseLine('narration','모든 게 여전했다.',null,{clearPortrait:true}),
+ v432RefuseLine('narration','민규만 빼고.',null,{boldAll:true,portrait:'mingyu/민규_바디1_무표정'}),
+ v432RefuseLine('dialogue','어… 안녕.','민규',{portrait:'mingyu/민규_바디1_무시'}),
+ v432RefuseLine('narration','전처럼 반갑게 굴어봐도 돌아오는 목소리는 서먹했다.',null,{portrait:'mingyu/민규_바디1_삐짐'}),
+ v432RefuseLine('narration','할 일 많아보이는데, 좀 도와줄까? 라고 말하려 했는데.',null,{portrait:'mingyu/민규_바디1_무표정'}),
+ v432RefuseLine('narration','“할 일”이란 단어를 꺼내자마자,',null,{portrait:'mingyu/민규_바디1_무시',portraitFadeOutAfter:true}),
+ v432RefuseLine('narration','민규는 산더미처럼 쌓인 세탁물을 번쩍 들고 세탁실을 나가버렸다.',null,{clearPortrait:true}),
+ v432RefuseLine('narration','마음을 닫아건 눈빛이었다.',null,{clearPortrait:true}),
+ v432RefuseLine('narration','결국 내 빨래만 널고 돌아섰다.',null,{clearPortrait:true}),
+ v286MingyuScene('living-end','',null,{livingLocation:'laundry',v432LaundryRefusalEnd:true,v432Living:true,clearPortrait:true})
+);
+
+window.SHINDO_startStory=()=>{v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
