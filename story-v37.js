@@ -5971,7 +5971,7 @@ function stopVnTyping(reveal=false){
  if(reveal && done){done();runVnTypingComplete()}
  if(!reveal)vnTypingOnComplete=null;
 }
-function beginVnTyping(onComplete=null){
+function beginVnTyping(onComplete=null,onProgress=null){
  stopVnTyping(false);
  vnTypingOnComplete=onComplete;
  const walker=document.createTreeWalker(content,NodeFilter.SHOW_TEXT);
@@ -5992,14 +5992,14 @@ function beginVnTyping(onComplete=null){
    if(activeOffset>=chars.length){activeNode++;activeOffset=0}
   }
  }
- vnTypingFinish=()=>revealUpTo(total);
+ vnTypingFinish=()=>{revealUpTo(total);if(onProgress)onProgress(1)};
  function frame(stamp){
   if(vnTypingTimer===null)return;
   if(lastStamp===null){lastStamp=stamp}
   // Catch up after slow frames without blocking the UI or changing the overall typing rate.
   remainder+=Math.max(0,Math.min(stamp-lastStamp,250));lastStamp=stamp;
   const count=Math.floor(remainder/30);
-  if(count>0){remainder-=count*30;revealUpTo(Math.min(total,shown+count))}
+  if(count>0){remainder-=count*30;revealUpTo(Math.min(total,shown+count));if(onProgress)onProgress(shown/total)}
   if(shown>=total){vnTypingOnComplete=null;stopVnTyping(false);if(onComplete)onComplete();return}
   vnTypingTimer=requestAnimationFrame(frame);
  }
@@ -6693,6 +6693,10 @@ function render(){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
  const scene=scenes[index];
+ // V435: retain 6s+ printer ambience across the office 3rd+ scene, fading
+ // over the *actual typewriter reveal* of its final dialogue, not a fixed delay.
+ if(scene?.v435OfficeRepeat && !scene.v435PrinterFinal && (scene.kind==='narration'||scene.kind==='dialogue'))v435EnsurePrinterSound();
+ else if(!scene?.v435PrinterFinal)v435StopPrinterSound();
  // V432: continue the 20% washer loop across dialogue lines and fade after the final line.
  if(scene?.v432LaundryAccepted)v432EnsureWashingSound();
  else if(scene?.v432LaundryAcceptedEnd)v432FadeWashingSound(1100);
@@ -7032,6 +7036,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v223-locked-junhui-revisit-wait'){v219ShowMorningEnd('준휘와의 공양실 재방문 대화는 추후 추가됩니다.');return;}
  if(scene.kind==='v224-office-type3-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
  if(scene.kind==='v225-office-type2-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
+ if(scene.kind==='v435-office-end'){v435StopPrinterSound();v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
  if(scene.kind==='v226-office-type1-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
  if(scene.kind==='v287-day4-library-end'){v287ShowDay4LibraryEnd();return;}
  if(scene.kind==='v219-library-end'){v219ShowMorningEnd('승관과의 도서실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return}
@@ -7306,7 +7311,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
      }else{locked=false;index++;save();render();}
     },2000);
    }):(scene.recall?(()=>{timer=setTimeout(()=>{locked=false;next()},1300)}):(scene.delayedConfessionBlackout?startConfessionQuestionTransition:null)));
- if(scene.kind==='dialogue'||scene.kind==='narration'||scene.kind==='line')beginVnTyping(v335TypingComplete);
+ if(scene.kind==='dialogue'||scene.kind==='narration'||scene.kind==='line')beginVnTyping(v335TypingComplete,scene.v435PrinterFinal?v435PrinterTypingProgress:null);
  if(scene.follow){locked=true;timer=setTimeout(()=>{locked=false;next()},1600)}
  else if(index===12){locked=true;timer=setTimeout(()=>{locked=false;next()},2000)}
  else locked=!!scene.delayedConfessionBlackout||!!scene.recall||!!scene.v299JilsiArt;
@@ -8231,7 +8236,8 @@ function v219ShowMainChoice(){
    // from repeat conversation. Accounting-ledger ownership still branches.
    const hasVisitedOffice=previous>=1;
    const hasLedger=hasEvidenceItem('accounting-ledger');
-   index=hasVisitedOffice&&hasLedger?V226_DAY3_OFFICE_TYPE1_START:
+   index=previous>=2?V435_OFFICE_THIRD_START:
+     hasVisitedOffice&&hasLedger?V226_DAY3_OFFICE_TYPE1_START:
      hasVisitedOffice?V225_DAY3_OFFICE_TYPE2_START:
      hasLedger?V224_DAY3_OFFICE_TYPE3_START:
      scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===1);
@@ -10794,7 +10800,75 @@ scenes.push(
  v286MingyuScene('living-end','',null,{livingLocation:'laundry',v432LaundryRefusalEnd:true,v432Living:true,clearPortrait:true})
 );
 
-window.SHINDO_startStory=()=>{v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+// V435 — Main Hall [사무실], third and later DISTINCT visits.
+// Append after V432 scenes to preserve ALL old save checkpoint scene indices.
+// Audio plays from 6.000 seconds through the end and repeats within that region.
+const V435_PRINTER_AUDIO_SRC='story-audio/printer_sound.mp3';
+const V435_PRINTER_START_SEC=6;
+const V435_PRINTER_VOLUME=.30;
+let v435PrinterAudio=null;
+function v435StopPrinterSound(){
+ const clip=v435PrinterAudio;
+ v435PrinterAudio=null;
+ if(!clip)return;
+ try{clip.pause();clip.currentTime=0}catch(_){}
+}
+function v435EnsurePrinterSound(){
+ if(v435PrinterAudio)return;
+ const clip=new Audio(V435_PRINTER_AUDIO_SRC);
+ v435PrinterAudio=clip;
+ clip.preload='auto';clip.loop=false;clip.volume=V435_PRINTER_VOLUME;
+ // Start at the supplied 6s offset even when the audio metadata arrives late.
+ // Seeking before the end avoids any playback of the discarded 0–6s intro.
+ const startAtOffset=()=>{
+  if(v435PrinterAudio!==clip)return;
+  const limit=Number.isFinite(clip.duration)?clip.duration:Infinity;
+  if(limit>V435_PRINTER_START_SEC+0.1){
+   try{clip.currentTime=V435_PRINTER_START_SEC}catch(_){}
+  }
+ };
+ clip.addEventListener('loadedmetadata',startAtOffset);
+ // A manual segment loop (native audio loop would jump back to 0s).
+ clip.addEventListener('timeupdate',()=>{
+  if(v435PrinterAudio!==clip)return;
+  if(Number.isFinite(clip.duration)&&clip.duration>V435_PRINTER_START_SEC+1&&
+     clip.currentTime>=clip.duration-0.18){
+   try{clip.currentTime=V435_PRINTER_START_SEC}catch(_){}
+  }
+ });
+ clip.addEventListener('ended',()=>{
+  if(v435PrinterAudio!==clip)return;
+  startAtOffset();clip.play().catch(()=>{});
+ });
+ try{clip.currentTime=V435_PRINTER_START_SEC}catch(_){}
+ // Directly triggered by the game choice click; retry on the next dialogue
+ // render if a browser temporarily blocks playback.
+ clip.play().catch(()=>{if(v435PrinterAudio===clip)v435StopPrinterSound()});
+}
+function v435PrinterTypingProgress(progress){
+ const clip=v435PrinterAudio;
+ if(!clip)return;
+ const fraction=Math.min(1,Math.max(0,Number(progress)||0));
+ clip.volume=V435_PRINTER_VOLUME*(1-fraction);
+ if(fraction>=1)v435StopPrinterSound();
+}
+const v435OfficeScene=(kind,text,speaker=null,extra={})=>({
+ kind,text,mainHall:true,mainLocation:'office',mainBranch:1,
+ v435OfficeRepeat:true,...(speaker?{speaker}:{}),...extra
+});
+const V435_OFFICE_THIRD_START=scenes.length;
+scenes.push(
+ v435OfficeScene('narration','여긴 올 때마다 서류 더미가 쌓여있다.',null,{clearPortrait:true}),
+ v435OfficeScene('narration','프린터가 끊임없이 무언가를 출력하고 있고...',null,{clearPortrait:true}),
+ v435OfficeScene('narration','조슈아는 언제나 바빠보였다.',null,{portrait:'joshua/조슈아_바디(신도)_걱정(신도)'}),
+ v435OfficeScene('dialogue','(대체 무슨 일이길래 저렇게 바쁜걸까?)','주인공',{portrait:'joshua/조슈아_바디(신도)_걱정(신도)'}),
+ v435OfficeScene('narration','그 짧은 찰나에도 나랑 눈이 마주쳤다.',null,{portrait:'joshua/조슈아_바디(신도)_미소'}),
+ v435OfficeScene('narration','언제나 뇨롱- 하고 웃는 모습을 보여준다.',null,{portrait:'joshua/조슈아_바디(신도)_미소',portraitFadeOutAfter:true}),
+ v435OfficeScene('dialogue','(정말 좋은 사람이 아닐까.)','주인공',{clearPortrait:true,v435PrinterFinal:true}),
+ v435OfficeScene('v435-office-end','',null,{clearPortrait:true})
+);
+
+window.SHINDO_startStory=()=>{v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
