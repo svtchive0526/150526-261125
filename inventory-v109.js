@@ -1,4 +1,4 @@
-/* SHINDO v128 — affinity indicators blink 5 times then clear automatically. */
+/* SHINDO V433 — deceased characters never gain or lose affinity; dim deceased inventory cards. */
 (()=>{
  'use strict';
  const panel=document.getElementById('shindo-phone-panel');
@@ -11,6 +11,7 @@
  const MET='shindo_met_characters_v108';
  const HISTORY_DAY='shindo_current_story_day_v109';
  const AFFINITY_UNREAD='shindo_affinity_unread_v125';
+ const CHARACTER_STATUS='shindo_character_status_v299';
  const AFFINITY_BLINK_MS=1100;
  const AFFINITY_BLINK_COUNT=5;
  const affinityNoticeTimers=new Map();
@@ -51,6 +52,27 @@
  };
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+ // V433: Character death is a shared state across all 13 characters.
+ // Keep '실종' separate from confirmed death, and do not treat ordinary
+ // affinity locks as death. The existing Mingyu route already writes this key.
+ function isDeceased(name){
+  const statuses=load(CHARACTER_STATUS,{});
+  if(!statuses||typeof statuses!=='object'||Array.isArray(statuses))return false;
+  const state=String(statuses[name]??'').trim().toLowerCase();
+  return state==='사망'||state==='dead'||state==='deceased';
+ }
+ window.SHINDO_isCharacterDeceased=(name)=>PEOPLE.some(p=>p[0]===name)&&isDeceased(name);
+ // Future character routes may call this central status writer instead of
+ // duplicating Mingyu's storage/refresh logic.
+ window.SHINDO_markCharacterDead=(name)=>{
+  if(!PEOPLE.some(p=>p[0]===name))return false;
+  const stored=load(CHARACTER_STATUS,{});
+  const statuses=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+  if(isDeceased(name))return true;
+  statuses[name]='사망';save(CHARACTER_STATUS,statuses);
+  document.dispatchEvent(new Event('shindo-inventory-change'));
+  return true;
+ };
  function getUnread(){
   const value=load(AFFINITY_UNREAD,[]);
   return Array.isArray(value)?value.filter(name=>PEOPLE.some(p=>p[0]===name)):[];
@@ -119,10 +141,10 @@
  };
  // All participants start at zero except Joshua. Do not wipe existing scores on upgrades.
  function getAffinity(){const result=load(AFFINITY,{});if(!result||typeof result!=='object'||Array.isArray(result))return {};
-  if(!Object.prototype.hasOwnProperty.call(result,'조슈아') || Number(result['조슈아'])===0)result['조슈아']=100;
+  if(!Object.prototype.hasOwnProperty.call(result,'조슈아') || (!isDeceased('조슈아')&&Number(result['조슈아'])===0))result['조슈아']=100;
   return result;
  }
- function updateAffinity(person,score){const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
+ function updateAffinity(person,score){if(isDeceased(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
  window.SHINDO_setAffinity=(person,score)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Each authored event may be granted only once per day, even after a reload or revisit.
  // All negative values are clamped at zero; positive values at 100.
@@ -143,12 +165,16 @@
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
   }else if(kind==='afternoon'){
-   // V429: First meeting with Seungkwan on Day 2 grants +10 in BOTH
-   // evening dialogue branches, independent of whether reporter identity is revealed.
-   // Other afternoon labels remain unimplemented here (do not invent awards).
-   if(d!==2||label!=='승관 첫 만남')return false;
-   eventId='2|오후|승관 첫 만남';
-   changes=[['승관',10]];
+   // V445: First meeting (+10) applies in either branch. Disclosing journalist
+   // identity is a separate, once-only +10, and never consumes the meeting award.
+   if(d!==2)return false;
+   if(label==='승관 첫 만남'){
+    eventId='2|오후|승관 첫 만남';
+    changes=[['승관',10]];
+   }else if(label==='승관 기자 신분 공개'){
+    eventId='2|오후|승관 기자 신분 공개';
+    changes=[['승관',10]];
+   }else return false;
   }else if(kind==='eunjae-police-visit'){
    // V424: The police-contact *special* award must never replace or duplicate
    // the basic Jeonghan +15 for talking in the room. Only the extra character
@@ -174,6 +200,8 @@
   const values=getAffinity();
   const changed=[];
   for(const [name,delta] of changes){
+   // Confirmed death freezes the exact saved score, including negative awards.
+   if(isDeceased(name))continue;
    if(name==='민규'){const locks=load('shindo_affinity_locks_v222',{});if(locks?.[name])continue;}
    const before=Number(values[name])||0;
    const after=Math.max(0,Math.min(100,Math.round(before+delta)));
@@ -237,6 +265,21 @@
   }
  }
  restoreAffinityFromHistory();
+ // V445: The disclosure choice was already recorded by the story in V444,
+ // but older inventory code ignored its +10 event. Repair ONLY an explicit
+ // saved disclosure choice; never infer it from knowing or meeting police.
+ function v445RepairSavedSeungkwanDisclosure(){
+  const ledger=load(AFFINITY_EVENTS,[]);
+  if(!Array.isArray(ledger)||ledger.includes('2|오후|승관 기자 신분 공개'))return;
+  const records=load(HISTORY,[]);
+  const disclosedByHistory=Array.isArray(records)&&records.some(r=>
+   r&&r.type==='선택'&&r.label==='2일차 저녁 승관: 말한다');
+  const disclosedByChoice=localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1';
+  if(disclosedByHistory||disclosedByChoice){
+   grantAffinity('afternoon','승관 기자 신분 공개',2);
+  }
+ }
+ v445RepairSavedSeungkwanDisclosure();
  // V113: Older saves may contain a completed room event without every
  // participant's corresponding +5 in the saved aggregate. Recalculate the
  // minimum earned affinity from the chronological, once-only event ledger.
@@ -285,6 +328,8 @@
   if(!hasRoom)return;
   const actual=getAffinity();let changed=false;
   for(const [name,value] of Object.entries(expected)){
+   // Historical ledger repair must not alter deceased characters on reload.
+   if(isDeceased(name))continue;
    if(name==='민규'&&load('shindo_affinity_locks_v222',{})?.[name])continue;
    if(value>(Number(actual[name])||0)){
     actual[name]=value;changed=true;
@@ -326,6 +371,7 @@
  #shindo-phone-panel .inv-card{border:1px solid #575757;background:#252525;border-radius:8px;padding:12px;margin-bottom:9px}
  #shindo-phone-panel .inv-item-name{font-size:15px;font-weight:700;margin-bottom:5px}
  #shindo-phone-panel .inv-person{display:flex;gap:12px;align-items:center}
+ #shindo-phone-panel .inv-person.inv-deceased{opacity:.46}
  #shindo-phone-panel .inv-avatar{width:66px;height:78px;flex:none;object-fit:cover;object-position:top;background:#3f3f3f;border-radius:5px}
  #shindo-phone-panel .inv-avatar-unknown{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:21px;color:#aaa;border:1px solid #555}
  #shindo-phone-panel .inv-person-main{min-width:0;flex:1}
@@ -351,7 +397,7 @@
   const known=isMet(name);
   const score=Math.max(0,Math.min(100,Number(values[name])||0));
   const card=make('div','inv-card inv-person');
-  if(name==='민규'){let state={};try{state=load('shindo_character_status_v299',{})}catch(_){}if(state?.[name]==='사망')card.classList.add('inv-deceased')}
+  if(isDeceased(name))card.classList.add('inv-deceased');
   if(unread.has(name) && known){
    card.classList.add('shindo-affinity-unread');
    card.setAttribute('role','button');
