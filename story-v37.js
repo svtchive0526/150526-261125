@@ -9150,15 +9150,21 @@ function showLivingChoice(){
   }else if(livingBranch!==1){
    window.SHINDO_applyAffinityEvent?.('person','생활관 활동: '+options[livingBranch-1],getMorningAffinityDay());
   }
-  // V411: grant the existing laundry +15 FIRST, then evaluate Mingyu's new score.
-  // A character entering at 55..69 must branch immediately if this click brings them to 70+.
-  if(livingBranch===4 && localStorage.getItem(V411_MINGYU_SEEN_KEY)!=='1' &&
+  // V430: The laundry +15 is applied synchronously before this threshold check.
+  // V429 used an undefined v263Day here. That threw AFTER writing the seen flag,
+  // leaving some saves marked seen without ever entering the special scene.
+  // A seen flag without its trigger-day stamp is evidence of that interrupted path.
+  const v430MingyuSeen=localStorage.getItem(V411_MINGYU_SEEN_KEY)==='1';
+  const v430MingyuInterrupted=v430MingyuSeen && !v421ValidDay(localStorage.getItem(V411_MINGYU_DAY_KEY));
+  if(livingBranch===4 && (!v430MingyuSeen || v430MingyuInterrupted) &&
      Number(v298GetAffinityMap()['민규']||0)>=70){
-   localStorage.setItem(V411_MINGYU_SEEN_KEY,'1');
-   localStorage.setItem(V411_MINGYU_DAY_KEY,String(v263Day));
+   const v430TriggerDay=getMorningAffinityDay();
+   localStorage.setItem(V411_MINGYU_DAY_KEY,String(v430TriggerDay));
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    areaSkipButton.hidden=true;
-   locked=false;index=V411_MINGYU_START;save();render();return;
+   locked=false;index=V411_MINGYU_START;save();render();
+   localStorage.setItem(V411_MINGYU_SEEN_KEY,'1');
+   return;
   }
   if(livingBranch===1){
    // V255: Jihoon's hidden bad-ending condition is credited once per story day.
