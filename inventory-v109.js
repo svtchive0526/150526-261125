@@ -142,6 +142,13 @@
    changes=[...GROUPS['경찰'].map(name=>[name,-10]),
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
+  }else if(kind==='afternoon'){
+   // V429: First meeting with Seungkwan on Day 2 grants +10 in BOTH
+   // evening dialogue branches, independent of whether reporter identity is revealed.
+   // Other afternoon labels remain unimplemented here (do not invent awards).
+   if(d!==2||label!=='승관 첫 만남')return false;
+   eventId='2|오후|승관 첫 만남';
+   changes=[['승관',10]];
   }else if(kind==='eunjae-police-visit'){
    // V424: The police-contact *special* award must never replace or duplicate
    // the basic Jeonghan +15 for talking in the room. Only the extra character
