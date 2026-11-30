@@ -3979,8 +3979,17 @@ function v292ContinueAfterMorning(){
     enterEveningDay2();return true;
   }
   if(!v219IsDay3Activity() || day<3 || day>13)return false;
+  if(day===3){
+    if(v298ShouldOfferJilsi(day)){v299StartChanSequence(day);return true;}
+    v291EnterDay3Afternoon();return true;
+  }
+  // V451: all completed Day-4–13 morning routes enter the same five-line
+  // approach BEFORE the existing afternoon-confessional / special-event routing.
+  v451StartMorningConfessionBridge(day);return true;
+}
+function v451ContinueAfterApproach(day){
+  // Keep the V292 priority and route guards unchanged after the new dialogue.
   if(v298ShouldOfferJilsi(day)){v299StartChanSequence(day);return true;}
-  if(day===3){v291EnterDay3Afternoon();return true;}
   if(day>=4&&day<=6 && v316AfternoonStart(day))return true;
   const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===day);
   if(target>=0){
@@ -3989,9 +3998,16 @@ function v292ContinueAfterMorning(){
     currentPortrait='';portrait.hidden=true;illustration.hidden=true;
     locked=false;index=target;save();render();return true;
   }
-  // Day 4+ afternoon dialogue has not been authored yet. Stop safely at its
-  // dedicated checkpoint without inventing lines or leaving a choice button.
+  // Do not substitute an earlier day's afternoon when Day 7–13 isn't authored.
   v292ShowPendingAfternoon(day);return true;
+}
+function v451StartMorningConfessionBridge(day){
+  if(!Number.isInteger(day)||day<4||day>13)return false;
+  stopEveningTick();
+  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+  areaSkipButton.hidden=true;
+  locked=false;index=V451_MORNING_CONFESSION_START;save();render();return true;
 }
 
 function v298GetAffinityMap(){
@@ -7129,6 +7145,7 @@ if(scene.kind==='day2-morning-choice'){
   }else showDay2Choice('morning');
   return;
  }
+ if(scene.kind==='v451-morning-confession-end'){v451ContinueAfterApproach(v421MorningDay());return;}
  if(scene.kind==='v290-gongyang-end'){showGongyangEnd();return;}
  if(scene.kind==='v290-gift-check'){v290StartGiftChoice();return;}
  if(scene.kind==='v223-locked-junhui-first-end'){v223FinishLockedJunhuiMorning();return;}
@@ -11054,6 +11071,18 @@ const V450_DAY4_SKIP_PRAYER_START=scenes.length;
 scenes.push(
  v312Room('잠이나 더 자야지.'),
  v312Room('너무 졸리다.',{v450Day4SkipPrayerLast:true})
+);
+
+// V451: shared approach after every completed morning activity on Days 4–13.
+// Append only: previously saved numeric scene indices do not change.
+const V451_MORNING_CONFESSION_START=scenes.length;
+scenes.push(
+ {kind:'dialogue',speaker:'주인공',text:'오늘 오전도 지나가는구나.',backdrop:'bg-village-front.png',clearPortrait:true,v451MorningBridge:true},
+ {kind:'dialogue',speaker:'주인공',text:'고해소에 가서 무슨 말을 해야할까.',backdrop:'bg-village-front.png',clearPortrait:true,v451MorningBridge:true},
+ {kind:'dialogue',speaker:'주인공',text:'오늘도... 그 질문하려나.',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true},
+ {kind:'dialogue',speaker:'주인공',text:'(원우 사제의 의중을 도대체가 모르겠단 말이지.)',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true},
+ {kind:'dialogue',speaker:'주인공',text:'일단 가보자.',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true},
+ {kind:'v451-morning-confession-end',v451MorningBridge:true,backdrop:'bg-confession-outside.png',clearPortrait:true}
 );
 
 window.SHINDO_startStory=()=>{v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
