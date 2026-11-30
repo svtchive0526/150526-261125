@@ -2629,6 +2629,14 @@ function v407Day4Active(){return localStorage.getItem(V407_DAY4_PM_KEY)==='1';}
 // calendar flag. All evidence gates inspect the actual inventory, not visit history.
 const V453_DAY5_PM_KEY='shindo_day5_evening_reuse_active_v453';
 function v453Day5Active(){return localStorage.getItem(V453_DAY5_PM_KEY)==='1' && localStorage.getItem('shindo_current_story_day_v109')==='5';}
+// V455: Day-5 afternoon feedback preview only. Treat the escape package as
+// available for the confessional button, without granting or storing the item.
+// An actual preview backup is required so this never affects ordinary play.
+const V455_DAY5_PM_TEST_PACKAGE_KEY='shindo_v455_day5_pm_test_package';
+function v455CanEnterConfessionalExplore(){
+ return hasEvidenceItem('escape-package') || (v453Day5Active() &&
+  !!v343ReadPreviewBackup() && sessionStorage.getItem(V455_DAY5_PM_TEST_PACKAGE_KEY)==='1');
+}
 function v453TrashRemaining(){return ['escape-route','destroyed-document-4','missing-bracelet','destroyed-document-1'].some(id=>!hasEvidenceItem(id));}
 
 const V293_DAY3_NIGHT_START=scenes.length;
@@ -8873,7 +8881,7 @@ function showV178Holding(type){
   el.innerHTML='<h2>어디로 가볼까?</h2><div class="shindo-morning-options">'+
    visible.map(x=>'<button type="button" data-v201-patrol="'+x.value+'">'+x.name+'</button>').join('')+
    (day5?'<button type="button" data-v453-confession="1"'+
-    (hasEvidenceItem('escape-package')?'':' disabled aria-disabled="true" style="opacity:.4;cursor:not-allowed;pointer-events:none;background:rgba(32,32,32,.45);"')+
+    (v455CanEnterConfessionalExplore()?'':' disabled aria-disabled="true" style="opacity:.4;cursor:not-allowed;pointer-events:none;background:rgba(32,32,32,.45);"')+
     '>고해소 탐색</button>':'')+'</div>'+
    (day5?'<button type="button" data-v453-back="1" style="margin-top:10px;border-color:#555;font-size:13px;padding:10px 12px">← 오후활동으로 돌아가기</button>':'');
   el.style.display='flex';
@@ -8892,7 +8900,7 @@ function showV178Holding(type){
    const explore=el.querySelector('[data-v453-confession]');
    if(explore&&!explore.disabled)explore.onclick=e=>{
     e.stopPropagation();
-    if(!v453Day5Active()||!hasEvidenceItem('escape-package'))return;
+    if(!v453Day5Active()||!v455CanEnterConfessionalExplore())return;
     window.SHINDO_addPlayRecord?.('선택','5일차 야간순찰 자원: 고해소 탐색',5);
     el.style.display='none';locked=false;v454BeginTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
    };
@@ -10684,6 +10692,8 @@ function v417DirectPreview(id){
   v277ClearTransientScenes();
   v411StopMingyuBgm();stopEveningTick();v316StopTick();
   v322StopTimerIng();v320StopTimerDone();
+  // V455: a preview from a different checkpoint must never inherit the bypass.
+  sessionStorage.removeItem(V455_DAY5_PM_TEST_PACKAGE_KEY);
   const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
   const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
   overlay.classList.add('active');
@@ -10725,6 +10735,9 @@ function v417DirectPreview(id){
    case 'day5_confession':
     return v316AfternoonStart(5)===true;
    case 'day5_afternoon':
+    // Only this feedback checkpoint bypasses the escape-package prerequisite.
+    // Keep the original afternoon menu and all investigation choices available.
+    sessionStorage.setItem(V455_DAY5_PM_TEST_PACKAGE_KEY,'1');
     v452EnterDay5Afternoon();return true;
    case 'gyeolsok':
     localStorage.setItem(V316_PM_DAY_KEY,'4');
