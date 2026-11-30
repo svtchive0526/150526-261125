@@ -2420,6 +2420,27 @@ const V290_GIFT_YES_START=V290_GONGYANG_REPEAT_START+15;
 const V290_GIFT_NO_START=V290_GONGYANG_REPEAT_START+27;
 const V290_POST_GIFT_START=V290_GONGYANG_REPEAT_START+31;
 scenes[V290_GONGYANG_REPEAT_START+26].v279NextIndex=V290_POST_GIFT_START;
+// V439: Gongyang morning visit 3+ unique repeat scenes.
+const V439_GONGYANG_MULTI_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"경비가 삼엄한 공양실.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"clearPortrait":true},
+ {"kind":"narration","text":"오전에 접근하긴 쉽지 않다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true},
+ {"kind":"narration","text":"공양실 앞에서 놀고 있는 고양이 두 마리와 마주쳤다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"duo":["limbo/림보_기본","psycho/싸이코_기본"],"v439MinVisit":3,"v439MaxVisit":3},
+ {"kind":"narration","text":"오늘도 림보, 싸이코와 마주쳤다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"duo":["limbo/림보_기본","psycho/싸이코_기본"],"v439MinVisit":4},
+ {"kind":"dialogue","text":"야옹-","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"speaker":"림보","duo":["limbo/림보_냥","psycho/싸이코_기본"]},
+ {"kind":"dialogue","text":"냐악-","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"speaker":"싸이코","duo":["limbo/림보_기본","psycho/싸이코_냥"]},
+ {"kind":"dialogue","text":"귀여워...","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+ {"kind":"narration","text":"준휘가 다가와 함께 이야기를 나눴다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-smile","v439MinVisit":3,"v439MaxVisit":3},
+ {"kind":"narration","text":"오늘도 준휘가 다가와 함께 이야기를 나눴다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-smile","v439MinVisit":4},
+ {"kind":"narration","text":"먹는 이야기가 대부분이긴 했지만.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-eyesmile","portraitFadeOutAfter":true,"v439MinVisit":3,"v439MaxVisit":3},
+ {"kind":"narration","text":"림보와 싸이코에 대한 이야기를 들을 수 있었다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-eyesmile","portraitFadeOutAfter":true,"v439MinVisit":4,"v439MaxVisit":4},
+ {"kind":"narration","text":"점심에 마라가 나오는 주기에 대한 이야기를 들었다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-eyesmile","portraitFadeOutAfter":true,"v439MinVisit":5,"v439MaxVisit":5},
+ {"kind":"narration","text":"한솔, 명호의 이야기를 들을 수 있었다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-eyesmile","portraitFadeOutAfter":true,"v439MinVisit":6,"v439MaxVisit":6},
+ {"kind":"narration","text":"다양한 주제의 이야기를 수도없이 쏟아 냈다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"portrait":"junhui-body2-eyesmile","portraitFadeOutAfter":true,"v439MinVisit":7},
+ {"kind":"narration","text":"무서운 사제 같지만, 재밌는 사람인 건 틀림없다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"clearPortrait":true,"v439MinVisit":3,"v439MaxVisit":3},
+ {"kind":"narration","text":"여전히 무서운 사제 같지만, 재밌는 사람이다.","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true,"clearPortrait":true,"v439MinVisit":4},
+ {"kind":"v290-gongyang-end","text":"","gongyangHall":true,"gongyangLocation":"outside","v439GongyangMulti":true}
+);
 // V291 — Day 3 afternoon confessional, from the user's edited 39-row CSV.
 // APPEND-ONLY: preserve the original Day-2 script and all earlier scene indices.
 const V291_DAY3_PM_START=scenes.length;
@@ -6746,7 +6767,9 @@ function render(){
  recallKicker.textContent=scene.v283RecallCount?String(scene.v283RecallCount)+'회':'회상';
  if(!scene.v281WibanFinal)v281ClearFinalArtwork();
  if(scene.v280Skipped || (scene.v290OnlySecond&&v290CurrentGongyangVisit()!==2) ||
-   (scene.v290SkipIfGifted&&v290JunhuiAlreadyFed())){index=v279NextIndexFor(index);save();render();return}
+   (scene.v290SkipIfGifted&&v290JunhuiAlreadyFed()) ||
+   (scene.v439MinVisit!==undefined&&v290CurrentGongyangVisit()<scene.v439MinVisit) ||
+   (scene.v439MaxVisit!==undefined&&v290CurrentGongyangVisit()>scene.v439MaxVisit)){index=v279NextIndexFor(index);save();render();return}
  if(scene.v290CatGreeting)scene.speaker=v290CurrentGongyangVisit()>=3?'림보':'??';
  if(scene.v290GiftDelivered || (scene.gongyangItemBranch===1&&scene.text==='활짝 웃으며 초코바를 먹는 준휘다.')){
   localStorage.setItem(V290_JUNHUI_FED_KEY,'1');
@@ -8175,7 +8198,7 @@ function v219StartLocation(room, selectedDay){
  if(room==='공양실'){
   const visit=v290RecordGongyangMorning(v290VisitDay);
   if(v223JunhuiIsLocked()){v223OpenLockedJunhuiMorning();return;}
-  index=visit===1?GONGYANG_SCENE_START:V290_GONGYANG_REPEAT_START;
+  index=visit===1?GONGYANG_SCENE_START:(visit===2?V290_GONGYANG_REPEAT_START:V439_GONGYANG_MULTI_START);
   locked=false;save();render();return;
  }
  if(room==='고해소'){
