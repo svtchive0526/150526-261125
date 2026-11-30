@@ -7141,7 +7141,28 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='prayer-sfx'){index++;save();render();return}
 
 if(scene.v336GyeolsokBlack){overlay.classList.remove('v335-gyeolsok-art','v336-gyeolsok-art-fading');overlay.classList.add('confession-blackout','v339-gyeolsok-ending');illustration.hidden=true;storyBackdrop.classList.add('v339-gyeolsok-hidden');storyBackdrop.style.opacity='0';storyUnderlay.classList.add('visible');storyUnderlay.style.opacity='1'}
-if(scene.kind==='ending'){v316StopTick();if(scene.endingRoute==='jilsi-chan'){showJilsiEnding();return}if(scene.endingRoute==='gyeolsok'){showGyeolsokEnding();return}if(scene.endingRoute==='hyungje'){showHyungjeEnding();return}showEnding();return}
+if(scene.kind==='ending'){
+ v316StopTick();
+ if(scene.endingRoute==='jilsi-chan'){showJilsiEnding();return}
+ if(scene.endingRoute==='gyeolsok'){showGyeolsokEnding();return}
+ if(scene.endingRoute==='hyungje'){showHyungjeEnding();return}
+ // V442: the Tongkwae artwork, title and BGM are exclusive to the 4+ PM
+ // confession S03 choice: directly accuse Wonwoo. Legacy info/history
+ // failures retain their original Doksil ending, never Tongkwae.
+ if(scene.endingRoute==='doksil-wonwoo-accusation-v326'){
+  const d=Number(localStorage.getItem(V316_PM_DAY_KEY));
+  if(scene.v316Confession && Number.isInteger(d) && d>=4 &&
+     localStorage.getItem(V316_PM_BRANCH_KEY)==='S03'){
+   showEnding();return;
+  }
+  console.warn('[SHINDO V442] Tongkwae denied: missing afternoon confession S03 record',d);
+  showDoksilEnding();return;
+ }
+ if(!['doksil-day2-info','doksil-day3-info','doksil-day4to6-history'].includes(scene.endingRoute)){
+  console.warn('[SHINDO V442] Unknown ending route, rendering legacy ending:',scene.endingRoute);
+ }
+ showDoksilEnding();return;
+}
 if(scene.kind==='v344-center-text'){overlay.classList.remove('v344-art-scene');overlay.classList.add('v344-black-scene');duoLayer.classList.remove('is-active');const center=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');center.classList.add('v344-center-text');center.textContent=scene.text||'';center.style.display='block';locked=true;const endingTextIndex=index;timer=setTimeout(()=>{if(index!==endingTextIndex||scenes[index]?.kind!=='v344-center-text')return;center.style.display='none';center.classList.remove('v344-center-text');locked=false;index++;save();render();},2000);return}
 if(scene.square)overlay.classList.remove("confession-blackout");
 // V155: all central-square dialogue keeps the background visible; no mid-scene blackouts.
@@ -9577,7 +9598,7 @@ function showJilsiEnding(){
  areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');locked=true;
  const end=document.createElement('div');end.className='shindo-ending shindo-ending-jilsi';
- end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">직실</h1><p>밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.</p></div></div>';
+ end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">질시</h1><p>밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.</p></div></div>';
  overlay.appendChild(end);
  const titleCopy=end.querySelector('.shindo-ending-copy');
  requestAnimationFrame(()=>requestAnimationFrame(()=>titleCopy?.classList.add('is-visible')));
@@ -9684,6 +9705,7 @@ function showHyungjeEnding(){
  later(()=>{v344EndAftermathBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},7000);
 }
 function showEnding(){stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+TONGKWAE_ENDING_ILLUSTRATION+'" alt="통쾌 엔딩 일러스트"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">통쾌</h1><p>사람이 하고 싶은 말은 하고 살아야지!<br>물론 그러다 죽을 수도 있긴 하지만.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},8000);later(()=>{v334EndTongkwaeBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
+function showDoksilEnding(){v334StopTongkwaeBgm();stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+DOKSIL_ENDING_ILLUSTRATION+'" alt="독실 엔딩 일러스트"><div class="shindo-ending-copy"><img class="shindo-ending-title-image" src="story-illustrations/ending-doksil-title.png" alt="독실"><p>신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},8000);later(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
 
 // V270: audio, scene timing, and ending are scoped to this route.
 const V270_WIBAN_DAY_KEY='shindo_wiban_trigger_day_v270';
