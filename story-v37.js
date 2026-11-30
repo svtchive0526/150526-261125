@@ -6789,7 +6789,7 @@ function render(){
  // V207: Resume BGM only inside the escape scene; never restart it per line.
  if(index>=V205_ESCAPE_START && index<V205_ESCAPE_LIE+100 && scene?.eveningLocation==='village' && !v207EscapeMusicFading)v207StartEscapeMusic();
  if(!scene.v213Day1Bedtime)v183SyncPoliceIdentityAt(index);
- if(scene.v287Recall||scene.v287Day4Library||scene.v288Day4Library)areaSkipButton.hidden=true;
+ if(scene.v287Recall||scene.v287Day4Library||scene.v288Day4Library||scene.v436LibraryRepeat)areaSkipButton.hidden=true;
  if(scene.v299Chan||scene.v298Jilsi)areaSkipButton.hidden=true;
  // V295: Day-3 skip is calculated by updateAreaSkipButton(), not hidden globally.
  // Players already saved at V214's temporary Day 3 scenes resume the full script.
@@ -8225,10 +8225,12 @@ function v219ShowMainChoice(){
   window.SHINDO_addPlayRecord?.('선택',actualDay+'일차 본당: '+({1:'사무실',2:'도서실 조사',3:'도서실'}[branch]),actualDay);
   if(branch===3){
    window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 도서실',actualDay);
-   // First meeting = original Seungkwan library scene; 2nd or later =
-   // former Day-4 dialogue, selected by the Day-2 journalist answer.
+   // V436: each DISTINCT library visit advances this activity independently.
+   // 1st: original meeting, 2nd: journalist-disclosure follow-up,
+   // 3rd+: repeat selected by actual Day-2 police contact (not disclosure).
    const truth=localStorage.getItem('shindo_seungkwan_truth_branch_v177');
-   index=previous>=1&&truth==='1'?V288_DAY4_LIBRARY_TOLD_START:
+   index=previous>=2?(v241MetSeokminAtPoliceDay2()?V436_LIBRARY_POLICE_START:V436_LIBRARY_NO_POLICE_START):
+     previous>=1&&truth==='1'?V288_DAY4_LIBRARY_TOLD_START:
      previous>=1&&truth==='2'?V287_DAY4_LIBRARY_START:V219_DAY3_LIBRARY_START;
   }else if(branch===1){
    window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 사무실',actualDay);
@@ -10866,6 +10868,34 @@ scenes.push(
  v435OfficeScene('narration','언제나 뇨롱- 하고 웃는 모습을 보여준다.',null,{portrait:'joshua/조슈아_바디(신도)_미소',portraitFadeOutAfter:true}),
  v435OfficeScene('dialogue','(정말 좋은 사람이 아닐까.)','주인공',{clearPortrait:true,v435PrinterFinal:true}),
  v435OfficeScene('v435-office-end','',null,{clearPortrait:true})
+);
+
+
+// V436 — Main Hall [도서실], 3rd+ DISTINCT visits.
+// Police contact is a separate condition from the reporter-identity reveal.
+// The original scene array is append-only so existing saved scene indices stay stable.
+const v436LibraryScene=(kind,text,speaker=null,extra={})=>({
+ kind,text,mainHall:true,mainLocation:'library',v436LibraryRepeat:true,
+ ...(speaker?{speaker}:{}),...extra
+});
+const V436_LIBRARY_NO_POLICE_START=scenes.length;
+scenes.push(
+ v436LibraryScene('narration','오늘도 승관은 도서실 창가에 앉아있었다.',null,{clearPortrait:true}),
+ v436LibraryScene('narration','따뜻한 햇살 아래서 승관과 이야기를 나눴다.',null,{portrait:'seungkwan/승관_바디2_눈웃음'}),
+ v436LibraryScene('narration','승관과 이야기하는 건 언제나 즐겁다.',null,{portrait:'seungkwan/승관_바디2_미소'}),
+ v436LibraryScene('dialogue','(내 정체를 아는 건 여전히 미심쩍지만...)','주인공',{portrait:'seungkwan/승관_바디1_미소'}),
+ v436LibraryScene('dialogue','(나쁜 사람이라는 생각은 들지 않아.)','주인공',{portrait:'seungkwan/승관_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v436LibraryScene('narration','조금 더 친해져도 좋을 것 같다.',null,{clearPortrait:true}),
+ v436LibraryScene('v287-day4-library-end','',null,{clearPortrait:true})
+);
+const V436_LIBRARY_POLICE_START=scenes.length;
+scenes.push(
+ v436LibraryScene('narration','오늘도 승관은 도서실 창가에 앉아있었다.',null,{clearPortrait:true}),
+ v436LibraryScene('narration','승관에게 다가가 여러 이야기를 나눴다.',null,{portrait:'seungkwan/승관_바디2_눈웃음'}),
+ v436LibraryScene('narration','그냥 일상 이야기, 수사 이야기, 정보 등...',null,{portrait:'seungkwan/승관_바디2_미소'}),
+ v436LibraryScene('narration','시덥잖은 이야기도 즐겁게 만드는 재주가 있다.',null,{portrait:'seungkwan/승관_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v436LibraryScene('dialogue','(정말 비타민같은 사람이라니까.)','주인공',{clearPortrait:true}),
+ v436LibraryScene('v287-day4-library-end','',null,{clearPortrait:true})
 );
 
 window.SHINDO_startStory=()=>{v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
