@@ -1914,6 +1914,7 @@ scenes.push(
  v256LivingScene('evidence-popup','',null,{
   livingLocation:'eunjae',evidenceId:'escape-package',evidenceTitle:'탈출패키지',
   evidenceDescription:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',
+  evidenceArt:'escape-package',
   v256EscapePackage:true,v256JeonghanBurglarSearch:true
  }),
  v256LivingScene('dialogue','더 뒤져보고 싶긴한데...','주인공',{livingLocation:'eunjae',v256BackdropFadeIn:true}),
@@ -2005,6 +2006,7 @@ scenes.push(
  v256LivingScene('evidence-popup','',null,{
   livingLocation:'eunjae',evidenceId:'escape-package',evidenceTitle:'탈출패키지',
   evidenceDescription:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',
+  evidenceArt:'escape-package',
   v256EscapePackage:true // no v256JeonghanBurglarSearch: received directly from the police team
  }),
  v256LivingScene('dialogue','오, 고마워요!','주인공',{

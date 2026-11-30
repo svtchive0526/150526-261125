@@ -47,8 +47,18 @@
   seen.push(name);save(MET,seen);
   document.dispatchEvent(new Event('shindo-inventory-change'));
  };
+ // V446: The item labels, detail text, and artwork keys are taken from the
+ // corresponding acquisition scenes; saved inventories store these IDs only.
  const evidenceInfo={
-  'destroyed-document-3':{name:'파기된 문서3',description:'누군가의 일기. 심하게 훼손되어 읽을 수 있는 페이지가 거의 없다.'}
+  'destroyed-document-1':{name:'파기된 문서1',description:'신도들의 기부 이력이다. 이 명단에 있는 이름은 거주지에 없는 사람들의 이름같다.',image:'destroyed-document-1'},
+  'destroyed-document-2':{name:'파기된 문서2',description:'마을의 내부 지도다. 밖으로 이어지는 길마다 전부 X자가 쳐진 채다.',image:'destroyed-document-2'},
+  'destroyed-document-3':{name:'파기된 문서3',description:'누군가의 일기. 심하게 훼손되어 읽을 수 있는 페이지가 거의 없다.',image:'destroyed-document-3'},
+  'destroyed-document-4':{name:'파기된 문서4',description:'카밀레교의 교리에 대한 내용이지만 현재의 교리와 조금 다른 부분이 있다.',image:'destroyed-document-4'},
+  'escape-route':{name:'탈출로',description:'믿기지 않겠지만, 탈출로처럼 생겼다. 누군가 도망치려 했던걸까?',image:'escape-route'},
+  'missing-bracelet':{name:'실종자의 팔찌',description:'제보자 동생의 팔찌다. 분명한 증거품이 되어줄 터이다.',image:'missing-bracelet'},
+  'believer-register':{name:'신도관리명부',description:'신도 명부와 절대 복종을 강요하는 불공정 서약서다.',image:'believer-register'},
+  'accounting-ledger':{name:'회계장부',description:'회계 및 송금 내역에 실종자(공양 희생자)들의 인적 사항이 있다.',image:'accounting-ledger'},
+  'escape-package':{name:'탈출패키지',description:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',image:'escape-package'}
  };
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
@@ -370,6 +380,9 @@
  #shindo-phone-panel .inv-muted{color:#bbb;font-size:12px;line-height:1.65}
  #shindo-phone-panel .inv-card{border:1px solid #575757;background:#252525;border-radius:8px;padding:12px;margin-bottom:9px}
  #shindo-phone-panel .inv-item-name{font-size:15px;font-weight:700;margin-bottom:5px}
+ #shindo-phone-panel .inv-evidence{display:flex;align-items:center;gap:13px;min-width:0}
+ #shindo-phone-panel .inv-evidence-art{width:110px;height:102px;flex:none;object-fit:contain;display:block;background:#151515;border:1px solid #444;border-radius:6px;padding:5px}
+ #shindo-phone-panel .inv-evidence-main{flex:1;min-width:0;overflow-wrap:anywhere}
  #shindo-phone-panel .inv-person{display:flex;gap:12px;align-items:center}
  #shindo-phone-panel .inv-person.inv-deceased{opacity:.46}
  #shindo-phone-panel .inv-avatar{width:66px;height:78px;flex:none;object-fit:cover;object-position:top;background:#3f3f3f;border-radius:5px}
@@ -383,7 +396,7 @@
  #shindo-phone-panel .inv-time{font-size:11px;color:#999}
  #shindo-phone-panel .inv-feedback{width:100%;padding:14px 10px;border-radius:8px;background:#4b3434;border:1px solid #9e6767}
  #shindo-phone-panel .inv-feedback-reset{display:block;margin-top:12px;background:#353535;border-color:#868686;color:#f3f3f3}
- @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:11px;padding:9px 2px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}}
+ @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:11px;padding:9px 2px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
  `;
  document.head.appendChild(style);
  panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
@@ -391,7 +404,20 @@
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
  function evidence(){const items=load(EVIDENCE,[]);if(!Array.isArray(items)||!items.length){empty('아직 획득한 증거품이 없습니다.');return}
-  items.forEach(id=>{const info=evidenceInfo[id]||{name:id,description:'획득한 증거품'};const card=make('div','inv-card');card.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));content.append(card)})
+  items.forEach(id=>{
+   const info=evidenceInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
+   const card=make('div','inv-card inv-evidence');
+   if(info.image){
+    const img=make('img','inv-evidence-art');
+    img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';img.loading='lazy';
+    // Hide a broken image without replacing the verified item name/description.
+    img.addEventListener('error',()=>img.remove(),{once:true});
+    card.append(img);
+   }
+   const body=make('div','inv-evidence-main');
+   body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
+   card.append(body);content.append(card);
+  })
  }
  function people(){const values=getAffinity();const unread=new Set(getUnread());PEOPLE.forEach(([name,portrait])=>{
   const known=isMet(name);
