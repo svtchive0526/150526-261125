@@ -307,10 +307,24 @@
    if(parts[1]==='새벽기도'){
     // The original event ledger records the prayer choice only through the
     // saved player history. Its absence should not invent a choice.
+    // V447: Reconstruct each morning from THAT day's recorded outcome.
+    // The old generic Day-2 fallback could wrongly credit Seungcheol (+5)
+    // while a later-day offering was being loaded/replayed.
+    const day=Number(parts[0]);
+    if(!Number.isInteger(day)||day<2||day>13)continue;
     const records=load(HISTORY,[]);
-    const prayerRecord=Array.isArray(records)?records.find(r=>Number(r.day||2)===Number(parts[0])&&typeof r.label==='string'&&r.label.includes('새벽기도')):null;
+    const prayerRecord=Array.isArray(records)?records.find(r=>Number(r?.day)===day&&typeof r?.label==='string'&&r.label.includes('새벽기도')):null;
     let selected=prayerRecord?.label||'';
-    if(!selected){const v=localStorage.getItem('shindo_day2_prayer');selected=v==='1'?'참석':v==='2'?'불참':''}
+    if(!selected){
+     if(day===2){
+      const v=localStorage.getItem('shindo_day2_prayer');
+      selected=v==='1'?'참석':v==='2'?'불참':'';
+     }else if(day===3||day===4){
+      const v=localStorage.getItem(day===3?'shindo_day3_prayer_result_v215':'shindo_day4_prayer_result_v312');
+      selected=v==='참석'||v==='불참'?v:'';
+     }
+    }
+    // No verified choice for this day: do not manufacture an affinity award.
     if(!selected)continue;
     const sign=/불참|않는다/.test(selected)?-1:1;
     changes=[...GROUPS['신도'].map(n=>[n,5*sign]),...GROUPS['사제'].map(n=>[n,5*sign]),...GROUPS['경찰'].map(n=>[n,-5*sign])];
