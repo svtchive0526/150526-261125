@@ -9287,8 +9287,16 @@ function showLivingChoice(){
     locked=false;save();render();return;
    }
   }
-  // V286: Day-3 laundry conversation is a follow-up ONLY after Day-2 laundry.
-  // The pre-existing first-encounter script is reused otherwise.
+  // V438: EXACTLY the third distinct morning selection of laundry.
+  // Keep the 70+ special scene and its accept/refuse aftermath ahead of this
+  // normal repeat, and preserve the existing later-visit fallback unchanged.
+  if(livingBranch===4&&v422Previous===2){
+   el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+   index=V438_LAUNDRY_THIRD_START;
+   locked=false;save();render();return;
+  }
+  // V286: the second visit and visits after the one-time V438 third scene
+  // retain the existing follow-up until another script is authored.
   if(v422Previous>=1&&livingBranch===4){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    index=V286_DAY3_LIVING_MINGYU_FOLLOWUP_START;
@@ -10899,6 +10907,25 @@ scenes.push(
  v436LibraryScene('narration','시덥잖은 이야기도 즐겁게 만드는 재주가 있다.',null,{portrait:'seungkwan/승관_바디1_눈웃음',portraitFadeOutAfter:true}),
  v436LibraryScene('dialogue','(정말 비타민같은 사람이라니까.)','주인공',{clearPortrait:true}),
  v436LibraryScene('v287-day4-library-end','',null,{clearPortrait:true})
+);
+
+
+// V438 — Living quarters / laundry, THIRD distinct visit only.
+// Append after all V437 scenes to preserve previously saved numeric indices.
+// This normal-scene fallback is never chosen over the 70+ Mingyu event or
+// the preexisting accepted/refused outcome scenes.
+const V438_LAUNDRY_THIRD_START=scenes.length;
+const v438LaundryScene=(kind,text,speaker=null,extra={})=>v286MingyuScene(kind,text,speaker,{
+ livingLocation:'laundry',v438LaundryThird:true,...extra
+});
+scenes.push(
+ v438LaundryScene('narration','오늘도 빨래를 들고 세탁실로 향했다.',null,{clearPortrait:true}),
+ v438LaundryScene('narration','언제나 반갑게 맞아주는 민규와 인사를 나눴다.',null,{portrait:'mingyu/민규_바디1_눈웃음'}),
+ v438LaundryScene('dialogue','(정말 영락없는 대형 강아지같다.)','주인공',{portrait:'mingyu/민규_바디2_눈웃음'}),
+ v438LaundryScene('narration','늘 긍정적인 마인드로 대화를 하고 있는 걸 보니,',null,{portrait:'mingyu/민규_바디2_눈웃음'}),
+ v438LaundryScene('narration','나까지 기분이 덩달아 좋아지는 것 같다.',null,{portrait:'mingyu/민규_바디1_눈웃음',portraitFadeOutAfter:true}),
+ v438LaundryScene('narration','세탁실은 오면 올수록 더 자주 오고 싶어진다.',null,{clearPortrait:true}),
+ v438LaundryScene('living-end','',null,{clearPortrait:true})
 );
 
 window.SHINDO_startStory=()=>{v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
