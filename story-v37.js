@@ -8215,9 +8215,9 @@ function v219ShowMainChoice(){
 }
 
 function getMorningAffinityDay(){
- const stored=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||2);
- if(v219IsDay3Activity())return stored>=4&&stored<=13?stored:3;
- return Math.max(2,Math.min(13,stored));
+ // V428: always use the current authored morning day, including second and
+ // later visits to an activity whose scene index is reused from Day 2.
+ return v421MorningDay();
 }
 function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  const prayer=type==='prayer';const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(2));
@@ -8635,9 +8635,10 @@ function showV178Holding(type){
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
    if(value===1)window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
    if(!day4&&((day3&&value===3)||(!day3&&value===4)))localStorage.setItem(day3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
-   // V409: only Day-4 S02 sleep receives the new team-wide affinity event.
-   // The inventory engine records it as a once-only Day-4 event (0..100 capped).
-   if(day4&&value===3)window.SHINDO_applyAffinityEvent?.('day4-sleep','그냥 자자',4);
+   // V428: all available afternoon [그냥 자자] options award the team-wide
+   // bonus/penalty once per story day, including revisits on different days.
+   const selectedSleep=(day3&&value===3)||(!day3&&value===4);
+   if(selectedSleep)window.SHINDO_applyAffinityEvent?.('sleep','그냥 자자',activityDay);
    if(day3&&value===3){v293EndActivity();return;}
    const targets={1:V197_DENY_TRASH_OFFSET,2:V201_PATROL_START,3:V205_ESCAPE_START,4:V208_SLEEP_START};const target=targets[value];
    if(Number.isInteger(target)){if(value===3)v207StartEscapeMusic();else v207StopEscapeMusic();el.style.display='none';locked=false;index=target;save();render();}});
@@ -9135,7 +9136,7 @@ function showLivingChoice(){
   if(v260JeonghanChoice)localStorage.setItem('shindo_day3_jeonghan_case_v260',
    v260JeonghanPolice?(v260Day2Jeonghan?'1':'3'):(v260Day2Jeonghan?'2':'4'));
   v422RecordMorningVisit('living:'+livingBranch);
-  window.SHINDO_addPlayRecord?.('선택','생활관 활동: '+options[livingBranch-1]);
+  window.SHINDO_addPlayRecord?.('선택','생활관 활동: '+options[livingBranch-1],v422Day());
   // V424: The location itself ALWAYS awards Jeonghan +5 at location
   // selection (the common 'room' rule, once per story day).
   // Talking in his room adds the ordinary Jeonghan +15 on EVERY visit,
@@ -9292,7 +9293,7 @@ function showPrayerChoice(){
   prayerBranch=Number(b.dataset.prayer);
   const morningDay=v422Day();
   const previous=v422MorningPriorVisits('prayer:'+prayerBranch);
-  window.SHINDO_addPlayRecord?.('선택','기도관 활동: '+options[prayerBranch-1]);
+  window.SHINDO_addPlayRecord?.('선택','기도관 활동: '+options[prayerBranch-1],morningDay);
   localStorage.setItem(morningDay>=4?'shindo_day'+morningDay+'_prayer_branch_v314':v219IsDay3Activity()?'shindo_day3_prayer_branch_v219':'shindo_prayer_branch_v99',String(prayerBranch));
   v422RecordMorningVisit('prayer:'+prayerBranch);
   window.SHINDO_applyAffinityEvent?.('person','기도관 활동: '+options[prayerBranch-1],getMorningAffinityDay());
@@ -9385,7 +9386,7 @@ function showArtChoice(){
   // Do not re-enter a stale item button rendered before inventory changed.
   if(artBranch===3&&hasEvidenceItem('destroyed-document-3')){showArtChoice();return;}
    v422RecordMorningVisit('art:'+artBranch);
-  window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1]);artLocation='main';artImage='';
+  window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1],v422Day());artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
   if(artBranch===2&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted()){
    startMinghaoSpecial(false);return;

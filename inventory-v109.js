@@ -134,10 +134,11 @@
    eventId=d+'|새벽기도';
    const sign=label==='참석'?1:-1;
    changes=[...GROUPS['신도'].map(name=>[name,5*sign]),...GROUPS['사제'].map(name=>[name,5*sign]),...GROUPS['경찰'].map(name=>[name,-5*sign])];
-  }else if(kind==='day4-sleep'){
-   // V409: Day-4 S02 afternoon [그냥 자자] applies once to every team member.
-   if(d!==4||label!=='그냥 자자')return false;
-   eventId='4|저녁 활동|그냥 자자';
+  }else if(kind==='day4-sleep'||kind==='sleep'){
+   // V428: The same sleep reward applies once per story day on every available afternoon.
+   // Keep V409's original Day-4 ledger ID for backwards compatibility.
+   if(label!=='그냥 자자')return false;
+   eventId=d+'|저녁 활동|그냥 자자';
    changes=[...GROUPS['경찰'].map(name=>[name,-10]),
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
@@ -202,7 +203,10 @@
  // Inferred progress positions are NOT sufficient evidence for an affinity grant.
  function restoreAffinityFromHistory(){
   const records=load(HISTORY,[]);const seen=new Set();
-  if(Array.isArray(records))for(const r of records){if(typeof r?.label==='string')seen.add(r.label)}
+  // V428: older migration must NOT award a Day-2 event from a later-day visit.
+  if(Array.isArray(records))for(const r of records){
+   if(Number(r?.day)===2&&typeof r?.label==='string')seen.add(r.label);
+  }
   const legacy=(key,mapper)=>{const v=localStorage.getItem(key);if(v!==null){const val=mapper(v);if(val)seen.add(val)}};
   legacy('shindo_day2_prayer',v=>({'1':'새벽기도: 새벽기도에 참석한다','2':'새벽기도: 새벽기도에 참석하지 않는다'})[v]);
   legacy('shindo_day2_morning',v=>'오전 활동 장소: '+v);
@@ -250,8 +254,8 @@
     if(!selected)continue;
     const sign=/불참|않는다/.test(selected)?-1:1;
     changes=[...GROUPS['신도'].map(n=>[n,5*sign]),...GROUPS['사제'].map(n=>[n,5*sign]),...GROUPS['경찰'].map(n=>[n,-5*sign])];
-   }else if(Number(parts[0])===4&&parts[1]==='저녁 활동'&&parts.slice(2).join('|')==='그냥 자자'){
-    // V409: include sleep's negative police-team effect during inventory repair.
+   }else if(parts[1]==='저녁 활동'&&parts.slice(2).join('|')==='그냥 자자'){
+    // V428: replay every day's sleep effect in the inventory repair pass.
     // Otherwise older positive room credits could restore the deducted points on reload.
     changes=[...GROUPS['경찰'].map(name=>[name,-10]),
      ...GROUPS['사제'].map(name=>[name,10]),
