@@ -3565,8 +3565,8 @@ function v407ShowDay4ActivityPending(){
  locked=false;index=V419_DAY4_BEDROOM_START;save();render();
 }
 function v419ShowDay5Title(){
- // The following Day-5 morning script has not been provided. Keep the standard
- // opaque date card visible rather than inventing or accidentally replaying Day 1.
+ // V452: keep the existing date card index; continue to the appended Day-5 dawn
+ // after the same 2.3-second hold as the Day-4 card.
  localStorage.setItem('shindo_current_story_day_v109','5');
  stopEveningTick();stopEveningWalk();v178Patrol(null);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
@@ -3577,6 +3577,12 @@ function v419ShowDay5Title(){
  areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  const center=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();
  center.textContent='5일차';center.style.display='block';locked=true;
+ timer=setTimeout(()=>{
+  if(index!==V419_DAY5_TITLE||!overlay.classList.contains('active'))return;
+  center.style.display='none';
+  overlay.classList.remove('v293-day4-title');
+  locked=false;index=V452_DAY5_INTRO_START;save();render();
+ },2300);
 }
 
 
@@ -3738,7 +3744,9 @@ function v316ShowAccuseChoice(){
   if(which===0){v339ArmGyeolsokBgm();v320PreloadTimerDone();v316Go(V316_PM_TARGET_SCREEN)}
   else if(which===1){
    sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';
-   if(Number(localStorage.getItem(V316_PM_DAY_KEY))===4)v407EnterDay4Afternoon();
+   const day=Number(localStorage.getItem(V316_PM_DAY_KEY));
+   if(day===4)v407EnterDay4Afternoon();
+   else if(day===5)v452EnterDay5Afternoon();
    else v316Go(V316_PM_S01_START);
   }
   else{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';v316Go(V326_PM_S03_START)}
@@ -4707,6 +4715,7 @@ const v323AudioVisibilityObserver=new MutationObserver(()=>{
   v323StopAccusationAudioAndTimers();
  }
  if(!overlay.classList.contains('active') && v334TongkwaeAudio)v334StopTongkwaeBgm();
+ if(!overlay.classList.contains('active') && v452Day5RainAudio)v452ResetDay5Media();
 });
 v323AudioVisibilityObserver.observe(overlay,{attributes:true,attributeFilter:['class','style']});
 const v323FeedbackPanel=document.getElementById('shindo-feedback');
@@ -7013,7 +7022,7 @@ function render(){
   const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
-   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v425PrayerRepeat||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
   if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
@@ -7029,7 +7038,7 @@ function render(){
   }
  }catch(_){}
  if(index===DAY2_START)localStorage.setItem(SKIP_REACHED,'1');
- updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
+ updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
  if(index===DAY2_START&&!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169')){
   try{localStorage.setItem('shindo_day2_start_affinity_snapshot_v169',localStorage.getItem('shindo_affinity_v107')||'{"조슈아":100}')}catch(_){}
  }
@@ -7188,6 +7197,10 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v407-day4-activity-choice'){showV178Holding('deny');return;}
  if(scene.kind==='v407-day4-activity-pending'){v407ShowDay4ActivityPending();return;}
  if(scene.kind==='v419-day5-title'){v419ShowDay5Title();return;}
+ if(scene.kind==='v452-day5-prayer-choice'){v452ShowDay5PrayerChoice();return;}
+ if(scene.kind==='v452-day5-prayer-hold'){v452HoldDay5PrayerHall();return;}
+ if(scene.kind==='v452-day5-offering-end'){v452ShowDay5Morning();return;}
+ if(scene.kind==='v452-day5-afternoon-checkpoint'){v452ShowDay5AfternoonPending();return;}
  if(scene.kind==='v293-day4-title'){v293ShowDay4Title();return;}
  if(scene.kind==='v335-gyeolsok-day-title'){v335ShowGyeolsokDayTitle();return;}
  if(scene.kind==='v344-hyungje-day-title'){v344ShowHyungjeDayTitle();return;}
@@ -7262,6 +7275,11 @@ if(scene.square)overlay.classList.remove("confession-blackout");
 if(scene.wakeShake){sound('wake-rustle');overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),2000)}
 if(scene.screenShake){overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),800)}
 if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!(scene.v335GyeolsokArt||scene.v406OfferingBellStart||scene.v411BellStart));
+if(scene.v452Day5Offering){
+ v452EnsureDay5Rain();
+ if(scene.v452BellCue)v452PlayDay5Bell();
+ if(scene.v452LastOfferingLine)v452FadeDay5Rain(1750);
+}else if(v452Day5RainAudio&&!v452Day5RainFading){v452StopDay5Rain()}
 if(scene.leaderShout)playLeaderShout();
 if(scene.gongyangApplause==='start')startGongyangApplause();
 if(gongyangApplauseAudio && scene.gongyangApplause!=='start' && scene.gongyangApplause!=='continue')stopGongyangApplause();
@@ -7483,7 +7501,7 @@ function v277RestoreDay3Snapshot(){
  return snapshot.index;
 }
 // Reset transient scene elements before teleporting to a non-linear checkpoint.
-function v277ClearTransientScenes(){v450ResetDay4Curtain();v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();overlay.querySelector('.shindo-v316-targets')?.remove();localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');
+function v277ClearTransientScenes(){v452ResetDay5Media();v450ResetDay4Curtain();v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();overlay.querySelector('.shindo-v316-targets')?.remove();localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');
  v289StopForestCue();
  v281ClearFinalArtwork();
  v270StopMusic();v270StopBell();v273StopKnock();v280ClearWibanCheckpoint();v207StopEscapeMusic();
@@ -10184,6 +10202,7 @@ function next(userAdvance=false){
   },970);
   return;
  }
+ if(scenes[index]?.v452Day5SkipPrayerLast){v452FadeDay5ToOffering();return;}
  if(scenes[index]?.v450Day4SkipPrayerLast){
   v450FadeDay4Dawn({attend:false});return;
  }
@@ -10581,6 +10600,9 @@ const V417_FEEDBACK_TESTS=[
  ['day3_confession','3일차 고해소'],['day3_afternoon','3일차 오후활동'],
  ['day4_intro','4일차 도입'],['day4_morning','4일차 오전활동'],
  ['day4_confession','4일차 고해소'],['day4_afternoon','4일차 오후활동'],
+ ['day5_intro','5일차 도입'],['day5_offering','5일차 공양제'],
+ ['day5_morning','5일차 오전활동'],['day5_confession','5일차 고해소'],
+ ['day5_afternoon','5일차 오후활동'],
  ['gyeolsok','결속 엔딩'],['hyungje','형제 엔딩'],
  ['mingyu','민규 엔딩'],['jilsi','질시 엔딩']
 ];
@@ -10627,6 +10649,27 @@ function v417DirectPreview(id){
     return v317StartDay4ConfessionTest()===true;
    case 'day4_afternoon':
     v407EnterDay4Afternoon();return true;
+   // V452: all five Day-5 feedback checks use the real entry points.
+   // The V343 preview snapshot is already captured above, so testing cannot
+   // permanently replace the player's original progress after Restore.
+   case 'day5_intro':
+    localStorage.setItem('shindo_current_story_day_v109','5');
+    localStorage.removeItem(V219_MODE_KEY);
+    index=V419_DAY5_TITLE;locked=false;save();render();return true;
+   case 'day5_offering':
+    localStorage.setItem('shindo_current_story_day_v109','5');
+    localStorage.removeItem(V219_MODE_KEY);
+    index=V452_DAY5_OFFERING_START;locked=false;save();render();return true;
+   case 'day5_morning':
+    // Anchor the checkpoint to the authored offering-end scene, not the
+    // player's previous story index. Reloading a test stays on Day 5.
+    localStorage.setItem('shindo_current_story_day_v109','5');
+    localStorage.setItem(V219_MODE_KEY,'1');
+    index=V452_DAY5_OFFERING_START+6;locked=false;save();render();return true;
+   case 'day5_confession':
+    return v316AfternoonStart(5)===true;
+   case 'day5_afternoon':
+    v452EnterDay5Afternoon();return true;
    case 'gyeolsok':
     localStorage.setItem(V316_PM_DAY_KEY,'4');
     localStorage.setItem('shindo_current_story_day_v109','4');
@@ -11085,7 +11128,214 @@ scenes.push(
  {kind:'v451-morning-confession-end',v451MorningBridge:true,backdrop:'bg-confession-outside.png',clearPortrait:true}
 );
 
-window.SHINDO_startStory=()=>{v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+
+// V452: Day-5 introduction, prayer choice, offering and afternoon handoff.
+// All prior V451 scenes keep their absolute indexes. The 5th confessional
+// and morning-to-confessional bridge are REUSED, not copied or altered.
+const V452_DAY5_PRAYER_KEY='shindo_day5_prayer_result_v452';
+const V452_DAY5_INTRO_START=scenes.length;
+const v452Bedroom=(text,extra={})=>({kind:'dialogue',speaker:'주인공',text,
+ v452Day5:true,backdrop:'bg-bongbong-room.jpg',clearPortrait:true,...extra});
+scenes.push(
+ v452Bedroom('아, 또 아침이라니.',{wakeFadeIn:true}),
+ v452Bedroom('일어나야지...'),
+ {kind:'dialogue',speaker:'??',text:'봉봉 씨, 새벽기도 같이 가요!',v452Day5:true,backdrop:'bg-bongbong-room.jpg',clearPortrait:true},
+ v452Bedroom('새벽기도... 어떻게 할까.'),
+ {kind:'v452-day5-prayer-choice',v452Day5:true,backdrop:'bg-bongbong-room.jpg',clearPortrait:true}
+);
+const V452_DAY5_PRAYER_ATTEND_START=scenes.length;
+scenes.push(
+ {kind:'dialogue',speaker:'주인공',text:'닷새째 여기 있으니 기도도 익숙해졌다.',v452Day5:true,backdrop:'bg-prayer-hall-interior.jpg',clearPortrait:true},
+ {kind:'dialogue',speaker:'주인공',text:'마음이 편안해지는 기분이다.',v452Day5:true,backdrop:'bg-prayer-hall-interior.jpg',clearPortrait:true},
+ {kind:'v452-day5-prayer-hold',v452Day5:true,backdrop:'bg-prayer-hall-interior.jpg',clearPortrait:true}
+);
+const V452_DAY5_PRAYER_SKIP_START=scenes.length;
+scenes.push(
+ v452Bedroom('그냥 자야겠다.'),
+ v452Bedroom('더 자는게 중요하지.',{v452Day5SkipPrayerLast:true})
+);
+const V452_DAY5_OFFERING_START=scenes.length;
+const v452Offering=(text,extra={})=>({kind:'narration',text,v452Day5:true,v452Day5Offering:true,
+ backdrop:'bg-central-square.jpg',clearPortrait:true,...extra});
+scenes.push(
+ v452Offering('아침부터 비가 왔다.'),
+ v452Offering('질척한 중앙광장으로 또 모르는 얼굴이 끌려 나왔다.'),
+ v452Offering('종이 울리고, 비명이 짧게 끊겼다.',{v452BellCue:true}),
+ v452Offering('그 반대였나. 기억이 나질 않는다.'),
+ v452Offering('생각하기 싫다.'),
+ v452Offering('오전 활동을 시작하자.',{v452LastOfferingLine:true}),
+ {kind:'v452-day5-offering-end',v452Day5:true,backdrop:'bg-central-square.jpg',clearPortrait:true}
+);
+const V452_DAY5_AFTERNOON_CHECKPOINT=scenes.length;
+scenes.push({kind:'v452-day5-afternoon-checkpoint',v452Day5:true,eveningLocation:'living',clearPortrait:true});
+
+function v452ApplyDay5Prayer(attend){
+ const choice=attend?'참석':'불참';
+ const prior=localStorage.getItem(V452_DAY5_PRAYER_KEY);
+ if(prior==='참석'||prior==='불참')return true;
+ const success=window.SHINDO_applyAffinityEvent?.('prayer',choice,5);
+ let paid=false;
+ try{paid=JSON.parse(localStorage.getItem('shindo_affinity_events_v111')||'[]').includes('5|새벽기도')}catch(_){}
+ if(success!==true&&!paid)return false;
+ localStorage.setItem(V452_DAY5_PRAYER_KEY,choice);
+ window.SHINDO_addPlayRecord?.('선택','5일차 새벽기도: '+choice,5);
+ return true;
+}
+function v452ShowDay5PrayerChoice(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>새벽기도에 갈 시간이다.</h2><button type="button" data-v452-prayer="1">참여한다</button><button type="button" data-v452-prayer="2">참여하지 않는다</button>';
+ menu.style.display='flex';
+ for(const button of menu.querySelectorAll('[data-v452-prayer]'))button.onclick=e=>{
+  e.stopPropagation();const attend=button.dataset.v452Prayer==='1';
+  if(!v452ApplyDay5Prayer(attend))return;
+  menu.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');
+  locked=false;index=attend?V452_DAY5_PRAYER_ATTEND_START:V452_DAY5_PRAYER_SKIP_START;
+  save();render();
+ };
+}
+// Separate black curtain: Day-4's original animation and guards remain untouched.
+let v452Day5FadeToken=0;
+const v452Day5Curtain=document.createElement('div');
+v452Day5Curtain.className='v450-day4-curtain';overlay.appendChild(v452Day5Curtain);
+function v452ClearDay5Curtain(){
+ ++v452Day5FadeToken;
+ v452Day5Curtain.classList.remove('is-visible');
+ v452Day5Curtain.style.transitionDuration='0ms';
+}
+function v452Day5OpenOffering(token){
+ if(token!==v452Day5FadeToken||!overlay.classList.contains('active'))return;
+ ++backdropChangeToken;
+ if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null;}
+ currentSceneBackdropKey='bg-central-square.jpg';
+ setSceneBackdropImage('bg-central-square.jpg');storyBackdrop.style.opacity='1';
+ locked=false;index=V452_DAY5_OFFERING_START;save();render();locked=true;
+ v452Day5Curtain.style.transitionDuration='550ms';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(token!==v452Day5FadeToken)return;
+  v452Day5Curtain.classList.remove('is-visible');
+  timer=setTimeout(()=>{if(token===v452Day5FadeToken)locked=false;},580);
+ }));
+}
+function v452FadeDay5ToOffering(){
+ const token=++v452Day5FadeToken;
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const ready=primeBackdrop('bg-central-square.jpg');
+ v452Day5Curtain.style.transitionDuration='0ms';v452Day5Curtain.classList.remove('is-visible');
+ void v452Day5Curtain.offsetWidth;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(token!==v452Day5FadeToken)return;
+  v452Day5Curtain.style.transitionDuration='950ms';v452Day5Curtain.classList.add('is-visible');
+  timer=setTimeout(()=>{
+   if(token!==v452Day5FadeToken)return;
+   ready.then(()=>{
+    if(token!==v452Day5FadeToken)return;
+    timer=setTimeout(()=>v452Day5OpenOffering(token),2000);
+   });
+  },950);
+ }));
+}
+function v452HoldDay5PrayerHall(){
+ applySceneBackdrop(index,scenes[index]);
+ const token=++v452Day5FadeToken;
+ locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+ // Hold the prayer-hall photograph for 2 seconds with no dialogue visible.
+ timer=setTimeout(()=>{
+  if(token!==v452Day5FadeToken||!overlay.classList.contains('active'))return;
+  locked=false;index=V452_DAY5_OFFERING_START;save();render();
+ },2000);
+}
+function v452ShowDay5Morning(){
+ if(!v452Day5RainFading)v452StopDay5Rain();
+ v452StopDay5Bell();
+ localStorage.setItem('shindo_current_story_day_v109','5');
+ localStorage.setItem(V219_MODE_KEY,'1');
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';
+ portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(5));
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');
+ menu.innerHTML='<h2>5일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((name,i)=>'<button type="button" data-v452-day5-room="'+i+'">'+name+'</button>').join('')+'</div>';
+ menu.style.display='flex';
+ for(const button of menu.querySelectorAll('[data-v452-day5-room]'))button.onclick=e=>{
+  e.stopPropagation();const room=places[Number(button.dataset.v452Day5Room)];if(!room)return;
+  window.SHINDO_addPlayRecord?.('선택','5일차 오전 활동 장소: '+room,5);
+  v219StartLocation(room,5);
+ };
+}
+function v452EnterDay5Afternoon(){
+ v452StopDay5Rain();v452StopDay5Bell();
+ localStorage.setItem('shindo_current_story_day_v109','5');
+ localStorage.removeItem(V219_MODE_KEY);
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ locked=false;index=V452_DAY5_AFTERNOON_CHECKPOINT;save();render();
+}
+function v452ShowDay5AfternoonPending(){
+ // The user has not authored the Day-5 afternoon choices yet: no Day-4 copy.
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>5일차 오후 활동</h2><p>이후 오후 활동 스크립트는 아직 등록되지 않았습니다.</p>';
+ menu.style.display='flex';
+}
+// Rain is a dedicated 120-second MP3, not the existing day-specific BGM.
+const V452_RAIN_SRC='story-audio/rain_sound_120s.mp3';
+let v452Day5RainAudio=null,v452Day5RainFading=false,v452Day5RainFadeId=null;
+function v452StopDay5Rain(){
+ if(v452Day5RainFadeId!==null){clearInterval(v452Day5RainFadeId);v452Day5RainFadeId=null}
+ const a=v452Day5RainAudio;v452Day5RainAudio=null;v452Day5RainFading=false;
+ if(a){try{a.pause();a.currentTime=0}catch(_){}}
+}
+function v452EnsureDay5Rain(){
+ if(!v452Day5RainAudio){
+  const a=new Audio(V452_RAIN_SRC);a.preload='auto';a.loop=false;a.volume=.25;v452Day5RainAudio=a;
+ }
+ const a=v452Day5RainAudio;
+ if(a.paused&&!v452Day5RainFading)a.play().catch(err=>console.warn('[SHINDO V452] Rain audio unavailable',err));
+}
+function v452FadeDay5Rain(ms=1750){
+ if(!v452Day5RainAudio||v452Day5RainFading)return;
+ v452Day5RainFading=true;const a=v452Day5RainAudio;const begun=performance.now();
+ v452Day5RainFadeId=setInterval(()=>{
+  if(v452Day5RainAudio!==a)return;
+  const fraction=Math.min(1,(performance.now()-begun)/ms);
+  a.volume=.25*(1-fraction);
+  if(fraction>=1)v452StopDay5Rain();
+ },40);
+}
+let v452Day5BellAudio=null,v452Day5BellFadeId=null,v452Day5BellStopId=null;
+function v452StopDay5Bell(){
+ if(v452Day5BellFadeId!==null){clearInterval(v452Day5BellFadeId);v452Day5BellFadeId=null}
+ if(v452Day5BellStopId!==null){clearTimeout(v452Day5BellStopId);v452Day5BellStopId=null}
+ const a=v452Day5BellAudio;v452Day5BellAudio=null;
+ if(a){try{a.pause();a.currentTime=0}catch(_){}}
+}
+function v452PlayDay5Bell(){
+ v452StopDay5Bell();
+ const a=new Audio('story-audio/gongyang-bell-01.wav');
+ v452Day5BellAudio=a;a.preload='auto';a.loop=false;a.volume=.9;
+ a.play().catch(err=>console.warn('[SHINDO V452] Offering bell unavailable',err));
+ const start=performance.now();
+ v452Day5BellFadeId=setInterval(()=>{
+  if(v452Day5BellAudio!==a)return;
+  const elapsed=performance.now()-start;
+  if(elapsed>=2750)a.volume=.9*Math.max(0,(3550-elapsed)/800);
+ },40);
+ v452Day5BellStopId=setTimeout(()=>{if(v452Day5BellAudio===a)v452StopDay5Bell()},3550);
+ a.addEventListener('ended',()=>{if(v452Day5BellAudio===a)v452StopDay5Bell()},{once:true});
+}
+function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
+
+window.SHINDO_startStory=()=>{v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
