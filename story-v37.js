@@ -6826,6 +6826,9 @@ function render(){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
  const scene=scenes[index];
+ // V454: the countdown spans dialogue, lock and all inspections, including reloads.
+ if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'){if(!v454KeepTimer())return;}else v454StopTimer();
+ storyBackdrop.classList.toggle('v454-explore-dim',!!scene?.v454Exterior);
  // V435: retain 6s+ printer ambience across the office 3rd+ scene, fading
  // over the *actual typewriter reveal* of its final dialogue, not a fixed delay.
  if(scene?.v435OfficeRepeat && !scene.v435PrinterFinal && (scene.kind==='narration'||scene.kind==='dialogue'))v435EnsurePrinterSound();
@@ -7213,7 +7216,11 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v452-day5-offering-end'){v452ShowDay5Morning();return;}
  if(scene.kind==='v452-day5-afternoon-checkpoint'){v452ShowDay5AfternoonPending();return;}
  if(scene.kind==='v453-day5-afternoon-end'){v453ShowDay5End(false);return;}
- if(scene.kind==='v453-day5-explore-pending'){v453ShowDay5End(true);return;}
+ if(scene.kind==='v453-day5-explore-pending'){v454StartExploration();return;}
+ if(scene.kind==='v454-lock'){v454ShowLock();return;}
+ if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
+ if(scene.kind==='v454-desk-choice'){v454ShowSearchMenu('desk');return;}
+ if(scene.v454DoorCue)v454PlayDoor();
  if(scene.kind==='v293-day4-title'){v293ShowDay4Title();return;}
  if(scene.kind==='v335-gyeolsok-day-title'){v335ShowGyeolsokDayTitle();return;}
  if(scene.kind==='v344-hyungje-day-title'){v344ShowHyungjeDayTitle();return;}
@@ -8887,7 +8894,7 @@ function showV178Holding(type){
     e.stopPropagation();
     if(!v453Day5Active()||!hasEvidenceItem('escape-package'))return;
     window.SHINDO_addPlayRecord?.('선택','5일차 야간순찰 자원: 고해소 탐색',5);
-    el.style.display='none';locked=false;index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
+    el.style.display='none';locked=false;v454BeginTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
    };
   }
   return;
@@ -10332,6 +10339,7 @@ function next(userAdvance=false){
  // V213: play the expanded Day 1 bedtime lines without renumbering saved scenes.
  if(scenes[index]?.v213BedtimeEntry){index=V213_DAY1_BEDTIME_EXTRA_START;save();render();return;}
  if(scenes[index]?.v213BedtimeFinal){index=DAY2_START;save();render();return;}
+ if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
  const nextIndex=v279NextIndexFor(index);
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
  index=nextIndex;save();render();
@@ -11222,6 +11230,197 @@ const V453_DAY5_PM_END=scenes.length;
 scenes.push({kind:'v453-day5-afternoon-end',v452Day5:true,v453Day5:true,eveningLocation:'living',clearPortrait:true});
 const V453_DAY5_CONFESSION_EXPLORE_PENDING=scenes.length;
 scenes.push({kind:'v453-day5-explore-pending',v452Day5:true,v453Day5:true,eveningLocation:'outside',clearPortrait:true});
+
+// V454 - 5th day confessional night investigation, APPEND ONLY.
+// The V453 placeholder remains at its original save index and redirects here.
+const v454Line=(kind,text,speaker=null,extra={})=>({kind,text,backdrop:'bg-confession-inside.png',v454Explore:true,v452Day5:true,v453Day5:true,clearPortrait:true,...(speaker?{speaker}:{}),...extra});
+const v454Outside=(kind,text,speaker=null,extra={})=>v454Line(kind,text,speaker,{backdrop:'bg-confession-outside.png',v454Exterior:true,...extra});
+const V454_INTRO=scenes.length;
+scenes.push(
+ v454Outside('narration','고해소 건물이 달빛 아래 창백하게 빛난다.'),
+ v454Outside('narration','야간순찰용 열쇠 꾸러미를 뒤졌으나 <고해소>라고 적힌 열쇠는 없었다.'),
+ v454Outside('narration','대신 탈출 패키지에 있던 포켓나이프를 꺼냈다.',null,{boldWord:'탈출 패키지'}),
+ v454Outside('dialogue','이게, 여기 끝을 젖히면…','주인공'),
+ v454Outside('narration','자물쇠를 딸 수 있는 락픽이 나온다.'),
+ v454Outside('dialogue','어디 한번 비밀을 열어볼까.','주인공')
+);
+const V454_LOCK_SCENE=scenes.length;
+scenes.push(v454Outside('v454-lock',''));
+const V454_INSIDE_START=scenes.length;
+scenes.push(
+ v454Line('narration','소리를 죽여 고해소 안으로 들어섰다.'),
+ v454Line('narration','문이 끼익 소리를 내며 닫혔다.',null,{v454DoorCue:true})
+);
+const V454_MAIN_MENU=scenes.length;
+scenes.push(v454Line('v454-main-choice',''));
+const V454_DESK_START=scenes.length;
+scenes.push(
+ v454Line('narration','책상 위. 물건이 많지는 않다.'),
+ v454Line('dialogue','만년필과 성경을 비롯한 책 몇 권, 두꺼운 장부와 달력이 전부...','주인공')
+);
+const V454_DESK_MENU=scenes.length;
+scenes.push(v454Line('v454-desk-choice',''));
+const V454_CALENDAR_START=scenes.length;
+scenes.push(
+ v454Line('dialogue','어디 은행이나 관공서에서 얻어 온 듯한 탁상 달력이네.','주인공'),
+ v454Line('narration','몇몇 날짜에 빨간 동그라미와 함께 짧은 메모가 따라붙었다.'),
+ v454Line('dialogue','xx신도 외출, 필사 검수, 정례 보고, 헌금 마감….','주인공'),
+ v454Line('narration','무심코 슥슥 넘기다가 필체가 다른 글씨를 발견했다.'),
+ v454Line('narration','6월 10일 아래에 ‘내 생일!!!!’ 적어둔 게 눈에 띄었다.',null,{boldWord:'내 생일!!!!'}),
+ v454Line('narration','누군진 몰라도 삐뚤빼뚤한 글씨 위로 고양이 귀까지 그려놨다.'),
+ v454Line('narration','다음 장으로 넘기자 7월 17일에도 비슷한 글씨가 보였다.',null,{boldWord:'7월 17일'}),
+ v454Line('dialogue','...‘짝짝짝~원우 생일><’','주인공',{boldAll:true}),
+ v454Line('narration','달력을 원래 펼쳐진 장으로 되돌려 놓았다.'),
+ v454Line('dialogue','이 사제에게도 생일을 챙겨주는 사람이 있다니.','주인공'),
+ v454Line('narration','기분이 묘하다.',null,{v454ReturnDesk:true})
+);
+const V454_LEDGER_START=scenes.length;
+scenes.push(
+ v454Line('dialogue','손때가 탄 묵직한 가죽 양장본이네.','주인공'),
+ v454Line('narration','표지에 박힌 글자를 읽어봤다.'),
+ v454Line('dialogue','정화…록?','주인공',{boldAll:true}),
+ v454Line('narration','책장을 펼쳐 읽어 내려갔다.'),
+ v454Line('dialogue','O월O일, 신도 윤정한.','책 지문',{boldWord:'신도 윤정한.'}),
+ v454Line('dialogue','고백: 날씨 이야기로 시작해 이런저런 의미 없는 주제로 시간을 보냄.','책 지문'),
+ v454Line('dialogue','보속: 교리문답 필사5회. 약간의 반발이 있었음.','책 지문'),
+ v454Line('dialogue','소견: 고백이 피상적이고 통회가 얕음. 지속될 시 감시 대상으로 지정.','책 지문'),
+ v454Line('narration','소름이 돋았다. 이건 장부가 아니다.'),
+ v454Line('narration','고해록, 아니,'),
+ v454Line('narration','신도들의 고해성사를 평가해둔 감시 기록이다.',null,{boldAll:true}),
+ v454Line('dialogue','O월O일, 신도 김민규.','책 지문',{boldWord:'신도 김민규.'}),
+ v454Line('dialogue','고백: 최한솔 사제를 따라 바깥 영상을 시청. 영상 한두 개라 주장하나 신뢰도 낮음.','책 지문'),
+ v454Line('dialogue','보속: 일과 후 사제의 감독 아래 교리 학습.','책 지문'),
+ v454Line('dialogue','소견: 여전히 충성도는 높으나 주의 요망. 지속될 시 불온자 지정 가능성.','책 지문'),
+ v454Line('dialogue','추가 소견: 최한솔 사제에도 경고해둘 것.','책 지문'),
+ v454Line('dialogue','O월O일, 신도 이지훈.','책 지문',{boldWord:'신도 이지훈.'}),
+ v454Line('dialogue','고백: 이곳의 교리를 어기는 신도xxx를 직접 단죄함.','책 지문'),
+ v454Line('dialogue','보속: 묵주기도 3단.','책 지문'),
+ v454Line('dialogue','소견: 다소 고지식하나 순종적. 유순함. 충성도 매우 높음–활용 가능.','책 지문'),
+ v454Line('dialogue','추가 소견: 과거 친척에게 이끌려 교단을 이탈할 뻔한 기억으로 인해 여전히 악몽에 시달림.','책 지문'),
+ v454Line('dialogue','직접 단죄라니, 무슨 뜻일까.','주인공'),
+ v454Line('narration','장을 넘길수록 확실해졌다.'),
+ v454Line('narration','험담이나 나태 같은 건 그나마 양호한 편이었다.'),
+ v454Line('narration','정화록에는 신도들이 바깥에서 저지른 범행과 불륜, 온갖 죄악으로 가득했다.'),
+ v454Line('narration','가장 눈에 띄는 건 소견란이었다.'),
+ v454Line('dialogue','불온자 지정 가능성.','주인공',{boldAll:true}),
+ v454Line('dialogue','이들을 공양 대상으로 올리는 건 전원우 혼자만의 결정일까?','주인공'),
+ v454Line('narration','교주 혹은 윗선의 사제가 따로 있는지가 관건이다.'),
+ v454Line('narration','공양 절차에 대한 증거를 더 찾아보자….',null,{v454ReturnDesk:true})
+);
+const V454_SCRAP_START=scenes.length;
+scenes.push(
+ v454Line('dialogue','별달리 특별한 게 없는 이면지잖아.','주인공'),
+ v454Line('narration','이럴수록 더 꼼꼼하게 봐야 한다.'),
+ v454Line('narration','무슨 비밀이 숨겨져 있을지 모르니.'),
+ v454Line('dialogue','‘오늘 점심 해물탕… 못 먹는데.’','주인공'),
+ v454Line('dialogue','‘권순영이 예술당 와보래서 가봤다. 호랑이 그림 봄.’','주인공'),
+ v454Line('narration','그렇게 쓰여 있다. 그 외엔 죄다 낙서거리다.'),
+ v454Line('narration','…다른 걸 찾아보자.',null,{v454ReturnDesk:true})
+);
+// Timer and lock modal are isolated from existing route state and affinity.
+const V454_DEADLINE_KEY='shindo_v454_confessional_explore_deadline';
+let v454TimerId=null,v454TickSound=null,v454LastTickSecond=null,v454DoorAudio=null,v454LockLayer=null;
+const v454TimerStyle=document.createElement('style');
+v454TimerStyle.textContent=`
+#shindo-story-backdrop.v454-explore-dim{filter:grayscale(1) brightness(.3)!important}
+#shindo-vn .v454-countdown{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10030;color:#D65B5B;font:700 clamp(24px,5vw,34px)/1.25 Pretendard,system-ui,sans-serif;letter-spacing:.055em;font-variant-numeric:tabular-nums;text-shadow:0 2px 7px #000;pointer-events:none;white-space:nowrap}
+#shindo-vn .v454-lock-layer{position:fixed;inset:0;z-index:10020;background:#000;display:grid;place-items:center}
+#shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
+#shindo-vn .v454-explore-unavailable{opacity:.38;cursor:default;pointer-events:none}
+#shindo-vn .v454-back{margin-top:10px}
+`;
+document.head.appendChild(v454TimerStyle);
+let v454ClockElement=null;
+function v454Clock(){
+ if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');overlay.appendChild(v454ClockElement)}
+ return v454ClockElement;
+}
+function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
+function v454StopTimer(){
+ if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
+ if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
+ v454StopLock();localStorage.removeItem(V454_DEADLINE_KEY);
+ storyBackdrop.classList.remove('v454-explore-dim');
+ if(v454DoorAudio){v454DoorAudio.pause();v454DoorAudio=null}
+}
+function v454BeginTimer(){
+ v454StopTimer();localStorage.setItem(V454_DEADLINE_KEY,String(Date.now()+300000));
+ v454LastTickSecond=Math.floor(Date.now()/1000);
+}
+function v454Tick(){
+ const deadline=Number(localStorage.getItem(V454_DEADLINE_KEY));
+ if(!Number.isFinite(deadline)||deadline<=0){v454Timeout();return false}
+ const now=Date.now(),remaining=Math.max(0,Math.ceil((deadline-now)/1000));
+ v454Clock().textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ if(now>=deadline){v454Timeout();return false}
+ const beat=Math.floor(now/1000);
+ if(v454LastTickSecond!==null&&beat!==v454LastTickSecond){
+  // A separate one-second ticking clock; never restart the existing confession audio.
+  if(v454TickSound){try{v454TickSound.pause();v454TickSound.currentTime=0}catch(_){}}
+  const tick=new Audio('story-audio/v206_escape_clock_tick.wav');tick.volume=.35;v454TickSound=tick;
+  tick.play().catch(()=>{});
+ }
+ v454LastTickSecond=beat;return true;
+}
+function v454Timeout(){
+ if(!scenes[index]?.v454Explore&&scenes[index]?.kind!=='v453-day5-explore-pending'){v454StopTimer();return}
+ v454StopTimer();locked=false;v453EndDay5Activity();
+}
+function v454KeepTimer(){
+ // Resume exactly where the previous save stopped; wall-clock time is not reset.
+ if(!localStorage.getItem(V454_DEADLINE_KEY))v454BeginTimer();
+ if(!v454Tick())return false;
+ if(v454TimerId===null)v454TimerId=setInterval(v454Tick,150);
+ return true;
+}
+function v454StartExploration(){
+ if(!v454KeepTimer())return;
+ locked=false;index=V454_INTRO;save();render();
+}
+function v454Jump(target){
+ if(!v454Tick())return;
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ locked=false;index=target;save();render();
+}
+function v454ShowSearchMenu(which){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ if(which==='main'){
+  menu.innerHTML='<h2>어디를 뒤져볼까?</h2><button type="button" data-v454-go="desk">책상 위를 살핀다.</button><button type="button" class="v454-explore-unavailable" disabled>잠긴 서랍을 연다.</button><button type="button" class="v454-explore-unavailable" disabled>나무 바닥을 살핀다.</button>';
+ }else{
+  menu.innerHTML='<h2>무엇을 볼까?</h2><button type="button" data-v454-go="calendar">달력</button><button type="button" data-v454-go="ledger">장부</button><button type="button" data-v454-go="scrap">쓰다 만 이면지</button><button type="button" data-v454-go="main" class="v454-back">← 돌아가기</button>';
+ }
+ menu.style.display='flex';
+ const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,main:V454_MAIN_MENU};
+ menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{e.stopPropagation();v454Jump(go[button.dataset.v454Go])});
+}
+function v454ShowLock(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ v454StopLock();v454LockLayer=document.createElement('div');v454LockLayer.className='v454-lock-layer';
+ v454LockLayer.addEventListener('click',e=>e.stopPropagation());
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=454';frame.setAttribute('allow','autoplay');
+ v454LockLayer.appendChild(frame);overlay.appendChild(v454LockLayer);
+}
+window.addEventListener('message',event=>{
+ if(!v454LockLayer||scenes[index]?.kind!=='v454-lock')return;
+ const frame=v454LockLayer.querySelector('iframe');if(event.source!==frame?.contentWindow)return;
+ if(event.data?.type==='shindo-v454-lock'&&event.data?.result==='success'){
+  if(!v454Tick())return;
+  v454StopLock();v454Jump(V454_INSIDE_START);
+ }
+});
+function v454PlayDoor(){
+ if(v454DoorAudio)return;
+ // Existing confession door sound at exactly half its existing 75% volume.
+ const a=new Audio('story-audio/church_wood_open.wav');a.volume=.375;v454DoorAudio=a;
+ a.addEventListener('ended',()=>{if(v454DoorAudio===a)v454DoorAudio=null},{once:true});
+ a.play().catch(()=>{if(v454DoorAudio===a)v454DoorAudio=null});
+}
 
 function v452ApplyDay5Prayer(attend){
  const choice=attend?'참석':'불참';
