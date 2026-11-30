@@ -6887,7 +6887,28 @@ function render(){
  if(scene.v289MorningConf&&scene.kind==='conf-morning-end'){showConfMorningEnd();return;}
  if(DAY2_MORNING_AUTO_EVENING_ENDS.has(scene.kind)){if(v292ContinueAfterMorning())return;v219ShowMorningEnd('오전 활동을 마쳤습니다. 오후 스토리 연결 조건을 확인할 수 없습니다.');return}
  // Keep the day in sync with real story progress, including refreshed sessions.
- try{if(!scene.v299Chan&&!scene.v298Jilsi&&!v293Day3EveningScene(scene)&&!scene.v270Wiban&&!scene.v289MorningConf&&!scene.v407Day4Afternoon&&!(v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4)&&!(scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)&&!scene.v312Day4&&!scene.v419Day4Bedtime&&!scene.v419Day5&&!scene.v425PrayerRepeat&&!scene.v427ArtRepeat&&!scene.v432Living)localStorage.setItem('shindo_current_story_day_v109',String(scene.v218GongyangDay|| (scene.v287Day4Library || scene.v288Day4Library || (scene.mainHall && v288CanOpenAnyDay4Library())?4:(scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):scene.v291Day3Confession?3:(scene.v262Day5Eunjae?5:(index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:v219IsDay3Activity()?3:scene.v213Day1Bedtime?1:scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep'?3:index>=DAY2_START?2:1)))))}catch(_){}
+ // V434: Reused main-hall dialogue must not rewrite the actual calendar
+ // day to 4 merely because the former Day-4 library script was selected.
+ try{
+  const alreadyLaterMorning=v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4;
+  const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||scene.v270Wiban||
+   scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
+   (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v425PrayerRepeat||
+   scene.v427ArtRepeat||scene.v432Living;
+  if(!keepDay){
+   const inferredDay=scene.v218GongyangDay||
+    (scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):
+     scene.v291Day3Confession?3:
+     scene.v262Day5Eunjae?5:
+     (index>=V256_DAY4_EUNJAE_CASE13_START&&index<V256_DAY4_JEONGHAN_SEARCH_REVISIT_START)?4:
+     v219IsDay3Activity()?3:
+     scene.v213Day1Bedtime?1:
+     (scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep')?3:
+     index>=DAY2_START?2:1);
+   localStorage.setItem('shindo_current_story_day_v109',String(inferredDay));
+  }
+ }catch(_){}
  if(index===DAY2_START)localStorage.setItem(SKIP_REACHED,'1');
  updateAreaSkipButton();if(scene.v419Day4Bedtime||scene.v419Day5||scene.v270Wiban||scene.v299Chan||scene.v298Jilsi||scene.v299JilsiArt||scene.v335GyeolsokArt||scene.v336GyeolsokBlack||scene.kind==='v335-gyeolsok-day-title'||scene.v344Hyungje||scene.endingRoute==='hyungje')areaSkipButton.hidden=true;
  if(index===DAY2_START&&!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169')){
@@ -7009,11 +7030,11 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v290-gift-check'){v290StartGiftChoice();return;}
  if(scene.kind==='v223-locked-junhui-first-end'){v223FinishLockedJunhuiMorning();return;}
  if(scene.kind==='v223-locked-junhui-revisit-wait'){v219ShowMorningEnd('준휘와의 공양실 재방문 대화는 추후 추가됩니다.');return;}
- if(scene.kind==='v224-office-type3-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 3일차 오후 스토리는 추후 연결됩니다.');return;}
- if(scene.kind==='v225-office-type2-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 3일차 오후 스토리는 추후 연결됩니다.');return;}
- if(scene.kind==='v226-office-type1-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 3일차 오후 스토리는 추후 연결됩니다.');return;}
+ if(scene.kind==='v224-office-type3-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
+ if(scene.kind==='v225-office-type2-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
+ if(scene.kind==='v226-office-type1-end'){v219ShowMorningEnd('사무실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return;}
  if(scene.kind==='v287-day4-library-end'){v287ShowDay4LibraryEnd();return;}
- if(scene.kind==='v219-library-end'){v219ShowMorningEnd('승관과의 도서실 대화를 마쳤습니다. 3일차 오후 스토리는 추후 연결됩니다.');return}
+ if(scene.kind==='v219-library-end'){v219ShowMorningEnd('승관과의 도서실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.');return}
  if(scene.kind==='main-choice'){showMainChoice();return}
  if(scene.kind==='main-end'){showMainEnd();return}
  if(scene.kind==='v289-conf-branch'){
@@ -7984,6 +8005,7 @@ function v219WasMetDay2(name){
  if(name==='준휘')return room==='공양실';
  const rule=mapped[name];return !!rule&&room===rule[0]&&localStorage.getItem(rule[1])===rule[2];
 }
+// V434 — main hall office/library dialogue uses per-option visit ordinal.
 // V422 — morning *dialogue* progress follows distinct visits to each
 // subactivity, not the calendar day on which it happens. Days still govern
 // scheduling, affinity awards, afternoon stories, and locked-option expiry.
@@ -8007,6 +8029,13 @@ function v422Map(){
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
  }catch(_){return {}}
 }
+function sectionMatchMainHistoryLabel(label,day,key){
+ if(!key.startsWith('main:'))return false;
+ const match=/^(\d{1,2})일차 본당: (사무실|도서실|도서실 조사)$/.exec(label);
+ if(!match||Number(match[1])!==day)return false;
+ const wanted={'main:office':'사무실','main:library':'도서실','main:investigate':'도서실 조사'}[key];
+ return match[2]===wanted;
+}
 function v422MorningVisitDays(key){
  const valid=d=>Number.isInteger(d)&&d>=2&&d<=13;
  const days=new Set((Array.isArray(v422Map()[key])?v422Map()[key]:[]).filter(valid));
@@ -8015,7 +8044,13 @@ function v422MorningVisitDays(key){
  const labels=V422_VISIT_LABELS[key]||[];
  for(const item of history){
   const day=Number(item?.day);
-  if(valid(day)&&item?.type==='선택'&&labels.includes(item?.label))days.add(day);
+  if(!valid(day)||item?.type!=='선택')continue;
+  const label=String(item?.label||'');
+  // V434: new main-hall history uses the *actual* day, rather than storing
+  // every later visit as "3일차 본당" or "4일차 본당". Continue to accept those
+  // legacy labels above, while recovering visits from 5–13 on newer saves.
+  const mainLabel=sectionMatchMainHistoryLabel(label,day,key);
+  if(labels.includes(label)||mainLabel)days.add(day);
  }
  // Exact pre-V422 branch flags from the original Day-2 menu are safe
  // even when old play-history records are incomplete.
@@ -8080,8 +8115,12 @@ function v422DropMorningVisitsFrom(day){
   const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
   if(Array.isArray(history)){
    const known=new Set(Object.values(V422_VISIT_LABELS).flat());
+   // V434: clear dynamically dated main-hall choice records as well, or a
+   // reset could silently re-import visits removed from the V422 visit map.
+   const isMainChoice=item=>['main:office','main:library','main:investigate'].some(key=>
+    sectionMatchMainHistoryLabel(String(item?.label||''),Number(item?.day),key));
    localStorage.setItem('shindo_play_history_v107',JSON.stringify(history.filter(item=>
-    Number(item?.day)<day||item?.type!=='선택'||!known.has(item?.label))));
+    Number(item?.day)<day||item?.type!=='선택'||!(known.has(item?.label)||isMainChoice(item)))));
   }
  }catch(error){console.warn('[SHINDO V422] 과거 방문 이력 정리에 실패했습니다.',error)}
 }
@@ -8108,7 +8147,6 @@ function v219StartLocation(room, selectedDay){
   // V421: blocked location never records a new visit or awards affinity.
   if(room==='공양실'&&v421HideGongyangOnDay(currentMorningDay))return;
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
-  const v287MainOnDay4=room==='본당' && currentMorningDay===4;
   const v289ConfDay=room==='고해소'?currentMorningDay:0;
  const v289VisitDay=room==='고해소'&&v289ConfDay>=3&&v289ConfDay<=13?v289ConfDay:3;
  const v290GongDay=room==='공양실'?Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3):0;
@@ -8157,31 +8195,14 @@ function v219ShowDay3MorningMenu(){
  };
 }
 function v219ShowMainChoice(){
+ // V434: main-hall subactivities advance by their OWN distinct visit count,
+ // never the absolute calendar day.  Keep all available choices visible;
+ // a second library visit must not hide the office option.
  storyBackdrop.classList.remove('v288-library-dim');
- if(v288CanOpenAnyDay4Library()){
-  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
-  overlay.querySelector('.vn-hint').style.display='none';
-  let menu=overlay.querySelector('.shindo-choices');
-  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
-  menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
-  menu.innerHTML='<h2>어디부터 살펴볼까?</h2><div class="shindo-morning-options"><button type="button" data-v287-library="1">도서실</button></div>';
-  menu.style.display='flex';
-  menu.querySelector('[data-v287-library]').onclick=e=>{
-   e.stopPropagation();
-   if(!v288CanOpenAnyDay4Library()){
-    menu.innerHTML='<h2>도서실</h2><p>현재 선택 이력에 해당하는 4일차 도서실 대화는 아직 구현되지 않았습니다.</p>';
-    return;
-   }
-   v422RecordMorningVisit('main:library');
-   window.SHINDO_addPlayRecord?.('선택','4일차 본당: 도서실');
-   if(v288CanOpenDay4Library())v288EnterDay4Library();
-   else v287EnterDay4Library();
-  };
-  return;
- }
-
- locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
- let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
+ locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let el=overlay.querySelector('.shindo-choices');
+ if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  const options=[['1','사무실'],['3','도서실']];
  if(!hasEvidenceItem('destroyed-document-2'))options.push(['2','도서실 조사']);
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
@@ -8190,30 +8211,30 @@ function v219ShowMainChoice(){
  for(const b of el.querySelectorAll('[data-v219-main]'))b.onclick=e=>{
   e.stopPropagation();const branch=Number(b.dataset.v219Main);
   if(branch===2&&hasEvidenceItem('destroyed-document-2')){v219ShowMainChoice();return;}
-  const v422MainKey=branch===1?'main:office':branch===3?'main:library':'main:investigate';
-  const v422Previous=v422MorningPriorVisits(v422MainKey);
+  const visitKey=branch===1?'main:office':branch===3?'main:library':'main:investigate';
+  // Count before recording the new selection: 0=first, 1=second, 2+=repeat.
+  const previous=v422MorningPriorVisits(visitKey);
+  const actualDay=v421MorningDay();
   mainBranch=branch;localStorage.setItem(V219_MAIN_KEY,String(branch));
-  v422RecordMorningVisit(v422MainKey);
-  window.SHINDO_addPlayRecord?.('선택','3일차 본당: '+({1:'사무실',2:'도서실 조사',3:'도서실'}[branch]));
+  v422RecordMorningVisit(visitKey);
+  window.SHINDO_addPlayRecord?.('선택',actualDay+'일차 본당: '+({1:'사무실',2:'도서실 조사',3:'도서실'}[branch]),actualDay);
   if(branch===3){
-   window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 도서실',3);
-   index=V219_DAY3_LIBRARY_START;
+   window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 도서실',actualDay);
+   // First meeting = original Seungkwan library scene; 2nd or later =
+   // former Day-4 dialogue, selected by the Day-2 journalist answer.
+   const truth=localStorage.getItem('shindo_seungkwan_truth_branch_v177');
+   index=previous>=1&&truth==='1'?V288_DAY4_LIBRARY_TOLD_START:
+     previous>=1&&truth==='2'?V287_DAY4_LIBRARY_START:V219_DAY3_LIBRARY_START;
   }else if(branch===1){
-   window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 사무실',3);
-   // Distinguish Day-2 morning office visit from the independent PM ledger acquisition.
-   // ① visited + ledger: V226 dialogue.
-   // ② visited + no ledger: V225 dialogue.
-   // ③ not visited + ledger: existing V224 dialogue.
-   // ④ not visited + no ledger: original Day-2 first-meeting dialogue.
-   const visitedOfficeOnDay2=v422Previous>0;
-   const acquiredLedgerOnDay2=hasEvidenceItem('accounting-ledger');
-   if(visitedOfficeOnDay2 && acquiredLedgerOnDay2){
-    index=V226_DAY3_OFFICE_TYPE1_START;
-   }else index=visitedOfficeOnDay2
-    ? V225_DAY3_OFFICE_TYPE2_START
-    : acquiredLedgerOnDay2
-     ? V224_DAY3_OFFICE_TYPE3_START
-     : scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===1);
+   window.SHINDO_applyAffinityEvent?.('person','본당 탐색: 사무실',actualDay);
+   // Prior office visits, not Day-2/Day-3, distinguish first encounter
+   // from repeat conversation. Accounting-ledger ownership still branches.
+   const hasVisitedOffice=previous>=1;
+   const hasLedger=hasEvidenceItem('accounting-ledger');
+   index=hasVisitedOffice&&hasLedger?V226_DAY3_OFFICE_TYPE1_START:
+     hasVisitedOffice?V225_DAY3_OFFICE_TYPE2_START:
+     hasLedger?V224_DAY3_OFFICE_TYPE3_START:
+     scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===1);
   }else{
    index=scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===2);
   }
@@ -8280,7 +8301,6 @@ function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidd
  }}})
 }
 function showMainChoice(){
- if(v288CanOpenAnyDay4Library()){v219ShowMainChoice();return;}
  if(v219IsDay3Activity()){v219ShowMainChoice();return;}
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
@@ -9981,7 +10001,7 @@ function v287ShowDay4LibraryEnd(){
  let menu=overlay.querySelector('.shindo-choices');
  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
- menu.innerHTML='<h2>4일차 오전 활동</h2><p>도서실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.</p>';
+ menu.innerHTML='<h2>'+v421MorningDay()+'일차 오전 활동</h2><p>도서실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.</p>';
  menu.style.display='flex';
 }
 function next(userAdvance=false){
