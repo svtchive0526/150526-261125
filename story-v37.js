@@ -11416,7 +11416,7 @@ function v454ShowLock(){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  v454StopLock();v454LockLayer=document.createElement('div');v454LockLayer.className='v454-lock-layer';
  v454LockLayer.addEventListener('click',e=>e.stopPropagation());
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=454';frame.setAttribute('allow','autoplay');
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=456';frame.setAttribute('allow','autoplay');
  v454LockLayer.appendChild(frame);overlay.appendChild(v454LockLayer);
 }
 window.addEventListener('message',event=>{
