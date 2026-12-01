@@ -2628,13 +2628,42 @@ function v407Day4Active(){return localStorage.getItem(V407_DAY4_PM_KEY)==='1';}
 // V453: 5th-day afternoon reuses existing investigation dialogue with its own
 // calendar flag. All evidence gates inspect the actual inventory, not visit history.
 const V453_DAY5_PM_KEY='shindo_day5_evening_reuse_active_v453';
-function v453Day5Active(){return localStorage.getItem(V453_DAY5_PM_KEY)==='1' && localStorage.getItem('shindo_current_story_day_v109')==='5';}
+function v453Day5Active(){
+ if(localStorage.getItem(V453_DAY5_PM_KEY)!=='1')return false;
+ if(localStorage.getItem('shindo_current_story_day_v109')==='5')return true;
+ // V457: A resumed Day-5 investigation can carry an incorrectly inferred
+ // calendar day from the reused Day-2 scene. Only trust the already-entered
+ // Day-5 flag while actually inside those evening investigation scenes.
+ const scene=scenes[index];
+ return !!(scene?.v178&&scene?.eveningDay2&&
+  index>=V197_DENY_TRASH_OFFSET&&index<V205_ESCAPE_START);
+}
 // V455: Day-5 afternoon feedback preview only. Treat the escape package as
 // available for the confessional button, without granting or storing the item.
 // An actual preview backup is required so this never affects ordinary play.
 const V455_DAY5_PM_TEST_PACKAGE_KEY='shindo_v455_day5_pm_test_package';
+// V457: Ownership may be stored in either the evidence list OR the genuine
+// acquisition flag (older/partially restored saves). Never use narrative history,
+// and never count the unrelated Day-2 Gongyang preview's fake package.
+function v457HasStoredEscapePackage(){
+ if(hasEvidenceItem('escape-package'))return true;
+ for(const key of ['shindo_escape_package_owned','shindo_has_escape_package']){
+  if(['1','true'].includes(localStorage.getItem(key)))return true;
+ }
+ const match=value=>{
+  if(value==null)return false;
+  if(typeof value==='string')return ['escape-package','탈출패키지','탈출 패키지','escape_package','escapePackage'].includes(value);
+  if(Array.isArray(value))return value.some(match);
+  if(typeof value==='object')return match(value.id)||match(value.key)||match(value.slug)||match(value.name);
+  return false;
+ };
+ for(const key of ['shindo_inventory_items_v167','shindo_items_v1','shindo_item_items_v1']){
+  try{if(match(JSON.parse(localStorage.getItem(key)||'null')))return true}catch(_){}
+ }
+ return false;
+}
 function v455CanEnterConfessionalExplore(){
- return hasEvidenceItem('escape-package') || (v453Day5Active() &&
+ return v457HasStoredEscapePackage() || (v453Day5Active() &&
   !!v343ReadPreviewBackup() && sessionStorage.getItem(V455_DAY5_PM_TEST_PACKAGE_KEY)==='1');
 }
 function v453TrashRemaining(){return ['escape-route','destroyed-document-4','missing-bracelet','destroyed-document-1'].some(id=>!hasEvidenceItem(id));}
@@ -11416,7 +11445,7 @@ function v454ShowLock(){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  v454StopLock();v454LockLayer=document.createElement('div');v454LockLayer.className='v454-lock-layer';
  v454LockLayer.addEventListener('click',e=>e.stopPropagation());
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=456';frame.setAttribute('allow','autoplay');
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=457';frame.setAttribute('allow','autoplay');
  v454LockLayer.appendChild(frame);overlay.appendChild(v454LockLayer);
 }
 window.addEventListener('message',event=>{

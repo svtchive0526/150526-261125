@@ -15,7 +15,7 @@ main{min-height:100vh;min-height:100dvh;padding:18px 16px;display:flex;flex-dire
 .scene{position:relative;display:grid;place-items:center;width:100%;height:clamp(305px,53vh,378px)}
 .lock{position:relative;width:min(186px,70vw);height:242px;margin-top:65px;isolation:isolate;user-select:none;-webkit-user-select:none}
 /* A single quiet satin-finish body: no bevel, ornamental border or faux 3D reflections. */
-.shackle{position:absolute;z-index:0;top:-64px;left:50%;width:106px;height:139px;border:12px solid #353535;border-bottom:0;border-radius:62px 62px 0 0;transform:translateX(-50%);transform-origin:calc(100% - 12px) calc(100% - 8px);box-shadow:inset 1px 0 0 #4b4b4b,1px 0 0 #161616}
+.shackle{position:absolute;z-index:0;top:-64px;left:50%;width:106px;height:139px;border:12px solid #353535;border-bottom:0;border-radius:62px 62px 0 0;transform:translateX(-50%);transform-origin:12px calc(100% - 8px);box-shadow:inset 1px 0 0 #4b4b4b,1px 0 0 #161616}
 .shackle::before{content:"";position:absolute;inset:-12px;border:1px solid rgba(255,255,255,.07);border-bottom:0;border-radius:62px 62px 0 0;pointer-events:none}
 .metal{position:absolute;z-index:1;inset:22px 0 0;border-radius:14px 14px 21px 21px;background:#191919;border:1px solid #353535;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.5);overflow:hidden}
 .metal::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.028),transparent 42%,rgba(0,0,0,.12));}
@@ -29,13 +29,13 @@ main{min-height:100vh;min-height:100dvh;padding:18px 16px;display:flex;flex-dire
 .number{position:absolute;top:50%;left:50%;width:100%;text-align:center;display:block;line-height:1;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:34px;font-weight:470;letter-spacing:-.045em;color:#eee;font-variant-numeric:tabular-nums;transform-origin:center;will-change:transform,opacity;white-space:nowrap;pointer-events:none}
 .dial::before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b0b0be8,transparent 34%,transparent 66%,#0b0b0be8)}
 .dial::after{content:"";position:absolute;z-index:3;top:50%;left:0;right:0;height:34px;transform:translateY(-50%);border-top:1px solid rgba(255,255,255,.095);border-bottom:1px solid rgba(255,255,255,.095);pointer-events:none}
-/* Unlock in two physical steps: lift the shackle, then swing the free left end
-   upward/right around the right leg. The right leg stays secured in the body. */
+/* Reference-matched opening: the LEFT leg stays in its socket, while the
+   RIGHT leg lifts clear and swings outward. Keep the hinge inside the body. */
 @keyframes shindo-shackle-swing-right{
   0%{transform:translateX(-50%) translateY(0) rotate(0deg)}
-  24%{transform:translateX(-50%) translateY(-16px) rotate(0deg)}
-  72%{transform:translateX(-50%) translateY(-16px) rotate(43deg)}
-  100%{transform:translateX(-50%) translateY(-16px) rotate(37deg)}
+  28%{transform:translateX(-50%) translateY(-28px) rotate(0deg)}
+  76%{transform:translateX(-50%) translateY(-28px) rotate(-43deg)}
+  100%{transform:translateX(-50%) translateY(-28px) rotate(-38deg)}
 }
 .lock.is-open .shackle{animation:shindo-shackle-swing-right 960ms cubic-bezier(.2,.68,.23,1) both}
 .lock.is-open .dial{cursor:default}
@@ -45,7 +45,7 @@ main{min-height:100vh;min-height:100dvh;padding:18px 16px;display:flex;flex-dire
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-height:610px){main{padding:8px}.scene{height:292px}.lock{transform:scale(.9);margin-top:46px}.actions{margin-top:0}}
 @media(max-width:340px){.lock{transform:scale(.93)}.actions{width:min(186px,70vw)}}
-@media(prefers-reduced-motion:reduce){.mainbtn{transition:none!important}.lock.is-open .shackle{animation:none!important;transform:translateX(-50%) translateY(-16px) rotate(37deg)}}
+@media(prefers-reduced-motion:reduce){.mainbtn{transition:none!important}.lock.is-open .shackle{animation:none!important;transform:translateX(-50%) translateY(-28px) rotate(-38deg)}}
 
 .v454-result{position:fixed;bottom:clamp(34px,10vh,100px);left:50%;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:100;border-radius:7px;padding:13px 18px;min-width:min(85vw,340px);text-align:center;color:#fff;font-family:Pretendard,system-ui,sans-serif;font-size:15px;font-weight:650;line-height:1.45;box-shadow:0 7px 25px #0008;transition:transform .18s ease,opacity .18s ease}
 .v454-result.visible{opacity:1;transform:translateX(-50%) translateY(0)}
