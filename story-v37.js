@@ -4562,6 +4562,10 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .shindo-evidence-kicker{font-size:13px;color:#aaa;letter-spacing:-.02em}
 #shindo-vn .shindo-evidence-title{font-size:clamp(22px,4vw,31px);font-weight:750;line-height:1.5;letter-spacing:-.055em}
 #shindo-vn .shindo-evidence-desc{font-size:clamp(14px,1.7vw,17px);color:#ccc;line-height:1.8;letter-spacing:-.045em}
+#shindo-vn .shindo-evidence-card.shindo-evidence-card-burner{width:min(760px,100%);max-height:min(88vh,980px);overflow:auto;padding:28px 25px 26px}
+#shindo-vn .shindo-evidence-desc.shindo-evidence-desc-burner{white-space:pre-line;text-align:left;font-size:clamp(12px,1.45vw,15px);line-height:1.7;color:#d7d7d7}
+#shindo-vn .shindo-evidence-card.shindo-evidence-card-burner .shindo-evidence-title{text-align:center}
+#shindo-vn .shindo-evidence-card.shindo-evidence-card-burner img{width:min(100%,320px)!important;max-height:30vh!important;margin:0 auto 2px}
 /* V162: Put the map description on two lines only on mobile. */
 @media(max-width:750px){#shindo-vn .shindo-evidence-mobile-line{display:block}}
 #shindo-vn .shindo-evidence-confirm{background:#252529;border:1px solid #666;border-radius:6px;padding:12px 34px;color:#fff;font:inherit;cursor:pointer}
@@ -5961,7 +5965,11 @@ function showEvidencePopup(scene){
  if(scene.v466PhonePickup)pop.style.zIndex='10040';
  pop.querySelector('.shindo-evidence-title').textContent='['+scene.evidenceTitle+' 획득]';
  const evidenceDesc=pop.querySelector('.shindo-evidence-desc');
- if(scene.evidenceId==='destroyed-document-2'){
+ if(scene.evidenceId==='burner-phone'){
+  card.classList.add('shindo-evidence-card-burner');
+  evidenceDesc.classList.add('shindo-evidence-desc-burner');
+  evidenceDesc.textContent=scene.evidenceDescription;
+ }else if(scene.evidenceId==='destroyed-document-2'){
   // Desktop: one flowing sentence; mobile: break immediately after the first sentence.
   const sentence='마을의 내부 지도다.';
   const remainder=String(scene.evidenceDescription||'').slice(sentence.length).trimStart();
@@ -11425,8 +11433,8 @@ scenes.push(
 );
 const V466_PHONE_POPUP=scenes.length;
 scenes.push(v454Line('evidence-popup','',null,{
- evidenceId:'burner-phone',evidenceTitle:'공기계',v466ItemPickup:true,v466PhonePickup:true,
- evidenceDescription:'내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.'
+ evidenceId:'burner-phone',evidenceTitle:'공기계',v466ItemPickup:true,v466PhonePickup:true,evidenceArt:'burner-phone',
+ evidenceDescription:'[원우]\n금일 고해성사 내용입니다.\n불온자로 추정되는 이는 아래 4명입니다.\n\n이재원 - 사제를 통해 교단의 중요 정보를 캐내려는 시도를 함\n김소영 - 거주지의 신도들을 선동하여 특정 신도를 따돌림\n박유상 - 금지물품(술)을 밀반입하여 신도들에게 배부\n한시혁 - 교단 활동에 충실하지 못함, 이지훈 신도의 고발\n방성수 - 교리집 훼손\n\n추가로 신입 신도인 김봉봉에 대한 행적 보고입니다.\n-교단 활동에 충실히 임하고 있으나 신실함이 느껴지지 않음.\n-특종을 여러번 잡아낸 기자였음.\n-근무중이던 곳에서 평소 회의감을 느끼는 모습은 없었다고 함.\n\n다른 정보를 더 입수하면 추가 보고 드리겠습니다.\n\n[교주]\n확인.\n\n[교주]\n공양은 김소영. 이재원에겐 탈출로가 있다고 흘려.\n\n[원우]\n명령대로 하겠습니다.\n\n[원우]\n번견에게 전달 완료했습니다.\n내일 중 처리 후 보고드리겠습니다.\n\n-'
 }));
 const V466_AFTER_PHONE=scenes.length;
 scenes.push(
