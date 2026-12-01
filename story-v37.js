@@ -5965,6 +5965,9 @@ function showEvidencePopup(scene){
  if(scene.v466PhonePickup)pop.style.zIndex='10040';
  pop.querySelector('.shindo-evidence-title').textContent='['+scene.evidenceTitle+' 획득]';
  const evidenceDesc=pop.querySelector('.shindo-evidence-desc');
+ // V468: Resolve the card before applying burner-phone styles. V467 accessed
+ // this const before initialization, interrupting the pickup popup and leaving the VN locked.
+ const card=pop.querySelector('.shindo-evidence-card');
  if(scene.evidenceId==='burner-phone'){
   card.classList.add('shindo-evidence-card-burner');
   evidenceDesc.classList.add('shindo-evidence-desc-burner');
@@ -5994,7 +5997,6 @@ function showEvidencePopup(scene){
  // V199: Escape route only: fade the existing background to black before showing
  // the card; fade the card out, then instantly uncover the original background.
  const escapeRoutePopup=scene.evidenceId==='escape-route';
- const card=pop.querySelector('.shindo-evidence-card');
  card.style.animation='none';
  card.style.opacity='0';
  if(escapeRoutePopup){
