@@ -10394,6 +10394,9 @@ function next(userAdvance=false){
  // V213: play the expanded Day 1 bedtime lines without renumbering saved scenes.
  if(scenes[index]?.v213BedtimeEntry){index=V213_DAY1_BEDTIME_EXTRA_START;save();render();return;}
  if(scenes[index]?.v213BedtimeFinal){index=DAY2_START;save();render();return;}
+ // V461: play two post-door lines before displaying the original investigation menu.
+ if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
+ if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
  if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
  const nextIndex=v279NextIndexFor(index);
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
@@ -11377,9 +11380,16 @@ scenes.push(
  v454Line('narration','그렇게 쓰여 있다. 그 외엔 죄다 낙서거리다.'),
  v454Line('narration','…다른 걸 찾아보자.',null,{v454ReturnDesk:true})
 );
+// V461: Post-door dialogues are appended to preserve every V460 saved scene index.
+// Advance to them from the door narration, then return to the existing main menu.
+const V461_POST_DOOR_START=scenes.length;
+scenes.push(
+ v454Line('dialogue','너무 오래 있다간 들킬지도 모른다.','주인공'),
+ v454Line('dialogue','딱 5분만 보고 나가자.','주인공',{v461PostDoorLast:true})
+);
 // Timer and lock modal are isolated from existing route state and affinity.
 const V454_DEADLINE_KEY='shindo_v454_confessional_explore_deadline';
-let v454TimerId=null,v454TickSound=null,v454LastTickSecond=null,v454DoorAudio=null,v454LockLayer=null;
+let v454TimerId=null,v454DoorAudio=null,v454LockLayer=null;
 const v454TimerStyle=document.createElement('style');
 v454TimerStyle.textContent=`
 #shindo-story-backdrop.v454-explore-dim{filter:grayscale(1) brightness(.3)!important}
@@ -11412,7 +11422,6 @@ function v454StopTimer(){
 }
 function v454BeginTimer(){
  v454StopTimer();localStorage.setItem(V454_DEADLINE_KEY,String(Date.now()+300000));
- v454LastTickSecond=Math.floor(Date.now()/1000);
 }
 function v454Tick(){
  const deadline=Number(localStorage.getItem(V454_DEADLINE_KEY));
@@ -11420,18 +11429,12 @@ function v454Tick(){
  const now=Date.now(),remaining=Math.max(0,Math.ceil((deadline-now)/1000));
  const clock=v454Clock();
  // V460: both interior choice menus temporarily conceal only the mobile timer UI.
- // Wall-clock deadline, tick SFX, timeout, and persisted time continue unchanged.
+ // The wall-clock deadline, timeout, and persisted time continue while the timer is hidden.
  clock.classList.toggle('v460-choice-screen',scenes[index]?.kind==='v454-main-choice'||scenes[index]?.kind==='v454-desk-choice');
  clock.querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  if(now>=deadline){v454Timeout();return false}
- const beat=Math.floor(now/1000);
- if(v454LastTickSecond!==null&&beat!==v454LastTickSecond){
-  // A separate one-second ticking clock; never restart the existing confession audio.
-  if(v454TickSound){try{v454TickSound.pause();v454TickSound.currentTime=0}catch(_){}}
-  const tick=new Audio('story-audio/v206_escape_clock_tick.wav');tick.volume=.35;v454TickSound=tick;
-  tick.play().catch(()=>{});
- }
- v454LastTickSecond=beat;return true;
+ // V461: silent countdown. No per-second clock sound is emitted here.
+ return true;
 }
 function v454Timeout(){
  if(!scenes[index]?.v454Explore&&scenes[index]?.kind!=='v453-day5-explore-pending'){v454StopTimer();return}
