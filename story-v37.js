@@ -7283,6 +7283,11 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v453-day5-explore-pending'){v454StartExploration();return;}
  if(scene.kind==='v454-lock'){v454ShowLock();return;}
  if(scene.kind==='v466-drawer-lock'){v466ShowDrawerLock();return;}
+ if(scene.kind==='v471-floor-choice'){v471FloorChoice();return;}
+ if(scene.kind==='v471-junhui-choice'){v471JunhuiChoice();return;}
+ if(scene.kind==='v471-day6-title'){v471ShowDay6Title();return;}
+ if(scene.kind==='v471-junhui-art'){v471ShowJunhuiArt();return;}
+ if(scene.v471Sound)v471Sound(scene);
  if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
  if(scene.kind==='v454-desk-choice'){v454ShowSearchMenu('desk');return;}
  if(scene.v454DoorCue)v454PlayDoor();
@@ -7460,7 +7465,7 @@ if(scene.specialMinghao){
   window.SHINDO_markCharacterMet?.('한솔');
  }
 }
-if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering)&&(scene.portrait||duoVisible))){
+if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering||scene.v471After)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
  if(scene.clearPortrait||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';portrait.hidden=true}
  if(duoVisible){v359RemoveSoloGhost();currentPortrait='';portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
@@ -7673,6 +7678,7 @@ window.SHINDO_hasDay3RestartSnapshot=()=>{
 
 // Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
 function restartFromDay1(){
+ localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
  v411StopMingyuBgm();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
@@ -10429,6 +10435,13 @@ function next(userAdvance=false){
  if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
  if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
+ // V471: possession, NOT the drawer-choice visit, controls the wooden-floor branch.
+ if(scenes[index]?.v471FloorSplit){v454Jump(localStorage.getItem('shindo_yellow_key_owned')==='1'?V471_FLOOR_WITH_KEY:V471_FLOOR_NO_KEY);return;}
+ if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
+ if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
+ if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();v453EndDay5Activity();return;}
+ if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
  // V466: the drawer is independent of the untimed door lockpick.
  if(index===V466_DRAWER_START+1){v454Jump(V466_DRAWER_LOCK);return;}
  if(scenes[index]?.v466PhoneReveal){v466FadeToPhonePickup();return;}
@@ -11504,6 +11517,127 @@ const V469_DAY4_OFFERING_END=scenes.length;
 scenes.push({kind:'v469-day4-offering-end',v312Day4:true,v469Day4Offering:true,
  backdrop:'bg-central-square.jpg',clearPortrait:true});
 
+
+// V471: authored Day-5 confessional wooden floor, yellow-key check, patrol and Junhui branches.
+// Stable index rule: append only, so existing V470 saves remain valid.
+const V471_FLOOR_START=scenes.length;
+scenes.push(
+ v454Line("narration","바닥이 자꾸만 삐걱댄다.",null,{"v471Sound":"creak","v471Floor":true}),
+ v454Line("dialogue","신도석 쪽은 이렇지 않았던 거 같은데.","주인공",{"v471Floor":true}),
+ v454Line("narration","발끝으로 이리저리 눌러보다가…",null,{"v471Floor":true}),
+ v454Line("narration","살짝 들뜬 나무판자 한 칸을 발견했다.",null,{"v471Floor":true}),
+ v454Line("narration","작은 걸쇠 끝에... 아주 얇은 자물쇠가 달려 있다.",null,{"v471FloorSplit":true,"v471Floor":true})
+);
+const V471_FLOOR_WITH_KEY=scenes.length;
+scenes.push(
+ v454Line("dialogue","아, 아까 그 노란 열쇠!","주인공",{"boldWord":"노란 열쇠","v471Floor":true}),
+ v454Line("narration","서랍에서 꺼낸 작은 열쇠를 끼우자 딱 맞았다.",null,{"v471Floor":true}),
+ v454Line("narration","속으로 쾌재를 부르며 판자를 들어 올렸다.",null,{"v471Floor":true}),
+ v454Line("narration","그 밑에서 나온 건...",null,{"v471Floor":true}),
+ v454Line("dialogue","오래된 신분증과 도장,","주인공",{"v471Floor":true}),
+ v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true}),
+ v454Line("narration","먼지가 수북이 내려앉은 걸 보니 마지막으로 손댄 지 수년은 된 듯하다.",null,{"v471FloorKeyLast":true,"v471Floor":true})
+);
+const V471_FLOOR_NO_KEY=scenes.length;
+scenes.push(
+ v454Line("narration","자물쇠 구멍이 너무 작다.",null,{"v471Floor":true}),
+ v454Line("narration","락픽도 들어가지 않는다.",null,{"v471Floor":true}),
+ v454Line("dialogue","억지로 비틀면 열리겠지만...","주인공",{"v471Floor":true}),
+ v454Line("dialogue","그건 티가 나겠군.","주인공",{"v471Floor":true})
+);
+const V471_FLOOR_CHOICE=scenes.length;
+scenes.push(v454Line('v471-floor-choice',''));
+const V471_FLOOR_FORCE=scenes.length;
+scenes.push(
+ v454Line("narration","그냥 무작정 힘으로 열어버렸다.",null,{"v471Floor":true}),
+ v454Line("narration","최대한 조심스럽게 판자를 들어 올렸다.",null,{"v471Floor":true}),
+ v454Line("narration","그 밑에서 나온 건...",null,{"v471Floor":true}),
+ v454Line("dialogue","오래된 신분증과 도장,","주인공",{"v471Floor":true}),
+ v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true}),
+ v454Line("narration","먼지가 수북이 내려앉은 걸 보니 마지막으로 손댄 지 수년은 된 듯하다.",null,{"v471Floor":true}),
+ v454Line("dialogue","볼 건 다 본 것 같고... 이제 돌아가볼까.","주인공",{"v471ForceLast":true,"v471Floor":true})
+);
+const V471_FORCE_BED=scenes.length;
+scenes.push(
+ v454Line("dialogue","수확이 상당히 많은 하루였네.","주인공",{"v471After":true,"backdrop":"bg-bongbong-room.jpg"}),
+ v454Line("dialogue","위험하긴 했지만.","주인공",{"v471After":true,"backdrop":"bg-bongbong-room.jpg"}),
+ v454Line("dialogue","자물쇠를 그렇게 열어버린 게 마음에 걸리긴 하지만...","주인공",{"v471After":true,"backdrop":"bg-bongbong-room.jpg"}),
+ v454Line("dialogue","애초에 몇 년동안 손도 안 댄 것 같던데.","주인공",{"v471After":true,"backdrop":"bg-bongbong-room.jpg"}),
+ v454Line("dialogue","괜찮겠지 뭐.","주인공",{"v471After":true,"backdrop":"bg-bongbong-room.jpg"}),
+ v454Line("dialogue","잠이나 자야겠다.","주인공",{"v471BedLast":true,"v471After":true,"backdrop":"bg-bongbong-room.jpg"})
+);
+const V471_FORCE_DAY6_TITLE=scenes.length;
+scenes.push({kind:'v471-day6-title',v471After:true,backdrop:'',text:'6일차'});
+const V471_FORCE_DAY6_OFFERING=scenes.length;
+scenes.push(
+ v454Line("narration","누가 괜찮다고 했는가.",null,{"gongyangBell":"01","gongyangBellMs":6350,"v406OfferingBellStart":true,"v471After":true,"backdrop":"bg-central-square.jpg"}),
+ v454Line("narration","오히려 그런 곳일수록 더 티가 나는 법인 것을.",null,{"v471After":true,"backdrop":"bg-central-square.jpg"}),
+ v454Line("narration","봉봉은 신성한 고해소에 무단으로 침입했다는 죄목으로 공양 대상이 되었다.",null,{"portrait":"elder-furious","v471After":true,"backdrop":"bg-central-square.jpg"}),
+ v454Line("dialogue","조금 더 섬세했어야 하는데. 내 실책이다.","주인공",{"v471After":true,"backdrop":"bg-central-square.jpg"})
+);
+const V471_FORCE_DOKSIL_END=scenes.length;
+scenes.push({kind:'ending',endingRoute:'doksil-day4to6-history',v471After:true,backdrop:'bg-central-square.jpg'});
+const V471_PATROL_START=scenes.length;
+scenes.push(
+ v454Line("narration","밖에서 소리가 들린다.",null,{"v471After":true,"backdrop":"bg-confession-outside.png"}),
+ v454Line("dialogue","뭐야? 고해소 문이 왜 열려 있지?","순찰자",{"v471After":true,"backdrop":"bg-confession-outside.png"}),
+ v454Line("dialogue","아차! 추가 순찰자들이다.","주인공",{"v471After":true,"backdrop":"bg-confession-outside.png"}),
+ v454Line("dialogue","고해소에 정신 팔려서 생각을 못 했다.","주인공",{"v471After":true,"backdrop":"bg-confession-outside.png"}),
+ v454Line("dialogue","이대로면 꼼짝없이 불타 죽는다.","주인공",{"v471After":true,"backdrop":"bg-confession-outside.png"}),
+ v454Line("narration","야간순찰자들을 밀쳐내고 밖으로 뛰쳐나갔다.",null,{"v471Sound":"run","v471After":true,"backdrop":"bg-confession-outside.png"})
+);
+const V471_PATROL_VILLAGE=scenes.length;
+scenes.push(
+ v454Line("narration","얼마나 뛰었을까.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","담 근처에서 허겁지겁 숨을 고르는데 뒤에서 서늘한 목소리가 들렸다.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","거기 뭐해?","준휘",{"portrait":"junhui-body2-eyesmile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","!!","주인공",{"portrait":"junhui-body2-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","(사제복이다.)","주인공",{"portrait":"junhui-body2-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","(손에 든 저 망치는 또 뭐야.)","주인공",{"portrait":"junhui-execution-의심","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","자세히 보니 뒷면에 준휘♡라고 적혀 있다.",null,{"portrait":"junhui-execution-의심","boldWord":"준휘♡","boldScale":1.2,"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","손전등이랑 순찰 일지네.","준휘",{"portrait":"junhui/준휘_즉결처형_씁슬","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","근데 여기는 순찰지가 아닌데?","준휘",{"portrait":"junhui-execution-의심","boldAll":true,"v471After":true,"backdrop":"bg-village-front.png"})
+);
+const V471_JUNHUI_CHOICE=scenes.length;
+scenes.push({kind:'v471-junhui-choice',v471After:true,backdrop:'bg-village-front.png'});
+const V471_JUNHUI_LIE=scenes.length;
+scenes.push(
+ v454Line("dialogue","수, 순찰이 처음이라 길을 잃었어요!","주인공",{"portrait":"junhui-execution-의심","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","아~ 너도 지훈이 과구나.","준휘",{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","그럴 수 있지.","준휘",{"portrait":"junhui-execution-eyesmile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","그 순간.",null,{"portrait":"junhui-execution-smile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","달빛 아래 높이 치솟은 망치가",null,{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","…쿵.",null,{"portrait":"junhui-execution-execution","v471Sound":"hammer70","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","헉, 허억….","주인공",{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","아슬아슬하게 빗나갔다.",null,{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","내리친 자리엔 머리가 터진 뱀이 널브러져 있다.",null,{"portrait":"junhui-execution-smile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","저게 나였을지도 모른다.",null,{"portrait":"junhui-execution-smile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","얼른 들어가.","준휘",{"portrait":"junhui-execution-eyesmile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","우리 다신 보지 말자?","준휘",{"portrait":"junhui-execution-eyesmile","boldAll":true,"textColor":"#BE3F3F","fontScale":1.2,"portraitFadeOutAfter":true,"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","살기 위해 필사적으로 뱉은 말들이 먹혀들었다.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","대신 이후로 그는 나를 불온종자로 생각하며 마음을 내주지 않았다.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","더 나아가, 언제든 버릴 수 있는 ‘예비 공양자’가 된 걸지도 모른다.",null,{"boldWord":"예비 공양자","v471JunhuiSurviveLast":true,"v471After":true,"backdrop":"bg-village-front.png"})
+);
+const V471_JUNHUI_FATAL=scenes.length;
+scenes.push(
+ v454Line("dialogue","으응, 밤 산책.","준휘",{"portrait":"junhui-execution-의심","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","순찰일지에 손전등까지 챙겨서?","준휘",{"portrait":"junhui-execution-의심","boldAll":true,"textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","앞뒤가 안 맞잖아, 그치.","준휘",{"portrait":"junhui-execution-smile","boldAll":true,"fontScale":1.2,"textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","무언가 붕- 하는 소리가 들리더니",null,{"portrait":"junhui-execution-eyesmile","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","달빛 아래 높이 치솟은 망치가",null,{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","…붉었다.",null,{"portrait":"junhui-execution-execution","portraitFadeOutAfter":true,"v471Sound":"hammer95","v471FatalLast":true,"v471After":true,"backdrop":"bg-village-front.png"})
+);
+const V471_JUNHUI_ART=scenes.length;
+scenes.push({kind:'v471-junhui-art',v471After:true,backdrop:'bg-village-front.png'});
+const V471_JUNHUI_FATAL_AFTERMATH=scenes.length;
+scenes.push(
+ v454Line("narration","그날 새벽.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","담벼락 어딘가에 ‘불온자의 말로’가 전시되었다.",null,{"boldWord":"불온자의 말로","textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","벽을 따라 길게 번진 검붉은 얼룩으로.",null,{"boldAll":true,"fontScale":1.2,"textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"})
+);
+const V471_JUNHUI_BAD_END=scenes.length;
+scenes.push({kind:'v205-bad-ending',v178:true,v471After:true,eveningLocation:'junhuiEnding',backdrop:'bg-junhui-ending.png'});
+
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
 // fades in to 20% over 2s, plays at 0.7x. The source has 4 plays pre-mixed
@@ -11582,6 +11716,10 @@ v454TimerStyle.textContent=`
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
 #shindo-vn .v454-explore-unavailable{opacity:.38;cursor:default;pointer-events:none}
 #shindo-vn .v454-back{margin-top:10px}
+#shindo-vn .v471-transition-mask{position:absolute;inset:0;z-index:10080;pointer-events:none;background:#000;opacity:0;transition:opacity .65s ease}
+#shindo-vn .v471-junhui-art{position:absolute;inset:0;z-index:10090;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease}
+#shindo-vn .v471-junhui-art.is-visible{opacity:1}
+#shindo-vn .v471-junhui-art img{width:100%;height:100%;object-fit:cover;object-position:center}
 `;
 document.head.appendChild(v454TimerStyle);
 let v454ClockElement=null;
@@ -11611,7 +11749,7 @@ function v454Tick(){
  const clock=v454Clock();
  // V460: both interior choice menus temporarily conceal only the mobile timer UI.
  // The wall-clock deadline, timeout, and persisted time continue while the timer is hidden.
- clock.classList.toggle('v460-choice-screen',scenes[index]?.kind==='v454-main-choice'||scenes[index]?.kind==='v454-desk-choice');
+ clock.classList.toggle('v460-choice-screen',['v454-main-choice','v454-desk-choice','v471-floor-choice'].includes(scenes[index]?.kind));
  // V470: only the drawer dial moves the mobile clock to the top center.
  clock.classList.toggle('v470-drawer-screen',scenes[index]?.kind==='v466-drawer-lock');
  clock.querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
@@ -11621,7 +11759,7 @@ function v454Tick(){
 }
 function v454Timeout(){
  if(!scenes[index]?.v454Explore&&scenes[index]?.kind!=='v453-day5-explore-pending'){v454StopTimer();return}
- v454StopTimer();locked=false;v453EndDay5Activity();
+ v454StopTimer();locked=false;v471StartPatrol();
 }
 function v454KeepTimer(){
  // Resume exactly where the previous save stopped; wall-clock time is not reset.
@@ -11648,14 +11786,96 @@ function v454ShowSearchMenu(which){
  menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  if(which==='main'){
   const drawerOption=hasEvidenceItem('burner-phone')?'':'<button type="button" data-v454-go="drawer">잠긴 서랍을 연다.</button>';
-  menu.innerHTML='<h2>어디를 뒤져볼까?</h2><button type="button" data-v454-go="desk">책상 위를 살핀다.</button>'+drawerOption+'<button type="button" class="v454-explore-unavailable" disabled>나무 바닥을 살핀다.</button>';
+  menu.innerHTML='<h2>어디를 뒤져볼까?</h2><button type="button" data-v454-go="desk">책상 위를 살핀다.</button>'+drawerOption+'<button type="button" data-v454-go="floor">나무 바닥을 살핀다.</button>';
  }else{
   menu.innerHTML='<h2>무엇을 볼까?</h2><button type="button" data-v454-go="calendar">달력</button><button type="button" data-v454-go="ledger">장부</button><button type="button" data-v454-go="scrap">쓰다 만 이면지</button><button type="button" data-v454-go="main" class="v454-back">← 돌아가기</button>';
  }
  menu.style.display='flex';
- const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,drawer:V466_DRAWER_START,main:V454_MAIN_MENU};
+ const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,drawer:V466_DRAWER_START,floor:V471_FLOOR_START,main:V454_MAIN_MENU};
  menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{e.stopPropagation();v454Jump(go[button.dataset.v454Go])});
 }
+// V471: scene-local audio persists across dialogue advances; never the clock's 5-minute BGM.
+const V471_KEY_FLAG='shindo_yellow_key_owned';
+const v471SfxPlayers=new Set();
+function v471Sound(scene){
+ const cue={creak:['creaking_floor.mp3',.5,1],run:['01-4.mp3',.7,2],hammer70:['hammer-smash.mp3',.7,1],hammer95:['hammer-smash.mp3',.95,1]}[scene.v471Sound];
+ if(!cue)return;
+ const a=new Audio('story-audio/'+cue[0]);a.volume=cue[1];a.playbackRate=cue[2];
+ v471SfxPlayers.add(a);
+ const cleanup=()=>v471SfxPlayers.delete(a);
+ a.addEventListener('ended',cleanup,{once:true});a.addEventListener('error',cleanup,{once:true});a.play().catch(cleanup);
+}
+function v471StopSfx(){for(const a of v471SfxPlayers){a.pause();try{a.currentTime=0}catch(_){}}v471SfxPlayers.clear()}
+function v471Move(to){
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ locked=false;index=to;save();render();
+}
+function v471Choice(title,options){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>'+title+'</h2>'+options.map((o,i)=>'<button type="button" data-v471-choice="'+i+'">'+o[0]+'</button>').join('');
+ menu.style.display='flex';
+ menu.querySelectorAll('[data-v471-choice]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();const chosen=options[Number(b.dataset.v471Choice)];
+  if(scenes[index]?.kind==='v471-floor-choice'&&!v454Tick())return;
+  window.SHINDO_addPlayRecord?.('선택','고해소 탐색: '+chosen[0],5);
+  if(chosen[0]==='힘으로 연다.')localStorage.setItem('shindo_v471_floor_forced','1');
+  v471Move(chosen[1]);
+ });
+}
+function v471FloorChoice(){v471Choice('어떡할까?',[['힘으로 연다.',V471_FLOOR_FORCE],['열쇠를 찾아본다.',V454_MAIN_MENU]])}
+function v471JunhuiChoice(){v471Choice('어떻게 반응할까?',[['처음이라 길을 잃었다고 차분하게 둘러댄다.',V471_JUNHUI_LIE],['야밤에 너무 답답해서 몰래 나와봤다고 빌어본다.',V471_JUNHUI_FATAL]])}
+let v471FadeLayer=null,v471FadeId=null;
+function v471RemoveFade(){if(v471FadeId!==null){clearTimeout(v471FadeId);v471FadeId=null}v471FadeLayer?.remove();v471FadeLayer=null}
+function v471FadeJump(to,ms=690){
+ v471RemoveFade();locked=true;areaSkipButton.hidden=true;
+ const el=document.createElement('div');el.className='v471-transition-mask';overlay.appendChild(el);v471FadeLayer=el;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(v471FadeLayer===el)el.style.opacity='1'}));
+ v471FadeId=setTimeout(()=>{
+  v471FadeId=null;if(v471FadeLayer!==el)return;
+  locked=false;v471Move(to);
+  if(v471FadeLayer!==el)return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(v471FadeLayer===el)el.style.opacity='0'}));
+  v471FadeId=setTimeout(()=>{if(v471FadeLayer===el)v471RemoveFade()},550);
+ },ms);
+}
+function v471StartPatrol(){
+ v454StopTimer();v471StopSfx();v471FadeJump(V471_PATROL_START);
+}
+function v471FinishForce(){
+ if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY)||0)){v471StartPatrol();return}
+ v454StopTimer();v471FadeJump(V471_FORCE_BED);
+}
+function v471ShowDay6Title(){
+ locked=true;areaSkipButton.hidden=true;
+ box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();
+ center.textContent='6일차';center.style.display='block';localStorage.setItem('shindo_current_story_day_v109','6');
+ timer=setTimeout(()=>{
+  if(index!==V471_FORCE_DAY6_TITLE)return;
+  center.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');
+  storyBackdrop.style.opacity='1';v471Move(V471_FORCE_DAY6_OFFERING);
+ },2300);
+}
+function v471ShowJunhuiArt(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const el=document.createElement('div');el.className='v471-junhui-art';
+ el.innerHTML='<img src="story-backgrounds/bg-junhui-ending.png" alt="준휘 엔딩 일러스트">';
+ overlay.appendChild(el);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('is-visible')));
+ timer=setTimeout(()=>{
+  if(index!==V471_JUNHUI_ART){el.remove();return}
+  el.classList.remove('is-visible');timer=setTimeout(()=>{el.remove();v471Move(V471_JUNHUI_FATAL_AFTERMATH)},650);
+ },4150); // 650ms fade-in plus 3500ms fully visible, then 650ms fade-out.
+}
+
 function v454ShowLock(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
