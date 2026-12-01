@@ -11383,10 +11383,13 @@ let v454TimerId=null,v454TickSound=null,v454LastTickSecond=null,v454DoorAudio=nu
 const v454TimerStyle=document.createElement('style');
 v454TimerStyle.textContent=`
 #shindo-story-backdrop.v454-explore-dim{filter:grayscale(1) brightness(.3)!important}
-#shindo-vn .v454-countdown{position:fixed;right:clamp(16px,4vw,58px);bottom:clamp(206px,26vh,310px);z-index:10030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:clamp(138px,24vw,184px);padding:7px 12px 9px;border-radius:5px;background:rgba(0,0,0,.53);color:#C32D2D;letter-spacing:-.015em;text-shadow:0 2px 5px #0009;pointer-events:none;white-space:nowrap}
+/* V460: text-only timer; on PC align the timer’s right edge with the story dialogue’s right padding. */
+#shindo-vn .v454-countdown{position:fixed;right:calc(clamp(24px,9vw,180px) + 110px);bottom:calc(clamp(35px,5vh,70px) + 14vh + 76px);z-index:10030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:clamp(138px,24vw,184px);padding:7px 12px 9px;border-radius:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;color:#C32D2D;letter-spacing:-.015em;text-shadow:0 2px 5px #0009;pointer-events:none;white-space:nowrap}
 #shindo-vn .v454-countdown-label{color:#C32D2D;font:500 clamp(17px,2.7vw,23px)/1.3 Pretendard,system-ui,sans-serif}
 #shindo-vn .v454-countdown-value{color:#C32D2D;font:750 clamp(25px,4.5vw,38px)/1.16 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.025em}
-@media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}}
+@media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}
+ /* V460: choice menus cover the mobile timer visually only; the deadline and interval keep running. */
+ #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}}
 
 #shindo-vn .v454-lock-layer{position:fixed;inset:0;z-index:10020;background:#000;display:grid;place-items:center}
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
@@ -11415,7 +11418,11 @@ function v454Tick(){
  const deadline=Number(localStorage.getItem(V454_DEADLINE_KEY));
  if(!Number.isFinite(deadline)||deadline<=0){v454Timeout();return false}
  const now=Date.now(),remaining=Math.max(0,Math.ceil((deadline-now)/1000));
- v454Clock().querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ const clock=v454Clock();
+ // V460: both interior choice menus temporarily conceal only the mobile timer UI.
+ // Wall-clock deadline, tick SFX, timeout, and persisted time continue unchanged.
+ clock.classList.toggle('v460-choice-screen',scenes[index]?.kind==='v454-main-choice'||scenes[index]?.kind==='v454-desk-choice');
+ clock.querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  if(now>=deadline){v454Timeout();return false}
  const beat=Math.floor(now/1000);
  if(v454LastTickSecond!==null&&beat!==v454LastTickSecond){
