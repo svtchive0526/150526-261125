@@ -10492,7 +10492,8 @@ function next(userAdvance=false){
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
  if(scenes[index]?.v475ExitBedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
- if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();v453EndDay5Activity();return;}
+ if(scenes[index]?.v477BedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();v453EndDay5Activity(true);return;}
  if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
  // V466: the drawer is independent of the untimed door lockpick.
  if(index===V466_DRAWER_START+1){v454Jump(V466_DRAWER_LOCK);return;}
@@ -12254,6 +12255,26 @@ scenes.push(
  v476LivingLine('narration','생활관의 구석진 방.',null,{boldAll:true}),
  v476LivingLine('dialogue','저기에 뭔가 숨겨져 있는 걸까?','주인공',{v476HintLast:true})
 );
+// V477: Day-5 nonfatal afternoon conclusions, appended to keep all prior
+// saved scene indices unchanged. They share the already implemented safe
+// Day-6 title card; they never call the forced-floor ending's Day-6 card.
+const v477BedLine=(kind,text,speaker=null,extra={})=>
+ v454Line(kind,text,speaker,{v471After:true,backdrop:'bg-bongbong-room.jpg',...extra});
+const V477_GENERAL_BED_START=scenes.length;
+scenes.push(
+ v477BedLine('dialogue','여기서도 벌써 닷새가 흘렀구나.','주인공'),
+ v477BedLine('dialogue','허락받은 13일까지... 이제 절반 가까이 오다니.','주인공'),
+ v477BedLine('dialogue','내일은 또 어떤 활동을 해야 할까.','주인공'),
+ v477BedLine('dialogue','일단 자야겠다.','주인공',{v477BedLast:true})
+);
+const V477_JUNHUI_BED_START=scenes.length;
+scenes.push(
+ v477BedLine('narration','어찌저찌 살아는 돌아왔다.'),
+ v477BedLine('dialogue','진짜 죽을 뻔 했네.','주인공'),
+ v477BedLine('dialogue','앞으로는 더 조심해야겠어.','주인공'),
+ v477BedLine('narration','긴장이 풀려서인지, 잠이 막 쏟아진다.'),
+ v477BedLine('dialogue','아, 오늘은 이만 자야겠다.','주인공',{v477BedLast:true})
+);
 function v476ShowLivingHint(afterConfession){
  if(!afterConfession||v457HasStoredEscapePackage()||localStorage.getItem(V476_LIVING_HINT_SEEN)==='1')return false;
  localStorage.setItem(V476_LIVING_HINT_SEEN,'1');
@@ -12276,15 +12297,16 @@ function v452ShowDay5AfternoonPending(){
  localStorage.setItem(V453_DAY5_PM_KEY,'1');
  showV178Holding('deny');
 }
-function v453EndDay5Activity(){
+function v453EndDay5Activity(junhuiSurvived=false){
  v462StopConfessionBgm();
  stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  localStorage.setItem('shindo_current_story_day_v109','5');
  localStorage.removeItem(V453_DAY5_PM_KEY);
- locked=false;index=V453_DAY5_PM_END;save();render();
+ locked=false;index=junhuiSurvived?V477_JUNHUI_BED_START:V477_GENERAL_BED_START;save();render();
 }
 function v453ShowDay5End(explore){
+ if(!explore){locked=false;index=V477_GENERAL_BED_START;save();render();return;}
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
  let menu=overlay.querySelector('.shindo-choices');
