@@ -8,6 +8,7 @@
  const AFFINITY='shindo_affinity_v107';
  const AFFINITY_EVENTS='shindo_affinity_events_v111';
  const EVIDENCE='shindo_evidence_items_v105';
+ const SUB_ITEMS='shindo_sub_items_v474';
  // V470: Yellow key is a story-only flag, not a collectible inventory entry.
  // Migrate old V466-V469 saves without erasing any other evidence or key possession flag.
  try{
@@ -69,6 +70,7 @@
   'escape-package':{name:'탈출패키지',description:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',image:'escape-package'},
   'burner-phone':{name:'공기계',description:"내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.",image:'burner-phone'}
  };
+ const subInfo={'old-notebook':{name:'누군가의 낡은 수첩',description:"스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도."}};
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
  // V433: Character death is a shared state across all 13 characters.
@@ -378,7 +380,7 @@
  #shindo-phone-panel *{box-sizing:border-box}
  #shindo-phone-panel .inv-shell{height:100%;display:flex;flex-direction:column;padding:clamp(12px,2vw,24px);gap:14px}
  #shindo-phone-panel .inv-title{font-size:clamp(18px,2vw,26px);font-weight:750}
- #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
  #shindo-phone-panel button{font:inherit;cursor:pointer;color:#eee}
  #shindo-phone-panel .inv-tab{font-size:13px;padding:10px 6px;border-radius:6px;border:1px solid #777;background:#393939}
  #shindo-phone-panel .inv-tab[aria-selected=true]{background:#eee;color:#161616}
@@ -417,6 +419,7 @@
  #shindo-phone-panel .inv-evidence-detail-art{display:block;width:100%;max-width:430px;height:auto;max-height:min(36vh,340px);object-fit:contain}
  #shindo-phone-panel .inv-evidence-detail-desc{color:#ccc;font-size:clamp(14px,1.7vw,16px);line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
  #shindo-phone-panel .inv-evidence-detail-desc.inv-burner-phone-detail{text-align:left;width:100%;white-space:pre-wrap;line-height:1.75}
+ #shindo-phone-panel .inv-evidence-detail-desc.inv-old-notebook-detail{text-align:left;width:100%;white-space:pre-wrap;line-height:1.75}
  #shindo-phone-panel .inv-evidence-detail-card:has(.inv-burner-phone-detail){max-width:590px}
  #shindo-phone-panel .inv-evidence-detail-close{padding:12px 34px;border:1px solid #666;border-radius:6px;background:#252529;color:#fff;font:inherit;cursor:pointer}
  #shindo-phone-panel .inv-evidence-detail-close:hover{background:#333}
@@ -434,10 +437,10 @@
  #shindo-phone-panel .inv-time{font-size:11px;color:#999}
  #shindo-phone-panel .inv-feedback{width:100%;padding:14px 10px;border-radius:8px;background:#4b3434;border:1px solid #9e6767}
  #shindo-phone-panel .inv-feedback-reset{display:block;margin-top:12px;background:#353535;border-color:#868686;color:#f3f3f3}
- @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:11px;padding:9px 2px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
+ @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
  `;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="sub" role="tab">서브</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -455,6 +458,7 @@
  // This data and renderer are used ONLY inside the detail popup. Evidence cards,
  // saved items, item acquisition, and all other inventory systems remain unchanged.
  const EVIDENCE_DETAILS={
+  'old-notebook': "스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.\n안을 펼쳐보니 메모로 빽빽하게 차있다. 너무 많아 마지막 몇 페이지만 뒤적거렸다.\n\n그 인간 또 왔어 왜 자꾸 와서 귀찮게 구는 거야? 여기가 좋다는데. - S\n└미리 말해줘서 감사. 덕분에 숨어있었음 - L\n└야 저 인간 어케 안됨?? - S\n└J가 처리해준대서 기다리려고 - L\n\n오늘 공양 된 거 형이랑 아는 사람임? - L\n└나랑 같은 외부교회에 있다가 온 사람. 근데 뭐 맨날 탱자탱자 놀기만 해서 꼴사나웠으 - S\n└아 ㅋ 잘됐네 뭐 - L\n\n저 새끼 왜 여기 들어왔냐? 조치한다고 했으면서 - S\n└일부러 데려온 거래 밖에서는 종교의 자유랑 성인 가출 묶인걸로 강압 수사 못하거든 - L\n└와 미친 개똑똑해 - S\n└교주님께 감사하시오ㅋㅋ -L\n\n나 돈까쓰 먹고싶 - S\n└최또돈 - L\n\n미안한데 너네 둘 내 수첩을 언제까지 건의게시판으로 쓸 거니 -J\n└니가개바빠서같이놀시간이없잖아진짜 - S\n└최또삐 - L\n\nS, L 그리고 J가 있다. 이름은 적혀있지 않은 것으로 보아 본인들의 이니셜인 것 같다. 누가 읽더라도 특정이 되지 않으려고 한 것 같다.\n서로를 가족처럼 여기는 곳에서라면 이 정도는 들켜도 상관없어 할 줄 알았는데.\n그런데 이게 왜 고해실에 있는 걸까. **잠깐, 그러고 보니 원우 사제의 성이…**",
   "burner-phone": "[원우]\n금일 고해성사 내용입니다.\n불온자로 추정되는 이는 아래 4명입니다.\n\n이재원 - 사제를 통해 교단의 중요 정보를 캐내려는 시도를 함\n김소영 - 거주지의 신도들을 선동하여 특정 신도를 따돌림\n박유상 - 금지물품(술)을 밀반입하여 신도들에게 배부\n한시혁 - 교단 활동에 충실하지 못함, 이지훈 신도의 고발\n방성수 - 교리집 훼손\n\n추가로 신입 신도인 김봉봉에 대한 행적 보고입니다.\n-교단 활동에 충실히 임하고 있으나 신실함이 느껴지지 않음.\n-특종을 여러번 잡아낸 기자였음.\n-근무중이던 곳에서 평소 회의감을 느끼는 모습은 없었다고 함.\n\n다른 정보를 더 입수하면 추가 보고 드리겠습니다.\n\n[교주]\n확인.\n\n[교주]\n공양은 김소영. 이재원에겐 탈출로가 있다고 흘려.\n\n[원우]\n명령대로 하겠습니다.\n\n[원우]\n번견에게 전달 완료했습니다.\n내일 중 처리 후 보고드리겠습니다.\n\n-",
   "escape-package": "갈색의 낡은 가방. 안에는 손전등, 장갑, 간식거리, 포켓나이프, 나침반이 들어있다.\n간식은 넉넉하게 들어 있다. 산 속 깊은 곳에 있는 카밀레교에서 탈출하려면 꼭 필요한 것들이긴 하다. 자세히 보니 가방에 이름이 적혀 있다. **은재**...?",
   "missing-bracelet": "김제보가 보낸 동생의 팔찌와 동일하다. 큰 다이아몬드 장식이 있고 은색 체인으로 되어있다. 피인지 재인지 모를 거무튀튀한 것들이 잔뜩 묻어 지저분해졌다.",
@@ -481,15 +485,16 @@
   }
  }
 
- function showEvidenceDetail(info,trigger,id){
+ function showEvidenceDetail(info,trigger,id,subItem=false){
   closeEvidenceDetail(false);
   const overlay=make('div','inv-evidence-detail-overlay');
   const card=make('div','inv-evidence-detail-card');
-  const kicker=make('div','inv-evidence-detail-kicker','증거품 상세');
+  const kicker=make('div','inv-evidence-detail-kicker',subItem?'서브아이템 상세':'증거품 상세');
   const popupName=({'wonwoo-chat':'전원우의 공기계 카톡 내역','conversation-recording':'대화녹음'})[id]||info.name;
   const title=make('div','inv-evidence-detail-title',popupName);
   const description=make('div','inv-evidence-detail-desc');
   if(id==='burner-phone')description.classList.add('inv-burner-phone-detail');
+  if(id==='old-notebook')description.classList.add('inv-old-notebook-detail');
   v449RenderEvidenceDetail(description,EVIDENCE_DETAILS[id]||info.description);
   const close=make('button','inv-evidence-detail-close','닫기');close.type='button';
   const titleId='shindo-inventory-evidence-detail-title';title.id=titleId;
@@ -533,6 +538,22 @@
    card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id)});
    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id)}});
   })
+ }
+ function subItems(){
+  const items=load(SUB_ITEMS,[]);
+  if(!Array.isArray(items)||!items.length){empty('아직 획득한 서브아이템이 없습니다.');return}
+  items.forEach(id=>{
+   const info=subInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
+   const card=make('div','inv-card inv-evidence');
+   card.setAttribute('role','button');card.setAttribute('tabindex','0');
+   card.setAttribute('aria-label',info.name+' 상세 정보 보기');
+   // Illustration intentionally absent until provided by the author.
+   const body=make('div','inv-evidence-main');
+   body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
+   card.append(body);content.append(card);
+   card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id,true)});
+   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id,true)}});
+  });
  }
  function people(){const values=getAffinity();const unread=new Set(getUnread());PEOPLE.forEach(([name,portrait])=>{
   const known=isMet(name);
@@ -589,7 +610,7 @@
   });
  }
  function feedback(){empty('기존 베타테스트 피드백 페이지로 이동합니다. 진행 중인 게임 기록은 유지됩니다.');const btn=make('button','inv-feedback','피드백 페이지 열기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);const restart=make('button','inv-feedback inv-feedback-reset','아예 처음부터 다시 하기');restart.type='button';restart.addEventListener('click',()=>window.SHINDO_restartFromOpening?.());content.append(restart)}
- function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,people,history,feedback})[active]()}
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,sub:subItems,people,history,feedback})[active]()}
  panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;render()}));
  document.addEventListener('shindo-inventory-change',render);
  document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});

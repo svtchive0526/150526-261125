@@ -5945,6 +5945,19 @@ function collectEvidence(id){
  try{existing=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(existing))existing=[]}catch(e){}
  if(!existing.includes(id)){existing.push(id);localStorage.setItem(key,JSON.stringify(existing));window.SHINDO_addPlayRecord?.('증거품','증거품 획득: '+id);document.dispatchEvent(new Event('shindo-inventory-change'))}
 }
+const V474_SUB_ITEMS_KEY='shindo_sub_items_v474';
+function v474HasNotebook(){
+ try{const items=JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]');return Array.isArray(items)&&items.includes('old-notebook')}catch(_){return false}
+}
+function v474CollectSubItem(id){
+ let existing=[];
+ try{existing=JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]');if(!Array.isArray(existing))existing=[]}catch(_){}
+ if(!existing.includes(id)){
+  existing.push(id);localStorage.setItem(V474_SUB_ITEMS_KEY,JSON.stringify(existing));
+  window.SHINDO_addPlayRecord?.('서브아이템','서브아이템 획득: '+id,5);
+  document.dispatchEvent(new Event('shindo-inventory-change'));
+ }
+}
 function hasEvidenceItem(id){
  try{
   const items=JSON.parse(localStorage.getItem('shindo_evidence_items_v105')||'[]');
@@ -5953,7 +5966,8 @@ function hasEvidenceItem(id){
 }
 function showEvidencePopup(scene){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
- collectEvidence(scene.evidenceId);
+ if(scene.v474SubItemPickup)v474CollectSubItem(scene.evidenceId);
+ else collectEvidence(scene.evidenceId);
  if(scene.v256EscapePackage){
   localStorage.setItem('shindo_escape_package_owned','1');
   // V257: cooperation package != illegally searched room. Preserve old burglary saves.
@@ -5961,8 +5975,9 @@ function showEvidencePopup(scene){
  }
  const pop=document.createElement('div');pop.className='shindo-evidence-overlay';
  pop.innerHTML='<div class="shindo-evidence-card"><div class="shindo-evidence-kicker">증거품을 획득했다.</div><div class="shindo-evidence-title"></div><div class="shindo-evidence-desc"></div><button class="shindo-evidence-confirm" type="button">확인</button></div>';
- if(scene.v256EscapePackage||scene.v466ItemPickup)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
+ if(scene.v256EscapePackage||scene.v466ItemPickup||scene.v474SubItemPickup)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
  if(scene.v466PhonePickup)pop.style.zIndex='10040';
+ if(scene.v474SubItemPickup){pop.classList.add('v474-notebook-overlay');pop.style.zIndex='10040';pop.style.backgroundColor='rgba(0,0,0,0)';pop.style.transition='background-color .68s ease'}
  pop.querySelector('.shindo-evidence-title').textContent='['+scene.evidenceTitle+' 획득]';
  const evidenceDesc=pop.querySelector('.shindo-evidence-desc');
  // V468: Resolve the card before applying burner-phone styles. V467 accessed
@@ -6047,12 +6062,28 @@ function showEvidencePopup(scene){
    if(evidenceImage.decode)evidenceImage.decode().catch(()=>{}).then(onImageReady);
    else onImageReady();
   }
+ }else if(scene.v474SubItemPickup){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(disposed||!pop.isConnected)return;
+   card.style.transition='opacity .68s ease';
+   card.style.opacity='1';pop.style.backgroundColor='#000';
+  }));
+  setTimeout(()=>{if(!disposed&&pop.isConnected)button.disabled=false},720);
  }else reveal();
  button.onclick=e=>{
   e.stopPropagation();
   if(disposed||!imageReady||!blackoutReady)return;
   disposed=true;button.disabled=true;
-  if(escapeRoutePopup){
+  if(scene.v474SubItemPickup){
+   // The background darkens while the card fades in, then reverses on confirmation.
+   // Leave the persisted 5-minute countdown running under this overlay.
+   card.style.opacity='0';pop.style.backgroundColor='rgba(0,0,0,0)';
+   setTimeout(()=>{
+    pop.remove();
+    if(scenes[index]!==scene)return; // Deadline may have forced the patrol route.
+    locked=false;index=scene.v474ReturnIndex;save();render();
+   },700);
+  }else if(escapeRoutePopup){
    // No background fade-in: keep black until the card is fully gone, then
    // remove the cover in one frame and render the next trash-yard line.
    card.style.transition='opacity .35s ease';
@@ -6490,7 +6521,7 @@ function runSkippedSceneState(from,to){
   if(s.enterSanctuary)overlay.classList.add('sanctuary');
   if(s.leaveSanctuary)overlay.classList.remove('sanctuary');
   if(s.afternoonAffinity)window.SHINDO_applyAffinityEvent?.('afternoon',s.afternoonAffinity,2);
-  if(s.kind==='evidence-popup'&&s.evidenceId)collectEvidence(s.evidenceId);
+  if(s.kind==='evidence-popup'&&s.evidenceId){if(s.v474SubItemPickup)v474CollectSubItem(s.evidenceId);else collectEvidence(s.evidenceId)}
  }
 }
 function skipCurrentArea(e){
@@ -7678,6 +7709,7 @@ window.SHINDO_hasDay3RestartSnapshot=()=>{
 
 // Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
 function restartFromDay1(){
+ localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
  v411StopMingyuBgm();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
@@ -7746,7 +7778,7 @@ function restartFromDay1(){
 window.SHINDO_restartFromDay1=restartFromDay1;
 
 // V169: Test restart at the black "2일차" title, keeping the authenticated mail/browser.
-function restartFromDay2(){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
+function restartFromDay2(){localStorage.removeItem(V474_SUB_ITEMS_KEY);localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
@@ -9861,6 +9893,7 @@ function showJilsiEnding(){
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
 function v335RestartAfterEnding(){
+ localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  v411StopMingyuBgm();
@@ -10442,6 +10475,12 @@ function next(userAdvance=false){
   v454Jump(localStorage.getItem(V471_KEY_FLAG)==='1'?V471_FLOOR_WITH_KEY:V471_FLOOR_NO_KEY);return;
  }
  if(scenes[index]?.v473FloorRevisitLast){v454Jump(V471_FLOOR_WITH_KEY);return;}
+ if(scenes[index]?.v474NotebookFound){
+  // No duplicate pickup on revisits; both discovery paths share the sub ledger.
+  if(v474HasNotebook())v454Jump(index+1);
+  else v454Jump(scenes[index].v474NotebookForce?V474_NOTEBOOK_FORCE_POPUP:V474_NOTEBOOK_KEY_POPUP);
+  return;
+ }
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
@@ -11540,7 +11579,7 @@ scenes.push(
  v454Line("narration","속으로 쾌재를 부르며 판자를 들어 올렸다.",null,{"v471Floor":true}),
  v454Line("narration","그 밑에서 나온 건...",null,{"v471Floor":true}),
  v454Line("dialogue","오래된 신분증과 도장,","주인공",{"v471Floor":true}),
- v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true}),
+ v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true,"boldAll":true,"v474NotebookFound":true,"v474NotebookForce":false}),
  v454Line("narration","먼지가 수북이 내려앉은 걸 보니 마지막으로 손댄 지 수년은 된 듯하다.",null,{"v471FloorKeyLast":true,"v471Floor":true})
 );
 const V471_FLOOR_NO_KEY=scenes.length;
@@ -11558,7 +11597,7 @@ scenes.push(
  v454Line("narration","최대한 조심스럽게 판자를 들어 올렸다.",null,{"v471Floor":true}),
  v454Line("narration","그 밑에서 나온 건...",null,{"v471Floor":true}),
  v454Line("dialogue","오래된 신분증과 도장,","주인공",{"v471Floor":true}),
- v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true}),
+ v454Line("dialogue","그리고 낡은 수첩 하나.","주인공",{"v471Floor":true,"v474NotebookFound":true,"v474NotebookForce":true}),
  v454Line("narration","먼지가 수북이 내려앉은 걸 보니 마지막으로 손댄 지 수년은 된 듯하다.",null,{"v471Floor":true}),
  v454Line("dialogue","볼 건 다 본 것 같고... 이제 돌아가볼까.","주인공",{"v471ForceLast":true,"v471Floor":true})
 );
@@ -11663,6 +11702,21 @@ scenes.push(
  v454Line('narration','바닥이 계속 삐걱댄다.',null,{v471Sound:'creak',v471Floor:true}),
  v454Line('dialogue','왜 사제석 쪽만 이럴까.','주인공',{v471Floor:true,v473FloorRevisitLast:true})
 );
+
+// V474: subitem pickup scenes are appended after V473, preserving all old save indices.
+// Route through one of two checkpoints so the original dust narration resumes.
+const V474_NOTEBOOK_KEY_POPUP=scenes.length;
+scenes.push(v454Line('evidence-popup','',null,{
+ evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
+ evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
+ v474ReturnIndex:V471_FLOOR_WITH_KEY+6
+}));
+const V474_NOTEBOOK_FORCE_POPUP=scenes.length;
+scenes.push(v454Line('evidence-popup','',null,{
+ evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
+ evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
+ v474ReturnIndex:V471_FLOOR_FORCE+5
+}));
 
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
@@ -11781,6 +11835,7 @@ function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=n
 function v454StopTimer(fadeBgm=false){
  v466StopDrawerLock();v466StopCurtain();
  if(scenes[index]?.v466PhonePickup)overlay.querySelectorAll('.shindo-evidence-overlay').forEach(pop=>pop.remove());
+ overlay.querySelectorAll('.v474-notebook-overlay').forEach(pop=>pop.remove());
  if(fadeBgm)v473FadeOutConfessionBgm();else v462StopConfessionBgm();
  if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
  if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
