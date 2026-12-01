@@ -11388,6 +11388,53 @@ scenes.push(
  v454Line('dialogue','딱 5분만 보고 나가자.','주인공',{v461PostDoorLast:true})
 );
 // Timer and lock modal are isolated from existing route state and affinity.
+// V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
+// fades in to 20% over 2s, plays at 0.7x. The source has 4 plays pre-mixed
+// with 8s equal-power crossfades: >5 minutes of continuous audio at 0.7x, no loop boundary.
+const V462_CONFESSION_BGM_SRC='story-audio/megalix-tense-crossfade.mp3';
+let v462ConfessionBgm=null,v462ConfessionBgmFade=null,v462ConfessionBgmRetry=false;
+function v462DetachBgmRetry(){
+ if(!v462ConfessionBgmRetry)return;
+ document.removeEventListener('pointerdown',v462RetryBgmOnGesture,true);
+ document.removeEventListener('keydown',v462RetryBgmOnGesture,true);
+ v462ConfessionBgmRetry=false;
+}
+function v462StopConfessionBgm(){
+ v462DetachBgmRetry();
+ if(v462ConfessionBgmFade!==null){clearInterval(v462ConfessionBgmFade);v462ConfessionBgmFade=null}
+ const a=v462ConfessionBgm;v462ConfessionBgm=null;
+ if(a){a.pause();try{a.currentTime=0}catch(_){}}
+}
+function v462FadeInConfessionBgm(a){
+ if(v462ConfessionBgm!==a||v462ConfessionBgmFade!==null)return;
+ const start=performance.now();
+ v462ConfessionBgmFade=setInterval(()=>{
+  if(v462ConfessionBgm!==a){clearInterval(v462ConfessionBgmFade);v462ConfessionBgmFade=null;return}
+  const progress=Math.min(1,(performance.now()-start)/2000);
+  a.volume=.2*progress;
+  if(progress>=1){clearInterval(v462ConfessionBgmFade);v462ConfessionBgmFade=null}
+ },40);
+}
+function v462AttemptConfessionBgmPlay(){
+ const a=v462ConfessionBgm;if(!a||!a.paused)return;
+ a.play().then(()=>{
+  if(v462ConfessionBgm!==a){a.pause();return}
+  v462DetachBgmRetry();v462FadeInConfessionBgm(a);
+ }).catch(()=>{
+  if(v462ConfessionBgm!==a||v462ConfessionBgmRetry)return;
+  // Browser autoplay restrictions: retry from the next genuine user action.
+  v462ConfessionBgmRetry=true;
+  document.addEventListener('pointerdown',v462RetryBgmOnGesture,true);
+  document.addEventListener('keydown',v462RetryBgmOnGesture,true);
+ });
+}
+function v462RetryBgmOnGesture(){v462AttemptConfessionBgmPlay()}
+function v462EnsureConfessionBgm(){
+ if(v462ConfessionBgm)return;
+ const a=new Audio(V462_CONFESSION_BGM_SRC);
+ a.preload='auto';a.loop=false;a.playbackRate=.7;a.volume=0;
+ v462ConfessionBgm=a;v462AttemptConfessionBgmPlay();
+}
 const V454_DEADLINE_KEY='shindo_v454_confessional_explore_deadline';
 let v454TimerId=null,v454DoorAudio=null,v454LockLayer=null;
 const v454TimerStyle=document.createElement('style');
@@ -11414,6 +11461,7 @@ function v454Clock(){
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
 function v454StopTimer(){
+ v462StopConfessionBgm();
  if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
  if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
  v454StopLock();localStorage.removeItem(V454_DEADLINE_KEY);
@@ -11422,6 +11470,7 @@ function v454StopTimer(){
 }
 function v454BeginTimer(){
  v454StopTimer();localStorage.setItem(V454_DEADLINE_KEY,String(Date.now()+300000));
+ v462EnsureConfessionBgm();
 }
 function v454Tick(){
  const deadline=Number(localStorage.getItem(V454_DEADLINE_KEY));
@@ -11444,6 +11493,7 @@ function v454KeepTimer(){
  // Resume exactly where the previous save stopped; wall-clock time is not reset.
  if(!localStorage.getItem(V454_DEADLINE_KEY))v454BeginTimer();
  if(!v454Tick())return false;
+ v462EnsureConfessionBgm(); // Restore audio after reload without resetting the 5-minute deadline.
  if(v454TimerId===null)v454TimerId=setInterval(v454Tick,150);
  return true;
 }
@@ -11614,6 +11664,7 @@ function v452ShowDay5AfternoonPending(){
  showV178Holding('deny');
 }
 function v453EndDay5Activity(){
+ v462StopConfessionBgm();
  stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  localStorage.setItem('shindo_current_story_day_v109','5');
