@@ -2631,6 +2631,46 @@ function v407Day4Active(){return localStorage.getItem(V407_DAY4_PM_KEY)==='1';}
 const V453_DAY5_PM_KEY='shindo_day5_evening_reuse_active_v453';
 // V480: Reuse the Day-5 afternoon UI on Day 6 without rewriting the calendar.
 const V480_DAY6_PM_KEY='shindo_day6_evening_reuse_active_v480';
+const V481_JUNHUI_REPEAT_DAYS_KEY='shindo_v481_confession_junhui_days';
+function v481CurrentConfessionDay(){
+ if(v480Day6Active())return 6;
+ if(v453Day5Active())return 5;
+ const raw=Number(localStorage.getItem('shindo_current_story_day_v109')||0);
+ return Number.isInteger(raw)&&raw>0?raw:5;
+}
+function v481RecoverJunhuiEncounterDays(){
+ try{
+  const log=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(log)){
+   const days=[...new Set(log.filter(entry=>entry?.type==='선택'&&typeof entry?.label==='string'&&
+    entry.label.startsWith('고해소 탐색: ')&&(
+     entry.label.includes('처음이라 길을 잃었다고 차분하게 둘러댄다.')||
+     entry.label.includes('야밤에 너무 답답해서 몰래 나와봤다고 빌어본다.')
+    )).map(entry=>Number(entry?.day)).filter(day=>Number.isInteger(day)&&day>0))].sort((a,b)=>a-b);
+   if(days.length)return days;
+  }
+ }catch(_){ }
+ return localStorage.getItem('shindo_junhui_affinity_locked_v205')==='1'?[5]:[];
+}
+function v481GetJunhuiEncounterDays(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(V481_JUNHUI_REPEAT_DAYS_KEY)||'null');
+  if(Array.isArray(parsed))return [...new Set(parsed.map(Number).filter(day=>Number.isInteger(day)&&day>0))].sort((a,b)=>a-b);
+ }catch(_){ }
+ const recovered=v481RecoverJunhuiEncounterDays();
+ localStorage.setItem(V481_JUNHUI_REPEAT_DAYS_KEY,JSON.stringify(recovered));
+ return recovered;
+}
+function v481RememberJunhuiEncounter(day=v481CurrentConfessionDay()){
+ const days=v481GetJunhuiEncounterDays();
+ if(!days.includes(day)){
+  days.push(day);days.sort((a,b)=>a-b);
+  localStorage.setItem(V481_JUNHUI_REPEAT_DAYS_KEY,JSON.stringify(days));
+ }
+}
+function v481HasPriorJunhuiEncounter(day=v481CurrentConfessionDay()){
+ return v481GetJunhuiEncounterDays().some(savedDay=>savedDay<day);
+}
 function v480Day6Active(){
  if(localStorage.getItem(V480_DAY6_PM_KEY)!=='1')return false;
  if(localStorage.getItem('shindo_current_story_day_v109')==='6')return true;
@@ -7347,6 +7387,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v471-day6-title'){v471ShowDay6Title();return;}
  if(scene.kind==='v475-day6-title'){v475ShowDay6Title();return;}
  if(scene.kind==='v471-junhui-art'){v471ShowJunhuiArt();return;}
+ if(scene.kind==='v481-junhui-art'){v481ShowJunhuiArt();return;}
  if(scene.v471Sound)v471Sound(scene);
  if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
  if(scene.kind==='v454-desk-choice'){v454ShowSearchMenu('desk');return;}
@@ -7781,7 +7822,7 @@ function restartFromDay1(){localStorage.removeItem('shindo_day5_living_hint_seen
  endingTimers.forEach(clearTimeout);endingTimers=[];
  selectedBranch=0;day2Prayer=0;day2Morning='';livingBranch=0;mainBranch=0;confMorningBranch=0;seungkwanTruthBranch=0;joshuaRevealed=false;revealed=false;jihoonRevealed=false;soonyoungRevealed=false;minghaoRevealed=false;jeonghanRevealed=false;mingyuRevealed=false;seungkwanRevealed=false;
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;confessionTickLouder=false;
- ['shindo_confession_branch','shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_soonyoung_known_v105','shindo_minghao_known_v105','shindo_evidence_items_v105','shindo_art_branch_v105','shindo_play_history_v107','shindo_affinity_v107','shindo_affinity_events_v111','shindo_affinity_unread_v125','shindo_current_story_day_v109','shindo_day6_evening_reuse_active_v480','shindo_living_branch_v156','shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_main_branch_v160','shindo_joshua_known_v160','shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_seungkwan_truth_branch_v177','shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_evening_branch_day2_v173','shindo_confession_morning_branch_v163','shindo_day2_start_affinity_snapshot_v169','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223','shindo_day2_police_met_seokmin_v241'].forEach(k=>localStorage.removeItem(k));
+ ['shindo_confession_branch','shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_soonyoung_known_v105','shindo_minghao_known_v105','shindo_evidence_items_v105','shindo_art_branch_v105','shindo_play_history_v107','shindo_affinity_v107','shindo_affinity_events_v111','shindo_affinity_unread_v125','shindo_current_story_day_v109','shindo_day6_evening_reuse_active_v480','shindo_v481_confession_junhui_days','shindo_living_branch_v156','shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_main_branch_v160','shindo_joshua_known_v160','shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_seungkwan_truth_branch_v177','shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_evening_branch_day2_v173','shindo_confession_morning_branch_v163','shindo_day2_start_affinity_snapshot_v169','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223','shindo_day2_police_met_seokmin_v241'].forEach(k=>localStorage.removeItem(k));
  // V295: remove **all** game progress, not only the accumulated scores.
  // `shindo_met_characters_v108` is the source of unlocked profile cards; the
  // legacy `*_known_*` keys and inventory compatibility stores must not leak
@@ -7876,7 +7917,7 @@ function restartFromDay2(){localStorage.removeItem('shindo_day5_living_hint_seen
   'shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_joshua_known_v160',
   'shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_soonyoung_known_v105','shindo_minghao_known_v105',
   'shindo_hansol_known_v99','shindo_seokmin_known_v99','shindo_chan_known_v99',
-  'shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_seungkwan_truth_branch_v177','shindo_police_coop_v178','shindo_day2_police_met_seokmin_v241','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_affinity_unread_v125','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223'
+  'shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_seungkwan_truth_branch_v177','shindo_police_coop_v178','shindo_day2_police_met_seokmin_v241','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_affinity_unread_v125','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223',V481_JUNHUI_REPEAT_DAYS_KEY
  ];
  resetKeys.forEach(key=>localStorage.removeItem(key));
  try{const names=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]');
@@ -10532,12 +10573,23 @@ function next(userAdvance=false){
   return;
  }
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
+ if(index===V471_PATROL_VILLAGE){
+  const day=v481CurrentConfessionDay();
+  const repeat=day>=6&&v481HasPriorJunhuiEncounter(day);
+  v481RememberJunhuiEncounter(day);
+  index=repeat?V481_JUNHUI_REPEAT_START:V471_PATROL_VILLAGE+1;save();render();return;
+ }
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){if(v480Day6Active()){v480EndDay6Activity('forced');return;}v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
  if(scenes[index]?.v475ExitBedLast){if(v480Day6Active()){v480EndDay6Activity();return;}v471FadeJump(V475_DAY6_TITLE,850);return;}
  if(scenes[index]?.v477BedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
  if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();if(v480Day6Active())v480EndDay6Activity('junhui');else v453EndDay5Activity(true);return;}
  if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
+ if(scenes[index]?.v481FatalLast){v471Move(V481_JUNHUI_ART);return;}
+ if(scenes[index]?.v481BadEndLast){
+  locked=true;overlay.classList.add('confession-blackout');
+  timer=setTimeout(()=>{locked=false;index=V471_JUNHUI_BAD_END;save();render();},2000);return;
+ }
  // V466: the drawer is independent of the untimed door lockpick.
  if(index===V466_DRAWER_START+1){v454Jump(V466_DRAWER_LOCK);return;}
  if(scenes[index]?.v466PhoneReveal){v466FadeToPhonePickup();return;}
@@ -11733,6 +11785,23 @@ scenes.push(
 );
 const V471_JUNHUI_BAD_END=scenes.length;
 scenes.push({kind:'v205-bad-ending',v178:true,v471After:true,eveningLocation:'junhuiEnding',backdrop:'bg-junhui-ending.png'});
+const V481_JUNHUI_REPEAT_START=scenes.length;
+scenes.push(
+ v454Line("dialogue","다시 보지 말자고 했지.","준휘",{"portrait":"junhui-execution-default","boldAll":true,"textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","익숙한 목소리에 서둘러 뒤돌았으나",null,{"portrait":"junhui-execution-default","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","(이미 늦었다.)","주인공",{"portrait":"junhui/준휘_즉결처형_씁슬","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","마지막으로 본 건 달빛에 번뜩이는 쇠망치였다.",null,{"portrait":"junhui-execution-execution","v471Sound":"hammer95","v481FatalLast":true,"v471After":true,"backdrop":"bg-village-front.png"})
+);
+const V481_JUNHUI_ART=scenes.length;
+scenes.push({kind:'v481-junhui-art',v471After:true,backdrop:'bg-village-front.png'});
+const V481_JUNHUI_FATAL_AFTERMATH=scenes.length;
+scenes.push(
+ v454Line("narration","한 번이면 몰라도...",null,{"portrait":"junhui-execution-execution","portraitFadeOutAfter":true,"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","두 번이나 그를 속일 수는 없었다.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","그날 새벽.",null,{"v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","담벼락 어딘가에 ‘불온자의 말로’가 전시되었다.",null,{"boldWord":"불온자의 말로","boldScale":1.2,"textColor":"#BE3F3F","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("narration","벽을 따라 길게 번진 검붉은 얼룩으로.",null,{"boldAll":true,"fontScale":1.3,"textColor":"#BE3F3F","v481BadEndLast":true,"v471After":true,"backdrop":"bg-village-front.png"})
+);
 
 // V473: a previously inspected floor WITHOUT the key has a distinct short re-entry
 // when the player returns AFTER collecting the yellow key from the desk drawer.
@@ -12118,6 +12187,18 @@ function v471ShowJunhuiArt(){
   if(index!==V471_JUNHUI_ART){el.remove();return}
   el.classList.remove('is-visible');timer=setTimeout(()=>{el.remove();v471Move(V471_JUNHUI_FATAL_AFTERMATH)},650);
  },4150); // 650ms fade-in plus 3500ms fully visible, then 650ms fade-out.
+}
+function v481ShowJunhuiArt(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const el=document.createElement('div');el.className='v471-junhui-art';
+ el.innerHTML='<img src="story-backgrounds/bg-junhui-ending.png" alt="준휘 엔딩 일러스트">';
+ overlay.appendChild(el);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('is-visible')));
+ timer=setTimeout(()=>{
+  if(index!==V481_JUNHUI_ART){el.remove();return}
+  el.classList.remove('is-visible');timer=setTimeout(()=>{el.remove();v471Move(V481_JUNHUI_FATAL_AFTERMATH)},650);
+ },4650); // 650ms fade-in plus 4000ms fully visible, then 650ms fade-out.
 }
 
 function v454ShowLock(){
