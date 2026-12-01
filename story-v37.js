@@ -2629,6 +2629,16 @@ function v407Day4Active(){return localStorage.getItem(V407_DAY4_PM_KEY)==='1';}
 // V453: 5th-day afternoon reuses existing investigation dialogue with its own
 // calendar flag. All evidence gates inspect the actual inventory, not visit history.
 const V453_DAY5_PM_KEY='shindo_day5_evening_reuse_active_v453';
+// V480: Reuse the Day-5 afternoon UI on Day 6 without rewriting the calendar.
+const V480_DAY6_PM_KEY='shindo_day6_evening_reuse_active_v480';
+function v480Day6Active(){
+ if(localStorage.getItem(V480_DAY6_PM_KEY)!=='1')return false;
+ if(localStorage.getItem('shindo_current_story_day_v109')==='6')return true;
+ const scene=scenes[index];
+ // A restored Day-6 save may be inside one of the reused Day-2 investigation scenes.
+ return !!(scene?.v178&&scene?.eveningDay2&&index>=V197_DENY_TRASH_OFFSET&&index<V205_ESCAPE_START);
+}
+
 function v453Day5Active(){
  if(localStorage.getItem(V453_DAY5_PM_KEY)!=='1')return false;
  if(localStorage.getItem('shindo_current_story_day_v109')==='5')return true;
@@ -3082,7 +3092,7 @@ function v299ApplyMemorySlot(scene){
 }
 const V293_DAY3_BEDTIME_START=V293_DAY3_NIGHT_START+1;
 const V293_DAY4_TITLE=V293_DAY3_NIGHT_START+9;
-function v293Active(){return localStorage.getItem(V293_DAY3_NIGHT_KEY)==='1'||v407Day4Active()||v453Day5Active();}
+function v293Active(){return localStorage.getItem(V293_DAY3_NIGHT_KEY)==='1'||v407Day4Active()||v453Day5Active()||v480Day6Active();}
 function v293ReusedNightScene(scene){return v293Active() && !!scene?.v178 && !!scene?.eveningDay2 && index>=V197_DENY_TRASH_OFFSET && index<V205_ESCAPE_START;}
 function v293Day3EveningScene(scene){return !!scene?.v293Day3Evening || v293ReusedNightScene(scene);}
 function v293EndActivity(){
@@ -3090,12 +3100,14 @@ function v293EndActivity(){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  // V453: Day-5 reused investigation ends at its own checkpoint, never
  // the Day-3/Day-4 bedtime or a prior day's title.
+ if(v480Day6Active()){v480EndDay6Activity();return;}
  if(v453Day5Active()){v453EndDay5Activity();return;}
  // V407: Day 4 must NOT enter the Day-3 bedroom dialogue/day-title.
  if(v407Day4Active()){v407EndDay4Activity();return;}
  locked=false;index=V293_DAY3_BEDTIME_START;save();render();
 }
 function v293EnterNight(){
+ localStorage.removeItem(V480_DAY6_PM_KEY);
  localStorage.removeItem(V453_DAY5_PM_KEY);
  localStorage.removeItem(V407_DAY4_PM_KEY);
  localStorage.setItem(V293_DAY3_NIGHT_KEY,'1');
@@ -3645,6 +3657,7 @@ function v316AfternoonStart(day){
  v344StopAftermathBgm();
  v334StopTongkwaeBgm();
  const d=Number(day);if(![4,5,6].includes(d))return false;
+ localStorage.removeItem(V480_DAY6_PM_KEY);
  localStorage.removeItem(V407_DAY4_PM_KEY);
  // Ordinary gameplay must always obey actual character-name unlocks.
  if(!v317ConfTestEntering){sessionStorage.removeItem(V317_CONF_TEST_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);}
@@ -3992,6 +4005,7 @@ function v325ShowS02End(){
  if(menu){menu.classList.remove('shindo-morning-grid');menu.innerHTML='<h2>4~6일차 오후 고해소</h2><p>고발 결과 분기는 추후 추가됩니다.</p>';menu.style.display='flex';}
 }
 function v316ShowS01End(){
+ if(v335AccusationDay()===6){v480EnterDay6Afternoon();return;}
  v316StopTick();locked=true;areaSkipButton.hidden=true;box.style.display='none';
  const menu=overlay.querySelector('.shindo-choices');
  if(menu){menu.classList.remove('shindo-morning-grid');menu.innerHTML='<h2>4~6일차 오후 고해소</h2><p>이후 밤 시간대 스크립트는 아직 구현되지 않았습니다.</p>';menu.style.display='flex';}
@@ -7076,7 +7090,7 @@ function render(){
   if(scene.escapeSeen!==undefined && scene.escapeSeen!==v205SkipSeen()){index++;save();render();return}
   if(scene.kind==='v205-timed-choice'){applySceneBackdrop(index,scene);showV205TimedChoice();return}
   if(scene.kind==='v205-bad-ending'){showV205BadEnding();return}
-  if(scene.kind==='v205-day3'){if(v453Day5Active()){v453EndDay5Activity();return;}if(v407Day4Active()){v407EndDay4Activity();return;}showV205Day3();return}
+  if(scene.kind==='v205-day3'){if(v480Day6Active()){v480EndDay6Activity();return;}if(v453Day5Active()){v453EndDay5Activity();return;}if(v407Day4Active()){v407EndDay4Activity();return;}showV205Day3();return}
   if(scene.kind==='v178-hold'){
    if(v293ReusedNightScene(scene)&&['trash-return','patrol-return','patrol-library-return','sleep-now'].includes(scene.v178Hold)){v293EndActivity();return;}
    // V214: Only the successful night/sleep outcomes join the normal Day 3
@@ -7137,10 +7151,10 @@ function render(){
  // day to 4 merely because the former Day-4 library script was selected.
  try{
   const alreadyLaterMorning=v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4;
-  const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||(v453Day5Active()&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
+  const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
-   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v425PrayerRepeat||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
   if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
@@ -7308,6 +7322,8 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v316-s01-choice'){v316ShowS01Choice();return;}
  if(scene.kind==='v316-target-select'){v316ShowTargetSelection();return;}
  if(scene.kind==='v316-s01-end'){v316ShowS01End();return;}
+ if(scene.kind==='v480-day6-afternoon-choice'){v480ShowDay6Afternoon();return;}
+ if(scene.kind==='v480-day6-activity-end'){v480ShowDay6End();return;}
  if(scene.kind==='v325-s02-end'){v325ShowS02End();return;}
  if(scene.kind==='v291-day3-choice'){v291ShowDay3ConfessionalChoice();return;}
  if(scene.kind==='v291-day3-end'){v293EnterNight();return;}
@@ -7765,7 +7781,7 @@ function restartFromDay1(){localStorage.removeItem('shindo_day5_living_hint_seen
  endingTimers.forEach(clearTimeout);endingTimers=[];
  selectedBranch=0;day2Prayer=0;day2Morning='';livingBranch=0;mainBranch=0;confMorningBranch=0;seungkwanTruthBranch=0;joshuaRevealed=false;revealed=false;jihoonRevealed=false;soonyoungRevealed=false;minghaoRevealed=false;jeonghanRevealed=false;mingyuRevealed=false;seungkwanRevealed=false;
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;confessionTickLouder=false;
- ['shindo_confession_branch','shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_soonyoung_known_v105','shindo_minghao_known_v105','shindo_evidence_items_v105','shindo_art_branch_v105','shindo_play_history_v107','shindo_affinity_v107','shindo_affinity_events_v111','shindo_affinity_unread_v125','shindo_current_story_day_v109','shindo_living_branch_v156','shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_main_branch_v160','shindo_joshua_known_v160','shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_seungkwan_truth_branch_v177','shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_evening_branch_day2_v173','shindo_confession_morning_branch_v163','shindo_day2_start_affinity_snapshot_v169','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223','shindo_day2_police_met_seokmin_v241'].forEach(k=>localStorage.removeItem(k));
+ ['shindo_confession_branch','shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_soonyoung_known_v105','shindo_minghao_known_v105','shindo_evidence_items_v105','shindo_art_branch_v105','shindo_play_history_v107','shindo_affinity_v107','shindo_affinity_events_v111','shindo_affinity_unread_v125','shindo_current_story_day_v109','shindo_day6_evening_reuse_active_v480','shindo_living_branch_v156','shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_main_branch_v160','shindo_joshua_known_v160','shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_seungkwan_truth_branch_v177','shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_evening_branch_day2_v173','shindo_confession_morning_branch_v163','shindo_day2_start_affinity_snapshot_v169','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223','shindo_day2_police_met_seokmin_v241'].forEach(k=>localStorage.removeItem(k));
  // V295: remove **all** game progress, not only the accumulated scores.
  // `shindo_met_characters_v108` is the source of unlocked profile cards; the
  // legacy `*_known_*` keys and inventory compatibility stores must not leak
@@ -8637,7 +8653,7 @@ function showMainChoice(){
   if(target>=0){index=target;save();locked=false;render()}
  });
 }
-function enterEveningDay2(){localStorage.removeItem(V453_DAY5_PM_KEY);localStorage.removeItem(V407_DAY4_PM_KEY);localStorage.removeItem(V293_DAY3_NIGHT_KEY);
+function enterEveningDay2(){localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V453_DAY5_PM_KEY);localStorage.removeItem(V407_DAY4_PM_KEY);localStorage.removeItem(V293_DAY3_NIGHT_KEY);
  // Keep the morning's discoveries intact when replaying the afternoon.
  if(!localStorage.getItem('shindo_day2_pre_evening_met_v184')){
   try{localStorage.setItem('shindo_day2_pre_evening_met_v184',localStorage.getItem('shindo_met_characters_v108')||'[]')}catch(_){}
@@ -8959,8 +8975,8 @@ function showV178Holding(type){
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  if(type==='deny'){
-  const day5=v453Day5Active(),day4=v407Day4Active(),day3=v293Active();
-  const activityDay=day5?5:day4?4:day3?3:2;
+  const day6=v480Day6Active(),day5=v453Day5Active(),day4=v407Day4Active(),day3=v293Active();
+  const activityDay=day6?6:day5?5:day4?4:day3?3:2;
   // V458: never remove a whole location merely because it was visited.
   // [그냥 자자] is offered every afternoon, regardless of visit/item history.
   const allOptions=activityDay===2?
@@ -8981,7 +8997,7 @@ function showV178Holding(type){
    if(selected.name==='그냥 자자'){
     if(activityDay===2||activityDay===3)localStorage.setItem(activityDay===3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
     window.SHINDO_applyAffinityEvent?.('sleep','그냥 자자',activityDay);
-    if(activityDay>=3){if(activityDay===5)v453EndDay5Activity();else v293EndActivity();return;}
+    if(activityDay>=3){if(activityDay===6)v480EndDay6Activity();else if(activityDay===5)v453EndDay5Activity();else v293EndActivity();return;}
    }
    const targets={
     '쓰레기장':hasEvidenceItem('escape-route')?V197_DENY_TRASH_CHOICE_OFFSET:V197_DENY_TRASH_OFFSET,
@@ -8999,33 +9015,34 @@ function showV178Holding(type){
   return;
  }
  if(type==='patrol-choice'){
-  const day5=v453Day5Active();
+  const day5=v453Day5Active(),day6=v480Day6Active(),lateDay=day5||day6;
   const options=['본당 도서실','본당 사무실'];
   const visible=v458PatrolSubchoices();
   el.innerHTML='<h2>어디로 가볼까?</h2><div class="shindo-morning-options">'+
    visible.map(x=>'<button type="button" data-v201-patrol="'+x.value+'">'+x.name+'</button>').join('')+
-   (day5?'<button type="button" data-v453-confession="1"'+
+   (lateDay?'<button type="button" data-v453-confession="1"'+
     (v455CanEnterConfessionalExplore()?'':' disabled aria-disabled="true" style="opacity:.4;cursor:not-allowed;pointer-events:none;background:rgba(32,32,32,.45);"')+
     '>고해소 탐색</button>':'')+'</div>'+
-   (day5?'<button type="button" data-v453-back="1" style="margin-top:10px;border-color:#555;font-size:13px;padding:10px 12px">← 오후활동으로 돌아가기</button>':'');
+   (lateDay?'<button type="button" data-v453-back="1" style="margin-top:10px;border-color:#555;font-size:13px;padding:10px 12px">← 오후활동으로 돌아가기</button>':'');
   el.style.display='flex';
   el.querySelectorAll('[data-v201-patrol]').forEach(button=>button.onclick=e=>{
    e.stopPropagation();const value=Number(button.dataset.v201Patrol)||0;
    const target=value===1?V201_PATROL_LIBRARY:value===2?V201_PATROL_OFFICE:-1;
    if(target<0)return;
-   if(v293Active()&&!v407Day4Active()&&!v453Day5Active()&&value===2)localStorage.setItem(V312_DAY4_OFFICE_KEY,'1');
-   const activityDay=v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;
+   if(v293Active()&&!v407Day4Active()&&!v453Day5Active()&&!v480Day6Active()&&value===2)localStorage.setItem(V312_DAY4_OFFICE_KEY,'1');
+   const activityDay=v480Day6Active()?6:v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 야간순찰 자원: '+options[value-1],activityDay);
    window.SHINDO_applyAffinityEvent?.('afternoon',value===1?'본당 도서실 수사':'본당 사무실 수사',activityDay);
    el.style.display='none';locked=false;index=target;save();render();
   });
-  if(day5){
+  if(lateDay){
    el.querySelector('[data-v453-back]').onclick=e=>{e.stopPropagation();showV178Holding('deny')};
    const explore=el.querySelector('[data-v453-confession]');
    if(explore&&!explore.disabled)explore.onclick=e=>{
     e.stopPropagation();
-    if(!v453Day5Active()||!v455CanEnterConfessionalExplore())return;
-    window.SHINDO_addPlayRecord?.('선택','5일차 야간순찰 자원: 고해소 탐색',5);
+    if(!(v453Day5Active()||v480Day6Active())||!v455CanEnterConfessionalExplore())return;
+    const actualDay=v480Day6Active()?6:5;
+    window.SHINDO_addPlayRecord?.('선택',actualDay+'일차 야간순찰 자원: 고해소 탐색',actualDay);
     el.style.display='none';locked=false;v454StopTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
    };
   }
@@ -9035,7 +9052,8 @@ function showV178Holding(type){
   const options=['분리수거함 수색','소각로 청소'];
   const visible=v458TrashSubchoices();
   if(!visible.length){
-   if(v453Day5Active())v453EndDay5Activity();
+   if(v480Day6Active())v480EndDay6Activity();
+   else if(v453Day5Active())v453EndDay5Activity();
    else if(v293Active())v293EndActivity();
    else {locked=false;index=V209_TRASH_BEDROOM;save();render();}
    return;
@@ -9043,7 +9061,7 @@ function showV178Holding(type){
   el.innerHTML='<h2>…더는 뭐가 나오지 않는다.<span style="display:block">다른 데로 가볼까?</span></h2><div class="shindo-morning-options">'+
    visible.map(x=>'<button type="button" data-v197-trash="'+x.value+'">'+x.name+'</button>').join('')+'</div>';
   el.style.display='flex';
-  el.querySelectorAll('[data-v197-trash]').forEach(button=>button.onclick=e=>{e.stopPropagation();const value=Number(button.dataset.v197Trash)||0;const activityDay=v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 쓰레기장: '+options[value-1],activityDay);window.SHINDO_applyAffinityEvent?.('afternoon',value===1?'분리수거함 수색':'소각로 청소',activityDay);const target=value===1?V197_DENY_RECYCLING_OFFSET:V197_DENY_INCINERATOR_CHECK_OFFSET;if(Number.isInteger(target)){el.style.display='none';locked=false;index=target;save();render();}});
+  el.querySelectorAll('[data-v197-trash]').forEach(button=>button.onclick=e=>{e.stopPropagation();const value=Number(button.dataset.v197Trash)||0;const activityDay=v480Day6Active()?6:v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 쓰레기장: '+options[value-1],activityDay);window.SHINDO_applyAffinityEvent?.('afternoon',value===1?'분리수거함 수색':'소각로 청소',activityDay);const target=value===1?V197_DENY_RECYCLING_OFFSET:V197_DENY_INCINERATOR_CHECK_OFFSET;if(Number.isInteger(target)){el.style.display='none';locked=false;index=target;save();render();}});
   return;
  }
  const messages={
@@ -10515,10 +10533,10 @@ function next(userAdvance=false){
  }
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
- if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
- if(scenes[index]?.v475ExitBedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v471BedLast){if(v480Day6Active()){v480EndDay6Activity('forced');return;}v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v475ExitBedLast){if(v480Day6Active()){v480EndDay6Activity();return;}v471FadeJump(V475_DAY6_TITLE,850);return;}
  if(scenes[index]?.v477BedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
- if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();v453EndDay5Activity(true);return;}
+ if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();if(v480Day6Active())v480EndDay6Activity('junhui');else v453EndDay5Activity(true);return;}
  if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
  // V466: the drawer is independent of the untimed door lockpick.
  if(index===V466_DRAWER_START+1){v454Jump(V466_DRAWER_LOCK);return;}
@@ -11727,7 +11745,7 @@ function v473FloorSeenWithoutKey(){
  if(localStorage.getItem(V473_FLOOR_NO_KEY_SEEN)==='1')return true;
  try{
   const log=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
-  return Array.isArray(log)&&log.some(e=>e?.type==='선택'&&e?.day===5&&
+  return Array.isArray(log)&&log.some(e=>e?.type==='선택'&&[5,6].includes(e?.day)&&
    (e.label==='고해소 탐색: 열쇠를 찾아본다.'||e.label==='고해소 탐색: 힘으로 연다.'));
  }catch(_){return false}
 }
@@ -12047,7 +12065,7 @@ function v471Choice(title,options){
  menu.querySelectorAll('[data-v471-choice]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();const chosen=options[Number(b.dataset.v471Choice)];
   if(scenes[index]?.kind==='v471-floor-choice'&&!v454Tick())return;
-  window.SHINDO_addPlayRecord?.('선택','고해소 탐색: '+chosen[0],5);
+  window.SHINDO_addPlayRecord?.('선택','고해소 탐색: '+chosen[0],v480Day6Active()?6:5);
   if(chosen[0]==='힘으로 연다.')localStorage.setItem('shindo_v471_floor_forced','1');
   v471Move(chosen[1]);
  });
@@ -12542,6 +12560,50 @@ scenes.push(
  {kind:'dialogue',speaker:'주인공',text:'(내가 고발하면 어떻게 되는걸까?)',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true,v478Day6:true},
  {kind:'dialogue',speaker:'주인공',text:'일단 가봐야겠다.',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true,v478Day6:true,v479Day6ApproachLast:true}
 );
+
+// V480: Day-6 afternoon uses the same inventory-driven choice availability
+// and the same investigation scripts as Day 5, but never sets the Day-5 flag.
+const V480_DAY6_AFTERNOON_CHECKPOINT=scenes.length;
+scenes.push({kind:'v480-day6-afternoon-choice',v480Day6:true,eveningLocation:'living',clearPortrait:true});
+const V480_DAY6_ACTIVITY_END=scenes.length;
+scenes.push({kind:'v480-day6-activity-end',v480Day6:true,backdrop:'',clearPortrait:true});
+function v480EnterDay6Afternoon(){
+ v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
+ localStorage.removeItem(V293_DAY3_NIGHT_KEY);
+ localStorage.removeItem(V407_DAY4_PM_KEY);
+ localStorage.removeItem(V453_DAY5_PM_KEY);
+ localStorage.removeItem(V219_MODE_KEY);
+ localStorage.setItem('shindo_current_story_day_v109','6');
+ localStorage.setItem(V480_DAY6_PM_KEY,'1');
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+ locked=false;index=V480_DAY6_AFTERNOON_CHECKPOINT;save();render();
+}
+function v480ShowDay6Afternoon(){
+ localStorage.setItem('shindo_current_story_day_v109','6');
+ localStorage.setItem(V480_DAY6_PM_KEY,'1');
+ showV178Holding('deny');
+}
+function v480EndDay6Activity(reason='normal'){
+ // No 7th-day story has been supplied. Do not replay the 5th-day bedtime
+ // or the forced-opening 6th-day condemnation on Day 6.
+ v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();
+ stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
+ localStorage.setItem('shindo_current_story_day_v109','6');
+ localStorage.removeItem(V480_DAY6_PM_KEY);
+ localStorage.setItem('shindo_v480_day6_afternoon_finish_reason',reason);
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ locked=false;index=V480_DAY6_ACTIVITY_END;save();render();
+}
+function v480ShowDay6End(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>6일차 오후활동 종료</h2><p>7일차로 이어지는 스토리는 아직 구현되지 않았습니다.</p>';
+ menu.style.display='flex';
+}
 
 })();
 
