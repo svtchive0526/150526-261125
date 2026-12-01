@@ -3798,7 +3798,7 @@ function v316ShowAccuseChoice(){
    sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';
    const day=Number(localStorage.getItem(V316_PM_DAY_KEY));
    if(day===4)v407EnterDay4Afternoon();
-   else if(day===5)v452EnterDay5Afternoon();
+   else if(day===5)v452EnterDay5Afternoon(true);
    else v316Go(V316_PM_S01_START);
   }
   else{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';v316Go(V326_PM_S03_START)}
@@ -6923,6 +6923,10 @@ function render(){
   if(localStorage.getItem(V454_DEADLINE_KEY))v454StopTimer();
   else if(v454ClockElement){v454ClockElement.remove();v454ClockElement=null;}
  }else if(scene?.v454Explore){if(!v454KeepTimer())return;}else v454StopTimer();
+ v475ShowLeaveFor(scene);
+ // Avoid showing optional lines when those items or the police contact were never obtained.
+ if(scene?.v475NotebookOnly&&!v474HasNotebook()){index++;save();render();return}
+ if(scene?.v475PoliceOnly&&!v441PoliceContact()){index++;save();render();return}
  storyBackdrop.classList.toggle('v454-explore-dim',!!scene?.v454Exterior);
  // V435: retain 6s+ printer ambience across the office 3rd+ scene, fading
  // over the *actual typewriter reveal* of its final dialogue, not a fixed delay.
@@ -7317,6 +7321,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v471-floor-choice'){v471FloorChoice();return;}
  if(scene.kind==='v471-junhui-choice'){v471JunhuiChoice();return;}
  if(scene.kind==='v471-day6-title'){v471ShowDay6Title();return;}
+ if(scene.kind==='v475-day6-title'){v475ShowDay6Title();return;}
  if(scene.kind==='v471-junhui-art'){v471ShowJunhuiArt();return;}
  if(scene.v471Sound)v471Sound(scene);
  if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
@@ -7667,7 +7672,7 @@ function v277ClearTransientScenes(){v452ResetDay5Media();v450ResetDay4Curtain();
 // For legacy saves with no Day-3 checkpoint, the past Day-2 state cannot be
 // reconstructed losslessly. Rewind only the scene; keep existing event/score
 // ledgers to prevent accidental duplicate affinity or evidence grants.
-function restartFromDay3(){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
+function restartFromDay3(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
  flagReplay();
  const exact=v277RestoreDay3Snapshot();
  v277ClearTransientScenes();
@@ -7708,7 +7713,7 @@ window.SHINDO_hasDay3RestartSnapshot=()=>{
 };
 
 // Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
-function restartFromDay1(){
+function restartFromDay1(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -7778,7 +7783,7 @@ function restartFromDay1(){
 window.SHINDO_restartFromDay1=restartFromDay1;
 
 // V169: Test restart at the black "2일차" title, keeping the authenticated mail/browser.
-function restartFromDay2(){localStorage.removeItem(V474_SUB_ITEMS_KEY);localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
+function restartFromDay2(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V474_SUB_ITEMS_KEY);localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
@@ -7865,7 +7870,7 @@ window.SHINDO_restartFromDay2=restartFromDay2;
 
 // V184: Replay Day 2 afternoon from the central-square introduction without
 // erasing morning activity, evidence, affinity, or the morning Wonwoo meeting.
-function restartFromDay2Afternoon(startAtConfessional=false){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
+function restartFromDay2Afternoon(startAtConfessional=false){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
  v289StopForestCue();
  v289DropMorningVisitsFrom(3);
  v290DropGongyangVisitsFrom(3);
@@ -9892,7 +9897,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){
+function v335RestartAfterEnding(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -10465,6 +10470,8 @@ function next(userAdvance=false){
  if(scenes[index]?.v469CommonLast&&!v441PoliceContact()){
   index=V469_DAY4_OFFERING_END;save();render();return;
  }
+ // V476: Day-5-only, one-time living-quarters hint before afternoon activities.
+ if(scenes[index]?.v476HintLast){index=V452_DAY5_AFTERNOON_CHECKPOINT;save();render();return;}
  // V461: play two post-door lines before displaying the original investigation menu.
  if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
@@ -10484,6 +10491,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v475ExitBedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
  if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();v453EndDay5Activity();return;}
  if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
  // V466: the drawer is independent of the untimed door lockpick.
@@ -11718,6 +11726,37 @@ scenes.push(v454Line('evidence-popup','',null,{
  v474ReturnIndex:V471_FLOOR_FORCE+5
 }));
 
+// V475: voluntary departure from the Day-5 confessional; append-only to
+// preserve all V474 scene indices and all prior fixed endings.
+const V475_EXIT_START=scenes.length;
+scenes.push(
+ v454Line('dialogue','오늘은 일단 여기까지.','주인공',{v471After:true,backdrop:'bg-confession-outside.png'}),
+ v454Line('dialogue','아쉽지만 슬슬 마무리 짓자.','주인공',{v471After:true,backdrop:'bg-confession-outside.png'}),
+ v454Line('dialogue','수첩은 개인실에서 내용을 확인해봐야겠다.','주인공',{v471After:true,v475NotebookOnly:true,backdrop:'bg-confession-outside.png'}),
+ v454Line('narration','손댄 흔적을 말끔히 지우고 고해소를 나섰다.',null,{v471After:true,backdrop:'bg-confession-outside.png'}),
+ v454Line('narration','궁금한 게 있다면 다른 날에 다시 와보자.',null,{v471After:true,backdrop:'bg-confession-outside.png'}),
+ v454Line('dialogue','좀 무섭긴했지만 그래도 소득이 있어 다행이야.','주인공',{v471After:true,backdrop:'bg-bongbong-room.jpg'}),
+ v454Line('dialogue','경찰들에게도 공유할 내용도 좀 생겼고...','주인공',{v471After:true,v475PoliceOnly:true,backdrop:'bg-bongbong-room.jpg'}),
+ v454Line('dialogue','느리긴 해도 이런 식으로 모아간다면.','주인공',{v471After:true,backdrop:'bg-bongbong-room.jpg'}),
+ v454Line('dialogue','일단 오늘은 자야겠다. 너무 피곤해.','주인공',{v471After:true,v475ExitBedLast:true,backdrop:'bg-bongbong-room.jpg'})
+);
+const V475_DAY6_TITLE=scenes.length;
+scenes.push({kind:'v475-day6-title',text:'6일차',v471After:true,backdrop:'',clearPortrait:true});
+// V475 intentionally stops at the next-day card: an ordinary Day-6 morning
+// route has not yet been scripted. Do not call the force-opening ending-only
+// V471 day-title implementation, as that would falsely condemn the player.
+function v475ShowDay6Title(){
+ locked=true;areaSkipButton.hidden=true;v475LeaveButton.hidden=true;
+ box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();
+ center.textContent='6일차';center.style.display='block';
+ localStorage.setItem('shindo_current_story_day_v109','6');
+ localStorage.removeItem(V453_DAY5_PM_KEY);
+}
+
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
 // fades in to 20% over 2s, plays at 0.7x. The source has 4 plays pre-mixed
@@ -11810,7 +11849,8 @@ v454TimerStyle.textContent=`
  #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}
  /* V470: top-center countdown only during the MOBILE drawer dial lock. */
  #shindo-vn .v454-countdown.v470-drawer-screen{
-  top:calc(18px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;
+  /* V475: keep the dial countdown top-center, on its own row below Exit. */
+  top:calc(72px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;
   transform:translateX(-50%);min-width:132px;max-width:92vw;
   padding:6px 9px 8px;text-align:center
  }
@@ -11820,6 +11860,11 @@ v454TimerStyle.textContent=`
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
 #shindo-vn .v454-explore-unavailable{opacity:.38;cursor:default;pointer-events:none}
 #shindo-vn .v454-back{margin-top:10px}
+/* V475: early confessional exit. PC shares the exact dialogue text right padding. */
+#shindo-vn .v475-leave-confession{position:fixed;top:calc(22px + env(safe-area-inset-top));right:calc(clamp(24px,9vw,180px) + 110px);z-index:10035;padding:9px 15px;border:1px solid rgba(200,200,200,.52);border-radius:6px;background:rgba(18,18,20,.87);color:#f2f2f2;font:600 14px/1.5 Pretendard,system-ui,sans-serif;letter-spacing:-.045em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#shindo-vn .v475-leave-confession:hover{background:rgba(48,48,51,.94)}
+#shindo-vn .v475-leave-confession[hidden]{display:none!important}
+@media(max-width:750px){#shindo-vn .v475-leave-confession{right:calc(21px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));padding:8px 12px;font-size:13px}}
 #shindo-vn .v471-transition-mask{position:absolute;inset:0;z-index:10080;pointer-events:none;background:#000;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art{position:absolute;inset:0;z-index:10090;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art.is-visible{opacity:1}
@@ -11827,12 +11872,37 @@ v454TimerStyle.textContent=`
 `;
 document.head.appendChild(v454TimerStyle);
 let v454ClockElement=null;
+// V475: visible only during the timed interior, never before the door opens
+// or after the player commits to breaking the floor lock.
+const v475LeaveButton=document.createElement('button');
+v475LeaveButton.type='button';v475LeaveButton.className='v475-leave-confession';
+v475LeaveButton.textContent='고해소 나가기';v475LeaveButton.hidden=true;
+overlay.appendChild(v475LeaveButton);
+function v475ShowLeaveFor(scene){
+ const timedInterior=!!scene?.v454Explore&&index>V454_LOCK_SCENE&&!!localStorage.getItem(V454_DEADLINE_KEY);
+ const forced=localStorage.getItem('shindo_v471_floor_forced')==='1';
+ const allowed=timedInterior&&!forced&&scene.kind!=='v454-lock';
+ v475LeaveButton.hidden=!allowed;
+}
+v475LeaveButton.addEventListener('click',e=>{
+ e.stopPropagation();e.preventDefault();
+ if(v475LeaveButton.hidden||!scenes[index]?.v454Explore||!localStorage.getItem(V454_DEADLINE_KEY))return;
+ // Don't bypass the existing forced-entry consequence or a clock that just expired.
+ if(localStorage.getItem('shindo_v471_floor_forced')==='1')return;
+ if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY))){v454Timeout();return}
+ v475LeaveButton.hidden=true;
+ v454StopTimer(true);v471StopSfx();
+ stopVnTyping(false);
+ // Existing fade helper hides menus and transitions with a full black frame.
+ v471FadeJump(V475_EXIT_START,650);
+});
 function v454Clock(){
  if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">남은 시간</span><span class="v454-countdown-value">05:00</span>';overlay.appendChild(v454ClockElement)}
  return v454ClockElement;
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
 function v454StopTimer(fadeBgm=false){
+ v475LeaveButton.hidden=true;
  v466StopDrawerLock();v466StopCurtain();
  if(scenes[index]?.v466PhonePickup)overlay.querySelectorAll('.shindo-evidence-overlay').forEach(pop=>pop.remove());
  overlay.querySelectorAll('.v474-notebook-overlay').forEach(pop=>pop.remove());
@@ -12167,15 +12237,38 @@ function v452ShowDay5Morning(){
   v219StartLocation(room,5);
  };
 }
-function v452EnterDay5Afternoon(){
+// V476: one-time clue only after Day-5 afternoon confession (not Day 6).
+// Persist presentation once on entry, while keeping in-progress scene indices
+// resumable after reload. No item is awarded and the escape package is unchanged.
+const V476_LIVING_HINT_SEEN='shindo_day5_living_hint_seen_v476';
+const V476_LIVING_HINT_START=scenes.length;
+const v476LivingLine=(kind,text,speaker=null,extra={})=>({
+ kind,text,v452Day5:true,v453Day5:true,backdrop:'bg-living-quarters-exterior.png',
+ clearPortrait:true,...(speaker?{speaker}:{}),...extra
+});
+scenes.push(
+ v476LivingLine('narration','돌아가는 길에 수상한 불빛을 봤다.'),
+ v476LivingLine('dialogue','어? 저기는 빈 방일 텐데.','주인공'),
+ v476LivingLine('narration','아주 잠깐이었지만 창가에 비친 그림자와 손전등 불빛.'),
+ v476LivingLine('narration','잘못 본 게 아니다.'),
+ v476LivingLine('narration','생활관의 구석진 방.',null,{boldAll:true}),
+ v476LivingLine('dialogue','저기에 뭔가 숨겨져 있는 걸까?','주인공',{v476HintLast:true})
+);
+function v476ShowLivingHint(afterConfession){
+ if(!afterConfession||v457HasStoredEscapePackage()||localStorage.getItem(V476_LIVING_HINT_SEEN)==='1')return false;
+ localStorage.setItem(V476_LIVING_HINT_SEEN,'1');
+ return true;
+}
+function v452EnterDay5Afternoon(afterConfession=false){
  v452StopDay5Rain();v452StopDay5Bell();
  localStorage.removeItem(V407_DAY4_PM_KEY);
  localStorage.removeItem(V293_DAY3_NIGHT_KEY);
  localStorage.setItem('shindo_current_story_day_v109','5');
  localStorage.setItem(V453_DAY5_PM_KEY,'1');
  localStorage.removeItem(V219_MODE_KEY);
+ const showHint=v476ShowLivingHint(afterConfession);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
- locked=false;index=V452_DAY5_AFTERNOON_CHECKPOINT;save();render();
+ locked=false;index=showHint?V476_LIVING_HINT_START:V452_DAY5_AFTERNOON_CHECKPOINT;save();render();
 }
 function v452ShowDay5AfternoonPending(){
  // Accept an old V452 save already parked on this same checkpoint.
