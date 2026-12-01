@@ -6910,6 +6910,11 @@ function render(){
     localStorage.getItem('shindo_current_story_day_v109')==='3'){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
+ // V479: preserve existing Day-6 saves parked on the shared approach.
+ // Redirect only old Day-6 bridge lines 3-5, keeping earlier days intact.
+ if(index>=V451_MORNING_CONFESSION_START+2 && index<=V451_MORNING_CONFESSION_START+4 && v421MorningDay()===6){
+  index=V479_DAY6_APPROACH_START+(index-(V451_MORNING_CONFESSION_START+2));save();render();return;
+ }
  const scene=scenes[index];
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -10477,6 +10482,14 @@ function next(userAdvance=false){
  // V213: play the expanded Day 1 bedtime lines without renumbering saved scenes.
  if(scenes[index]?.v213BedtimeEntry){index=V213_DAY1_BEDTIME_EXTRA_START;save();render();return;}
  if(scenes[index]?.v213BedtimeFinal){index=DAY2_START;save();render();return;}
+ // V479: after the two shared village-road lines, Day 6 follows its own
+ // three revised confessional-exterior lines. Other days are unchanged.
+ if(index===V451_MORNING_CONFESSION_START+1 && v421MorningDay()===6){
+  index=V479_DAY6_APPROACH_START;save();render();return;
+ }
+ if(scenes[index]?.v479Day6ApproachLast){
+  index=V451_MORNING_CONFESSION_START+5;save();render();return;
+ }
  // V469: Day-4 Seokmin information is police-contact-only; no fallback
  // meeting, affinity, or conditional narrative for undisclosed journalist status.
  if(scenes[index]?.v469CommonLast&&!v441PoliceContact()){
@@ -12520,6 +12533,15 @@ function v478ShowDay6Morning(){
   v219StartLocation(room,6);
  };
 }
+
+// V479: Day-6-only wording for the afternoon-confessional approach.
+// Append-only; existing scene indices and all other-day dialogue remain intact.
+const V479_DAY6_APPROACH_START=scenes.length;
+scenes.push(
+ {kind:'dialogue',speaker:'주인공',text:'오늘도 똑같이 물어보겠지?',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true,v478Day6:true},
+ {kind:'dialogue',speaker:'주인공',text:'(내가 고발하면 어떻게 되는걸까?)',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true,v478Day6:true},
+ {kind:'dialogue',speaker:'주인공',text:'일단 가봐야겠다.',backdrop:'bg-confession-outside.png',clearPortrait:true,v451MorningBridge:true,v478Day6:true,v479Day6ApproachLast:true}
+);
 
 })();
 
