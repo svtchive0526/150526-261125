@@ -7406,7 +7406,15 @@ if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
 }
-illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon')));
+illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
+// V464: Mark only the three authored purification-record illustrations for scoped UI styling.
+illustration.classList.toggle('v464-record-illustration',
+ scene.illustration==='purification-record-jeonghan'||
+ scene.illustration==='purification-record-mingyu'||
+ scene.illustration==='purification-record-jihoon');
+// V465: June/July calendar pages appear only over the designated story lines.
+illustration.classList.toggle('v465-calendar-illustration',
+ scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
 if(scene.illustration){const illustrationPath='story-illustrations/'+scene.illustration+'.png';if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
 if(scene.kind==='image'){
@@ -11328,11 +11336,11 @@ scenes.push(
  v454Line('dialogue','어디 은행이나 관공서에서 얻어 온 듯한 탁상 달력이네.','주인공'),
  v454Line('narration','몇몇 날짜에 빨간 동그라미와 함께 짧은 메모가 따라붙었다.'),
  v454Line('dialogue','xx신도 외출, 필사 검수, 정례 보고, 헌금 마감….','주인공'),
- v454Line('narration','무심코 슥슥 넘기다가 필체가 다른 글씨를 발견했다.'),
- v454Line('narration','6월 10일 아래에 ‘내 생일!!!!’ 적어둔 게 눈에 띄었다.',null,{boldWord:'내 생일!!!!'}),
- v454Line('narration','누군진 몰라도 삐뚤빼뚤한 글씨 위로 고양이 귀까지 그려놨다.'),
- v454Line('narration','다음 장으로 넘기자 7월 17일에도 비슷한 글씨가 보였다.',null,{boldWord:'7월 17일'}),
- v454Line('dialogue','...‘짝짝짝~원우 생일><’','주인공',{boldAll:true}),
+ v454Line('narration','무심코 슥슥 넘기다가 필체가 다른 글씨를 발견했다.',null,{illustration:'confession-calendar-june'}),
+ v454Line('narration','6월 10일 아래에 ‘내 생일!!!!’ 적어둔 게 눈에 띄었다.',null,{boldWord:'내 생일!!!!',illustration:'confession-calendar-june'}),
+ v454Line('narration','누군진 몰라도 삐뚤빼뚤한 글씨 위로 고양이 귀까지 그려놨다.',null,{illustration:'confession-calendar-june'}),
+ v454Line('narration','다음 장으로 넘기자 7월 17일에도 비슷한 글씨가 보였다.',null,{boldWord:'7월 17일',illustration:'confession-calendar-july'}),
+ v454Line('dialogue','...‘짝짝짝~원우 생일><’','주인공',{boldAll:true,illustration:'confession-calendar-july'}),
  v454Line('narration','달력을 원래 펼쳐진 장으로 되돌려 놓았다.'),
  v454Line('dialogue','이 사제에게도 생일을 챙겨주는 사람이 있다니.','주인공'),
  v454Line('narration','기분이 묘하다.',null,{v454ReturnDesk:true})
@@ -11444,6 +11452,12 @@ v454TimerStyle.textContent=`
 #shindo-vn .v454-countdown{position:fixed;right:calc(clamp(24px,9vw,180px) + 110px);bottom:calc(clamp(35px,5vh,70px) + 14vh + 76px);z-index:10030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:clamp(138px,24vw,184px);padding:7px 12px 9px;border-radius:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;color:#C32D2D;letter-spacing:-.015em;text-shadow:0 2px 5px #0009;pointer-events:none;white-space:nowrap}
 #shindo-vn .v454-countdown-label{color:#C32D2D;font:500 clamp(17px,2.7vw,23px)/1.3 Pretendard,system-ui,sans-serif}
 #shindo-vn .v454-countdown-value{color:#C32D2D;font:750 clamp(25px,4.5vw,38px)/1.16 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+/* V464: On PC, remove timer lettering shadow only while a purification-record page is visible. */
+@media (min-width:751px){#shindo-vn .vn-illustration.v464-record-illustration:not([hidden]) ~ .v454-countdown,#shindo-vn .vn-illustration.v465-calendar-illustration:not([hidden]) ~ .v454-countdown{text-shadow:none!important}}
+/* V464: On mobile, keep the full record legible but leave more breathing room around the page. */
+@media (max-width:750px){#shindo-vn .vn-illustration.v464-record-illustration{width:84vw;max-height:55vh}}
+/* V465: calendar sheets remain fully visible with side breathing room on mobile. */
+@media (max-width:750px){#shindo-vn .vn-illustration.v465-calendar-illustration{width:84vw;max-height:48vh;object-fit:contain}}
 @media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}
  /* V460: choice menus cover the mobile timer visually only; the deadline and interval keep running. */
  #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}}
