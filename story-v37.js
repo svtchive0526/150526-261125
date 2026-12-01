@@ -7135,7 +7135,7 @@ function render(){
   const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||(v453Day5Active()&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
-   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v425PrayerRepeat||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
   if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
@@ -7238,7 +7238,7 @@ if(scene.v218EyesClose){
  }));
 }
 if(scene.kind==='v218-eyes-open'){v218ShowEyeOpening();return;}
-if(scene.kind==='v218-gongyang-end'){showV215MorningBoundary(scene.v218GongyangDay);return;}
+if(scene.kind==='v218-gongyang-end'){if(scene.v469Day6Offering){locked=false;index=V478_DAY6_AFTER_OFFERING;save();render();return;}showV215MorningBoundary(scene.v218GongyangDay);return;}
 if(scene.kind==='sleep-transition'){
  const center=overlay.querySelector('.vn-center')||(()=>{const el=document.createElement('div');el.className='vn-center';overlay.appendChild(el);return el})();
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;speakerTag.textContent='';content.textContent='';overlay.querySelector('.vn-hint').style.display='none';
@@ -7310,6 +7310,9 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v407-day4-activity-choice'){showV178Holding('deny');return;}
  if(scene.kind==='v407-day4-activity-pending'){v407ShowDay4ActivityPending();return;}
  if(scene.kind==='v419-day5-title'){v419ShowDay5Title();return;}
+ if(scene.kind==='v478-day6-prayer-choice'){v478ShowDay6PrayerChoice();return;}
+ if(scene.kind==='v478-day6-prayer-hold'){v478ShowDay6PrayerHold();return;}
+ if(scene.kind==='v478-day6-morning-choice'){v478ShowDay6Morning();return;}
  if(scene.kind==='v452-day5-prayer-choice'){v452ShowDay5PrayerChoice();return;}
  if(scene.kind==='v452-day5-prayer-hold'){v452HoldDay5PrayerHall();return;}
  if(scene.kind==='v452-day5-offering-end'){v452ShowDay5Morning();return;}
@@ -10383,6 +10386,15 @@ function next(userAdvance=false){
   },970);
   return;
  }
+ if(scenes[index]?.v478AttendLast){
+  locked=true;box.style.transition='opacity 500ms ease';box.style.opacity='0';
+  timer=setTimeout(()=>{
+   if(!scenes[index]?.v478AttendLast)return;
+   box.style.display='none';box.style.opacity='';box.style.transition='';
+   locked=false;index=V478_DAY6_ATTEND_START+3;save();render();
+  },500);
+  return;
+ }
  if(scenes[index]?.v452Day5SkipPrayerLast){v452FadeDay5ToOffering();return;}
  if(scenes[index]?.v450Day4SkipPrayerLast){
   v450FadeDay4Dawn({attend:false});return;
@@ -11756,6 +11768,19 @@ function v475ShowDay6Title(){
  center.textContent='6일차';center.style.display='block';
  localStorage.setItem('shindo_current_story_day_v109','6');
  localStorage.removeItem(V453_DAY5_PM_KEY);
+ // Day-6 ordinary dawn: hold date card, fade its lettering and black shield out.
+ center.style.opacity='1';center.style.transition='opacity 550ms ease';
+ timer=setTimeout(()=>{
+  if(index!==V475_DAY6_TITLE||!overlay.classList.contains('active'))return;
+  center.style.opacity='0';
+  timer=setTimeout(()=>{
+   if(index!==V475_DAY6_TITLE||!overlay.classList.contains('active'))return;
+   center.style.display='none';center.style.transition='';center.style.opacity='';
+   overlay.classList.remove('confession-blackout','v293-day4-title');
+   storyBackdrop.style.opacity='1';
+   locked=false;index=V478_DAY6_INTRO_START;save();render();
+  },550);
+ },2300);
 }
 
 // Timer and lock modal are isolated from existing route state and affinity.
@@ -12406,5 +12431,95 @@ let n=Number(localStorage.getItem(KEY));
  revealed=scenes.slice(0,index+1).some(x=>x.reveal);jihoonRevealed=scenes.slice(0,index+1).some(x=>x.revealJihoon);
 currentPortrait='';for(const scene of scenes.slice(0,index+1)){if(scene.clearPortrait)currentPortrait='';if(scene.portrait)currentPortrait=scene.portrait}
 storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');if(scenes.slice(0,index+1).some(x=>x.enterSanctuary)&&!scenes.slice(0,index+1).some(x=>x.leaveSanctuary)){overlay.classList.add("sanctuary");if(!scenes[index].enterSanctuary)stopSanctuaryTick()}refreshInventoryVisibility();render()};
+// V478: authored Day-6 dawn, shared offering and next morning choice.
+// Appended only: V477 and older saved scene indices remain unchanged.
+const V478_DAY6_PRAYER_KEY='shindo_day6_prayer_result_v478';
+const v478MorningLine=(kind,text,speaker=null,extra={})=>({kind,text,v478Day6:true,
+ backdrop:'bg-bongbong-room.jpg',clearPortrait:true,...(speaker?{speaker}:{}),...extra});
+const V478_DAY6_INTRO_START=scenes.length;
+scenes.push(
+ v478MorningLine('dialogue','아, 벌써 아침...','주인공'),
+ v478MorningLine('dialogue','오늘은 새벽기도를 가야 하나 말아야 하나.','주인공'),
+ v478MorningLine('dialogue','봉봉 씨, 새벽기도 안 가요?','??'),
+ v478MorningLine('v478-day6-prayer-choice','')
+);
+const V478_DAY6_ATTEND_START=scenes.length;
+scenes.push(
+ v478MorningLine('dialogue','졸린 걸 이겨내고 올 만큼...','주인공',{backdrop:'bg-prayer-hall-interior.jpg'}),
+ v478MorningLine('dialogue','오고나면 마음이 편안해진다.','주인공',{backdrop:'bg-prayer-hall-interior.jpg'}),
+ v478MorningLine('dialogue','이 곳에 감화되고 있는 걸까?','주인공',{backdrop:'bg-prayer-hall-interior.jpg',v478AttendLast:true}),
+ v478MorningLine('v478-day6-prayer-hold','',null,{backdrop:'bg-prayer-hall-interior.jpg'})
+);
+const V478_DAY6_SKIP_START=scenes.length;
+scenes.push(
+ v478MorningLine('narration','같이 가자는 말에 거절했다.'),
+ v478MorningLine('dialogue','굳이... 안 가도.','주인공'),
+ v478MorningLine('dialogue','잠이나 더 자고 싶다.','주인공'),
+ v478MorningLine('narration','공양제를 또 봐야 한다니.'),
+ v478MorningLine('narration','그냥 여기서만 있고 싶어진다.'),
+ v478MorningLine('v478-day6-prayer-hold','')
+);
+const V478_DAY6_AFTER_OFFERING=scenes.length;
+scenes.push(
+ v478MorningLine('dialogue','오전활동 시간이다.','주인공',{backdrop:'bg-village-front.png'}),
+ v478MorningLine('dialogue','오늘은 어디로 가볼까나?','주인공',{backdrop:'bg-village-front.png'}),
+ v478MorningLine('v478-day6-morning-choice','',null,{backdrop:'bg-village-front.png'})
+);
+function v478ApplyDay6Prayer(attend){
+ const choice=attend?'참석':'불참';
+ const saved=localStorage.getItem(V478_DAY6_PRAYER_KEY);
+ if(saved==='참석'||saved==='불참')return saved===choice;
+ // Reuse the shared day-scoped prayer affinity ledger; no custom scores.
+ const granted=window.SHINDO_applyAffinityEvent?.('prayer',choice,6);
+ let credited=false;
+ try{credited=JSON.parse(localStorage.getItem('shindo_affinity_events_v111')||'[]').includes('6|새벽기도')}catch(_){}
+ if(granted!==true&&!credited)return false;
+ localStorage.setItem(V478_DAY6_PRAYER_KEY,choice);
+ window.SHINDO_addPlayRecord?.('선택','6일차 새벽기도: '+choice,6);
+ return true;
+}
+function v478ShowDay6PrayerChoice(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>새벽기도에 참여할까?</h2><button type="button" data-v478-day6-prayer="1">새벽기도에 참여한다.</button><button type="button" data-v478-day6-prayer="2">새벽기도에 참여하지 않는다.</button>';
+ menu.style.display='flex';
+ for(const button of menu.querySelectorAll('[data-v478-day6-prayer]'))button.onclick=e=>{
+  e.stopPropagation();const attend=button.dataset.v478Day6Prayer==='1';
+  if(!v478ApplyDay6Prayer(attend))return;
+  menu.style.display='none';locked=false;
+  index=attend?V478_DAY6_ATTEND_START:V478_DAY6_SKIP_START;save();render();
+ };
+}
+function v478ShowDay6PrayerHold(){
+ locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ // The background remains fully visible and the text box hidden for 3s.
+ timer=setTimeout(()=>{
+  if(scenes[index]?.kind!=='v478-day6-prayer-hold'||!overlay.classList.contains('active'))return;
+  v471FadeJump(V469_DAY6_OFFERING_START,690);
+ },3000);
+}
+function v478ShowDay6Morning(){
+ localStorage.setItem('shindo_current_story_day_v109','6');
+ localStorage.setItem(V219_MODE_KEY,'1');
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(6));
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');
+ menu.innerHTML='<h2>6일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((name,i)=>'<button type="button" data-v478-day6-room="'+i+'">'+name+'</button>').join('')+'</div>';
+ menu.style.display='flex';
+ for(const button of menu.querySelectorAll('[data-v478-day6-room]'))button.onclick=e=>{
+  e.stopPropagation();const room=places[Number(button.dataset.v478Day6Room)];if(!room)return;
+  window.SHINDO_addPlayRecord?.('선택','6일차 오전 활동 장소: '+room,6);
+  v219StartLocation(room,6);
+ };
+}
+
 })();
 
