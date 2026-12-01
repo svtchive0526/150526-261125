@@ -6880,6 +6880,11 @@ function render(){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
  const scene=scenes[index];
+ // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
+ // sequence rather than silently completing the superseded original dialogue.
+ if(scene?.v406Day4Offering&&localStorage.getItem('shindo_current_story_day_v109')==='4'){
+  locked=false;index=V469_DAY4_OFFERING_START;save();render();return;
+ }
  // V459: no exploration countdown before the door is unlocked, including restored V458 saves.
  // Start 300 seconds once the lockpick iframe signals success; the existing deadline
  // then persists across dialogue, inspected areas and reloads without being reset.
@@ -7143,7 +7148,7 @@ const squareBellStart=scenes.findIndex(x=>x.text==='그때였다.' && x.gongyang
 const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.branch===1);
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
-if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v411Mingyu){
+if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v469Day4Offering && !scene.v469Day6Offering && !scene.v411Mingyu){
  stopGongyangBell();
  stopLeaderShout();
 }
@@ -7292,7 +7297,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v312-day4-before-offering'){
   // Preserve the completed dawn/prayer choice and enter the newly authored ceremony.
   localStorage.setItem('shindo_current_story_day_v109','4');
-  locked=false;index=V406_DAY4_OFFERING_START;save();render();return;
+  locked=false;index=V469_DAY4_OFFERING_START;save();render();return;
  }
  if(scene.v411Mingyu){
   overlay.classList.remove('confession-blackout');
@@ -7306,6 +7311,7 @@ if(scene.kind==='day2-morning-choice'){
   if(scene.kind==='v411-s01-end'){if(v412ShowMingyuFeedbackResult('S01'))return;v411LockMingyu(true);v411ShowMorningContinuation();return}
   if(scene.kind==='v411-s02-end'){if(v412ShowMingyuFeedbackResult('S02'))return;v411LockMingyu(false);showLivingEnd();return}
  }else overlay.classList.remove('v411-mingyu-art');
+ if(scene.kind==='v469-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='evening-choice'){startEveningTick();showEveningChoice();return}
  if(scene.kind==='evening-end'){stopEveningTick();showEveningEnd();return}
@@ -7367,7 +7373,7 @@ if(scene.v452Day5Offering){
 }else if(v452Day5RainAudio&&!v452Day5RainFading){v452StopDay5Rain()}
 if(scene.leaderShout)playLeaderShout();
 if(scene.gongyangApplause==='start')startGongyangApplause();
-if(gongyangApplauseAudio && scene.gongyangApplause!=='start' && scene.gongyangApplause!=='continue')stopGongyangApplause();
+if(gongyangApplauseAudio && scene.gongyangApplause!=='start' && scene.gongyangApplause!=='continue' && !scene.v469Day4Offering)stopGongyangApplause();
 // v97: ignore confession tick-speed cues; no clock plays inside the confessional.
 if(scene.stopTick)stopConfessionTick();
 // v97: no delayed confession ticks.
@@ -7454,7 +7460,7 @@ if(scene.specialMinghao){
   window.SHINDO_markCharacterMet?.('한솔');
  }
 }
-if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu)&&(scene.portrait||duoVisible))){
+if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
  if(scene.clearPortrait||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';portrait.hidden=true}
  if(duoVisible){v359RemoveSoloGhost();currentPortrait='';portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
@@ -10414,6 +10420,11 @@ function next(userAdvance=false){
  // V213: play the expanded Day 1 bedtime lines without renumbering saved scenes.
  if(scenes[index]?.v213BedtimeEntry){index=V213_DAY1_BEDTIME_EXTRA_START;save();render();return;}
  if(scenes[index]?.v213BedtimeFinal){index=DAY2_START;save();render();return;}
+ // V469: Day-4 Seokmin information is police-contact-only; no fallback
+ // meeting, affinity, or conditional narrative for undisclosed journalist status.
+ if(scenes[index]?.v469CommonLast&&!v441PoliceContact()){
+  index=V469_DAY4_OFFERING_END;save();render();return;
+ }
  // V461: play two post-door lines before displaying the original investigation menu.
  if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
@@ -10787,7 +10798,7 @@ function v417DirectPreview(id){
     index=V293_DAY4_TITLE;locked=false;save();render();return true;
    case 'day4_morning':
     localStorage.setItem('shindo_current_story_day_v109','4');
-    index=scenes.findIndex((x,i)=>i>=V406_DAY4_OFFERING_START&&x.kind==='v406-day4-offering-end');
+    index=V469_DAY4_OFFERING_END;
     if(index<0)return false;
     locked=false;save();render();return true;
    case 'day4_confession':
@@ -11444,6 +11455,54 @@ scenes.push(
  v454Line('narration','서랍을 닫으려는데... 작고 노란 열쇠가 보였다.',null,{boldWord:'노란 열쇠'}),
  v454Line('dialogue','혹시 모르니 같이 챙겨둬야지.','주인공',{v466DrawerLast:true})
 );
+
+// V469: preserve the original V406 Day-4 seven-line offering *verbatim* as Day 6.
+// Append rather than splice existing scenes, so every V468 saved scene index is stable.
+const V469_DAY6_OFFERING_START=scenes.length;
+for(let offset=0;offset<7;offset++){
+ const scene={...scenes[V406_DAY4_OFFERING_START+offset],v218GongyangDay:6,v469Day6Offering:true};
+ delete scene.v312Day4;
+ delete scene.v406Day4Offering;
+ scenes.push(scene);
+}
+scenes.push({kind:'v218-gongyang-end',v218GongyangDay:6,v469Day6Offering:true,backdrop:'bg-central-square.jpg',clearPortrait:true});
+// Existing generic Day-6 script stays registered at its original indices but
+// all future Day-6 entry points should use the former Day-4 offering.
+V218_GONGYANG_START_BY_DAY[6]=V469_DAY6_OFFERING_START;
+
+// V469: newly authored Day-4 morning offering; separate from Day-6 retained text.
+// Disclosure = the Day-2 Seungkwan [기자인 걸 밝힘] choice (v441PoliceContact).
+const v469OfferingLine=(kind,text,speaker=null,extra={})=>({
+ kind,text,...(speaker?{speaker}:{}),v312Day4:true,v469Day4Offering:true,
+ backdrop:'bg-central-square.jpg',clearPortrait:true,...extra
+});
+const V469_DAY4_OFFERING_START=scenes.length;
+scenes.push(
+ v469OfferingLine('narration','오늘의 신도는 얼굴을 아는 이다. 이름은 모르지만.',null,{gongyangBell:'01',gongyangBellMs:6350,v406OfferingBellStart:true}),
+ v469OfferingLine('dialogue','(제법 독실해 보였는데. 충격이다.)','주인공'),
+ v469OfferingLine('narration','교주의 선언에도 비명 없이 고개만 끄덕일 뿐이었다.',null,{portrait:'elder-furious'}),
+ v469OfferingLine('narration','우레와 같은 박수가 쏟아졌다.',null,{gongyangApplause:'start'}),
+ v469OfferingLine('dialogue','(침묵보다 이게 더 끔찍하구나.)','주인공',{v469CommonLast:true}),
+ // These lines are reached only when the Day-2 journalist disclosure happened.
+ v469OfferingLine('narration','공양이 끝나고 석민이 나를 잠시 불러세웠다.'),
+ v469OfferingLine('dialogue','힘드시죠….','석민',{portrait:'seokmin/석민_바디1_놀람'}),
+ v469OfferingLine('narration','그쪽이 더 힘들어 보인다는 말은 속으로 삼켰다.',null,{portrait:'seokmin/석민_바디1_당황'}),
+ v469OfferingLine('dialogue','그래도 기왕 같이 가기로 했으니,','석민',{portrait:'seokmin/석민_바디2_당황'}),
+ v469OfferingLine('dialogue','서로 정보 공유도 하고 주의 사항도 나눠야 할 것 같아서요.','석민',{portrait:'seokmin/석민_바디2_당황',portraitFadeOutAfter:true}),
+ v469OfferingLine('narration','석민이 전해준 정보는 이랬다.'),
+ v469OfferingLine('narration','여기 신도들은 대체로 젊다. 청년이 대다수다.'),
+ v469OfferingLine('narration','그리고 공양을 두려워하면서도 충성심만큼은 어마어마하다.'),
+ v469OfferingLine('dialogue','은재의 방은 가 보셨죠?','석민',{portrait:'seokmin/석민_바디1_미소'}),
+ v469OfferingLine('dialogue','거긴 정한이 형이 있어서.','석민',{portrait:'seokmin/석민_바디2_미소'}),
+ v469OfferingLine('dialogue','도서실엔 승관이, 예술당엔 순영이 형.','석민',{portrait:'seokmin/석민_바디2_미소'}),
+ v469OfferingLine('dialogue','저는 기도관에 주로 있어요.','석민',{portrait:'seokmin/석민_바디1_눈웃음'}),
+ v469OfferingLine('narration','누가 어디 있는지 헷갈리던 참이라 마침 잘됐다.',null,{portrait:'seokmin/석민_바디1_눈웃음'}),
+ v469OfferingLine('narration','석민과는 조용히 ‘파이팅!’ 을 속삭이고 헤어졌다.',null,{portrait:'seokmin/석민_바디1_은은미소',portraitFadeOutAfter:true}),
+ v469OfferingLine('narration','이제 오전 일과를 시작해보자.')
+);
+const V469_DAY4_OFFERING_END=scenes.length;
+scenes.push({kind:'v469-day4-offering-end',v312Day4:true,v469Day4Offering:true,
+ backdrop:'bg-central-square.jpg',clearPortrait:true});
 
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
