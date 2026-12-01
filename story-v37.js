@@ -4681,7 +4681,9 @@ function getSceneBackdropPosition(file){
 function setSceneBackdropImage(file){
  storyBackdrop.style.backgroundPosition=getSceneBackdropPosition(file);
  if(file){
-  storyBackdrop.style.backgroundImage=`linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)), url("story-backgrounds/${file}")`;
+  storyBackdrop.style.backgroundImage=file==='bg-confession-door.jpg'
+   ?`url("story-backgrounds/${file}")`
+   :`linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)), url("story-backgrounds/${file}")`;
  }else{
   storyBackdrop.style.backgroundImage='linear-gradient(rgba(5,6,7,1),rgba(5,6,7,1))';
  }
@@ -6867,8 +6869,13 @@ function render(){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
  const scene=scenes[index];
- // V454: the countdown spans dialogue, lock and all inspections, including reloads.
- if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'){if(!v454KeepTimer())return;}else v454StopTimer();
+ // V459: no exploration countdown before the door is unlocked, including restored V458 saves.
+ // Start 300 seconds once the lockpick iframe signals success; the existing deadline
+ // then persists across dialogue, inspected areas and reloads without being reset.
+ if(scene?.kind==='v453-day5-explore-pending'||(scene?.v454Explore&&index<=V454_LOCK_SCENE)){
+  if(localStorage.getItem(V454_DEADLINE_KEY))v454StopTimer();
+  else if(v454ClockElement){v454ClockElement.remove();v454ClockElement=null;}
+ }else if(scene?.v454Explore){if(!v454KeepTimer())return;}else v454StopTimer();
  storyBackdrop.classList.toggle('v454-explore-dim',!!scene?.v454Exterior);
  // V435: retain 6s+ printer ambience across the office 3rd+ scene, fading
  // over the *actual typewriter reveal* of its final dialogue, not a fixed delay.
@@ -8941,7 +8948,7 @@ function showV178Holding(type){
     e.stopPropagation();
     if(!v453Day5Active()||!v455CanEnterConfessionalExplore())return;
     window.SHINDO_addPlayRecord?.('선택','5일차 야간순찰 자원: 고해소 탐색',5);
-    el.style.display='none';locked=false;v454BeginTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
+    el.style.display='none';locked=false;v454StopTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
    };
   }
   return;
@@ -11287,7 +11294,7 @@ scenes.push({kind:'v453-day5-explore-pending',v452Day5:true,v453Day5:true,evenin
 // V454 - 5th day confessional night investigation, APPEND ONLY.
 // The V453 placeholder remains at its original save index and redirects here.
 const v454Line=(kind,text,speaker=null,extra={})=>({kind,text,backdrop:'bg-confession-inside.png',v454Explore:true,v452Day5:true,v453Day5:true,clearPortrait:true,...(speaker?{speaker}:{}),...extra});
-const v454Outside=(kind,text,speaker=null,extra={})=>v454Line(kind,text,speaker,{backdrop:'bg-confession-outside.png',v454Exterior:true,...extra});
+const v454Outside=(kind,text,speaker=null,extra={})=>v454Line(kind,text,speaker,{backdrop:'bg-confession-door.jpg',v454Exterior:true,...extra});
 const V454_INTRO=scenes.length;
 scenes.push(
  v454Outside('narration','고해소 건물이 달빛 아래 창백하게 빛난다.'),
@@ -11376,7 +11383,11 @@ let v454TimerId=null,v454TickSound=null,v454LastTickSecond=null,v454DoorAudio=nu
 const v454TimerStyle=document.createElement('style');
 v454TimerStyle.textContent=`
 #shindo-story-backdrop.v454-explore-dim{filter:grayscale(1) brightness(.3)!important}
-#shindo-vn .v454-countdown{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10030;color:#D65B5B;font:700 clamp(24px,5vw,34px)/1.25 Pretendard,system-ui,sans-serif;letter-spacing:.055em;font-variant-numeric:tabular-nums;text-shadow:0 2px 7px #000;pointer-events:none;white-space:nowrap}
+#shindo-vn .v454-countdown{position:fixed;right:clamp(16px,4vw,58px);bottom:clamp(206px,26vh,310px);z-index:10030;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:clamp(138px,24vw,184px);padding:7px 12px 9px;border-radius:5px;background:rgba(0,0,0,.53);color:#C32D2D;letter-spacing:-.015em;text-shadow:0 2px 5px #0009;pointer-events:none;white-space:nowrap}
+#shindo-vn .v454-countdown-label{color:#C32D2D;font:500 clamp(17px,2.7vw,23px)/1.3 Pretendard,system-ui,sans-serif}
+#shindo-vn .v454-countdown-value{color:#C32D2D;font:750 clamp(25px,4.5vw,38px)/1.16 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+@media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}}
+
 #shindo-vn .v454-lock-layer{position:fixed;inset:0;z-index:10020;background:#000;display:grid;place-items:center}
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
 #shindo-vn .v454-explore-unavailable{opacity:.38;cursor:default;pointer-events:none}
@@ -11385,7 +11396,7 @@ v454TimerStyle.textContent=`
 document.head.appendChild(v454TimerStyle);
 let v454ClockElement=null;
 function v454Clock(){
- if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');overlay.appendChild(v454ClockElement)}
+ if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">남은 시간</span><span class="v454-countdown-value">05:00</span>';overlay.appendChild(v454ClockElement)}
  return v454ClockElement;
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
@@ -11404,7 +11415,7 @@ function v454Tick(){
  const deadline=Number(localStorage.getItem(V454_DEADLINE_KEY));
  if(!Number.isFinite(deadline)||deadline<=0){v454Timeout();return false}
  const now=Date.now(),remaining=Math.max(0,Math.ceil((deadline-now)/1000));
- v454Clock().textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ v454Clock().querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  if(now>=deadline){v454Timeout();return false}
  const beat=Math.floor(now/1000);
  if(v454LastTickSecond!==null&&beat!==v454LastTickSecond){
@@ -11427,8 +11438,8 @@ function v454KeepTimer(){
  return true;
 }
 function v454StartExploration(){
- if(!v454KeepTimer())return;
- locked=false;index=V454_INTRO;save();render();
+ // The lockpick stage is untimed. Clear stale V458 pre-unlock deadlines.
+ v454StopTimer();locked=false;index=V454_INTRO;save();render();
 }
 function v454Jump(target){
  if(!v454Tick())return;
@@ -11456,15 +11467,15 @@ function v454ShowLock(){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  v454StopLock();v454LockLayer=document.createElement('div');v454LockLayer.className='v454-lock-layer';
  v454LockLayer.addEventListener('click',e=>e.stopPropagation());
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='3자리 자물쇠 해제';frame.src='shindo-confession-lock.html?v=457';frame.setAttribute('allow','autoplay');
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='고해소 문 락픽 해제';frame.src='shindo-confession-lockpick.html?v=459';frame.setAttribute('allow','autoplay');
  v454LockLayer.appendChild(frame);overlay.appendChild(v454LockLayer);
 }
 window.addEventListener('message',event=>{
  if(!v454LockLayer||scenes[index]?.kind!=='v454-lock')return;
  const frame=v454LockLayer.querySelector('iframe');if(event.source!==frame?.contentWindow)return;
- if(event.data?.type==='shindo-v454-lock'&&event.data?.result==='success'){
-  if(!v454Tick())return;
-  v454StopLock();v454Jump(V454_INSIDE_START);
+ if(event.data?.type==='shindo-v454-lockpick'&&event.data?.result==='success'){
+  // Door unlock is the exact 05:00 start point, never the earlier menu choice.
+  v454BeginTimer();v454Jump(V454_INSIDE_START);
  }
 });
 function v454PlayDoor(){
