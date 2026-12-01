@@ -7636,7 +7636,7 @@ function v277ClearTransientScenes(){v452ResetDay5Media();v450ResetDay4Curtain();
 // For legacy saves with no Day-3 checkpoint, the past Day-2 state cannot be
 // reconstructed losslessly. Rewind only the scene; keep existing event/score
 // ledgers to prevent accidental duplicate affinity or evidence grants.
-function restartFromDay3(){localStorage.removeItem('shindo_checkpoint_states_v295');
+function restartFromDay3(){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
  flagReplay();
  const exact=v277RestoreDay3Snapshot();
  v277ClearTransientScenes();
@@ -7678,6 +7678,7 @@ window.SHINDO_hasDay3RestartSnapshot=()=>{
 
 // Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
 function restartFromDay1(){
+ localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
  v411StopMingyuBgm();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
@@ -7745,7 +7746,7 @@ function restartFromDay1(){
 window.SHINDO_restartFromDay1=restartFromDay1;
 
 // V169: Test restart at the black "2일차" title, keeping the authenticated mail/browser.
-function restartFromDay2(){localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
+function restartFromDay2(){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
@@ -7832,7 +7833,7 @@ window.SHINDO_restartFromDay2=restartFromDay2;
 
 // V184: Replay Day 2 afternoon from the central-square introduction without
 // erasing morning activity, evidence, affinity, or the morning Wonwoo meeting.
-function restartFromDay2Afternoon(startAtConfessional=false){localStorage.removeItem('shindo_checkpoint_states_v295');
+function restartFromDay2Afternoon(startAtConfessional=false){localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
  v289StopForestCue();
  v289DropMorningVisitsFrom(3);
  v290DropGongyangVisitsFrom(3);
@@ -10436,7 +10437,11 @@ function next(userAdvance=false){
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
  if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
  // V471: possession, NOT the drawer-choice visit, controls the wooden-floor branch.
- if(scenes[index]?.v471FloorSplit){v454Jump(localStorage.getItem('shindo_yellow_key_owned')==='1'?V471_FLOOR_WITH_KEY:V471_FLOOR_NO_KEY);return;}
+ if(scenes[index]?.v471FloorSplit){
+  if(localStorage.getItem(V471_KEY_FLAG)!=='1')localStorage.setItem(V473_FLOOR_NO_KEY_SEEN,'1');
+  v454Jump(localStorage.getItem(V471_KEY_FLAG)==='1'?V471_FLOOR_WITH_KEY:V471_FLOOR_NO_KEY);return;
+ }
+ if(scenes[index]?.v473FloorRevisitLast){v454Jump(V471_FLOOR_WITH_KEY);return;}
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
@@ -11349,7 +11354,7 @@ scenes.push({kind:'v453-day5-explore-pending',v452Day5:true,v453Day5:true,evenin
 
 // V454 - 5th day confessional night investigation, APPEND ONLY.
 // The V453 placeholder remains at its original save index and redirects here.
-const v454Line=(kind,text,speaker=null,extra={})=>({kind,text,backdrop:'bg-confession-inside.png',v454Explore:true,v452Day5:true,v453Day5:true,clearPortrait:true,...(speaker?{speaker}:{}),...extra});
+const v454Line=(kind,text,speaker=null,extra={})=>({kind,text,backdrop:'bg-confession-inside.png',v454Explore:!extra.v471After,v452Day5:true,v453Day5:true,clearPortrait:true,...(speaker?{speaker}:{}),...extra});
 const v454Outside=(kind,text,speaker=null,extra={})=>v454Line(kind,text,speaker,{backdrop:'bg-confession-door.jpg',v454Exterior:true,...extra});
 const V454_INTRO=scenes.length;
 scenes.push(
@@ -11595,7 +11600,7 @@ scenes.push(
  v454Line("dialogue","(사제복이다.)","주인공",{"portrait":"junhui-body2-default","v471After":true,"backdrop":"bg-village-front.png"}),
  v454Line("dialogue","(손에 든 저 망치는 또 뭐야.)","주인공",{"portrait":"junhui-execution-의심","v471After":true,"backdrop":"bg-village-front.png"}),
  v454Line("narration","자세히 보니 뒷면에 준휘♡라고 적혀 있다.",null,{"portrait":"junhui-execution-의심","boldWord":"준휘♡","boldScale":1.2,"v471After":true,"backdrop":"bg-village-front.png"}),
- v454Line("dialogue","손전등이랑 순찰 일지네.","준휘",{"portrait":"junhui/준휘_즉결처형_씁슬","v471After":true,"backdrop":"bg-village-front.png"}),
+ v454Line("dialogue","손전등이랑 순찰 일지네.","준휘",{"portrait":"junhui/준휘_즉결처형_씁슬","revealJunhui":true,"v471After":true,"backdrop":"bg-village-front.png"}),
  v454Line("dialogue","근데 여기는 순찰지가 아닌데?","준휘",{"portrait":"junhui-execution-의심","boldAll":true,"v471After":true,"backdrop":"bg-village-front.png"})
 );
 const V471_JUNHUI_CHOICE=scenes.length;
@@ -11638,6 +11643,27 @@ scenes.push(
 const V471_JUNHUI_BAD_END=scenes.length;
 scenes.push({kind:'v205-bad-ending',v178:true,v471After:true,eveningLocation:'junhuiEnding',backdrop:'bg-junhui-ending.png'});
 
+// V473: a previously inspected floor WITHOUT the key has a distinct short re-entry
+// when the player returns AFTER collecting the yellow key from the desk drawer.
+// Append-only: never insert into the established V471 indices.
+const V473_FLOOR_NO_KEY_SEEN='shindo_v473_floor_seen_without_key';
+// Older V471-V472 saves can have a completed [열쇠를 찾아본다.] choice
+// without the new flag. Recover the precise prior no-key investigation from
+// the existing recorded choice, not from unrelated room visits or item data.
+function v473FloorSeenWithoutKey(){
+ if(localStorage.getItem(V473_FLOOR_NO_KEY_SEEN)==='1')return true;
+ try{
+  const log=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  return Array.isArray(log)&&log.some(e=>e?.type==='선택'&&e?.day===5&&
+   (e.label==='고해소 탐색: 열쇠를 찾아본다.'||e.label==='고해소 탐색: 힘으로 연다.'));
+ }catch(_){return false}
+}
+const V473_FLOOR_REVISIT_KEY=scenes.length;
+scenes.push(
+ v454Line('narration','바닥이 계속 삐걱댄다.',null,{v471Sound:'creak',v471Floor:true}),
+ v454Line('dialogue','왜 사제석 쪽만 이럴까.','주인공',{v471Floor:true,v473FloorRevisitLast:true})
+);
+
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
 // fades in to 20% over 2s, plays at 0.7x. The source has 4 plays pre-mixed
@@ -11655,6 +11681,30 @@ function v462StopConfessionBgm(){
  if(v462ConfessionBgmFade!==null){clearInterval(v462ConfessionBgmFade);v462ConfessionBgmFade=null}
  const a=v462ConfessionBgm;v462ConfessionBgm=null;
  if(a){a.pause();try{a.currentTime=0}catch(_){}}
+}
+// V473: fade out when leaving the confessional. The audio is detached from the
+// active timer track so later non-exploration renders cannot cut the tail short.
+let v473BgmOutro=null,v473BgmOutroTimer=null;
+function v473CancelBgmOutro(){
+ if(v473BgmOutroTimer!==null){clearInterval(v473BgmOutroTimer);v473BgmOutroTimer=null}
+ if(v473BgmOutro){v473BgmOutro.pause();try{v473BgmOutro.currentTime=0}catch(_){}v473BgmOutro=null}
+}
+function v473FadeOutConfessionBgm(ms=1600){
+ v462DetachBgmRetry();
+ if(v462ConfessionBgmFade!==null){clearInterval(v462ConfessionBgmFade);v462ConfessionBgmFade=null}
+ const a=v462ConfessionBgm;v462ConfessionBgm=null;
+ if(!a)return;
+ v473CancelBgmOutro();
+ const originalVolume=Math.max(0,Math.min(1,a.volume));
+ if(a.paused||originalVolume===0){a.pause();try{a.currentTime=0}catch(_){}return}
+ v473BgmOutro=a;
+ const started=performance.now();
+ v473BgmOutroTimer=setInterval(()=>{
+  if(v473BgmOutro!==a){clearInterval(v473BgmOutroTimer);v473BgmOutroTimer=null;return}
+  const t=Math.min(1,(performance.now()-started)/ms);
+  a.volume=originalVolume*(1-t);
+  if(t>=1)v473CancelBgmOutro();
+ },40);
 }
 function v462FadeInConfessionBgm(a){
  if(v462ConfessionBgm!==a||v462ConfessionBgmFade!==null)return;
@@ -11728,10 +11778,10 @@ function v454Clock(){
  return v454ClockElement;
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
-function v454StopTimer(){
+function v454StopTimer(fadeBgm=false){
  v466StopDrawerLock();v466StopCurtain();
  if(scenes[index]?.v466PhonePickup)overlay.querySelectorAll('.shindo-evidence-overlay').forEach(pop=>pop.remove());
- v462StopConfessionBgm();
+ if(fadeBgm)v473FadeOutConfessionBgm();else v462StopConfessionBgm();
  if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
  if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
  v454StopLock();localStorage.removeItem(V454_DEADLINE_KEY);
@@ -11739,7 +11789,7 @@ function v454StopTimer(){
  if(v454DoorAudio){v454DoorAudio.pause();v454DoorAudio=null}
 }
 function v454BeginTimer(){
- v454StopTimer();localStorage.setItem(V454_DEADLINE_KEY,String(Date.now()+300000));
+ v473CancelBgmOutro();v454StopTimer();localStorage.setItem(V454_DEADLINE_KEY,String(Date.now()+300000));
  v462EnsureConfessionBgm();
 }
 function v454Tick(){
@@ -11758,8 +11808,8 @@ function v454Tick(){
  return true;
 }
 function v454Timeout(){
- if(!scenes[index]?.v454Explore&&scenes[index]?.kind!=='v453-day5-explore-pending'){v454StopTimer();return}
- v454StopTimer();locked=false;v471StartPatrol();
+ if(!scenes[index]?.v454Explore&&scenes[index]?.kind!=='v453-day5-explore-pending'){v454StopTimer(true);return}
+ locked=false;v471StartPatrol(); // Stops countdown instantly, fades audio, then changes route.
 }
 function v454KeepTimer(){
  // Resume exactly where the previous save stopped; wall-clock time is not reset.
@@ -11792,7 +11842,19 @@ function v454ShowSearchMenu(which){
  }
  menu.style.display='flex';
  const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,drawer:V466_DRAWER_START,floor:V471_FLOOR_START,main:V454_MAIN_MENU};
- menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{e.stopPropagation();v454Jump(go[button.dataset.v454Go])});
+ menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{
+  e.stopPropagation();
+  const choice=button.dataset.v454Go;
+  if(choice==='floor'){
+   const hasKey=localStorage.getItem(V471_KEY_FLAG)==='1';
+   if(hasKey&&v473FloorSeenWithoutKey()){
+    localStorage.setItem(V473_FLOOR_NO_KEY_SEEN,'1');
+    v454Jump(V473_FLOOR_REVISIT_KEY);return;
+   }
+   if(!hasKey)localStorage.setItem(V473_FLOOR_NO_KEY_SEEN,'1');
+  }
+  v454Jump(go[choice]);
+ });
 }
 // V471: scene-local audio persists across dialogue advances; never the clock's 5-minute BGM.
 const V471_KEY_FLAG='shindo_yellow_key_owned';
@@ -11843,11 +11905,11 @@ function v471FadeJump(to,ms=690){
  },ms);
 }
 function v471StartPatrol(){
- v454StopTimer();v471StopSfx();v471FadeJump(V471_PATROL_START);
+ v454StopTimer(true);v471StopSfx();v471FadeJump(V471_PATROL_START);
 }
 function v471FinishForce(){
  if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY)||0)){v471StartPatrol();return}
- v454StopTimer();v471FadeJump(V471_FORCE_BED);
+ v454StopTimer(true);v471FadeJump(V471_FORCE_BED);
 }
 function v471ShowDay6Title(){
  locked=true;areaSkipButton.hidden=true;
