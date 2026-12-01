@@ -7194,7 +7194,7 @@ function render(){
   const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
-   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v425PrayerRepeat||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
   if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
@@ -7364,6 +7364,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v316-s01-end'){v316ShowS01End();return;}
  if(scene.kind==='v480-day6-afternoon-choice'){v480ShowDay6Afternoon();return;}
  if(scene.kind==='v480-day6-activity-end'){v480ShowDay6End();return;}
+ if(scene.kind==='v482-day7-title'){v482ShowDay7Title();return;}
  if(scene.kind==='v325-s02-end'){v325ShowS02End();return;}
  if(scene.kind==='v291-day3-choice'){v291ShowDay3ConfessionalChoice();return;}
  if(scene.kind==='v291-day3-end'){v293EnterNight();return;}
@@ -10582,6 +10583,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v471ForceLast){v471FinishForce();return;}
  if(scenes[index]?.v471BedLast){if(v480Day6Active()){v480EndDay6Activity('forced');return;}v471FadeJump(V471_FORCE_DAY6_TITLE,850);return;}
  if(scenes[index]?.v475ExitBedLast){if(v480Day6Active()){v480EndDay6Activity();return;}v471FadeJump(V475_DAY6_TITLE,850);return;}
+ if(scenes[index]?.v482Day6BedLast||scenes[index]?.v482Day6ExitLast){v471FadeJump(V482_DAY7_TITLE,850);return;}
  if(scenes[index]?.v477BedLast){v471FadeJump(V475_DAY6_TITLE,850);return;}
  if(scenes[index]?.v471JunhuiSurviveLast){v205SetFrozen();if(v480Day6Active())v480EndDay6Activity('junhui');else v453EndDay5Activity(true);return;}
  if(scenes[index]?.v471FatalLast){v471Move(V471_JUNHUI_ART);return;}
@@ -11853,6 +11855,9 @@ scenes.push(
  v454Line('dialogue','느리긴 해도 이런 식으로 모아간다면.','주인공',{v471After:true,backdrop:'bg-bongbong-room.jpg'}),
  v454Line('dialogue','일단 오늘은 자야겠다. 너무 피곤해.','주인공',{v471After:true,v475ExitBedLast:true,backdrop:'bg-bongbong-room.jpg'})
 );
+// Departure dialogue is outside the timed interior; never restart the countdown
+// or confessional BGM after V475 has already stopped them.
+for(let i=V475_EXIT_START;i<scenes.length;i++)scenes[i].v454Explore=false;
 const V475_DAY6_TITLE=scenes.length;
 scenes.push({kind:'v475-day6-title',text:'6일차',v471After:true,backdrop:'',clearPortrait:true});
 // V475 intentionally stops at the next-day card: an ordinary Day-6 morning
@@ -12016,11 +12021,12 @@ v475LeaveButton.addEventListener('click',e=>{
  // Don't bypass the existing forced-entry consequence or a clock that just expired.
  if(localStorage.getItem('shindo_v471_floor_forced')==='1')return;
  if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY))){v454Timeout();return}
+ const exitIsDay6=v480Day6Active();
  v475LeaveButton.hidden=true;
  v454StopTimer(true);v471StopSfx();
  stopVnTyping(false);
- // Existing fade helper hides menus and transitions with a full black frame.
- v471FadeJump(V475_EXIT_START,650);
+ // Day 5 retains the original departure; Day 6 has its own authored dialogue.
+ v471FadeJump(exitIsDay6?V482_DAY6_EXIT_START:V475_EXIT_START,650);
 });
 function v454Clock(){
  if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">남은 시간</span><span class="v454-countdown-value">05:00</span>';overlay.appendChild(v454ClockElement)}
@@ -12666,17 +12672,23 @@ function v480ShowDay6Afternoon(){
  showV178Holding('deny');
 }
 function v480EndDay6Activity(reason='normal'){
- // No 7th-day story has been supplied. Do not replay the 5th-day bedtime
- // or the forced-opening 6th-day condemnation on Day 6.
+ // Normal Day-6 activities now have their own bedtime sequence; unrelated
+ // Junhui-survival and forced-opening branches retain the existing checkpoint.
  v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();
  stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
  localStorage.setItem('shindo_current_story_day_v109','6');
  localStorage.removeItem(V480_DAY6_PM_KEY);
  localStorage.setItem('shindo_v480_day6_afternoon_finish_reason',reason);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
- locked=false;index=V480_DAY6_ACTIVITY_END;save();render();
+ locked=false;index=reason==='normal'?V482_DAY6_GENERAL_BED_START:V480_DAY6_ACTIVITY_END;save();render();
 }
 function v480ShowDay6End(){
+ // Old V480/V481 saves parked on the normal end checkpoint resume with the
+ // new authored dialogue; special endings must never silently use it.
+ const reason=localStorage.getItem('shindo_v480_day6_afternoon_finish_reason')||'normal';
+ if(reason==='normal'){
+  locked=false;index=V482_DAY6_GENERAL_BED_START;save();render();return;
+ }
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
  let menu=overlay.querySelector('.shindo-choices');
@@ -12684,6 +12696,46 @@ function v480ShowDay6End(){
  menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  menu.innerHTML='<h2>6일차 오후활동 종료</h2><p>7일차로 이어지는 스토리는 아직 구현되지 않았습니다.</p>';
  menu.style.display='flex';
+}
+
+// V482: Day-6 sleep and safe voluntary exit. Append-only to preserve all
+// pre-existing scene IDs and avoid replaying Day-5-only dialogue.
+// Do NOT mark these scenes v454Explore: the five-minute timer has ended.
+const v482Line=(kind,text,speaker=null,backdrop='bg-bongbong-room.jpg',extra={})=>({
+ kind,text,backdrop,clearPortrait:true,v482Day6:true,v471After:true,
+ ...(speaker?{speaker}:{}),...extra
+});
+const V482_DAY6_GENERAL_BED_START=scenes.length;
+scenes.push(
+ v482Line('dialogue','이제 내일이면 13일의 절반이 넘네.','주인공'),
+ v482Line('dialogue','고해소도 그렇고, 너무 피곤한 하루였어.','주인공'),
+ v482Line('dialogue','적응이 되는 듯 하면서 적응이 안되는 것 같기도...','주인공'),
+ v482Line('dialogue','일단 자야겠다.','주인공','bg-bongbong-room.jpg',{v482Day6BedLast:true})
+);
+const V482_DAY6_EXIT_START=scenes.length;
+scenes.push(
+ v482Line('dialogue','방으로 돌아가야겠다.','주인공','bg-confession-outside.png'),
+ v482Line('dialogue','더 있기엔 예감이 안 좋아.','주인공','bg-confession-outside.png'),
+ v482Line('narration','손댄 흔적을 말끔히 지우고 고해소를 나섰다.',null,'bg-confession-outside.png'),
+ v482Line('narration','궁금한 게 더 있다면 또 오도록 하자.',null,'bg-confession-outside.png'),
+ v482Line('narration','방으로 돌아와 오늘의 성과를 정리했다.'),
+ v482Line('dialogue','이제 내일이면 13일의 절반이 넘는구나.','주인공'),
+ v482Line('dialogue','일단 오늘은 자야겠다. 너무 피곤해.','주인공','bg-bongbong-room.jpg',{v482Day6ExitLast:true})
+);
+const V482_DAY7_TITLE=scenes.length;
+scenes.push({kind:'v482-day7-title',text:'7일차',v482Day6:true,backdrop:'',clearPortrait:true});
+function v482ShowDay7Title(){
+ // No ordinary Day-7 dawn script exists yet. Hold the card until authored,
+ // instead of continuing into unrelated or ending-only scenes.
+ locked=true;areaSkipButton.hidden=true;v475LeaveButton.hidden=true;
+ box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();
+ center.textContent='7일차';center.style.display='block';center.style.opacity='1';
+ localStorage.setItem('shindo_current_story_day_v109','7');
+ localStorage.removeItem(V480_DAY6_PM_KEY);
 }
 
 })();
