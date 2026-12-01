@@ -7406,7 +7406,7 @@ if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
 }
-illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi')));
+illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon')));
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
 if(scene.illustration){const illustrationPath='story-illustrations/'+scene.illustration+'.png';if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
 if(scene.kind==='image'){
@@ -11343,23 +11343,23 @@ scenes.push(
  v454Line('narration','표지에 박힌 글자를 읽어봤다.'),
  v454Line('dialogue','정화…록?','주인공',{boldAll:true}),
  v454Line('narration','책장을 펼쳐 읽어 내려갔다.'),
- v454Line('dialogue','O월O일, 신도 윤정한.','책 지문',{boldWord:'신도 윤정한.'}),
- v454Line('dialogue','고백: 날씨 이야기로 시작해 이런저런 의미 없는 주제로 시간을 보냄.','책 지문'),
- v454Line('dialogue','보속: 교리문답 필사5회. 약간의 반발이 있었음.','책 지문'),
- v454Line('dialogue','소견: 고백이 피상적이고 통회가 얕음. 지속될 시 감시 대상으로 지정.','책 지문'),
+ v454Line('dialogue','O월O일, 신도 윤정한.','책 지문',{boldWord:'신도 윤정한.',illustration:'purification-record-jeonghan'}),
+ v454Line('dialogue','고백: 날씨 이야기로 시작해 이런저런 의미 없는 주제로 시간을 보냄.','책 지문',{illustration:'purification-record-jeonghan'}),
+ v454Line('dialogue','보속: 교리문답 필사5회. 약간의 반발이 있었음.','책 지문',{illustration:'purification-record-jeonghan'}),
+ v454Line('dialogue','소견: 고백이 피상적이고 통회가 얕음. 지속될 시 감시 대상으로 지정.','책 지문',{illustration:'purification-record-jeonghan'}),
  v454Line('narration','소름이 돋았다. 이건 장부가 아니다.'),
  v454Line('narration','고해록, 아니,'),
  v454Line('narration','신도들의 고해성사를 평가해둔 감시 기록이다.',null,{boldAll:true}),
- v454Line('dialogue','O월O일, 신도 김민규.','책 지문',{boldWord:'신도 김민규.'}),
- v454Line('dialogue','고백: 최한솔 사제를 따라 바깥 영상을 시청. 영상 한두 개라 주장하나 신뢰도 낮음.','책 지문'),
- v454Line('dialogue','보속: 일과 후 사제의 감독 아래 교리 학습.','책 지문'),
- v454Line('dialogue','소견: 여전히 충성도는 높으나 주의 요망. 지속될 시 불온자 지정 가능성.','책 지문'),
- v454Line('dialogue','추가 소견: 최한솔 사제에도 경고해둘 것.','책 지문'),
- v454Line('dialogue','O월O일, 신도 이지훈.','책 지문',{boldWord:'신도 이지훈.'}),
- v454Line('dialogue','고백: 이곳의 교리를 어기는 신도xxx를 직접 단죄함.','책 지문'),
- v454Line('dialogue','보속: 묵주기도 3단.','책 지문'),
- v454Line('dialogue','소견: 다소 고지식하나 순종적. 유순함. 충성도 매우 높음–활용 가능.','책 지문'),
- v454Line('dialogue','추가 소견: 과거 친척에게 이끌려 교단을 이탈할 뻔한 기억으로 인해 여전히 악몽에 시달림.','책 지문'),
+ v454Line('dialogue','O월O일, 신도 김민규.','책 지문',{boldWord:'신도 김민규.',illustration:'purification-record-mingyu'}),
+ v454Line('dialogue','고백: 최한솔 사제를 따라 바깥 영상을 시청. 영상 한두 개라 주장하나 신뢰도 낮음.','책 지문',{illustration:'purification-record-mingyu'}),
+ v454Line('dialogue','보속: 일과 후 사제의 감독 아래 교리 학습.','책 지문',{illustration:'purification-record-mingyu'}),
+ v454Line('dialogue','소견: 여전히 충성도는 높으나 주의 요망. 지속될 시 불온자 지정 가능성.','책 지문',{illustration:'purification-record-mingyu'}),
+ v454Line('dialogue','추가 소견: 최한솔 사제에도 경고해둘 것.','책 지문',{illustration:'purification-record-mingyu'}),
+ v454Line('dialogue','O월O일, 신도 이지훈.','책 지문',{boldWord:'신도 이지훈.',illustration:'purification-record-jihoon'}),
+ v454Line('dialogue','고백: 이곳의 교리를 어기는 신도xxx를 직접 단죄함.','책 지문',{illustration:'purification-record-jihoon'}),
+ v454Line('dialogue','보속: 묵주기도 3단.','책 지문',{illustration:'purification-record-jihoon'}),
+ v454Line('dialogue','소견: 다소 고지식하나 순종적. 유순함. 충성도 매우 높음–활용 가능.','책 지문',{illustration:'purification-record-jihoon'}),
+ v454Line('dialogue','추가 소견: 과거 친척에게 이끌려 교단을 이탈할 뻔한 기억으로 인해 여전히 악몽에 시달림.','책 지문',{illustration:'purification-record-jihoon'}),
  v454Line('dialogue','직접 단죄라니, 무슨 뜻일까.','주인공'),
  v454Line('narration','장을 넘길수록 확실해졌다.'),
  v454Line('narration','험담이나 나태 같은 건 그나마 양호한 편이었다.'),
