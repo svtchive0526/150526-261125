@@ -997,6 +997,7 @@ scenes.push(
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"탈출로도 재수 좋게 확보했고, 그 다음은...","speaker":"주인공","clearPortrait":true},
  {"kind":"v178-hold","eveningDay2":true,"eveningLocation":"trash","v178":true,"v178Hold":"trash-choice"}
 );
+const V197_DENY_TRASH_CHOICE_OFFSET=scenes.length-1;
 const V197_DENY_RECYCLING_OFFSET=scenes.length;
 scenes.push(
  {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"분리수거함 앞에 쭈그려 앉았다.","clearPortrait":true},
@@ -2666,7 +2667,27 @@ function v455CanEnterConfessionalExplore(){
  return v457HasStoredEscapePackage() || (v453Day5Active() &&
   !!v343ReadPreviewBackup() && sessionStorage.getItem(V455_DAY5_PM_TEST_PACKAGE_KEY)==='1');
 }
-function v453TrashRemaining(){return ['escape-route','destroyed-document-4','missing-bracelet','destroyed-document-1'].some(id=>!hasEvidenceItem(id));}
+// V458: Afternoon availability is based on persisted evidence, never a prior
+// visit to the parent location. Keep each unfinished investigation independent.
+function v458TrashSubchoices(){
+ return [
+  {name:'분리수거함 수색',value:1,remaining:!hasEvidenceItem('destroyed-document-4')},
+  {name:'소각로 청소',value:2,remaining:!hasEvidenceItem('missing-bracelet')||!hasEvidenceItem('destroyed-document-1')}
+ ].filter(choice=>choice.remaining);
+}
+function v458TrashAvailable(){
+ // The first trash-yard entry grants 탈출로 before the two subchoices.
+ return !hasEvidenceItem('escape-route')||v458TrashSubchoices().length>0;
+}
+function v458PatrolSubchoices(){
+ return [
+  {name:'본당 도서실',value:1,evidence:'believer-register'},
+  {name:'본당 사무실',value:2,evidence:'accounting-ledger'}
+ ].filter(choice=>!hasEvidenceItem(choice.evidence));
+}
+function v458PatrolAvailable(day){return day>=5||v458PatrolSubchoices().length>0;}
+// Keep this historical helper aligned with the shared V458 availability logic.
+function v453TrashRemaining(){return v458TrashAvailable();}
 
 const V293_DAY3_NIGHT_START=scenes.length;
 const v293Bed=(kind,text='',extra={})=>({kind,text,v293Day3Evening:true,eveningLocation:'bongbong',clearPortrait:true,...extra});
@@ -3573,23 +3594,6 @@ const V419_DAY5_TITLE=scenes.length;
 scenes.push({kind:'v419-day5-title',v419Day5:true,text:'5일차',clearPortrait:true});
 
 
-function v407PreviouslySelectedActivities(){
- const visited=new Set();
- // This history is recorded at the ORIGINAL Day-2 and Day-3 menu clicks.
- // Read actual choices rather than inferring visits from unlocked items/affinity.
- try{
-  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
-  if(Array.isArray(history))for(const item of history){
-   const match=/^(?:2|3)일차 저녁 활동: (쓰레기장|야간순찰 자원|그냥 자자|탈출 시도)$/.exec(String(item?.label||''));
-   if(match)visited.add(match[1]);
-  }
- }catch(error){console.warn('[SHINDO V407] 오후 활동 선택 이력 확인 실패',error)}
- // The old game also persisted these two explicit decisions. They are safe
- // fallbacks for historic saves with incomplete play-history records.
- if(localStorage.getItem(V312_DAY2_SLEEP_KEY)==='1'||localStorage.getItem(V312_DAY3_SLEEP_KEY)==='1')visited.add('그냥 자자');
- if(localStorage.getItem(V312_DAY4_OFFICE_KEY)==='1')visited.add('야간순찰 자원');
- return visited;
-}
 function v407EnterDay4Afternoon(){
  localStorage.removeItem(V453_DAY5_PM_KEY);
  stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
@@ -7009,7 +7013,7 @@ function render(){
   if(scene.escapeSeen!==undefined && scene.escapeSeen!==v205SkipSeen()){index++;save();render();return}
   if(scene.kind==='v205-timed-choice'){applySceneBackdrop(index,scene);showV205TimedChoice();return}
   if(scene.kind==='v205-bad-ending'){showV205BadEnding();return}
-  if(scene.kind==='v205-day3'){if(v453Day5Active()){v453EndDay5Activity();return;}showV205Day3();return}
+  if(scene.kind==='v205-day3'){if(v453Day5Active()){v453EndDay5Activity();return;}if(v407Day4Active()){v407EndDay4Activity();return;}showV205Day3();return}
   if(scene.kind==='v178-hold'){
    if(v293ReusedNightScene(scene)&&['trash-return','patrol-return','patrol-library-return','sleep-now'].includes(scene.v178Hold)){v293EndActivity();return;}
    // V214: Only the successful night/sleep outcomes join the normal Day 3
@@ -7295,7 +7299,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='art-choice'){stopArtAudio();showArtChoice();return}
  if(scene.kind==='art-end'){stopArtAudio();showArtEnd();return}
  if(scene.kind==='evidence-popup'){
-  if(v453Day5Active()&&hasEvidenceItem(scene.evidenceId)){
+  if(scene.eveningDay2&&hasEvidenceItem(scene.evidenceId)){
    locked=false;index++;save();render();return;
   }
   showEvidencePopup(scene);return;
@@ -8871,42 +8875,48 @@ function showV178Holding(type){
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  if(type==='deny'){
   const day5=v453Day5Active(),day4=v407Day4Active(),day3=v293Active();
-  const allOptions=day3?['쓰레기장','야간순찰 자원','그냥 자자']:['쓰레기장','야간순찰 자원','탈출 시도','그냥 자자'];
-  const excluded=day4?v407PreviouslySelectedActivities():new Set();
-  // Keep the underlying original choice numbers while hiding prior activities.
-  // V408: Day-4 S02 always offers [그냥 자자], even if selected on Day 2 or 3.
+  const activityDay=day5?5:day4?4:day3?3:2;
+  // V458: never remove a whole location merely because it was visited.
+  // [그냥 자자] is offered every afternoon, regardless of visit/item history.
+  const allOptions=activityDay===2?
+   ['쓰레기장','야간순찰 자원','탈출 시도','그냥 자자']:
+   ['쓰레기장','야간순찰 자원','그냥 자자'];
   const available=allOptions.map((name,i)=>({name,value:i+1})).filter(choice=>
-   day5 ? (choice.name==='야간순찰 자원' || choice.name==='그냥 자자' ||
-           (choice.name==='쓰레기장' && v453TrashRemaining())) :
-   (!excluded.has(choice.name)||(day4&&choice.name==='그냥 자자')));
+   choice.name==='그냥 자자'||choice.name==='탈출 시도'||
+   (choice.name==='쓰레기장'&&v458TrashAvailable())||
+   (choice.name==='야간순찰 자원'&&v458PatrolAvailable(activityDay)));
   el.innerHTML='<h2>일단 저녁 시간이니까, 움직이자.</h2><p>저녁 활동이다. 어디로 가볼까?</p><div class="shindo-morning-options">'+available.map(choice=>'<button type="button" data-v197-night="'+choice.value+'">'+choice.name+'</button>').join('')+'</div>';
-  if(!available.length){
-   el.innerHTML='<h2>4일차 오후 활동</h2><p>2~3일차에 선택하지 않은 활동이 없습니다.</p>';
-   el.style.display='flex';return;
-  }
   el.style.display='flex';
-  el.querySelectorAll('[data-v197-night]').forEach(button=>button.onclick=e=>{e.stopPropagation();const value=Number(button.dataset.v197Night)||0;
+  el.querySelectorAll('[data-v197-night]').forEach(button=>button.onclick=e=>{
+   e.stopPropagation();
+   const value=Number(button.dataset.v197Night)||0;
    const selected=available.find(choice=>choice.value===value);if(!selected)return;
-   const activityDay=day5?5:day4?4:day3?3:2;
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
-   if(value===1)window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
-   if(!day4&&!day5&&((day3&&value===3)||(!day3&&value===4)))localStorage.setItem(day3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
-   // V428: all available afternoon [그냥 자자] options award the team-wide
-   // bonus/penalty once per story day, including revisits on different days.
-   const selectedSleep=(day3&&value===3)||(!day3&&value===4);
-   if(selectedSleep)window.SHINDO_applyAffinityEvent?.('sleep','그냥 자자',activityDay);
-   if(day3&&value===3){if(day5)v453EndDay5Activity();else v293EndActivity();return;}
-   const targets=day5?{1:V197_DENY_TRASH_OFFSET,2:V201_PATROL_START,3:V208_SLEEP_START}:
-    {1:V197_DENY_TRASH_OFFSET,2:V201_PATROL_START,3:V205_ESCAPE_START,4:V208_SLEEP_START};const target=targets[value];
-   if(Number.isInteger(target)){if(!day5&&value===3&&!day3)v207StartEscapeMusic();else v207StopEscapeMusic();el.style.display='none';locked=false;index=target;save();render();}});
+   if(selected.name==='쓰레기장')window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
+   if(selected.name==='그냥 자자'){
+    if(activityDay===2||activityDay===3)localStorage.setItem(activityDay===3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
+    window.SHINDO_applyAffinityEvent?.('sleep','그냥 자자',activityDay);
+    if(activityDay>=3){if(activityDay===5)v453EndDay5Activity();else v293EndActivity();return;}
+   }
+   const targets={
+    '쓰레기장':hasEvidenceItem('escape-route')?V197_DENY_TRASH_CHOICE_OFFSET:V197_DENY_TRASH_OFFSET,
+    '야간순찰 자원':V201_PATROL_START,
+    '탈출 시도':V205_ESCAPE_START,
+    '그냥 자자':V208_SLEEP_START
+   };
+   const target=targets[selected.name];
+   if(Number.isInteger(target)){
+    if(selected.name==='탈출 시도'&&activityDay===2)v207StartEscapeMusic();
+    else v207StopEscapeMusic();
+    el.style.display='none';locked=false;index=target;save();render();
+   }
+  });
   return;
  }
  if(type==='patrol-choice'){
   const day5=v453Day5Active();
   const options=['본당 도서실','본당 사무실'];
-  const visible=day5 ? options.map((name,i)=>({name,value:i+1})).filter(x=>
-    !hasEvidenceItem(x.value===1?'believer-register':'accounting-ledger')) :
-    options.map((name,i)=>({name,value:i+1}));
+  const visible=v458PatrolSubchoices();
   el.innerHTML='<h2>어디로 가볼까?</h2><div class="shindo-morning-options">'+
    visible.map(x=>'<button type="button" data-v201-patrol="'+x.value+'">'+x.name+'</button>').join('')+
    (day5?'<button type="button" data-v453-confession="1"'+
@@ -8937,13 +8947,14 @@ function showV178Holding(type){
   return;
  }
  if(type==='trash-choice'){
-  const day5=v453Day5Active();
   const options=['분리수거함 수색','소각로 청소'];
-  const visible=day5 ? options.map((name,i)=>({name,value:i+1})).filter(x=>
-    x.value===1?!hasEvidenceItem('destroyed-document-4'):
-    (!hasEvidenceItem('missing-bracelet')||!hasEvidenceItem('destroyed-document-1'))) :
-    options.map((name,i)=>({name,value:i+1}));
-  if(day5&&!visible.length){v453EndDay5Activity();return;}
+  const visible=v458TrashSubchoices();
+  if(!visible.length){
+   if(v453Day5Active())v453EndDay5Activity();
+   else if(v293Active())v293EndActivity();
+   else {locked=false;index=V209_TRASH_BEDROOM;save();render();}
+   return;
+  }
   el.innerHTML='<h2>…더는 뭐가 나오지 않는다.<span style="display:block">다른 데로 가볼까?</span></h2><div class="shindo-morning-options">'+
    visible.map(x=>'<button type="button" data-v197-trash="'+x.value+'">'+x.name+'</button>').join('')+'</div>';
   el.style.display='flex';
