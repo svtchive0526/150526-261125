@@ -8,6 +8,14 @@
  const AFFINITY='shindo_affinity_v107';
  const AFFINITY_EVENTS='shindo_affinity_events_v111';
  const EVIDENCE='shindo_evidence_items_v105';
+ // V470: Yellow key is a story-only flag, not a collectible inventory entry.
+ // Migrate old V466-V469 saves without erasing any other evidence or key possession flag.
+ try{
+  const legacy=JSON.parse(localStorage.getItem(EVIDENCE)||'[]');
+  if(Array.isArray(legacy)&&legacy.includes('yellow-key')){
+   localStorage.setItem(EVIDENCE,JSON.stringify(legacy.filter(id=>id!=='yellow-key')));
+  }
+ }catch(_){}
  const MET='shindo_met_characters_v108';
  const HISTORY_DAY='shindo_current_story_day_v109';
  const AFFINITY_UNREAD='shindo_affinity_unread_v125';
@@ -58,7 +66,8 @@
   'missing-bracelet':{name:'실종자의 팔찌',description:'제보자 동생의 팔찌다. 분명한 증거품이 되어줄 터이다.',image:'missing-bracelet'},
   'believer-register':{name:'신도관리명부',description:'신도 명부와 절대 복종을 강요하는 불공정 서약서다.',image:'believer-register'},
   'accounting-ledger':{name:'회계장부',description:'회계 및 송금 내역에 실종자(공양 희생자)들의 인적 사항이 있다.',image:'accounting-ledger'},
-  'escape-package':{name:'탈출패키지',description:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',image:'escape-package'}
+  'escape-package':{name:'탈출패키지',description:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',image:'escape-package'},
+  'burner-phone':{name:'공기계',description:"내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.",image:'burner-phone'}
  };
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
@@ -407,6 +416,8 @@
  #shindo-phone-panel .inv-evidence-detail-title{font-weight:750;font-size:clamp(20px,3vw,28px);line-height:1.45;overflow-wrap:anywhere}
  #shindo-phone-panel .inv-evidence-detail-art{display:block;width:100%;max-width:430px;height:auto;max-height:min(36vh,340px);object-fit:contain}
  #shindo-phone-panel .inv-evidence-detail-desc{color:#ccc;font-size:clamp(14px,1.7vw,16px);line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
+ #shindo-phone-panel .inv-evidence-detail-desc.inv-burner-phone-detail{text-align:left;width:100%;white-space:pre-wrap;line-height:1.75}
+ #shindo-phone-panel .inv-evidence-detail-card:has(.inv-burner-phone-detail){max-width:590px}
  #shindo-phone-panel .inv-evidence-detail-close{padding:12px 34px;border:1px solid #666;border-radius:6px;background:#252529;color:#fff;font:inherit;cursor:pointer}
  #shindo-phone-panel .inv-evidence-detail-close:hover{background:#333}
  #shindo-phone-panel .inv-evidence-detail-close:focus-visible{outline:2px solid white;outline-offset:3px}
@@ -444,6 +455,7 @@
  // This data and renderer are used ONLY inside the detail popup. Evidence cards,
  // saved items, item acquisition, and all other inventory systems remain unchanged.
  const EVIDENCE_DETAILS={
+  "burner-phone": "[원우]\n금일 고해성사 내용입니다.\n불온자로 추정되는 이는 아래 4명입니다.\n\n이재원 - 사제를 통해 교단의 중요 정보를 캐내려는 시도를 함\n김소영 - 거주지의 신도들을 선동하여 특정 신도를 따돌림\n박유상 - 금지물품(술)을 밀반입하여 신도들에게 배부\n한시혁 - 교단 활동에 충실하지 못함, 이지훈 신도의 고발\n방성수 - 교리집 훼손\n\n추가로 신입 신도인 김봉봉에 대한 행적 보고입니다.\n-교단 활동에 충실히 임하고 있으나 신실함이 느껴지지 않음.\n-특종을 여러번 잡아낸 기자였음.\n-근무중이던 곳에서 평소 회의감을 느끼는 모습은 없었다고 함.\n\n다른 정보를 더 입수하면 추가 보고 드리겠습니다.\n\n[교주]\n확인.\n\n[교주]\n공양은 김소영. 이재원에겐 탈출로가 있다고 흘려.\n\n[원우]\n명령대로 하겠습니다.\n\n[원우]\n번견에게 전달 완료했습니다.\n내일 중 처리 후 보고드리겠습니다.\n\n-",
   "escape-package": "갈색의 낡은 가방. 안에는 손전등, 장갑, 간식거리, 포켓나이프, 나침반이 들어있다.\n간식은 넉넉하게 들어 있다. 산 속 깊은 곳에 있는 카밀레교에서 탈출하려면 꼭 필요한 것들이긴 하다. 자세히 보니 가방에 이름이 적혀 있다. **은재**...?",
   "missing-bracelet": "김제보가 보낸 동생의 팔찌와 동일하다. 큰 다이아몬드 장식이 있고 은색 체인으로 되어있다. 피인지 재인지 모를 거무튀튀한 것들이 잔뜩 묻어 지저분해졌다.",
   "destroyed-document-1": "xx년 x월 신도 기부 명단. 김명철 일백오십, 안광수 일백구십, 유은결 이백오십 이한강 삼백... 아래로 내려갈 수록 금액이 커지고 있다. 가장 마지막에는 억단위가 넘는 금액을 기부한 신도가 있다. 중간중간 페이지가 끊어져있고 찢어져있긴 하지만 신도들이 말도 안 되는 금액을 기부한 것은 확실하다. 심지어 금액이 낮은 사람에게는 건질 게 없었다는 메모까지 있다. 건질 게 없다니, 대체 뭐를? 이 거주지에 들어오기 위해서는 기부를 해야하는걸까...? 자세히 읽어보니 이 이름들... 생활관의 거주자 리스트에서 본 적 없는 이름들이다. 거주지에 있는 사람들의 이름도 없다. 잠깐, 박민우 구천팔백... 이 사람은 내가 여기에 온 첫날에 공양된 사람의 이름이다. 설마, 이 명단. 공양된 자들의 자산을 적어둔 건가...?",
@@ -477,6 +489,7 @@
   const popupName=({'wonwoo-chat':'전원우의 공기계 카톡 내역','conversation-recording':'대화녹음'})[id]||info.name;
   const title=make('div','inv-evidence-detail-title',popupName);
   const description=make('div','inv-evidence-detail-desc');
+  if(id==='burner-phone')description.classList.add('inv-burner-phone-detail');
   v449RenderEvidenceDetail(description,EVIDENCE_DETAILS[id]||info.description);
   const close=make('button','inv-evidence-detail-close','닫기');close.type='button';
   const titleId='shindo-inventory-evidence-detail-title';title.id=titleId;

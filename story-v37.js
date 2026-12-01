@@ -10434,8 +10434,8 @@ function next(userAdvance=false){
  if(scenes[index]?.v466PhoneReveal){v466FadeToPhonePickup();return;}
  if(scenes[index]?.v466PhonePickup){v466FadeFromPhonePickup();return;}
  if(scenes[index]?.v466DrawerLast){
-  // The yellow key is taken into the pocket, with no unauthored item popup.
-  collectEvidence('yellow-key');localStorage.setItem('shindo_yellow_key_owned','1');
+  // V470: the yellow key is a narrative prop, not an inventory item.
+  localStorage.setItem('shindo_yellow_key_owned','1');
   v454Jump(V454_MAIN_MENU);return;
  }
  const nextIndex=v279NextIndexFor(index);
@@ -11569,7 +11569,14 @@ v454TimerStyle.textContent=`
 @media (max-width:750px){#shindo-vn .vn-illustration.v465-calendar-illustration{width:84vw;max-height:48vh;object-fit:contain}}
 @media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}
  /* V460: choice menus cover the mobile timer visually only; the deadline and interval keep running. */
- #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}}
+ #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}
+ /* V470: top-center countdown only during the MOBILE drawer dial lock. */
+ #shindo-vn .v454-countdown.v470-drawer-screen{
+  top:calc(18px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;
+  transform:translateX(-50%);min-width:132px;max-width:92vw;
+  padding:6px 9px 8px;text-align:center
+ }
+}
 
 #shindo-vn .v454-lock-layer{position:fixed;inset:0;z-index:10020;background:#000;display:grid;place-items:center}
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
@@ -11605,6 +11612,8 @@ function v454Tick(){
  // V460: both interior choice menus temporarily conceal only the mobile timer UI.
  // The wall-clock deadline, timeout, and persisted time continue while the timer is hidden.
  clock.classList.toggle('v460-choice-screen',scenes[index]?.kind==='v454-main-choice'||scenes[index]?.kind==='v454-desk-choice');
+ // V470: only the drawer dial moves the mobile clock to the top center.
+ clock.classList.toggle('v470-drawer-screen',scenes[index]?.kind==='v466-drawer-lock');
  clock.querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  if(now>=deadline){v454Timeout();return false}
  // V461: silent countdown. No per-second clock sound is emitted here.
