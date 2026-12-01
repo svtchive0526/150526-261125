@@ -5957,7 +5957,8 @@ function showEvidencePopup(scene){
  }
  const pop=document.createElement('div');pop.className='shindo-evidence-overlay';
  pop.innerHTML='<div class="shindo-evidence-card"><div class="shindo-evidence-kicker">증거품을 획득했다.</div><div class="shindo-evidence-title"></div><div class="shindo-evidence-desc"></div><button class="shindo-evidence-confirm" type="button">확인</button></div>';
- if(scene.v256EscapePackage)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
+ if(scene.v256EscapePackage||scene.v466ItemPickup)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
+ if(scene.v466PhonePickup)pop.style.zIndex='10040';
  pop.querySelector('.shindo-evidence-title').textContent='['+scene.evidenceTitle+' 획득]';
  const evidenceDesc=pop.querySelector('.shindo-evidence-desc');
  if(scene.evidenceId==='destroyed-document-2'){
@@ -7266,6 +7267,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v453-day5-afternoon-end'){v453ShowDay5End(false);return;}
  if(scene.kind==='v453-day5-explore-pending'){v454StartExploration();return;}
  if(scene.kind==='v454-lock'){v454ShowLock();return;}
+ if(scene.kind==='v466-drawer-lock'){v466ShowDrawerLock();return;}
  if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
  if(scene.kind==='v454-desk-choice'){v454ShowSearchMenu('desk');return;}
  if(scene.v454DoorCue)v454PlayDoor();
@@ -10406,6 +10408,15 @@ function next(userAdvance=false){
  if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
  if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
+ // V466: the drawer is independent of the untimed door lockpick.
+ if(index===V466_DRAWER_START+1){v454Jump(V466_DRAWER_LOCK);return;}
+ if(scenes[index]?.v466PhoneReveal){v466FadeToPhonePickup();return;}
+ if(scenes[index]?.v466PhonePickup){v466FadeFromPhonePickup();return;}
+ if(scenes[index]?.v466DrawerLast){
+  // The yellow key is taken into the pocket, with no unauthored item popup.
+  collectEvidence('yellow-key');localStorage.setItem('shindo_yellow_key_owned','1');
+  v454Jump(V454_MAIN_MENU);return;
+ }
  const nextIndex=v279NextIndexFor(index);
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
  index=nextIndex;save();render();
@@ -11395,6 +11406,35 @@ scenes.push(
  v454Line('dialogue','너무 오래 있다간 들킬지도 모른다.','주인공'),
  v454Line('dialogue','딱 5분만 보고 나가자.','주인공',{v461PostDoorLast:true})
 );
+// V466: Day-5 confessional locked drawer. APPEND ONLY: preserve every V465 scene index.
+// Existing door lockpick remains separate. The original dial-lock game is copied,
+// never overwritten, into a drawer-specific HTML file with password 717.
+const V466_DRAWER_START=scenes.length;
+scenes.push(
+ v454Line('narration','세 자리 숫자 자물쇠가 걸려있다.'),
+ v454Line('dialogue','...락픽으로는 열 수 없는 자물쇠네.','주인공')
+);
+const V466_DRAWER_LOCK=scenes.length;
+scenes.push(v454Line('v466-drawer-lock',''));
+const V466_DRAWER_UNLOCKED=scenes.length;
+scenes.push(
+ v454Line('narration','짤깍 소리와 함께 자물쇠가 풀렸다.'),
+ v454Line('narration','서랍 안에는 구겨진 영수증과 쓰다만 메모지가 너절하게 굴러다녔다.'),
+ v454Line('narration','그 틈에서 묵직한 무언가가 손끝에 닿았다.'),
+ v454Line('dialogue','핸드폰 공기계?','주인공',{boldAll:true,v466PhoneReveal:true})
+);
+const V466_PHONE_POPUP=scenes.length;
+scenes.push(v454Line('evidence-popup','',null,{
+ evidenceId:'burner-phone',evidenceTitle:'공기계',v466ItemPickup:true,v466PhonePickup:true,
+ evidenceDescription:'내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.'
+}));
+const V466_AFTER_PHONE=scenes.length;
+scenes.push(
+ v454Line('narration','배터리가 간당간당하다. 우선 주머니에 넣어뒀다.'),
+ v454Line('narration','서랍을 닫으려는데... 작고 노란 열쇠가 보였다.',null,{boldWord:'노란 열쇠'}),
+ v454Line('dialogue','혹시 모르니 같이 챙겨둬야지.','주인공',{v466DrawerLast:true})
+);
+
 // Timer and lock modal are isolated from existing route state and affinity.
 // V462: Day-5 confession interior BGM starts at the exact 5:00 countdown,
 // fades in to 20% over 2s, plays at 0.7x. The source has 4 plays pre-mixed
@@ -11475,6 +11515,8 @@ function v454Clock(){
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
 function v454StopTimer(){
+ v466StopDrawerLock();v466StopCurtain();
+ if(scenes[index]?.v466PhonePickup)overlay.querySelectorAll('.shindo-evidence-overlay').forEach(pop=>pop.remove());
  v462StopConfessionBgm();
  if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
  if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
@@ -11527,12 +11569,13 @@ function v454ShowSearchMenu(which){
  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  if(which==='main'){
-  menu.innerHTML='<h2>어디를 뒤져볼까?</h2><button type="button" data-v454-go="desk">책상 위를 살핀다.</button><button type="button" class="v454-explore-unavailable" disabled>잠긴 서랍을 연다.</button><button type="button" class="v454-explore-unavailable" disabled>나무 바닥을 살핀다.</button>';
+  const drawerOption=hasEvidenceItem('burner-phone')?'':'<button type="button" data-v454-go="drawer">잠긴 서랍을 연다.</button>';
+  menu.innerHTML='<h2>어디를 뒤져볼까?</h2><button type="button" data-v454-go="desk">책상 위를 살핀다.</button>'+drawerOption+'<button type="button" class="v454-explore-unavailable" disabled>나무 바닥을 살핀다.</button>';
  }else{
   menu.innerHTML='<h2>무엇을 볼까?</h2><button type="button" data-v454-go="calendar">달력</button><button type="button" data-v454-go="ledger">장부</button><button type="button" data-v454-go="scrap">쓰다 만 이면지</button><button type="button" data-v454-go="main" class="v454-back">← 돌아가기</button>';
  }
  menu.style.display='flex';
- const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,main:V454_MAIN_MENU};
+ const go={desk:V454_DESK_START,calendar:V454_CALENDAR_START,ledger:V454_LEDGER_START,scrap:V454_SCRAP_START,drawer:V466_DRAWER_START,main:V454_MAIN_MENU};
  menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{e.stopPropagation();v454Jump(go[button.dataset.v454Go])});
 }
 function v454ShowLock(){
@@ -11552,6 +11595,54 @@ window.addEventListener('message',event=>{
   v454BeginTimer();v454Jump(V454_INSIDE_START);
  }
 });
+// V466 drawer dial lock reuses the preserved original 3-digit lock implementation.
+let v466DrawerLayer=null,v466Curtain=null,v466CurtainTimer=null;
+function v466StopDrawerLock(){if(v466DrawerLayer){v466DrawerLayer.remove();v466DrawerLayer=null}}
+function v466StopCurtain(){
+ if(v466CurtainTimer!==null){clearTimeout(v466CurtainTimer);v466CurtainTimer=null}
+ if(v466Curtain){v466Curtain.remove();v466Curtain=null}
+}
+function v466ShowDrawerLock(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ v466StopDrawerLock();v466DrawerLayer=document.createElement('div');v466DrawerLayer.className='v454-lock-layer';
+ v466DrawerLayer.addEventListener('click',e=>e.stopPropagation());
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='고해소 서랍 숫자 자물쇠';
+ frame.src='shindo-confession-drawer-lock.html?v=466';frame.setAttribute('allow','autoplay');
+ v466DrawerLayer.appendChild(frame);overlay.appendChild(v466DrawerLayer);
+}
+window.addEventListener('message',event=>{
+ if(!v466DrawerLayer||scenes[index]?.kind!=='v466-drawer-lock')return;
+ const frame=v466DrawerLayer.querySelector('iframe');if(event.source!==frame?.contentWindow)return;
+ if(event.data?.type==='shindo-v466-drawer-lock'&&event.data?.result==='success'){
+  v466StopDrawerLock();v454Jump(V466_DRAWER_UNLOCKED); // Never reset the 5-minute deadline.
+ }
+});
+function v466FadeToPhonePickup(){
+ locked=true;v466StopCurtain();
+ const shade=document.createElement('div');shade.className='v466-curtain';
+ shade.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .75s ease;z-index:10033;pointer-events:none';
+ v466Curtain=shade;overlay.appendChild(shade);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(v466Curtain===shade)shade.style.opacity='1'}));
+ v466CurtainTimer=setTimeout(()=>{
+  v466CurtainTimer=null;
+  if(!scenes[index]?.v466PhoneReveal||v466Curtain!==shade)return;
+  locked=false;index=V466_PHONE_POPUP;save();render();
+ },800);
+}
+function v466FadeFromPhonePickup(){
+ if(!v466Curtain){v454Jump(V466_AFTER_PHONE);return}
+ locked=false;index=V466_AFTER_PHONE;save();render();
+ const shade=v466Curtain;
+ // The next narration is visible only as the full-black overlay lifts.
+ locked=true;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(v466Curtain===shade)shade.style.opacity='0'}));
+ v466CurtainTimer=setTimeout(()=>{
+  v466CurtainTimer=null;if(v466Curtain!==shade)return;
+  v466StopCurtain();locked=false;
+ },800);
+}
 function v454PlayDoor(){
  if(v454DoorAudio)return;
  // Existing confession door sound at exactly half its existing 75% volume.
