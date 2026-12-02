@@ -10926,8 +10926,8 @@ function v393AddInventoryButton(){
  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
  content.appendChild(button);
 }
-// V417: Feedback testing menu -- EXACT author-supplied 24 entries, 2 columns.
-// Existing large feedback shortcut / standing comparison remain full-width.
+// V485: Extend the existing two-column feedback test menu with Day 6/7 checkpoints.
+// Keep all earlier buttons, handlers and full-width controls unchanged.
 const V417_FEEDBACK_TESTS=[
  ['full_reset','전체초기화'],['mail_reset','초기화'],
  ['day1_intro','1일차 도입'],['day1_sanctuary','1일차 본당'],
@@ -10942,6 +10942,10 @@ const V417_FEEDBACK_TESTS=[
  ['day5_intro','5일차 도입'],['day5_offering','5일차 공양제'],
  ['day5_morning','5일차 오전활동'],['day5_confession','5일차 고해소'],
  ['day5_afternoon','5일차 오후활동'],
+ ['day6_intro','6일차 도입'],['day6_offering','6일차 공양제'],
+ ['day6_morning','6일차 오전활동'],['day6_confession','6일차 고해소'],
+ ['day6_afternoon','6일차 오후활동'],['day7_intro','7일차 도입'],
+ ['day7_offering','7일차 공양제'],['day7_morning','7일차 오전활동'],
  ['gyeolsok','결속 엔딩'],['hyungje','형제 엔딩'],
  ['mingyu','민규 엔딩'],['jilsi','질시 엔딩']
 ];
@@ -11014,6 +11018,46 @@ function v417DirectPreview(id){
     // Keep the original afternoon menu and all investigation choices available.
     sessionStorage.setItem(V455_DAY5_PM_TEST_PACKAGE_KEY,'1');
     v452EnterDay5Afternoon();return true;
+   // V485: start from the actual authored Day-6/Day-7 entry points.
+   // Existing preview backup is captured before any preview-only state changes.
+   case 'day6_intro':
+    localStorage.setItem('shindo_current_story_day_v109','6');
+    localStorage.removeItem(V219_MODE_KEY);
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    localStorage.removeItem(V478_DAY6_PRAYER_KEY); // Let the tester choose either prayer branch.
+    index=V475_DAY6_TITLE;locked=false;save();render();return true;
+   case 'day6_offering':
+    localStorage.setItem('shindo_current_story_day_v109','6');
+    localStorage.removeItem(V219_MODE_KEY);
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    index=V469_DAY6_OFFERING_START;locked=false;save();render();return true;
+   case 'day6_morning':
+    localStorage.setItem('shindo_current_story_day_v109','6');
+    localStorage.setItem(V219_MODE_KEY,'1');
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    index=V478_DAY6_AFTER_OFFERING+2;locked=false;save();render();return true;
+   case 'day6_confession':
+    localStorage.removeItem(V219_MODE_KEY);
+    return v316AfternoonStart(6)===true;
+   case 'day6_afternoon':
+    localStorage.removeItem(V219_MODE_KEY);
+    v480EnterDay6Afternoon();return true;
+   case 'day7_intro':
+    localStorage.setItem('shindo_current_story_day_v109','7');
+    localStorage.removeItem(V219_MODE_KEY);
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    localStorage.removeItem(V484_DAY7_PRAYER_KEY); // Let the tester choose either prayer branch.
+    index=V482_DAY7_TITLE;locked=false;save();render();return true;
+   case 'day7_offering':
+    localStorage.setItem('shindo_current_story_day_v109','7');
+    localStorage.removeItem(V219_MODE_KEY);
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    index=V484_DAY7_OFFERING_START;locked=false;save();render();return true;
+   case 'day7_morning':
+    localStorage.setItem('shindo_current_story_day_v109','7');
+    localStorage.setItem(V219_MODE_KEY,'1');
+    localStorage.removeItem(V480_DAY6_PM_KEY);
+    index=V484_DAY7_MORNING_MENU;locked=false;save();render();return true;
    case 'gyeolsok':
     localStorage.setItem(V316_PM_DAY_KEY,'4');
     localStorage.setItem('shindo_current_story_day_v109','4');
@@ -11090,6 +11134,7 @@ if(v393Panel){
  style.textContent=`
  #shindo-phone-panel .v417-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
  #shindo-phone-panel .v417-feedback-test-button{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:10px 6px;margin:0;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+ #shindo-phone-panel .v417-feedback-test-button[data-v417-test="day6_intro"]{grid-column:1} /* Start the eight new tests as four complete two-button rows. */
  #shindo-phone-panel .v417-feedback-fullwidth{display:flex;flex-direction:column;gap:9px;margin:12px 0}
  #shindo-phone-panel .v417-feedback-wide-button{box-sizing:border-box;display:block;width:100%;margin:0!important;padding:14px 10px;min-height:49px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
  `;
