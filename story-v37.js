@@ -6041,6 +6041,9 @@ function showEvidencePopup(scene){
   card.classList.add('shindo-evidence-card-burner');
   evidenceDesc.classList.add('shindo-evidence-desc-burner');
   evidenceDesc.textContent=scene.evidenceDescription;
+ }else if(scene.evidenceId==='old-notebook'){
+  evidenceDesc.style.whiteSpace='pre-line';
+  evidenceDesc.textContent=scene.evidenceDescription;
  }else if(scene.evidenceId==='destroyed-document-2'){
   // Desktop: one flowing sentence; mobile: break immediately after the first sentence.
   const sentence='마을의 내부 지도다.';
@@ -11831,13 +11834,13 @@ scenes.push(
 const V474_NOTEBOOK_KEY_POPUP=scenes.length;
 scenes.push(v454Line('evidence-popup','',null,{
  evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
- evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
+ evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
  v474ReturnIndex:V471_FLOOR_WITH_KEY+6
 }));
 const V474_NOTEBOOK_FORCE_POPUP=scenes.length;
 scenes.push(v454Line('evidence-popup','',null,{
  evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
- evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다. 나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
+ evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
  v474ReturnIndex:V471_FLOOR_FORCE+5
 }));
 
