@@ -7197,7 +7197,7 @@ function render(){
   const keepDay=scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
-   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v425PrayerRepeat||
+   scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v484Day7||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
   if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
@@ -7245,7 +7245,7 @@ const squareBellStart=scenes.findIndex(x=>x.text==='그때였다.' && x.gongyang
 const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.branch===1);
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
-if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v469Day4Offering && !scene.v469Day6Offering && !scene.v411Mingyu){
+if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v469Day4Offering && !scene.v469Day6Offering && !scene.v484Day7Offering && !scene.v411Mingyu){
  stopGongyangBell();
  stopLeaderShout();
 }
@@ -7368,6 +7368,9 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v480-day6-afternoon-choice'){v480ShowDay6Afternoon();return;}
  if(scene.kind==='v480-day6-activity-end'){v480ShowDay6End();return;}
  if(scene.kind==='v482-day7-title'){v482ShowDay7Title();return;}
+ if(scene.kind==='v484-day7-prayer-choice'){v484ShowPrayerChoice();return;}
+ if(scene.kind==='v484-day7-prayer-hold'){v484ShowPrayerHold();return;}
+ if(scene.kind==='v484-day7-morning-choice'){v484ShowMorning();return;}
  if(scene.kind==='v325-s02-end'){v325ShowS02End();return;}
  if(scene.kind==='v291-day3-choice'){v291ShowDay3ConfessionalChoice();return;}
  if(scene.kind==='v291-day3-end'){v293EnterNight();return;}
@@ -10454,6 +10457,22 @@ function next(userAdvance=false){
   },970);
   return;
  }
+ if(scenes[index]?.v484PrayerFadeAfter){
+  locked=true;box.style.transition='opacity 500ms ease';box.style.opacity='0';
+  timer=setTimeout(()=>{
+   if(!scenes[index]?.v484PrayerFadeAfter)return;
+   box.style.display='none';box.style.opacity='';box.style.transition='';
+   locked=false;index=localStorage.getItem(V484_DAY7_PRAYER_KEY)==='참석'?V484_DAY7_ATTEND_START+3:V484_DAY7_SKIP_START+3;
+   save();render();
+  },500);
+  return;
+ }
+ if(scenes[index]?.v484OfferingCommonLast){
+  index=v441PoliceContact()?V484_DAY7_POLICE_START:V484_DAY7_NO_POLICE_START;save();render();return;
+ }
+ if(scenes[index]?.v484OfferingEnd){
+  index=V484_DAY7_MORNING_MENU;save();render();return;
+ }
  if(scenes[index]?.v478AttendLast){
   locked=true;box.style.transition='opacity 500ms ease';box.style.opacity='0';
   timer=setTimeout(()=>{
@@ -12728,8 +12747,6 @@ scenes.push(
 const V482_DAY7_TITLE=scenes.length;
 scenes.push({kind:'v482-day7-title',text:'7일차',v482Day6:true,backdrop:'',clearPortrait:true});
 function v482ShowDay7Title(){
- // No ordinary Day-7 dawn script exists yet. Hold the card until authored,
- // instead of continuing into unrelated or ending-only scenes.
  locked=true;areaSkipButton.hidden=true;v475LeaveButton.hidden=true;
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
@@ -12739,6 +12756,130 @@ function v482ShowDay7Title(){
  center.textContent='7일차';center.style.display='block';center.style.opacity='1';
  localStorage.setItem('shindo_current_story_day_v109','7');
  localStorage.removeItem(V480_DAY6_PM_KEY);
+ timer=setTimeout(()=>{
+  if(index!==V482_DAY7_TITLE||!overlay.classList.contains('active'))return;
+  center.style.transition='opacity .65s ease';center.style.opacity='0';
+  timer=setTimeout(()=>{
+   if(index!==V482_DAY7_TITLE)return;
+   center.style.display='none';center.style.transition='';
+   overlay.classList.remove('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='1';
+   locked=false;index=V484_DAY7_INTRO_START;save();render();
+  },650);
+ },2300);
+}
+
+// V484 — CSV-verified Day-7 dawn and offering (43 numbered rows).
+// All scene indices from V483 and earlier remain unchanged; authored
+// morning-story branches from the CSV end at the shared Day-7 activity menu.
+const V484_DAY7_PRAYER_KEY='shindo_day7_prayer_result_v484';
+const V484_DAY7_INTRO_START=scenes.length;
+scenes.push(
+ {"kind":"dialogue","text":"아, 오늘도 아침이 밝았네…","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공","wakeFadeIn":true},
+ {"kind":"dialogue","text":"여기 온지… 이제 일주일째라니.","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"시간이 너무 빨리 가는 것 같다.","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"오늘도 하루를 시작해야 하는데…","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},
+ {kind:'v484-day7-prayer-choice',v484Day7:true,backdrop:'bg-bongbong-room.jpg',clearPortrait:true}
+);
+const V484_DAY7_ATTEND_START=scenes.length;
+scenes.push(
+ {"kind":"dialogue","text":"이젠 확실하다.","v484Day7":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"여기만 오면 마음이 편안해지는 듯 하다.","v484Day7":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"왜 다들 기도에 참여하는지 이해가 된다.","v484Day7":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","v484PrayerFadeAfter":true},
+ {kind:'v484-day7-prayer-hold',v484Day7:true,backdrop:'bg-prayer-hall-interior.jpg',clearPortrait:true}
+);
+const V484_DAY7_SKIP_START=scenes.length;
+scenes.push(
+ {"kind":"dialogue","text":"귀찮게 무슨 새벽기도야.","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"잠이나 더 자야겠다.","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"그깟 기도.. 참여한다고 달라지는 것도 없다.","v484Day7":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공","v484PrayerFadeAfter":true},
+ {kind:'v484-day7-prayer-hold',v484Day7:true,backdrop:'bg-bongbong-room.jpg',clearPortrait:true}
+);
+const V484_DAY7_OFFERING_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"이 짓도 어느덧 일주일째다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"gongyangBell":"01","gongyangBellMs":6350,"v406OfferingBellStart":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"이 광경에도 진심으로 감화되는 사람들이 보인다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"죄 사함의 순간을 목도하고,","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"손을 떨며 흐느끼는 신도들.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"묵직한 종소리가 한 신도의 끝을,","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484OfferingCommonLast":true,"v484Day7Offering":true}
+);
+const V484_DAY7_POLICE_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"그리고 새로운 오전의 시작을 알렸…","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"승관이 내 옷자락 끝을 꾹… 말아쥐었다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seungkwan/승관_바디1_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"지금 뭐하는…?","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디1_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"승관은 소리 없이 ‘괜찮아요?’하곤 입을 뻐끔댄다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seungkwan/승관_바디1_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"지도 잔뜩 쫄아 있으면서….","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seungkwan/승관_바디1_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"그래도, 덕분에 혼자가 아니란 게 위안이 된다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seungkwan/승관_바디1_기본","portraitFadeOutAfter":true,"v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"마침내 오늘치 공양이 끝났을 때였다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"흩어지는 신도들 틈으로 승관이 슬쩍 나를 붙잡았다.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"portrait":"seungkwan/승관_바디3_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"저, 봉봉 씨.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디3_고민","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"(사람이 이렇게 많은데 말을 건다고?)","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디3_걱정","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"간단하게만 말할게요.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_단호","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"오늘 석민이 형한테 가 볼 수 있어요?","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_단호","boldWord":"석민이 형","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"기도관에 있어요.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_걱정","boldWord":"기도관","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"아마… 성경을 읽고 있을 거예요.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_걱정","boldWord":"성경","v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"꼭… 부탁할게요.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_씁슬","portraitFadeOutAfter":true,"boldAll":true,"fontScale":1.1,"v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"그 말만을 남기고 멀어졌다.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"v484PoliceContact":true,"v484Day7Offering":true},
+ {"kind":"narration","text":"가지 않으면 큰일이라도 날 기색이다.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"v484OfferingEnd":true,"v484PoliceContact":true,"v484Day7Offering":true}
+);
+const V484_DAY7_NO_POLICE_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"그리고 새로운 오전의 시작을 알렸다.","v484Day7":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"v484PoliceNonContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"오늘도 공양제는 지나갔고…","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공","v484PoliceNonContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"이제 오전활동을 하러 가볼까.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공","v484PoliceNonContact":true,"v484Day7Offering":true},
+ {"kind":"dialogue","text":"오늘은 무슨 활동을 해야하나.","v484Day7":true,"backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공","v484OfferingEnd":true,"v484Day7Offering":true}
+);
+const V484_DAY7_MORNING_MENU=scenes.length;
+scenes.push({kind:'v484-day7-morning-choice',v484Day7:true,backdrop:'bg-village-front.png',clearPortrait:true});
+
+function v484ChoosePrayer(attend){
+ const choice=attend?'참석':'불참';
+ const old=localStorage.getItem(V484_DAY7_PRAYER_KEY);
+ if(old==='참석'||old==='불참')return old===choice;
+ window.SHINDO_applyAffinityEvent?.('prayer',choice,7);
+ localStorage.setItem(V484_DAY7_PRAYER_KEY,choice);
+ window.SHINDO_addPlayRecord?.('선택','7일차 새벽기도: '+choice,7);
+ return true;
+}
+function v484ShowPrayerChoice(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>새벽기도에 참여할까?</h2><button type="button" data-v484-prayer="1">참여한다.</button><button type="button" data-v484-prayer="2">참여하지 않는다.</button>';
+ menu.style.display='flex';
+ menu.querySelectorAll('[data-v484-prayer]').forEach(button=>button.onclick=e=>{
+  e.stopPropagation();const attend=button.dataset.v484Prayer==='1';
+  if(!v484ChoosePrayer(attend))return;
+  menu.style.display='none';locked=false;index=attend?V484_DAY7_ATTEND_START:V484_DAY7_SKIP_START;save();render();
+ });
+}
+function v484ShowPrayerHold(){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ timer=setTimeout(()=>{
+  if(scenes[index]?.kind!=='v484-day7-prayer-hold'||!overlay.classList.contains('active'))return;
+  v471FadeJump(V484_DAY7_OFFERING_START,690);
+ },3000);
+}
+function v484ShowMorning(){
+ localStorage.setItem('shindo_current_story_day_v109','7');
+ localStorage.setItem(V219_MODE_KEY,'1');
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(7));
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');
+ menu.innerHTML='<h2>7일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((room,i)=>'<button type="button" data-v484-room="'+i+'">'+room+'</button>').join('')+'</div>';
+ menu.style.display='flex';
+ menu.querySelectorAll('[data-v484-room]').forEach(button=>button.onclick=e=>{
+  e.stopPropagation();const room=places[Number(button.dataset.v484Room)];if(!room)return;
+  window.SHINDO_addPlayRecord?.('선택','7일차 오전 활동 장소: '+room,7);
+  v219StartLocation(room,7);
+ });
 }
 
 })();
