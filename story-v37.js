@@ -6989,6 +6989,9 @@ function render(){
   index=V479_DAY6_APPROACH_START+(index-(V451_MORNING_CONFESSION_START+2));save();render();return;
  }
  const scene=scenes[index];
+ // V488: keep the bespoke Seokmin track alive across dialogue, date interludes
+ // and ending art; scene numbers, rather than wall time, drive the dynamics.
+ v488SyncBgm(scene);
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -12973,6 +12976,119 @@ function v484ShowMorning(){
 }
 
 
+// V488 — Seokmin prayer/ending BGM. Driven ONLY by original CSV sequence numbers.
+// Web Audio lets two decoded plays overlap (8 sec equal-power crossfade) without
+// the gap caused by HTMLAudioElement.loop, and isolates master scene volume from
+// the independent loop crossfade gains. Original MP3 bytes are preserved.
+const V488_BGM_SRC='story-audio/Spider_Eyes_Reversed.mp3';
+const V488_BGM_CROSSFADE_SEC=8;
+let v488BgmGeneration=0;
+let v488BgmTrack=null;
+let v488BgmLoading=false;
+let v488BgmDesiredLevel=.10;
+let v488BgmBufferPromise=null;
+function v488BgmVolumeFor(seq){
+ if(seq<49)return 0;
+ if(seq<=51)return .10;
+ if(seq<=71)return .10+.60*(seq-52)/(71-52);
+ if(seq<=78)return .70-.50*(seq-71)/(78-71);
+ if(seq<=92)return .20;
+ if(seq<=106)return .20+.40*(seq-93)/(106-93);
+ return .40;
+}
+function v488BgmSceneAllowed(scene){
+ return !!(scene?.v486Story&&Number.isInteger(scene.v486Seq)&&scene.v486Seq>=49&&scene.v486Seq<=109);
+}
+function v488BgmApplyLevel(level,duration=.55){
+ v488BgmDesiredLevel=Math.max(0,Math.min(1,level));
+ const track=v488BgmTrack;if(!track)return;
+ const t=track.ctx.currentTime,g=track.master.gain;
+ if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+ else{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t)}
+ g.linearRampToValueAtTime(v488BgmDesiredLevel,t+duration);
+}
+function v488LoadBgm(ctx){
+ if(!v488BgmBufferPromise){
+  v488BgmBufferPromise=fetch(V488_BGM_SRC).then(response=>{
+   if(!response.ok)throw new Error('BGM fetch '+response.status);
+   return response.arrayBuffer();
+  }).then(data=>ctx.decodeAudioData(data));
+ }
+ return v488BgmBufferPromise;
+}
+function v488QueueBgmSource(track,at){
+ if(!track.active)return;
+ const ctx=track.ctx,duration=track.buffer.duration;
+ const overlap=Math.min(V488_BGM_CROSSFADE_SEC,duration/4);
+ const src=ctx.createBufferSource(),gain=ctx.createGain();
+ src.buffer=track.buffer;src.connect(gain);gain.connect(track.master);
+ gain.gain.setValueAtTime(0,at);
+ // Equal-power fade in and out: start/end of successive plays overlap.
+ const curveIn=new Float32Array(65),curveOut=new Float32Array(65);
+ for(let k=0;k<65;k++){
+  const p=k/64;curveIn[k]=Math.sin(p*Math.PI/2);
+  curveOut[k]=Math.cos(p*Math.PI/2);
+ }
+ gain.gain.setValueCurveAtTime(curveIn,at,overlap);
+ gain.gain.setValueAtTime(1,at+overlap);
+ gain.gain.setValueCurveAtTime(curveOut,at+duration-overlap,overlap);
+ src.onended=()=>{
+  track.sources.delete(src);
+  try{src.disconnect();gain.disconnect()}catch(_){}
+  // With two initial plays queued, every completion schedules the play two
+  // generations ahead, long before that play is due to start.
+  if(track.active)v488QueueBgmSource(track,at+2*(duration-overlap));
+ };
+ track.sources.add(src);src.start(at);
+}
+function v488EnsureBgm(){
+ if(v488BgmTrack||v488BgmLoading)return;
+ const ctx=audioContext();if(!ctx)return;
+ // Called from the scene reached by a user click; resume before async fetch.
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ const token=++v488BgmGeneration;
+ v488BgmLoading=true;
+ v488LoadBgm(ctx).then(buffer=>{
+  if(token!==v488BgmGeneration||!v488BgmSceneAllowed(scenes[index]))return;
+  const master=ctx.createGain(),at=ctx.currentTime+.07;
+  master.gain.setValueAtTime(0,at);
+  master.gain.linearRampToValueAtTime(v488BgmDesiredLevel,at+.65);
+  master.connect(ctx.destination);
+  const track={ctx,buffer,master,sources:new Set(),active:true};
+  v488BgmTrack=track;
+  const step=buffer.duration-Math.min(V488_BGM_CROSSFADE_SEC,buffer.duration/4);
+  v488QueueBgmSource(track,at);
+  v488QueueBgmSource(track,at+step);
+ }).catch(error=>{
+  v488BgmBufferPromise=null;
+  console.warn('[V488 석민 BGM] 불러오기/재생 실패:',error);
+ }).finally(()=>{if(token===v488BgmGeneration)v488BgmLoading=false});
+}
+function v488StopBgm(fadeMs=0){
+ ++v488BgmGeneration;v488BgmLoading=false;
+ const track=v488BgmTrack;v488BgmTrack=null;
+ if(!track)return;
+ track.active=false;
+ const finish=()=>{
+  for(const src of track.sources){try{src.onended=null;src.stop()}catch(_){}}
+  track.sources.clear();try{track.master.disconnect()}catch(_){}
+ };
+ if(fadeMs<=0){finish();return}
+ const t=track.ctx.currentTime,g=track.master.gain;
+ if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+ else{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t)}
+ g.linearRampToValueAtTime(0,t+fadeMs/1000);
+ setTimeout(finish,fadeMs+120);
+}
+function v488SyncBgm(scene){
+ if(!v488BgmSceneAllowed(scene)){
+  if(v488BgmTrack||v488BgmLoading)v488StopBgm(600);
+  return;
+ }
+ v488BgmApplyLevel(v488BgmVolumeFor(scene.v486Seq));
+ v488EnsureBgm();
+}
+
 // V486 — 7th day Prayer Hall, police contact, numbered source 44–109. Append only.
 const V486_PRAYER_START=scenes.length;
 scenes.push({"kind":"v486-prayer-entry","v486Story":true,"v486Seq":44,"backdrop":"bg-prayer-hall-interior.jpg"});
@@ -13124,7 +13240,7 @@ function v486ShowSunjikEnding(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
- later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},7000);
+ later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v488StopBgm(0);v335RestartAfterEnding()};end.appendChild(b);v488StopBgm(2200)},7000);
 }
 
 })();
