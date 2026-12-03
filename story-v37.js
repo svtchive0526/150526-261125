@@ -6072,7 +6072,19 @@ const v414Style=document.createElement('style');v414Style.textContent=`
 #shindo-vn.v411-mingyu-art.v414-mingyu-art-intro .vn-portrait{z-index:3}
 #shindo-vn.v414-mingyu-text-fading .vn-box{opacity:0!important;transition:opacity .85s ease!important}
 `;document.head.appendChild(v414Style);
-const illustration=document.createElement('img');illustration.className='vn-illustration';illustration.alt='';illustration.hidden=true;overlay.insertBefore(illustration,box);
+let illustration=document.createElement('img');illustration.className='vn-illustration';illustration.alt='';illustration.hidden=true;overlay.insertBefore(illustration,box);
+// V494: use a fresh image node when entering different ending artwork. A reused
+// img can retain its previous decoded item image while the new URL loads.
+function v494SetEndingArtwork(path){
+ if(illustration.getAttribute('src')===path)return;
+ const previous=illustration;
+ const fresh=document.createElement('img');
+ for(const attr of previous.attributes){if(attr.name!=='src')fresh.setAttribute(attr.name,attr.value);}
+ fresh.setAttribute('src',path);
+ previous.onload=null;previous.onerror=null;
+ previous.replaceWith(fresh);illustration=fresh;
+}
+
 // V256: neutral fallback until the authored 4-officer illustration is supplied.
 const v256PolicePhotoFallback=document.createElement('div');
 v256PolicePhotoFallback.className='shindo-v256-photo-fallback';
@@ -6370,15 +6382,15 @@ function showEvidencePopup(scene){
  }else reveal();
  button.onclick=e=>{
   e.stopPropagation();
-  if(disposed||!imageReady||!blackoutReady)return;
+  if(disposed||!pop.isConnected||scenes[index]!==scene||!imageReady||!blackoutReady)return;
   disposed=true;button.disabled=true;
   if(scene.v474SubItemPickup){
    // The background darkens while the card fades in, then reverses on confirmation.
    // Leave the persisted 5-minute countdown running under this overlay.
    card.style.opacity='0';pop.style.backgroundColor='rgba(0,0,0,0)';
    setTimeout(()=>{
+    if(!pop.isConnected||scenes[index]!==scene)return; // Deadline may have forced the patrol route.
     pop.remove();
-    if(scenes[index]!==scene)return; // Deadline may have forced the patrol route.
     locked=false;index=scene.v474ReturnIndex;save();render();
    },700);
   }else if(escapeRoutePopup){
@@ -6386,7 +6398,7 @@ function showEvidencePopup(scene){
    // remove the cover in one frame and render the next trash-yard line.
    card.style.transition='opacity .35s ease';
    card.style.opacity='0';
-   setTimeout(()=>{pop.remove();locked=false;next()},360);
+   setTimeout(()=>{if(!pop.isConnected||scenes[index]!==scene)return;pop.remove();locked=false;next()},360);
   }else{
    pop.remove();locked=false;next();
    if(scene.v256EscapePackage){requestAnimationFrame(()=>storyBackdrop.classList.remove('shindo-v256-faded'));}
@@ -7831,7 +7843,7 @@ illustration.classList.toggle('v464-record-illustration',
 illustration.classList.toggle('v465-calendar-illustration',
  scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
-if(scene.illustration){const illustrationPath='story-illustrations/'+scene.illustration+'.png';if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
+if(scene.illustration){const illustrationPath='story-illustrations/'+scene.illustration+'.png';if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
 if(scene.kind==='image'){
  portrait.hidden=true;speakerTag.textContent='';content.textContent='';box.style.display='none';
  overlay.querySelector('.vn-hint').style.display='none';locked=true;
@@ -9731,10 +9743,10 @@ function v411ShowArtHold(){
  locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
  // This explicit setup also supports loading a saved game on the hold scene.
- illustration.setAttribute('src','story-illustrations/ending-mingyu.png');
+ v494SetEndingArtwork('story-illustrations/ending-mingyu.png');
  illustration.style.transition='';illustration.style.opacity='1';illustration.hidden=false;
  v418PrepareMingyuSquare();
- const art=new Image();art.src=illustration.currentSrc||illustration.src;
+ const art=new Image();art.src=illustration.src;
  // Unskippable: show only the illustration for the full four seconds.
  timer=setTimeout(()=>{
   if(scenes[index]?.kind!=='v411-art-hold')return;
@@ -12525,6 +12537,8 @@ function v471FadeJump(to,ms=690){
  },ms);
 }
 function v471StartPatrol(){
+ // V494: cancel any acquisition popup left behind by the exploration deadline.
+ overlay.querySelectorAll('.shindo-evidence-overlay').forEach(pop=>pop.remove());
  v454StopTimer(true);v471StopSfx();v471FadeJump(V471_PATROL_START);
 }
 function v471FinishForce(){
@@ -13477,6 +13491,7 @@ function v486GoToArt(){
 function v486ArtHold(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
+ v494SetEndingArtwork('story-illustrations/ending-seokmin.png');
  illustration.hidden=false;
  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v486-seokmin-art-hold')return;locked=false;index++;save();render();},3500);
 }
