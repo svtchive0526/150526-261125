@@ -4738,6 +4738,51 @@ const style=document.createElement('style');style.textContent=`
   translate:0 15vh;
  }
 }
+
+/* V489 · USER-SUPPLIED FILM DIALOGUE DESIGN.
+   The V488 layout rules above are kept intact for an easy rollback.
+   Portraits, background position, global layout, dialogue and speaker font sizes,
+   text effects, branching, choices and save state are unchanged.
+   Only the dialogue artwork/name placement and mobile dialogue anchor are changed. */
+#shindo-vn:not(.v489-original-dialogue) .vn-box{
+  background:linear-gradient(to top,#050505 0 90px,transparent 90px);
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-box::before{
+  content:"";position:absolute;inset:auto auto 0 0;
+  width:100vw;aspect-ratio:1669 / 530;
+  background:url('story-ui/film-dialogue-v489.png') left bottom / 100% 100% no-repeat;
+  pointer-events:none;z-index:0;
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+  position:absolute;top:auto;left:0;right:auto;
+  width:27.5vw;max-width:none;
+  bottom:calc(100vw * 0.253);
+  padding:0;margin:0;
+  text-align:center;white-space:nowrap;
+  background:transparent;border:0;
+  z-index:2;
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-text{z-index:2}
+/* Preserve all prior font-size declarations, but make space for the supplied name tab. */
+@media(max-width:750px){
+  #shindo-vn:not(.v489-original-dialogue) .vn-box{
+    background:linear-gradient(to top,#050505 0 175px,transparent 175px);
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-box::before{
+    width:max(100vw,750px);left:0;
+    clip-path:inset(0 max(0px,calc(750px - 100vw)) 0 0);
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+    width:calc(max(100vw,750px) * 0.275);
+    left:0;top:auto;
+    bottom:calc(max(100vw,750px) * 0.253);
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-text{
+    top:calc(100% - 110px - env(safe-area-inset-bottom));
+    left:21px;right:21px;width:auto;
+  }
+}
+
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
@@ -4834,7 +4879,13 @@ function enterMorningBuilding(exterior,begin){
   },1750);
  });
 }
+// V489: keep V488 dialog CSS and allow an immediate local-only original-style restore.
 const overlay=document.createElement('div');overlay.id='shindo-vn';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','1일차 스토리');overlay.innerHTML='<div class="vn-box"><span class="vn-text"></span></div><div class="vn-hint">화면을 터치하거나 클릭하여 진행</div>';document.body.appendChild(overlay);
+overlay.classList.toggle('v489-original-dialogue',localStorage.getItem('shindo_dialogue_layout_v489')==='original');
+window.SHINDO_setOriginalDialogue=(original)=>{
+ const old=!!original;localStorage.setItem('shindo_dialogue_layout_v489',old?'original':'film');
+ overlay.classList.toggle('v489-original-dialogue',old);
+};
 // V324: attach observers only after the story overlay exists.
 // Pause playback when the story is hidden, even without a new render (e.g. feedback).
 const v323AudioVisibilityObserver=new MutationObserver(()=>{
