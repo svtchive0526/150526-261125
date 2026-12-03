@@ -1,43 +1,107 @@
+
+// V497-2: durable save archive. Restoration is intentionally not exposed yet.
+(function(){
+ const DB='shindo_save_archive_v497', STORE='records', LOG='transcript';
+ let opening;
+ function db(){
+  if(!opening)opening=new Promise((resolve,reject)=>{
+   if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
+   const req=indexedDB.open(DB,3);
+   req.onupgradeneeded=()=>{
+    if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
+    const log=req.result.objectStoreNames.contains(LOG)?req.transaction.objectStore(LOG):req.result.createObjectStore(LOG,{keyPath:'id',autoIncrement:true});
+    // V497-5d: legacy rows have no occurrence key and remain intact.
+    if(!log.indexNames.contains('occurrence'))log.createIndex('occurrence','occurrence',{unique:true});
+   };
+   req.onsuccess=()=>{const result=req.result;result.onversionchange=()=>{result.close();opening=null};resolve(result)};
+   req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Save database blocked'));
+  }).catch(error=>{opening=null;throw error});
+  return opening;
+ }
+ let tail=Promise.resolve();
+ // V497-5c: keep an automatic retry in the original queue position, so
+ // later saves/transcript writes cannot overtake the entry snapshot.
+ function writeRecord(record){
+  return db().then(database=>new Promise((resolve,reject)=>{
+   const tx=database.transaction([STORE,LOG],'readwrite');let req,failure;
+   tx.oncomplete=()=>resolve({...record,id:req.result});
+   tx.onabort=()=>reject(failure||tx.error||new Error('Save aborted'));
+   const last=tx.objectStore(LOG).openCursor(null,'prev');
+   last.onsuccess=()=>{try{record={...record,transcriptId:last.result?.primaryKey||0};req=tx.objectStore(STORE).add(record)}catch(error){failure=error;tx.abort()}};
+  }));
+ }
+ function add(record){
+  const run=tail.then(async()=>{
+   try{return await writeRecord(record)}catch(error){
+    // Quota, permission and invalid data errors cannot be fixed by retrying.
+    if(record.type!=='auto'||['QuotaExceededError','SecurityError','DataError','DataCloneError','ConstraintError','NotAllowedError'].includes(error?.name))throw error;
+    return await writeRecord(record);
+   }
+  });
+  tail=run.catch(()=>{});return run;
+ }
+ async function list(){await tail;const database=await db();return new Promise((resolve,reject)=>{
+  const tx=database.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();
+  tx.oncomplete=()=>resolve(req.result.sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
+ });}
+ // V497-3: serialize destructive archive operations with saves.
+ function prune(id,apply,rollback){
+  const run=tail.then(async()=>{const database=await db();return new Promise((resolve,reject)=>{
+   const tx=database.transaction([STORE,LOG],'readwrite'),store=tx.objectStore(STORE),log=tx.objectStore(LOG);let applied=false,failure;
+   const req=id===null?store.clear():store.get(id);
+   req.onsuccess=()=>{try{
+    if(id!==null){if(!req.result)throw new Error('저장기록이 없습니다.');store.delete(IDBKeyRange.lowerBound(id,true));log.delete(IDBKeyRange.lowerBound(req.result.transcriptId||0,true));}else log.clear();
+    if(apply){applied=true;apply(req.result);}
+   }catch(e){failure=e;tx.abort();}};
+   tx.oncomplete=()=>resolve(req.result);
+   tx.onabort=()=>{try{if(applied)rollback?.();}catch(e){failure=e;}reject(failure||tx.error||new Error('저장기록 변경 실패'));};
+  });});tail=run.catch(()=>{});return run;
+ }
+ // V497-4: one ordered transaction queue for saves, transcript writes and rewind.
+ function appendTranscript(entry){
+  const run=tail.then(async()=>{const database=await db();return new Promise((resolve,reject)=>{
+   const tx=database.transaction(LOG,'readwrite'),store=tx.objectStore(LOG);let added=false;
+   // A line is a play occurrence, not a unique text or scene number.
+   // The index also catches a replay when other records follow that line.
+   if(entry.type==='line'){
+    if(typeof entry.occurrence!=='string'||!entry.occurrence){tx.onabort=()=>reject(new Error('대화 출력 식별값이 없습니다.'));tx.abort();return;}
+    const lookup=store.index('occurrence').getKey(entry.occurrence);
+    lookup.onsuccess=()=>{if(lookup.result===undefined){store.add(entry);added=true;}};
+   }else{store.add(entry);added=true;}
+   tx.oncomplete=()=>resolve(added);tx.onabort=()=>reject(tx.error||new Error('대화 기록 저장 실패'));
+  });});tail=run.catch(()=>{});return run;
+ }
+ async function transcript(){await tail;const database=await db();return new Promise((resolve,reject)=>{
+  const tx=database.transaction(LOG,'readonly'),req=tx.objectStore(LOG).getAll();
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||new Error('대화 기록 읽기 실패'));
+ });}
+ window.SHINDO_saveArchiveV497={add,list,prune,appendTranscript,transcript};
+})();
+
 /* SHINDO v37 — VN story, after the new Kamille mail is read. */
 (()=>{
 const KEY='shindo_story_progress_v37';
-// V412: A feedback-only story test must not consume the one-time Mingyu event
-// or permanently affect affinity, death, prayer, records or day progression.
-const V412_MINGYU_TEST_BACKUP='shindo_v412_mingyu_feedback_snapshot';
-const V412_MINGYU_TEST_ACTIVE='shindo_v412_mingyu_feedback_active';
-function v412CaptureStoryStorage(){
- const values={};
- for(let i=0;i<localStorage.length;i++){
-  const key=localStorage.key(i);
-  if(key?.startsWith('shindo_'))values[key]=localStorage.getItem(key);
- }
- return values;
+// V497-5b: explicit, versioned runtime replay context. No audio/DOM handles or timer IDs.
+const V4973_RESUME='svter_v4973_resume';
+// V497-5d: this story-state key is included in the existing replay snapshots.
+const V4975D_OCCURRENCE_KEY='shindo_transcript_occurrence_v4975d';
+function v4975dOccurrence(at){
+ let prior=null;
+ try{prior=JSON.parse(localStorage.getItem(V4975D_OCCURRENCE_KEY)||'null')}catch(_){}
+ if(prior?.index===at&&typeof prior.id==='string'&&prior.id)return prior.id;
+ const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+ localStorage.setItem(V4975D_OCCURRENCE_KEY,JSON.stringify({index:at,id}));
+ return id;
 }
-function v412RestoreStoryStorage(){
- const raw=sessionStorage.getItem(V412_MINGYU_TEST_BACKUP);
- if(!raw)return false;
- let snapshot;
- try{snapshot=JSON.parse(raw)}catch(error){console.warn('[SHINDO V412] 테스트 백업 읽기 실패',error);return false}
- const values=snapshot?.values;
- if(!values||typeof values!=='object'||Array.isArray(values))return false;
- for(let i=localStorage.length-1;i>=0;i--){
-  const key=localStorage.key(i);
-  if(key?.startsWith('shindo_')&&!Object.prototype.hasOwnProperty.call(values,key))localStorage.removeItem(key);
- }
- for(const [key,value] of Object.entries(values))localStorage.setItem(key,value);
- document.dispatchEvent(new Event('shindo-inventory-change'));
- return true;
+function v4975dPrepareOccurrence(){
+ // A failed marker write must not interrupt the story or falsely mark a line saved.
+ try{return v4975dOccurrence(index)}catch(error){console.warn('[SHINDO V497-5d] 대화 출력 식별 실패',error);return null;}
 }
-function v412MingyuTestActive(){return sessionStorage.getItem(V412_MINGYU_TEST_ACTIVE)==='1'}
-// A refresh mid-test restores the save before the story/inventory initialize.
-if(v412MingyuTestActive()){
- if(v412RestoreStoryStorage()){
-  sessionStorage.removeItem(V412_MINGYU_TEST_ACTIVE);
-  sessionStorage.removeItem(V412_MINGYU_TEST_BACKUP);
- }else{
-  console.warn('[SHINDO V412] 테스트 백업이 없어서 자동 복원하지 못했습니다.');
- }
-}
+let v4975dCurrentOccurrence=null;
+const V4975B_RUNTIME_STRINGS=Object.freeze(["currentPortrait","artLocation","artImage","day2Morning","currentSceneBackdropKey"]);
+const V4975B_RUNTIME_NUMBERS=Object.freeze(["selectedBranch","day2Prayer","prayerBranch","artBranch","livingBranch","mainBranch","confMorningBranch","eveningBranch","seungkwanTruthBranch"]);
+const V4975B_RUNTIME_BOOLEANS=Object.freeze(["revealed","jihoonRevealed","joshuaRevealed","jeonghanRevealed","mingyuRevealed","junhuiRevealed","seungkwanRevealed","hansolRevealed","seokminRevealed","chanRevealed","soonyoungRevealed","minghaoRevealed","eveningLivingEntered","confessionTickLouder"]);
+const V4975B_CONTEXT_CLASSES=Object.freeze(['sanctuary','day','confession-blackout','art-blackout']);
 // v61: slide-out phone panel. Visible only after the story has begun.
 const inventoryStyle=document.createElement('style');
 inventoryStyle.textContent=`
@@ -2689,13 +2753,9 @@ function v453Day5Active(){
  return !!(scene?.v178&&scene?.eveningDay2&&
   index>=V197_DENY_TRASH_OFFSET&&index<V205_ESCAPE_START);
 }
-// V455: Day-5 afternoon feedback preview only. Treat the escape package as
-// available for the confessional button, without granting or storing the item.
-// An actual preview backup is required so this never affects ordinary play.
-const V455_DAY5_PM_TEST_PACKAGE_KEY='shindo_v455_day5_pm_test_package';
 // V457: Ownership may be stored in either the evidence list OR the genuine
 // acquisition flag (older/partially restored saves). Never use narrative history,
-// and never count the unrelated Day-2 Gongyang preview's fake package.
+// and never count legacy synthetic package flags.
 function v457HasStoredEscapePackage(){
  if(hasEvidenceItem('escape-package'))return true;
  for(const key of ['shindo_escape_package_owned','shindo_has_escape_package']){
@@ -2714,8 +2774,7 @@ function v457HasStoredEscapePackage(){
  return false;
 }
 function v455CanEnterConfessionalExplore(){
- return v457HasStoredEscapePackage() || (v453Day5Active() &&
-  !!v343ReadPreviewBackup() && sessionStorage.getItem(V455_DAY5_PM_TEST_PACKAGE_KEY)==='1');
+ return v457HasStoredEscapePackage();
 }
 // V458: Afternoon availability is based on persisted evidence, never a prior
 // visit to the parent location. Keep each unfinished investigation independent.
@@ -2908,7 +2967,7 @@ function v312StopBeforeOffering(){
  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-prayer-grid','shindo-art-grid');
  menu.classList.add('shindo-morning-grid');
- menu.innerHTML='<h2>4일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((name,i)=>'<button type="button" data-v313-day4-room="'+i+'">'+name+'</button>').join('')+'</div><button type="button" class="v315-day4-afternoon-skip" data-v315-day4-afternoon="1">4일차 오후 고해소</button>';
+ menu.innerHTML='<h2>4일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((name,i)=>'<button type="button" data-v313-day4-room="'+i+'">'+name+'</button>').join('')+'</div>';
  menu.style.display='flex';
  for(const button of menu.querySelectorAll('[data-v313-day4-room]'))button.onclick=e=>{
   e.stopPropagation();
@@ -2917,24 +2976,7 @@ function v312StopBeforeOffering(){
   window.SHINDO_addPlayRecord?.('선택','4일차 오전 활동 장소: '+room,4);
   v219StartLocation(room,4);
  };
- // V315: Optional direct testing route. Do not register a morning choice or award room affinity.
- const afternoonSkip=menu.querySelector('[data-v315-day4-afternoon]');
- if(afternoonSkip)afternoonSkip.onclick=e=>{
-  e.stopPropagation();
-  v315OpenDay4Afternoon();
- };
-}
 
-// V315: Day 4 afternoon checkpoint. Future authored scenes register with v292AfternoonConfessionalStart.
-function v315OpenDay4Afternoon(){
- stopEveningTick();
- localStorage.setItem('shindo_current_story_day_v109','4');
- localStorage.removeItem(V219_MODE_KEY);
- const menu=overlay.querySelector('.shindo-choices');
- if(menu)menu.style.display='none';
- currentPortrait='';portrait.hidden=true;illustration.hidden=true;
- if(v316AfternoonStart(4))return;
- v292ShowPendingAfternoon(4);
 }
 
 // V299: One shared Chan encounter, followed by two fully separate decision routes.
@@ -3091,36 +3133,6 @@ function v299StartChanSequence(day){
  areaSkipButton.hidden=true;portrait.hidden=true;currentPortrait='';illustration.hidden=true;
  locked=false;index=V299_CHAN_COMMON_START;save();render();
 }
-// V303: Feedback-only preview. This bypasses the affinity gate without
-// changing the normal route's condition or marking the event as consumed.
-const V303_JILSI_TEST_KEY='shindo_jilsi_feedback_test_v303';
-const V303_JILSI_LOCK_BACKUP='shindo_jilsi_feedback_lock_backup_v303';
-const V303_JILSI_LOCKS_KEY='shindo_affinity_locks_v222';
-function v303JilsiTestActive(){return sessionStorage.getItem(V303_JILSI_TEST_KEY)==='1'}
-function v303RestoreJilsiTestLock(){
- const record=sessionStorage.getItem(V303_JILSI_LOCK_BACKUP);
- if(record!==null){
-  try{
-   const prior=JSON.parse(record);
-   if(prior.existed)localStorage.setItem(V303_JILSI_LOCKS_KEY,String(prior.value));
-   else localStorage.removeItem(V303_JILSI_LOCKS_KEY);
-   document.dispatchEvent(new Event('shindo-inventory-change'));
-  }catch(err){console.warn('[SHINDO V303] 친밀도 잠금 복원 실패',err)}
- }
- sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);
-}
-function v303StartJilsiEndingTest(){
- // Existing VN scene handling, timed choices and S01/S02 are reused verbatim.
- // The test's 'next morning' card is shown as 7일차, per the test specification.
- const current=Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
- const day=Math.min(13,Math.max(3,Math.floor(current)));
- const existingLock=localStorage.getItem(V303_JILSI_LOCKS_KEY);
- sessionStorage.setItem(V303_JILSI_LOCK_BACKUP,JSON.stringify({existed:existingLock!==null,value:existingLock}));
- sessionStorage.setItem(V303_JILSI_TEST_KEY,'1');
- try{v299StartChanSequence(day);return true}
- catch(err){v303RestoreJilsiTestLock();sessionStorage.removeItem(V303_JILSI_TEST_KEY);console.error('[SHINDO V303] 질시 테스트 진입 실패',err);return false}
-}
-window.SHINDO_startJilsiEndingTestV303=v303StartJilsiEndingTest;
 function v299ApplyMemorySlot(scene){
  if(!Object.prototype.hasOwnProperty.call(scene,'v299MemorySlot'))return;
  let pair=[];try{pair=JSON.parse(localStorage.getItem(V299_CHAN_MEMORY_PAIR)||'[]')}catch(_){}
@@ -3332,13 +3344,6 @@ function v335ShowGyeolsokDayTitle(){
 const V316_PM_BRANCH_KEY='shindo_pm_accusation_branch_v316';
 const V316_PM_DAY_KEY='shindo_pm_accusation_day_v316';
 const V316_PM_TARGET_KEY='shindo_pm_accusation_target_v316';
-// V317: temporary feedback-only override; never modify character unlock records.
-const V317_CONF_TEST_KEY='shindo_v317_day4_confession_test';
-// V345: this test-only switch never modifies the stored affinity map.
-const V345_HYUNGJE_TEST_KEY='shindo_v345_hyungje_test';
-let v345StartingHyungjeTest=false;
-function v317ConfTestActive(){return sessionStorage.getItem(V317_CONF_TEST_KEY)==='1'}
-function v345HyungjeTestActive(){return sessionStorage.getItem(V345_HYUNGJE_TEST_KEY)==='1'&&v317ConfTestActive()}
 const v316Scene=(kind,text='',speaker='',extra={})=>({kind,text,...(speaker?{speaker}:{}),v316Confession:true,eveningLocation:'inside',...extra,...(extra.v316Shade?{eveningShade:.6}:{})});
 const v344Scene=(kind,text='',speaker='',extra={})=>({kind,text,...(speaker?{speaker}:{}),v344Hyungje:true,...extra});
 const V316_PM_START=scenes.length;
@@ -3692,7 +3697,6 @@ function v419ShowDay5Title(){
 
 // Later days reuse the same authored dialogue without duplicating or renumbering it.
 // Only day 4 currently has a playable entrance; days 5 and 6 use this registration.
-let v317ConfTestEntering=false;
 function v316AfternoonStart(day){
  v344StopAftermathBgm();
  v334StopTongkwaeBgm();
@@ -3700,7 +3704,6 @@ function v316AfternoonStart(day){
  localStorage.removeItem(V480_DAY6_PM_KEY);
  localStorage.removeItem(V407_DAY4_PM_KEY);
  // Ordinary gameplay must always obey actual character-name unlocks.
- if(!v317ConfTestEntering){sessionStorage.removeItem(V317_CONF_TEST_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);}
  v316StopTick();v316ClearDeadline();v320StopTimerDone();v322StopTimerIng();
  localStorage.setItem(V316_PM_DAY_KEY,String(d));
  localStorage.setItem('shindo_current_story_day_v109',String(d));
@@ -3712,44 +3715,6 @@ function v316AfternoonStart(day){
  v336StopGyeolsokBgm();
  locked=false;index=V316_PM_START;save();render();return true;
 }
-// V317: feedback test entry for the complete Day-4 confession dialogue.
-// The test bypasses only the twelve name-unlock filters in the target grid.
-// Authored S01 outcomes remain intact; unauthored accusation results remain pending.
-function v317StartDay4ConfessionTest(){
- // Opening the ordinary Day-4 test must not inherit a previous Hyungje override.
- if(!v345StartingHyungjeTest)sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);
- v317ConfTestEntering=true;
- sessionStorage.setItem(V317_CONF_TEST_KEY,'1');
- let ok=false;
- try{
-  if(!overlay.classList.contains('active'))overlay.classList.add('active');
-  stopEveningTick();
-  localStorage.removeItem(V219_MODE_KEY);
-  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-  ok=v316AfternoonStart(4);
- }catch(error){console.error('[SHINDO V317] Day-4 confession test failed',error)}
- finally{v317ConfTestEntering=false;if(!ok)sessionStorage.removeItem(V317_CONF_TEST_KEY)}
- return ok;
-}
-window.SHINDO_startDay4ConfessionTestV317=v317StartDay4ConfessionTest;
-function v351StartHyungjeEndingTest(){
- // Reuse the full Day-4 confession test entrance and unlock display.
- // The affinity bypass applies only when the player accuses Junhui or Hansol.
- v345StartingHyungjeTest=true;
- let ok=false;
- try{
-  sessionStorage.setItem(V345_HYUNGJE_TEST_KEY,'1');
-  ok=v317StartDay4ConfessionTest()===true;
- }catch(error){console.error('[SHINDO V351] Hyungje test failed',error)}
- finally{
-  v345StartingHyungjeTest=false;
-  if(!ok)sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);
- }
- return ok;
-}
-window.SHINDO_startHyungjeEndingTestV351=v351StartHyungjeEndingTest;
-// Retain the previous entry point for any existing external test links.
-window.SHINDO_startJunhuiHyungjeEndingTestV345=v351StartHyungjeEndingTest;
 let v316TickTimer=null,v316DeadlineTimer=null;
 // V320: Only the 1.95-second-and-later segment of the supplied timer sound
 // is distributed, avoiding slow seeks on the exact 13-second deadline.
@@ -3848,13 +3813,13 @@ function v316ShowAccuseChoice(){
   v316StopTick();
   if(which===0){v339ArmGyeolsokBgm();v320PreloadTimerDone();v316Go(V316_PM_TARGET_SCREEN)}
   else if(which===1){
-   sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';
+   storyBackdrop.style.filter='';
    const day=Number(localStorage.getItem(V316_PM_DAY_KEY));
    if(day===4)v407EnterDay4Afternoon();
    else if(day===5)v452EnterDay5Afternoon(true);
    else v316Go(V316_PM_S01_START);
   }
-  else{sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);storyBackdrop.style.filter='';v316Go(V326_PM_S03_START)}
+  else{storyBackdrop.style.filter='';v316Go(V326_PM_S03_START)}
  });
 }
 function v316ShowS01Choice(){
@@ -3879,7 +3844,6 @@ const V316_TARGETS=[
  ['찬','chan','지나치게 맹목적인 신도다. 그를 고발하자.']
 ];
 function v316Unlocked(name){
- if(v317ConfTestActive())return V316_TARGETS.some(p=>p[0]===name);
  let met=[];try{met=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]')}catch(_){}
  if(Array.isArray(met)&&met.includes(name))return true;
  const legacy={정한:'shindo_jeonghan_known_v156',조슈아:'shindo_joshua_known_v160',준휘:'shindo_junhui_known_v167',순영:'shindo_soonyoung_known_v105',명호:'shindo_minghao_known_v105',민규:'shindo_mingyu_known_v156',석민:'shindo_seokmin_known_v99',승관:'shindo_seungkwan_known_v177',한솔:'shindo_hansol_known_v99',찬:'shindo_chan_known_v99'};
@@ -3999,16 +3963,16 @@ function v335EnterGyeolsokRoute(){
 function v344ShouldRunHyungjeRoute(){
  const day=v335AccusationDay();
  if(day<4||day>6)return false;
- return v335AccusationTarget()==='준휘' && (v335MinghaoAffinity()>=60 || v345HyungjeTestActive());
+ return v335AccusationTarget()==='준휘' && v335MinghaoAffinity()>=60;
 }
 function v346ShouldRunHyungjeHansolRoute(){
  const day=v335AccusationDay();
  if(day<4||day>6)return false;
- return v335AccusationTarget()==='한솔' && (v335MinghaoAffinity()>=60 || v345HyungjeTestActive());
+ return v335AccusationTarget()==='한솔' && v335MinghaoAffinity()>=60;
 }
 function v344EnterHyungjeRoute(){
  v354WarmHyungjeSfx();
- sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);
+ 
  v316StopTick();locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  overlay.classList.remove('confession-fade','v336-gyeolsok-day-reveal','v339-gyeolsok-ending','v336-gyeolsok-art-fading');
  overlay.classList.add('v336-gyeolsok-preblack');
@@ -4023,7 +3987,7 @@ function v344EnterHyungjeRoute(){
 }
 function v346EnterHyungjeHansolRoute(){
  v354WarmHyungjeSfx();
- sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);
+ 
  v316StopTick();locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  overlay.classList.remove('confession-fade','v336-gyeolsok-day-reveal','v339-gyeolsok-ending','v336-gyeolsok-art-fading');
  overlay.classList.add('v336-gyeolsok-preblack');
@@ -4137,10 +4101,8 @@ function v298ShouldOfferJilsi(day){
 function v298ContinueRegularAfternoon(day){
  const d=Math.max(1,Math.floor(Number(day)||0));
  overlay.classList.remove('v299-chan-recall');storyBackdrop.classList.remove('v299-chan-recall-dim');
- if(!v303JilsiTestActive()){
-  localStorage.setItem(V298_JILSI_DAY_KEY,String(d));
-  localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
- }
+ localStorage.setItem(V298_JILSI_DAY_KEY,String(d));
+ localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
  if(d===3){v291EnterDay3Afternoon();return;}
  const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===d);
  if(target>=0){stopEveningTick();localStorage.removeItem(V219_MODE_KEY);const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;locked=false;index=target;save();render();return}
@@ -4161,7 +4123,7 @@ function v298ShowChoice(day){
  const started=performance.now();
  requestAnimationFrame(()=>{if(gauge){gauge.style.transition='width 10s linear';gauge.style.width='0%'}});
  const cleanup=()=>{if(timerId!==null){clearTimeout(timerId);timerId=null}if(countdownId!==null){clearInterval(countdownId);countdownId=null}clock.pause();clock.currentTime=0;};
- const resolve=(choice,timeout=false)=>{if(resolved)return;resolved=true;cleanup();el.style.display='none';if(!v303JilsiTestActive()){localStorage.setItem(V298_JILSI_DAY_KEY,String(d));localStorage.setItem(V298_JILSI_RESULT_KEY,String(choice));}if(timeout)window.SHINDO_addPlayRecord?.('선택','질시 분기: 시간 초과로 2번 자동 선택',d);else window.SHINDO_addPlayRecord?.('선택','질시 분기: '+(choice===1?options[0]:options[1]),d);if(choice===1){locked=false;index=V299_CHAN_S01_START;save();render();return;}locked=false;index=V298_JILSI_START;save();render();};
+ const resolve=(choice,timeout=false)=>{if(resolved)return;resolved=true;cleanup();el.style.display='none';localStorage.setItem(V298_JILSI_DAY_KEY,String(d));localStorage.setItem(V298_JILSI_RESULT_KEY,String(choice));if(timeout)window.SHINDO_addPlayRecord?.('선택','질시 분기: 시간 초과로 2번 자동 선택',d);else window.SHINDO_addPlayRecord?.('선택','질시 분기: '+(choice===1?options[0]:options[1]),d);if(choice===1){locked=false;index=V299_CHAN_S01_START;save();render();return;}locked=false;index=V298_JILSI_START;save();render();};
  timerId=setTimeout(()=>resolve(2,true),V298_JILSI_TIMEOUT_MS);
  countdownId=setInterval(()=>{remain=Math.max(0,Math.ceil((V298_JILSI_TIMEOUT_MS-(performance.now()-started))/1000));if(countdown)countdown.textContent=remain+'초 남음';if(remain>0){clock.currentTime=0;clock.play().catch(()=>{});}if(remain<=0&&countdownId!==null){clearInterval(countdownId);countdownId=null}},1000);
  el.querySelectorAll('[data-v298-choice]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();resolve(Number(btn.dataset.v298Choice)||2,false)});
@@ -4404,7 +4366,7 @@ const style=document.createElement('style');style.textContent=`
 
 
 /* V270 위반 ending and transitions; existing endings are untouched. */
-#shindo-vn .v270-wiban-test{margin-top:10px!important;border:1px dashed #9b7d7d!important;background:#261e1e!important;text-align:center!important;font-size:14px!important}
+
 #shindo-story-backdrop.v279-wiban-square-dim{filter:brightness(.4)!important;transition:filter .55s ease}
 /* V288: 60% darker library background only; character artwork and text stay untouched. */
 #shindo-story-backdrop.v288-library-dim{filter:brightness(.4)!important;transition:filter .45s ease}
@@ -4451,7 +4413,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.is-recall .vn-text{color:#b9b9b9!important}
 #shindo-vn .special-memory-kicker{position:absolute;top:11%;left:50%;transform:translateX(-50%);color:#888;letter-spacing:.24em;font-size:12px;z-index:8;display:none}
 #shindo-vn.is-recall .special-memory-kicker{display:block}
-#shindo-vn .art-branch-options .shindo-special-test{border:1px dashed #956868!important;color:#e0b0b0!important;margin-top:13px}
+
 /* V381: symmetrical visible-center spacing: desktop 27%, mobile 45%. */
 @media(max-width:650px){#shindo-vn .vn-duo img{height:min(32vh,375px);width:auto;max-width:47vw;bottom:clamp(165px,21vh,230px)}#shindo-vn .vn-duo .duo-left{left:27.5%}#shindo-vn .vn-duo .duo-right{left:72.5%}}
 
@@ -4536,8 +4498,6 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .shindo-choices p{font-size:15px;color:#bbb;margin:0 0 12px}
 #shindo-vn .shindo-choices button{border:1px solid #555;border-radius:5px;background:#202020;color:white;text-align:left;padding:16px;font:inherit;font-size:clamp(14px,1.6vw,17px);cursor:pointer}
 #shindo-vn .shindo-choices button:hover{background:#333;border-color:#999}
-#shindo-vn .shindo-choices .shindo-gongyang-package-test{margin-top:8px;text-align:center;font-size:clamp(12px,1.4vw,14px);color:#c9c9c9;background:#242424;border:1px dashed #777;padding:12px 10px;letter-spacing:-.045em}
-#shindo-vn .shindo-choices .shindo-day1-restart{margin-top:8px;text-align:center;font-size:clamp(12px,1.4vw,14px);color:#bbb;background:#242424;border:1px dashed #666;padding:12px 10px;letter-spacing:-.045em}
 #shindo-vn .shindo-ending{position:absolute;inset:0;z-index:15;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;box-sizing:border-box;cursor:default;overflow:hidden}
 #shindo-vn .shindo-ending-doksil{padding:0}
 #shindo-vn .shindo-ending-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
@@ -6132,7 +6092,8 @@ function v221RepairOldAfternoonRewind(){
    !oldScene.v219Morning && !oldScene.v219Library
  ))v221ClearDay3ReplayBranch();
 }
-v221RepairOldAfternoonRewind();
+// An explicit archive rewind is already an exact snapshot, not a legacy rewind.
+if(!v4973ReadResume(false))v221RepairOldAfternoonRewind();
 let day2Prayer=Number(localStorage.getItem("shindo_day2_prayer")||0),day2Morning=v219IsDay3Activity()?(localStorage.getItem("shindo_day3_location_v219")||""):(localStorage.getItem("shindo_day2_morning")||"");
 let livingBranch=Number(localStorage.getItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':'shindo_living_branch_v156')||0);
 let mainBranch=Number(localStorage.getItem(v219IsDay3Activity()?V219_MAIN_KEY:'shindo_main_branch_v160')||0);
@@ -7245,6 +7206,8 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ v4975dCurrentOccurrence=v4975dPrepareOccurrence();
+ v4973BeforeRender=v4973CaptureBeforeRender();
  if(scenes[index]?.kind!=='v411-art-hold'&&v418MingyuMeltCanvas)v418StopMingyuMelt();
  clearTimeout(timer);clearConfessionQuestionTimers();stopVnTyping(false);
  // V323: leaving the accusation screen must also stop its own media objects.
@@ -7318,6 +7281,7 @@ function render(){
    v299ApplyMemorySlot(scene);
    if(!scene.text){index++;save();render();return;}
   }
+ v4972EntryHook(scene);
  v295CaptureExactCheckpoint();
   // V299: completely opaque day card; never leak Bongbong's room behind it.
   overlay.classList.toggle('v299-jilsi-daytitle',!!scene.v298Intertitle);
@@ -7413,13 +7377,9 @@ function render(){
   if(scene.kind==='v178-coop-choice'){areaSkipButton.hidden=true;stopV178Bell();v178Patrol(null);currentPortrait='';applySceneBackdrop(index,scene);showV178CoopChoice();return}
   if(scene.kind==='v178-ending'){areaSkipButton.hidden=true;showV178Dogodai();return}
   if(scene.kind==='v215-day3-branch'){
-   // V282: one-use test checkpoint for the Joshua variant. Leave evidence
-   // and original affinity rules untouched; do not persist the override.
-   const forcedJoshua=localStorage.getItem(V282_TEST_JOSHUA_KEY)==='1';
-   localStorage.removeItem(V282_TEST_JOSHUA_KEY);
    const officeEvidence=hasEvidenceItem('accounting-ledger');
-   if(officeEvidence||forcedJoshua)localStorage.setItem('shindo_day3_joshua_intro_needed_v215',forcedJoshua?'1':(joshuaRevealed?'0':'1'));
-   index=(officeEvidence||forcedJoshua)?V215_DAY3_JOSHUA_START:V215_DAY3_NORMAL_START;
+   if(officeEvidence)localStorage.setItem('shindo_day3_joshua_intro_needed_v215',joshuaRevealed?'0':'1');
+   index=officeEvidence?V215_DAY3_JOSHUA_START:V215_DAY3_NORMAL_START;
    save();render();return;
   }
   if(scene.kind==='v215-day3-prayer-choice'){showV215Day3PrayerChoice();return}
@@ -7647,10 +7607,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v299-chan-choice'){v298ShowChoice(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3);return;}
  if(scene.kind==='v299-chan-s01-end'){
   v304FadeChanBgm(900);
-  const wasTest=v303JilsiTestActive();
-  if(wasTest)v303RestoreJilsiTestLock();
   v298ContinueRegularAfternoon(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3);
-  if(wasTest)sessionStorage.removeItem(V303_JILSI_TEST_KEY);
   return;
  }
  if(scene.v299LockChan)window.SHINDO_lockAffinity?.('찬');
@@ -7724,8 +7681,8 @@ if(scene.kind==='day2-morning-choice'){
   if(scene.kind==='v411-day-title'){v411ShowDayTitle();return}
   if(scene.kind==='v411-prayer-choice'){v411ShowPrayerChoice();return}
   if(scene.kind==='v411-art-hold'){v411ShowArtHold();return}
-  if(scene.kind==='v411-s01-end'){if(v412ShowMingyuFeedbackResult('S01'))return;v411LockMingyu(true);v411ShowMorningContinuation();return}
-  if(scene.kind==='v411-s02-end'){if(v412ShowMingyuFeedbackResult('S02'))return;v411LockMingyu(false);showLivingEnd();return}
+  if(scene.kind==='v411-s01-end'){v411LockMingyu(true);v411ShowMorningContinuation();return}
+  if(scene.kind==='v411-s02-end'){v411LockMingyu(false);showLivingEnd();return}
  }else overlay.classList.remove('v411-mingyu-art');
  if(scene.kind==='v469-day4-offering-end'){v312StopBeforeOffering();return;}
  if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
@@ -7776,7 +7733,7 @@ if(scene.kind==='ending'){
  }
  showDoksilEnding();return;
 }
-if(scene.kind==='v344-center-text'){overlay.classList.remove('v344-art-scene');overlay.classList.add('v344-black-scene');duoLayer.classList.remove('is-active');const center=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');center.classList.add('v344-center-text');center.textContent=scene.text||'';center.style.display='block';locked=true;const endingTextIndex=index;timer=setTimeout(()=>{if(index!==endingTextIndex||scenes[index]?.kind!=='v344-center-text')return;center.style.display='none';center.classList.remove('v344-center-text');locked=false;index++;save();render();},2000);return}
+if(scene.kind==='v344-center-text'){overlay.classList.remove('v344-art-scene');overlay.classList.add('v344-black-scene');duoLayer.classList.remove('is-active');const center=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');center.classList.add('v344-center-text');center.textContent=scene.text||'';center.style.display='block';v4974Write('line','상황설명',[{text:center.textContent}]);locked=true;const endingTextIndex=index;timer=setTimeout(()=>{if(index!==endingTextIndex||scenes[index]?.kind!=='v344-center-text')return;center.style.display='none';center.classList.remove('v344-center-text');locked=false;index++;save();render();},2000);return}
 if(scene.square)overlay.classList.remove("confession-blackout");
 // V155: all central-square dialogue keeps the background visible; no mid-scene blackouts.
 if(scene.wakeShake){sound('wake-rustle');overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),2000)}
@@ -7932,7 +7889,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  portrait.hidden=true;v359RemoveSoloGhost();portrait.classList.remove('evening-shadow','v270-shadow','v486-seokmin-shadow');
 }
 
- if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${v303JilsiTestActive()?7:Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
+ if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
  portrait.classList.toggle('v344-silhouette',!!(scene.v344Hyungje&&scene.silhouette));
  const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}box.style.display='flex';overlay.querySelector('.vn-hint').style.display='block';box.classList.remove('box-shake-soft');if(scene.boxShakeSoft){void box.offsetWidth;box.classList.add('box-shake-soft')}let sceneText=scene.maskWonwoo?scene.text.replace('원우','??'):scene.text;if(scene.v335UseAccusationTarget){const target=v335AccusationTarget()||'OO';sceneText=String(sceneText||'').replace(/OO/g,target)}if(scene.v344BilingualLine){const lines=String(sceneText||'').split(/\n/);content.innerHTML='<span class="v344-cn">'+(lines[0]||'')+'</span><br><span class="v344-ko">'+(lines[1]||'')+'</span>';}else content.textContent=sceneText;
   // V247: reveal each visitor's name only after that specific character is known.
@@ -7963,6 +7920,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    content.replaceChildren(root);
   }
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target)node.style.fontSize=String(scene.boldScale)+'em'}}
+ if(['line','dialogue','narration'].includes(scene.kind))v4974RecordLine(scene);
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  if(scene.kind==='dialogue'||scene.kind==='narration')queueMicrotask(()=>warmUpcomingPortraits(index));
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
@@ -8011,104 +7969,18 @@ function v277CaptureDay3Snapshot(){
  }
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
-function v277RestoreDay3Snapshot(){
- let snapshot;
- try{snapshot=JSON.parse(localStorage.getItem(V277_DAY3_SNAPSHOT)||'null')}catch(_){return null}
- if(!snapshot||!Number.isInteger(snapshot.index)||!scenes[snapshot.index]||
-   !['v205-day3','v178-day3-title'].includes(scenes[snapshot.index].kind)||
-   !snapshot.state||typeof snapshot.state!=='object'||Array.isArray(snapshot.state))return null;
- const keys=[];
- for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('shindo_')&&!V277_PROGRESS_KEYS.has(key))keys.push(key)}
- for(const key of keys)if(!(key in snapshot.state))localStorage.removeItem(key);
- for(const [key,val] of Object.entries(snapshot.state)){
-  if(key.startsWith('shindo_')&&!V277_PROGRESS_KEYS.has(key)&&typeof val==='string')localStorage.setItem(key,val);
- }
- return snapshot.index;
-}
-// Reset transient scene elements before teleporting to a non-linear checkpoint.
-function v277ClearTransientScenes(){v452ResetDay5Media();v450ResetDay4Curtain();v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();overlay.querySelector('.shindo-v316-targets')?.remove();localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');
- v289StopForestCue();
- v281ClearFinalArtwork();
- v270StopMusic();v270StopBell();v273StopKnock();v280ClearWibanCheckpoint();v207StopEscapeMusic();
- v218StopOfferingBell();v205StopChoice();v205HammerBlocked=false;
- if(v205HammerAudio){v205HammerAudio.pause();v205HammerAudio=null}
- stopV178Bell();v178Patrol(null);stopEveningTick();stopEveningWalk();eveningLivingEntered=false;
- stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();
- stopConfessionTick();stopEndingBell();stopSanctuaryTick();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();
- clearTimeout(timer);timer=null;clearConfessionQuestionTimers();stopVnTyping(false);
- if(confessionTickStartTimer){clearTimeout(confessionTickStartTimer);confessionTickStartTimer=null}
- if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null}
- if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
- if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
- endingTimers.forEach(clearTimeout);endingTimers=[];
- duoLayer.classList.remove('is-active','is-visible');overlay.classList.remove('v283-wiban-recall','v283-wiban-end-black','v283-wiban-day-black','v283-wiban-day-transition','is-recall','art-blackout','v205-fade-out','v276-day3-title','v218-eye-cover','v218-eyes-closed','sanctuary','sanctuary-leaving','day','confession-blackout','confession-fade','day2-shake','sleep-fadeout','sleep-fadein');
- overlay.querySelector('.shindo-ending')?.remove();overlay.querySelectorAll('.shindo-evidence-overlay').forEach(el=>el.remove());
- v287Curtain.classList.remove('is-visible');overlay.classList.remove('v287-library-recall');
- const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
- const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
- storyBackdrop.classList.remove('shindo-v256-faded');storyBackdrop.style.filter='';storyBackdrop.style.opacity='';storyUnderlay.style.filter='';
- portrait.style.filter='';portrait.style.opacity='';portrait.style.transition='';
- portrait.classList.remove('evening-shadow','living-silhouette','art-silhouette','main-silhouette','prayer-silhouette');
- currentPortrait='';portrait.hidden=true;illustration.hidden=true;box.classList.remove('box-shake-soft');
- storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
- overlay.querySelector('.vn-hint').style.display='none';
- areaSkipButton.hidden=true;locked=false;
-}
-// For legacy saves with no Day-3 checkpoint, the past Day-2 state cannot be
-// reconstructed losslessly. Rewind only the scene; keep existing event/score
-// ledgers to prevent accidental duplicate affinity or evidence grants.
-function restartFromDay3(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
- flagReplay();
- const exact=v277RestoreDay3Snapshot();
- v277ClearTransientScenes();
- if(exact===null){
-  v289DropMorningVisitsFrom(3);
-  v290DropGongyangVisitsFrom(3);
-  v422DropMorningVisitsFrom(3);
-  // Do not guess or rewrite past affinity and evidence on old saves.
-  // Remove only current Day-3 navigation selections; existing award ledgers
-  // remain intact so replays cannot double-credit already earned events.
-  v221ClearDay3ReplayBranch();
-  localStorage.removeItem('shindo_day3_prayer_result_v215');
-  localStorage.removeItem('shindo_day3_joshua_intro_needed_v215');
-  localStorage.removeItem('shindo_day3_start_snapshot_v277');
-  index=scenes.findIndex((scene,i)=>scene.kind==='v205-day3'&&scenes[i+1]?.v178Hold==='day3-after-sleep');
-  if(index<0){console.error('3일차 시작 장면을 찾지 못했습니다.');return}
- }else index=exact;
- // Rebuild runtime selectors from the actual saved branch flags, not defaults.
- day2Prayer=Number(localStorage.getItem('shindo_day2_prayer')||0);
- day2Morning=localStorage.getItem('shindo_day2_morning')||'';
- livingBranch=0;mainBranch=0;prayerBranch=0;artBranch=0;confMorningBranch=0;
- eveningBranch=Number(localStorage.getItem('shindo_evening_branch_day2_v173')||0);
- seungkwanTruthBranch=Number(localStorage.getItem('shindo_seungkwan_truth_branch_v177')||0);
- selectedBranch=Number(localStorage.getItem('shindo_confession_branch')||0);
- joshuaRevealed=localStorage.getItem('shindo_joshua_known_v160')==='1';
- jeonghanRevealed=localStorage.getItem('shindo_jeonghan_known_v156')==='1';
- mingyuRevealed=localStorage.getItem('shindo_mingyu_known_v156')==='1';
- junhuiRevealed=localStorage.getItem('shindo_junhui_known_v167')==='1';
- seungkwanRevealed=localStorage.getItem('shindo_seungkwan_known_v177')==='1';
- soonyoungRevealed=localStorage.getItem('shindo_soonyoung_known_v105')==='1';
- minghaoRevealed=localStorage.getItem('shindo_minghao_known_v105')==='1';
- localStorage.setItem('shindo_current_story_day_v109','3');
- save();document.dispatchEvent(new Event('shindo-inventory-change'));render();
-}
-window.SHINDO_restartFromDay3=restartFromDay3;
-window.SHINDO_hasDay3RestartSnapshot=()=>{
- try{const s=JSON.parse(localStorage.getItem(V277_DAY3_SNAPSHOT)||'null');return !!s&&Number.isInteger(s.index)&&!!s.state}catch(_){return false}
-};
-
-// Temporary development shortcut: return to DAY 01 without resetting the mail login or browser state.
+// Normal ending restart: retain authenticated mail/browser state.
 function restartFromDay1(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
- v411StopMingyuBgm();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();sessionStorage.removeItem(V303_JILSI_TEST_KEY);sessionStorage.removeItem(V303_JILSI_LOCK_BACKUP);['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
+ v411StopMingyuBgm();v336StopGyeolsokBgm();v334StopTongkwaeBgm();v322StopTimerIng();v320StopTimerDone();v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));v304StopChanBgm();['shindo_chan_event_day_v299','shindo_chan_memory_pair_v299','shindo_character_status_v299','shindo_jilsi_choice_day_v298','shindo_jilsi_choice_result_v298'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
  v289StopForestCue();
  localStorage.removeItem(V289_CONF_VISITS_KEY);
  localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
  localStorage.removeItem(V422_MORNING_VISITS_KEY);
  localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
- sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
+ 
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
  localStorage.removeItem(V290_JUNHUI_FED_KEY);
@@ -8167,192 +8039,7 @@ function restartFromDay1(){localStorage.removeItem('shindo_day5_living_hint_seen
 }
 window.SHINDO_restartFromDay1=restartFromDay1;
 
-// V169: Test restart at the black "2일차" title, keeping the authenticated mail/browser.
-function restartFromDay2(){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V474_SUB_ITEMS_KEY);localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem(V407_DAY4_PM_KEY);sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();v316ClearDeadline();[V316_PM_BRANCH_KEY,V316_PM_DAY_KEY,V316_PM_TARGET_KEY].forEach(k=>localStorage.removeItem(k));[V312_DAY4_OFFICE_KEY,V312_DAY2_SLEEP_KEY,V312_DAY3_SLEEP_KEY,V312_DAY4_PRAYER_KEY].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('shindo_checkpoint_states_v295');localStorage.removeItem(V293_DAY3_NIGHT_KEY);overlay.classList.remove('v293-day4-title');localStorage.removeItem(V291_DAY3_PM_BRANCH_KEY);
- v289StopForestCue();
- localStorage.removeItem(V289_CONF_VISITS_KEY);
- localStorage.removeItem(V290_GONGYANG_DAYS_KEY);
- localStorage.removeItem(V422_MORNING_VISITS_KEY);
- localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
- sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
- localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
- localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
- localStorage.removeItem(V290_JUNHUI_FED_KEY);
- localStorage.removeItem('shindo_limbo_known_v290');
- localStorage.removeItem(V277_DAY3_SNAPSHOT);
- // V270: restarting a story must allow future Day 4+ research counts to be earned again.
- v270StopMusic();v270StopBell();
- for(let day=4;day<=13;day++)localStorage.removeItem('shindo_jihoon_bad_day'+day+'_counted_v270');
- ['shindo_wiban_trigger_day_v270','shindo_wiban_test_v270','shindo_wiban_confession_answer_v270'].forEach(k=>localStorage.removeItem(k));
- v280ClearWibanCheckpoint();
-
- localStorage.removeItem('shindo_jeonghan_room_search_v256');localStorage.removeItem('shindo_escape_package_owned');localStorage.removeItem('shindo_day3_jeonghan_case_v260');localStorage.removeItem('shindo_day3_living_room_deferred_v260');storyBackdrop.classList.remove('shindo-v256-faded');
- v218StopOfferingBell();overlay.classList.remove('v218-eye-cover','v218-eyes-closed');
- v207StopEscapeMusic();
- v205StopChoice();v205HammerBlocked=false;if(v205HammerAudio){v205HammerAudio.pause();v205HammerAudio=null}
- stopV178Bell();v178Patrol(null);stopEveningTick();eveningBranch=0;localStorage.removeItem('shindo_evening_branch_day2_v173');
- flagReplay();
- const day2Start=scenes.findIndex(s=>s.kind==='sleep-transition'&&s.day===2);
- if(day2Start<0){console.error('2일차 시작 지점을 찾지 못했습니다.');return}
- duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall');
- clearTimeout(timer);timer=null;clearConfessionQuestionTimers();stopVnTyping(false);
- stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();
- stopConfessionTick();stopEndingBell();stopSanctuaryTick();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();
- if(confessionTickStartTimer){clearTimeout(confessionTickStartTimer);confessionTickStartTimer=null}
- if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null}
- if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
- if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
- const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
- overlay.querySelector('.shindo-ending')?.remove();overlay.querySelectorAll('.shindo-evidence-overlay').forEach(el=>el.remove());
- endingTimers.forEach(clearTimeout);endingTimers=[];
- overlay.classList.remove('v411-mingyu-art','v411-fading');
- overlay.classList.remove('sanctuary','sanctuary-leaving','day','confession-blackout','confession-fade','day2-shake','sleep-fadeout','sleep-fadein');
- box.classList.remove('box-shake-soft');
- // Preserve the successful Day 1 confession path, because Day 2 is reached through it.
- selectedBranch=1;localStorage.setItem('shindo_confession_branch','1');
- day2Prayer=0;day2Morning='';prayerBranch=0;artBranch=0;livingBranch=0;mainBranch=0;confMorningBranch=0;
- artLocation='main';artImage='';
- // Day 2 choices must be grantable again: keep Day 1 events, discard Day 2+.
- const affinityKey='shindo_affinity_v107',eventKey='shindo_affinity_events_v111';
- const snapshotKey='shindo_day2_start_affinity_snapshot_v169';
- try{
-  const snapshot=JSON.parse(localStorage.getItem(snapshotKey)||'null');
-  // Existing saves predate snapshots. Day 1 has no afternoon affinity grants;
-  // restore Day 1 base affinity if a snapshot was never captured.
-  const baseline=snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)?snapshot:{'조슈아':100};
-  localStorage.setItem(affinityKey,JSON.stringify(baseline));
-  const events=JSON.parse(localStorage.getItem(eventKey)||'[]');
-  if(Array.isArray(events))localStorage.setItem(eventKey,JSON.stringify(events.filter(id=>typeof id==='string'&&Number(id.split('|')[0])<2)));
-  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
-  if(Array.isArray(history))localStorage.setItem('shindo_play_history_v107',JSON.stringify(history.filter(item=>{
-   const day=Number(item?.day);return Number.isFinite(day)&&day<2;
-  })));
- }catch(err){console.warn('2일차 저장 데이터 정리 중 오류',err)}
- // Evidence and character discoveries authored on Day 2 reset; Day 1 encounters stay unlocked.
- const resetKeys=[
-  'shindo_day2_prayer','shindo_day2_morning','shindo_prayer_branch_v99','shindo_art_branch_v105',
-  V422_MORNING_VISITS_KEY,
-  'shindo_living_branch_v156','shindo_main_branch_v160','shindo_confession_morning_branch_v163',
-  'shindo_jihoon_bad_conditions_v156','shindo_jihoon_bad_day2_counted_v255','shindo_jihoon_bad_day3_counted_v255','shindo_evidence_items_v105',
-  'shindo_jeonghan_known_v156','shindo_mingyu_known_v156','shindo_joshua_known_v160',
-  'shindo_junhui_known_v167','shindo_seungkwan_known_v177','shindo_soonyoung_known_v105','shindo_minghao_known_v105',
-  'shindo_hansol_known_v99','shindo_seokmin_known_v99','shindo_chan_known_v99',
-  'shindo_escape_package_v167','shindo_gongyang_test_active_v172','shindo_seungkwan_truth_branch_v177','shindo_police_coop_v178','shindo_day2_police_met_seokmin_v241','shindo_day2_pre_evening_met_v184','shindo_junhui_affinity_locked_v205','shindo_affinity_locks_v222','shindo_affinity_unread_v125','shindo_day3_prayer_result_v215','shindo_day3_joshua_intro_needed_v215','shindo_day3_activity_v219','shindo_day3_location_v219','shindo_day3_main_branch_v219','shindo_day3_prayer_branch_v219','shindo_day4_prayer_branch_v314','shindo_day3_art_branch_v219','shindo_day3_living_branch_v219','shindo_day3_jeonghan_case_v260','shindo_day3_living_room_deferred_v260','shindo_v219_seungkwan_room','shindo_v219_seungkwan_person','shindo_junhui_locked_morning_seen_v223',V481_JUNHUI_REPEAT_DAYS_KEY
- ];
- resetKeys.forEach(key=>localStorage.removeItem(key));
- try{const names=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]');
-  if(Array.isArray(names))localStorage.setItem('shindo_met_characters_v108',JSON.stringify(names.filter(name=>['승철','지훈','원우'].includes(name))));
- }catch(_){}
- hansolRevealed=false;seokminRevealed=false;chanRevealed=false;soonyoungRevealed=false;minghaoRevealed=false;
- jeonghanRevealed=false;mingyuRevealed=false;joshuaRevealed=false;junhuiRevealed=false;seungkwanRevealed=false;seungkwanTruthBranch=0;
- currentPortrait='';portrait.hidden=true;illustration.hidden=true;confessionTickLouder=false;
- index=day2Start;
- localStorage.setItem('shindo_current_story_day_v109','2');
- storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');refreshInventoryVisibility();
- locked=false;save();document.dispatchEvent(new Event('shindo-inventory-change'));render();
-}
-window.SHINDO_restartFromDay2=restartFromDay2;
-
-// V184: Replay Day 2 afternoon from the central-square introduction without
-// erasing morning activity, evidence, affinity, or the morning Wonwoo meeting.
-function restartFromDay2Afternoon(startAtConfessional=false){localStorage.removeItem('shindo_day5_living_hint_seen_v476');localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);localStorage.removeItem('shindo_checkpoint_states_v295');
- v289StopForestCue();
- v289DropMorningVisitsFrom(3);
- v290DropGongyangVisitsFrom(3);
- v422DropMorningVisitsFrom(3);
- localStorage.removeItem(V277_DAY3_SNAPSHOT);
- // Day-2 confession must never inherit a later ending's active sounds.
- v270StopMusic();v270StopBell();v273StopKnock();v207StopEscapeMusic();
- for(let day=4;day<=13;day++)localStorage.removeItem('shindo_jihoon_bad_day'+day+'_counted_v270');
- ['shindo_wiban_trigger_day_v270','shindo_wiban_test_v270','shindo_wiban_confession_answer_v270'].forEach(key=>localStorage.removeItem(key));
- v280ClearWibanCheckpoint();
- localStorage.removeItem('shindo_jeonghan_room_search_v256');storyBackdrop.classList.remove('shindo-v256-faded');
- localStorage.removeItem('shindo_day2_police_met_seokmin_v241');
- v218StopOfferingBell();overlay.classList.remove('v218-eye-cover','v218-eyes-closed');
- localStorage.removeItem('shindo_junhui_affinity_locked_v205');
- localStorage.removeItem('shindo_affinity_locks_v222');
- localStorage.removeItem('shindo_junhui_locked_morning_seen_v223');
- localStorage.removeItem('shindo_day3_prayer_result_v215');
- localStorage.removeItem('shindo_day3_joshua_intro_needed_v215');
- v205StopChoice();v205HammerBlocked=false;if(v205HammerAudio){v205HammerAudio.pause();v205HammerAudio=null}
- flagReplay();
- clearTimeout(timer);timer=null;clearConfessionQuestionTimers();stopVnTyping(false);
- stopV178Bell();v178Patrol(null);stopEveningTick();stopEveningWalk();eveningLivingEntered=false;
- stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();
- stopConfessionTick();stopEndingBell();stopSanctuaryTick();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();
- if(confessionTickStartTimer){clearTimeout(confessionTickStartTimer);confessionTickStartTimer=null}
- if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null}
- if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
- if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
- duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall','art-blackout');
- const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
- overlay.querySelector('.shindo-ending')?.remove();overlay.querySelectorAll('.shindo-evidence-overlay').forEach(el=>el.remove());
- endingTimers.forEach(clearTimeout);endingTimers=[];
- overlay.classList.remove('sanctuary','sanctuary-leaving','confession-blackout','confession-fade','day2-shake','sleep-fadeout','sleep-fadein');
- box.classList.remove('box-shake-soft');
- storyBackdrop.style.filter='';storyUnderlay.style.filter='';
- portrait.style.filter='';portrait.style.opacity='';portrait.style.transition='';
- portrait.classList.remove('evening-shadow','living-silhouette','art-silhouette','main-silhouette','prayer-silhouette');
- currentPortrait='';portrait.hidden=true;illustration.hidden=true;
- // Only afternoon/evening branch decisions are replayed. Keep morning flags.
- // V221: clear the stale Day 3 mode BEFORE rendering Day 2 again. Without this,
- // findCurrentAreaSkipTarget() returns -1 despite the replay flag being present.
- v221ClearDay3ReplayBranch();
- day2Morning=localStorage.getItem('shindo_day2_morning')||'';
- day2Prayer=Number(localStorage.getItem('shindo_day2_prayer')||0);
- prayerBranch=Number(localStorage.getItem('shindo_prayer_branch_v99')||0);
- artBranch=Number(localStorage.getItem('shindo_art_branch_v105')||0);
- livingBranch=Number(localStorage.getItem('shindo_living_branch_v156')||0);
- mainBranch=Number(localStorage.getItem('shindo_main_branch_v160')||0);
- confMorningBranch=Number(localStorage.getItem('shindo_confession_morning_branch_v163')||0);
- eveningBranch=0;seungkwanTruthBranch=0;
- ['shindo_evening_branch_day2_v173','shindo_seungkwan_truth_branch_v177','shindo_police_coop_v178'].forEach(k=>localStorage.removeItem(k));
- try{
-  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
-  if(Array.isArray(history))localStorage.setItem('shindo_play_history_v107',JSON.stringify(history.filter(x=>!/^2일차 (?:저녁|비공식 협력)/.test(String(x?.label||'')))));
- }catch(_){}
- // Restore only morning-known names when a Day 2 afternoon snapshot exists.
- const baseline=localStorage.getItem('shindo_day2_pre_evening_met_v184');
- if(baseline){
-  try{
-   const morning=JSON.parse(baseline);
-   if(Array.isArray(morning)){
-    localStorage.setItem('shindo_met_characters_v108',JSON.stringify(morning));
-    const lookup={정한:'shindo_jeonghan_known_v156',순영:'shindo_soonyoung_known_v105',석민:'shindo_seokmin_known_v99',승관:'shindo_seungkwan_known_v177'};
-    for(const [name,key] of Object.entries(lookup)){
-     if(morning.includes(name))localStorage.setItem(key,'1');else localStorage.removeItem(key);
-    }
-    jeonghanRevealed=morning.includes('정한');soonyoungRevealed=morning.includes('순영');seokminRevealed=morning.includes('석민');seungkwanRevealed=morning.includes('승관');
-   }
-  }catch(_){}
- }else{
-  // Older saves have no pre-afternoon snapshot. Keep prior first meetings,
-  // but Seungkwan is a Day-2-evening-only introduction.
-  seungkwanRevealed=false;localStorage.removeItem('shindo_seungkwan_known_v177');
-  try{const known=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]');
-   if(Array.isArray(known))localStorage.setItem('shindo_met_characters_v108',JSON.stringify(known.filter(x=>x!=='승관')));
-  }catch(_){}
- }
- // Preserve the morning confessional route so the afternoon reunion dialogue is accurate.
- localStorage.setItem('shindo_current_story_day_v109','2');
- index=EVENING_DAY2_START;
- if(startAtConfessional){
-  // Morning confessional visitors get Wonwoo's '또 보네요' line first.
-  const text=day2Morning==='고해소'?'김봉봉씨. 또 보네요.':'고해소는 신성한 장소입니다.';
-  const confessionStart=scenes.findIndex((scene,i)=>i>=EVENING_DAY2_START&&i<EVENING_DAY2_START+12&&scene.eveningDay2&&scene.eveningLocation==='inside'&&scene.text===text);
-  if(confessionStart<0){console.error('2일차 고해소 재시작 장면을 찾지 못했습니다.');return}
-  index=confessionStart;
- }
- storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
- locked=false;save();document.dispatchEvent(new Event('shindo-inventory-change'));render();
-}
-window.SHINDO_restartFromDay2Afternoon=restartFromDay2Afternoon;
-window.SHINDO_restartFromDay2Confessional=()=>restartFromDay2Afternoon(true);
-
-// V282: Feedback-menu test checkpoints. All targets are derived from existing
-// authored scenes. This is a debug teleport: it does NOT invent skipped choices,
-// award skipped affinity/evidence or silently change another route's dialogue.
-const V282_TEST_JOSHUA_KEY='shindo_test_force_day3_joshua_v282';
+// V282/V497: Authored scene boundaries used by normal save checkpoints.
 const V282_CHECKPOINT_LABELS=Object.freeze({
  reset:'초기화',day1_intro:'1일차 도입',day1_sanctuary:'1일차 본당',day1_confession:'1일차 고해소',
  day2_intro:'2일차 도입',day2_offering:'2일차 공양제',day2_morning:'2일차 오전활동',
@@ -8381,67 +8068,13 @@ function v282FindCheckpointScene(id){
   default:return -1;
  }
 }
-// V295 exact checkpoint state. Capturing a point at the moment it is reached
-// lets feedback rewinds retain all earlier affinity and discard all later awards,
-// including once-only event IDs, locks, discoveries, and replay history.
-// V343: The feedback menu can open an old location for inspection even when a
-// V295 exact historical snapshot does not exist.  This is explicitly a TEST
-// preview, never a reconstructed affinity record. The original game storage is
-// backed up persistently and can be restored from the feedback menu.
-const V343_PREVIEW_BACKUP_KEY='svter_checkpoint_preview_backup_v343';
-function v343IsGameStorageKey(key){
- return typeof key==='string'&&/^(?:shindo[_-]|svter[_-]|kamille[_-]|sh[_-]browser[_-])/i.test(key)&&key!==V343_PREVIEW_BACKUP_KEY;
-}
-function v343CaptureStorage(store){
- const result={};
- for(let i=0;i<store.length;i++){
-  const key=store.key(i);if(v343IsGameStorageKey(key))result[key]=store.getItem(key);
- }
- return result;
-}
-function v343ReadPreviewBackup(){
- try{
-  const raw=localStorage.getItem(V343_PREVIEW_BACKUP_KEY);
-  if(!raw)return null;
-  const obj=JSON.parse(raw);
-  return obj&&obj.version===343&&obj.local&&typeof obj.local==='object'&&obj.session&&typeof obj.session==='object'?obj:null;
- }catch(error){console.warn('[SHINDO V343] Preview backup cannot be read',error);return null}
-}
-function v343CreatePreviewBackup(){
- if(v343ReadPreviewBackup())return true;
- try{
-  localStorage.setItem(V343_PREVIEW_BACKUP_KEY,JSON.stringify({version:343,local:v343CaptureStorage(localStorage),session:v343CaptureStorage(sessionStorage)}));
-  return !!v343ReadPreviewBackup();
- }catch(error){console.error('[SHINDO V343] Cannot safely back up live save for preview',error);return false}
-}
-function v343RestoreStorage(store,values){
- const keys=[];
- for(let i=0;i<store.length;i++){const key=store.key(i);if(v343IsGameStorageKey(key))keys.push(key)}
- keys.forEach(key=>store.removeItem(key));
- for(const [key,value] of Object.entries(values)){
-  if(v343IsGameStorageKey(key)&&typeof value==='string')store.setItem(key,value);
- }
-}
-function v343RestorePreviewBackup(){
- const backup=v343ReadPreviewBackup();if(!backup)return false;
- try{
-  v343RestoreStorage(localStorage,backup.local);
-  v343RestoreStorage(sessionStorage,backup.session);
-  localStorage.removeItem(V343_PREVIEW_BACKUP_KEY);
-  window.location.reload(); // Restore the runtime to the exact original saved story.
-  return true;
- }catch(error){console.error('[SHINDO V343] Preview restore failed',error);return false}
-}
-window.SHINDO_checkpointPreviewActiveV343=()=>!!v343ReadPreviewBackup();
-window.SHINDO_restoreCheckpointPreviewV343=v343RestorePreviewBackup;
-
+// V295: Retain exact normal-play checkpoint data for V497 state snapshots.
 const V295_CHECKPOINT_SNAPSHOTS='shindo_checkpoint_states_v295';
 const V295_NON_STORY_KEYS=new Set([
  KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V295_CHECKPOINT_SNAPSHOTS,
  V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,'shindo_scene_index_migrated_v176'
 ]);
 const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_'];
-let v295InCheckpointTeleport=false;
 function v295IsStoryStateKey(key){
  return key?.startsWith('shindo_')&&!V295_NON_STORY_KEYS.has(key)&&
         !V295_NON_STORY_PREFIXES.some(prefix=>key.startsWith(prefix));
@@ -8457,33 +8090,12 @@ function v295ReadCurrentStoryState(){
  }return state;
 }
 function v295CaptureExactCheckpoint(){
- // Never write a test teleport to the genuine V295 history map.
- if(v295InCheckpointTeleport||v343ReadPreviewBackup())return;
  const matches=Object.keys(V282_CHECKPOINT_LABELS).filter(id=>id!=='reset'&&v282FindCheckpointScene(id)===index);
  if(!matches.length)return;
  const map=v295ReadCheckpointMap(),state=v295ReadCurrentStoryState();
  let changed=false;
  for(const id of matches)if(!map[id]){map[id]={index,state};changed=true}
  if(changed)try{localStorage.setItem(V295_CHECKPOINT_SNAPSHOTS,JSON.stringify(map))}catch(e){console.warn('체크포인트 친밀도 기록 저장 불가',e)}
-}
-function v295RestoreExactCheckpoint(id){
- const map=v295ReadCheckpointMap(),snapshot=map[id]||(id==='day3_joshua'?map.day3_intro:id==='day3_intro'?map.day3_joshua:null);
- if(!snapshot||snapshot.index!==v282FindCheckpointScene(id)||
-    !snapshot.state||typeof snapshot.state!=='object')return false;
- const toDelete=[];
- for(let i=0;i<localStorage.length;i++){
-  const key=localStorage.key(i);if(v295IsStoryStateKey(key)&&!Object.prototype.hasOwnProperty.call(snapshot.state,key))toDelete.push(key);
- }
- toDelete.forEach(key=>localStorage.removeItem(key));
- Object.entries(snapshot.state).forEach(([key,value])=>{
-  if(v295IsStoryStateKey(key)&&typeof value==='string')localStorage.setItem(key,value);
- });
- const ids=Object.keys(V282_CHECKPOINT_LABELS).filter(key=>key!=='reset');
- const order=ids.indexOf(id);
- for(let i=order+1;i<ids.length;i++)delete map[ids[i]];
- // Joshua and normal Day-3 intros share a scene; they share the same state.
- try{localStorage.setItem(V295_CHECKPOINT_SNAPSHOTS,JSON.stringify(map))}catch(_){}
- return true;
 }
 function v295SyncRuntimeFromStorage(){
  selectedBranch=Number(localStorage.getItem('shindo_confession_branch')||0);
@@ -8524,81 +8136,6 @@ function v295SyncRuntimeFromStorage(){
  // never unlocks branch characters or overwrites their restored flags.
  revealed=Number(index)>=81;jihoonRevealed=Number(index)>=99;
 }
-window.SHINDO_hasExactCheckpointStateV295=id=>id==='reset'||id==='day1_intro'||!!v295ReadCheckpointMap()[id]||(id==='day3_joshua'&&!!v295ReadCheckpointMap().day3_intro)||(id==='day3_intro'&&!!v295ReadCheckpointMap().day3_joshua);
-function v282RestartFromCheckpoint(id,previewMode=false){
- if(!Object.prototype.hasOwnProperty.call(V282_CHECKPOINT_LABELS,id))return false;
- const target=v282FindCheckpointScene(id);
- if(!Number.isInteger(target)||target<0||target>=scenes.length){
-  console.error('[SHINDO V282] 확인되지 않은 재시작 지점:',id);return false;
- }
- // Missing historic states must NOT be treated as restored affinities.
- // The V343 opt-in test mode is a temporary jump with a separately preserved
- // live save; normal checkpoint restoration still requires an exact snapshot.
- const isPreview=previewMode===true&&!!v343ReadPreviewBackup();
- if(!isPreview&&!window.SHINDO_hasExactCheckpointStateV295(id)){
-  console.warn('[SHINDO V295] 재시작 지점의 실제 친밀도 이력이 없습니다:',id);
-  return false;
- }
- v295InCheckpointTeleport=true;
- if(id==='reset'||id==='day1_intro'){
-  // The first Day-1 title is before every character encounter or affinity
-  // event, so it may safely start with an empty game-history state.
-  restartFromDay1();
- }else{
-  v277ClearTransientScenes();
-  if(!isPreview&&!v295RestoreExactCheckpoint(id)){v295InCheckpointTeleport=false;return false}
-  if(id.startsWith('day2_'))localStorage.removeItem(V277_DAY3_SNAPSHOT);
-  if(isPreview){
-   // Temporary navigational defaults only; NO affinity/evidence is invented.
-   if(id.startsWith('day2_')&&!Number(localStorage.getItem('shindo_confession_branch')))
-    localStorage.setItem('shindo_confession_branch','1');
-   if(id==='day2_contact')localStorage.setItem('shindo_evening_branch_day2_v173','2');
-   if(id==='day3_morning')localStorage.setItem(V219_MODE_KEY,'1');
-   if(id==='day3_afternoon')localStorage.removeItem(V219_MODE_KEY);
-  }
-  flagReplay(); // Area-skip is available only when replaying a past section.
- }
- localStorage.removeItem(V282_TEST_JOSHUA_KEY);
- if(id==='day3_joshua'){
-  // Test-only branch override, cleared at the branch decision.
-  // Do not fabricate the accounting ledger evidence to activate it.
-  localStorage.setItem(V282_TEST_JOSHUA_KEY,'1');
- }
- // Exact state replaces the old test-only assumption that every Day-2 encounter
- // had the same truth/cooperation choices. Never overwrite the recorded branch.
- if(id==='day3_confession'||id==='day3_afternoon'){
-  // A true snapshot already includes the afternoon state. In particular,
-  // preserve the original choices and evidence rather than clearing them.
-  // The Day-3-evening renderer needs its period flag at its entry point.
-  if(id==='day3_afternoon')localStorage.setItem(V293_DAY3_NIGHT_KEY,'1');
- }
- if(id==='reset'){
-  // A complete VN reset starts before the Day 1 title, not at its checkpoint.
-  localStorage.removeItem('shindo_confession_branch');
-  localStorage.removeItem('shindo_story_v55_extended');
-  localStorage.removeItem('shindo_story_v66_sanctuary');localStorage.removeItem(V298_JILSI_DAY_KEY);localStorage.removeItem(V298_JILSI_RESULT_KEY);
- }
- if(id==='day1_sanctuary'||id==='day1_confession'){
-  revealed=scenes.slice(0,target+1).some(x=>x.reveal);
-  jihoonRevealed=scenes.slice(0,target+1).some(x=>x.revealJihoon);
- }
- localStorage.setItem('shindo_current_story_day_v109',id.startsWith('day3_')?'3':id.startsWith('day2_')?'2':'1');
- index=target;v295SyncRuntimeFromStorage();locked=false;save();
- document.dispatchEvent(new Event('shindo-inventory-change'));
- try{render()}finally{v295InCheckpointTeleport=false}return true;
-}
-window.SHINDO_restartFromCheckpointV282=v282RestartFromCheckpoint;
-window.SHINDO_startCheckpointPreviewV343=id=>{
- if(!Object.prototype.hasOwnProperty.call(V282_CHECKPOINT_LABELS,id)||id==='reset')return false;
- const target=v282FindCheckpointScene(id);
- if(!Number.isInteger(target)||target<0||target>=scenes.length)return false;
- if(!v343CreatePreviewBackup())return false;
- try{return v282RestartFromCheckpoint(id,true)===true}
- catch(error){v295InCheckpointTeleport=false;console.error('[SHINDO V343] Test checkpoint navigation failed',error);return false}
-};
-window.SHINDO_CHECKPOINT_LABELS_V282=V282_CHECKPOINT_LABELS;
-
-
 // V219: distinguish a Day 2 morning encounter from a name known since Day 1.
 // V223: This flag is shared by Days 3–13 and is written only after
 // the final line has been read. Refresh mid-scene resumes at the saved line.
@@ -8789,7 +8326,7 @@ function v422RecordMorningVisit(key){
 function v422DropMorningVisitsFrom(day){
  const finished=v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY));
  if(finished>0&&finished>=day)localStorage.removeItem(V427_MINGHAO_SPECIAL_DAY);
- sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
+ 
  const all=v422Map();
  for(const [key,days] of Object.entries(all)){
   if(Array.isArray(days))all[key]=days.filter(d=>Number.isInteger(d)&&d<day);
@@ -8942,25 +8479,10 @@ function getMorningAffinityDay(){
 function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  const prayer=type==='prayer';const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>room!=='공양실'||!v421HideGongyangOnDay(2));
  el.classList.toggle('shindo-morning-grid',!prayer);
- el.innerHTML='<h2>'+(prayer?'새벽기도에 참석할까?':'오전 활동이다. 어디로 가볼까?')+'</h2>'+(prayer?options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join(''):'<div class="shindo-morning-options">'+options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join('')+'</div><button type="button" class="shindo-gongyang-package-test">[테스트] 탈출패키지 획득 후 공양실</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button>');el.style.display='flex';
- if(!prayer){
-  el.querySelector('.shindo-day1-restart').onclick=e=>{e.stopPropagation();restartFromDay1()};
-  el.querySelector('.shindo-gongyang-package-test').onclick=e=>{
-   e.stopPropagation();
-   // Test-only state: the actual item-acquisition chapter will set this key in future.
-   localStorage.setItem('shindo_gongyang_test_active_v172','1');
-   // Use the same location-selection handler so ordinary room/person affinity rules are retained.
-   const target=el.querySelector('[data-choice="6"]');
-   if(target){target.dataset.fromPackageTest='1';target.click();delete target.dataset.fromPackageTest;}
-  };
- }
+ el.innerHTML='<h2>'+(prayer?'새벽기도에 참석할까?':'오전 활동이다. 어디로 가볼까?')+'</h2>'+(prayer?options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join(''):'<div class="shindo-morning-options">'+options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join('')+'</div>');el.style.display='flex';
  el.querySelectorAll('[data-choice]').forEach(b=>b.onclick=e=>{e.stopPropagation();
-  // Only the dedicated package-test button may retain the test override.
-  // Clear V168's old persistent test flag even on pre-V172 saves.
   if(!prayer){
-   if(b.dataset.fromPackageTest!=='1'){
-    localStorage.removeItem('shindo_gongyang_test_active_v172');
-   }
+   localStorage.removeItem('shindo_gongyang_test_active_v172');
    localStorage.removeItem('shindo_escape_package_v167');
   }
   if(prayer){day2Prayer=Number(b.dataset.choice);window.SHINDO_addPlayRecord?.('선택','새벽기도: '+options[day2Prayer-1]);localStorage.setItem('shindo_day2_prayer',String(day2Prayer));window.SHINDO_applyAffinityEvent?.('prayer',day2Prayer===1?'참석':'불참',2);el.style.display='none';locked=false;next()}else{day2Morning=options[Number(b.dataset.choice)-1];window.SHINDO_addPlayRecord?.('선택','오전 활동 장소: '+day2Morning);localStorage.setItem('shindo_day2_morning',day2Morning);window.SHINDO_applyAffinityEvent?.('room',day2Morning,getMorningAffinityDay());
@@ -8988,7 +8510,7 @@ function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidd
   el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
   index=GONGYANG_SCENE_START;save();locked=false;render();
  }else{
-  el.innerHTML='<h2>'+day2Morning+'</h2><p>이후 이야기는 다음 업데이트에서 이어집니다.</p><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button>';el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();returnToMorningActivities()};el.querySelector('.shindo-day1-restart').onclick=e=>{e.stopPropagation();restartFromDay1()};locked=true;
+  el.innerHTML='<h2>'+day2Morning+'</h2><p>이후 이야기는 다음 업데이트에서 이어집니다.</p><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button>';el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();returnToMorningActivities()};locked=true;
  }}})
 }
 function showMainChoice(){
@@ -9044,8 +8566,8 @@ function showEveningEnd(){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
- el.innerHTML='<h2>2일차 저녁 고해소를 마쳤다.</h2><p>이후 이야기는 다음 업데이트에서 이어집니다.</p><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기 (테스트)</button>';
- el.style.display='flex';el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();stopEveningTick();returnToMorningActivities()};
+ el.innerHTML='<h2>2일차 저녁 고해소를 마쳤다.</h2><p>이후 이야기는 다음 업데이트에서 이어집니다.</p>';
+ el.style.display='flex';
 }
 
 function showSeungkwanChoice(){
@@ -9065,9 +8587,8 @@ function showSeungkwanEnd(){
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
  const picked=seungkwanTruthBranch===1?'말한다':seungkwanTruthBranch===2?'말하지 않는다':'미선택';
- el.innerHTML='<h2>승관과의 저녁 대화는 여기까지 구현되었습니다.</h2><p>현재 선택: '+picked+'</p><p>이후 이야기는 다음 업데이트에서 이어집니다.</p><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기 (테스트)</button>';
+ el.innerHTML='<h2>승관과의 저녁 대화는 여기까지 구현되었습니다.</h2><p>현재 선택: '+picked+'</p><p>이후 이야기는 다음 업데이트에서 이어집니다.</p>';
  el.style.display='flex';
- el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();returnToMorningActivities()};
 }
 
 function showV178CoopChoice(){
@@ -9163,7 +8684,7 @@ function showV205TimedChoice(){
   v205Jump(answer===1?V205_ESCAPE_TRUTH:V205_ESCAPE_LIE)
  });
  v205ChoiceDeadline=performance.now()+10000;
- const update=()=>{const remain=Math.max(0,(v205ChoiceDeadline-performance.now())/1000);el.querySelector('#v205-seconds').textContent=Math.ceil(remain)+'초';el.querySelector('#v205-progress').style.width=(remain*10)+'%';if(remain<=0){window.SHINDO_addPlayRecord?.('선택','2일차 탈출 시도: 제한시간 초과',2);v205Jump(V205_ESCAPE_LIE)}};
+ const update=()=>{const remain=Math.max(0,(v205ChoiceDeadline-performance.now())/1000);el.querySelector('#v205-seconds').textContent=Math.ceil(remain)+'초';el.querySelector('#v205-progress').style.width=(remain*10)+'%';if(remain<=0){window.SHINDO_addPlayRecord?.('선택','2일차 탈출 시도: 제한시간 초과',2, '2일차 탈출 시도: '+options[1]+' (시간초과)');v205Jump(V205_ESCAPE_LIE)}};
  // V206: a dedicated short, strongly normalized clock strike. No previous tick
  // is cut off; nine more identical ticks follow at 1-second spacing (0..9 s).
  const tick=()=>{
@@ -9436,8 +8957,8 @@ function showV178Holding(type){
   'day3-after-sleep':'3일차 이후 스토리는 다음 업데이트에서 이어집니다.',
   'day3-morning-await-script':'3일차 아침 스크립트가 아직 등록되지 않았습니다.'
  };
- el.innerHTML='<h2>'+(type==='day3-morning-await-script'?'3일차 아침':'2일차 저녁 스토리')+'</h2><p>'+(messages[type]||(type==='deny'?'승관에게 진실을 말하지 않은 이후의 이야기는 다음 업데이트에서 이어집니다.':'이후 이야기는 다음 업데이트에서 이어집니다.'))+'</p><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기 (테스트)</button>';
- el.style.display='flex';el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();stopV178Bell();returnToMorningActivities()};
+ el.innerHTML='<h2>'+(type==='day3-morning-await-script'?'3일차 아침':'2일차 저녁 스토리')+'</h2><p>'+(messages[type]||(type==='deny'?'승관에게 진실을 말하지 않은 이후의 이야기는 다음 업데이트에서 이어집니다.':'이후 이야기는 다음 업데이트에서 이어집니다.'))+'</p>';
+ el.style.display='flex';
 }
 function showV178Dogodai(){v207StopEscapeMusic();
  areaSkipButton.hidden=true;/* V186: bell continues through this ending */stopEveningTick();stopEveningWalk();v178Patrol(null);clearTimeout(timer);stopVnTyping(false);
@@ -9494,8 +9015,6 @@ function showConfMorningEnd(){
 }
 
 function hasEscapePackage(){
- // Test mode is scoped to an explicit test launch and is cleared by any ordinary location choice.
- if(day2Morning==='공양실'&&localStorage.getItem('shindo_gongyang_test_active_v172')==='1')return true;
  // Genuine ownership must come from an acquisition/inventory source, never a narrative play log.
  for(const key of ['shindo_escape_package_owned','shindo_has_escape_package']){
   const value=localStorage.getItem(key);
@@ -9608,7 +9127,7 @@ function v411ShowDayTitle(){
  stopGongyangBell();overlay.classList.add('confession-blackout');
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  const center=overlay.querySelector('.vn-center')||(()=>{const n=document.createElement('div');n.className='vn-center';overlay.appendChild(n);return n})();
- center.textContent=(v412MingyuTestActive()?5:v411NextDay())+'일차';center.style.display='block';locked=true;
+ center.textContent=v411NextDay()+'일차';center.style.display='block';locked=true;
  areaSkipButton.hidden=true;
  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v411-day-title')return;
   center.style.display='none';overlay.classList.remove('confession-blackout');
@@ -9786,80 +9305,6 @@ function v411ShowMorningContinuation(){
  el.style.display='flex';el.querySelectorAll('[data-v411-location]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const room=choices[Number(btn.dataset.v411Location)];window.SHINDO_addPlayRecord?.('선택',d+'일차 오전 활동 장소: '+room,d);v219StartLocation(room,d)});
 }
 
-// V412: Play the full V411 event from the feedback tab, with selectable S01/S02.
-// Store all shindo_* keys before preview and restore exactly on exit or reload.
-let v412MingyuTestOriginal=null;
-let v412MingyuTestExitControl=null;
-// V417: No floating [테스트 종료] control during the Mingyu preview.
-function v412BuildMingyuTestControl(){return;}
-function v412StopMingyuTestMedia(){
- v418StopMingyuMelt();
- clearTimeout(timer);timer=null;stopVnTyping(false);clearConfessionQuestionTimers();
- v411StopMingyuBgm();stopGongyangBell();v218StopOfferingBell();
- if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null;}
- if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null;}
- if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null;}
-}
-function v412PrepareMingyuTestScene(){
- v412StopMingyuTestMedia();
- const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
- const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
- overlay.classList.remove('confession-blackout','v411-fading','v411-mingyu-art','v414-mingyu-art-intro','v414-mingyu-text-fading','v293-day4-title','sleep-fadeout','sleep-fadein');
- box.style.opacity='';box.style.transition='';
- storyBackdrop.classList.remove('v339-gyeolsok-hidden');storyBackdrop.style.opacity='1';
- illustration.style.transition='';illustration.style.opacity='';illustration.hidden=true;
- portrait.hidden=true;currentPortrait='';
- phoneDrawer.classList.remove('is-open');phoneToggle.setAttribute('aria-expanded','false');
- overlay.classList.add('active');storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
- areaSkipButton.hidden=true;
-}
-function v412StartMingyuFeedbackTest(replay=false){
- if(!replay){
-  if(v412MingyuTestActive())return;
-  const values=v412CaptureStoryStorage();
-  const snapshot={values,day:Number(localStorage.getItem('shindo_current_story_day_v109'))||2};
-  try{sessionStorage.setItem(V412_MINGYU_TEST_BACKUP,JSON.stringify(snapshot));sessionStorage.setItem(V412_MINGYU_TEST_ACTIVE,'1');}
-  catch(error){console.error('[SHINDO V412] 테스트 백업 실패',error);return;}
-  v412MingyuTestOriginal={index,day2Prayer,day2Morning,livingBranch,mainBranch,prayerBranch,artBranch,selectedBranch,confMorningBranch,eveningBranch,wasOverlayActive:overlay.classList.contains('active')};
- }else{
-  if(!v412MingyuTestActive()||!v412RestoreStoryStorage())return;
- }
- const raw=sessionStorage.getItem(V412_MINGYU_TEST_BACKUP);
- let startingDay=2;
- try{startingDay=Number(JSON.parse(raw).day)||2}catch(_){ }
- v412PrepareMingyuTestScene();v412BuildMingyuTestControl();
- localStorage.setItem(V411_MINGYU_DAY_KEY,String(startingDay));
- // Do not mark the story as 'seen' during this preview. On exit all edits revert.
- locked=false;index=V411_MINGYU_START;save();render();
-}
-function v412ShowMingyuFeedbackResult(branch){
- if(!v412MingyuTestActive())return false;
- v412StopMingyuTestMedia();
- v316ShowChoices('민규 엔딩 테스트 · '+branch+' 확인 완료',['처음부터 다시 보기','게임으로 돌아가기'],choice=>{
-  if(choice===0)v412StartMingyuFeedbackTest(true);
-  else v412ExitMingyuTest();
- });
- return true;
-}
-function v412ExitMingyuTest(){
- if(!v412MingyuTestActive())return;
- v412StopMingyuTestMedia();
- const restored=v412RestoreStoryStorage();
- if(!restored){console.warn('[SHINDO V412] 미복원 백업을 유지합니다.');return;}
- sessionStorage.removeItem(V412_MINGYU_TEST_ACTIVE);
- sessionStorage.removeItem(V412_MINGYU_TEST_BACKUP);
- v412MingyuTestExitControl?.remove();v412MingyuTestExitControl=null;
- v412PrepareMingyuTestScene();
- const state=v412MingyuTestOriginal;v412MingyuTestOriginal=null;
- if(state){
-  ({day2Prayer,day2Morning,livingBranch,mainBranch,prayerBranch,artBranch,selectedBranch,confMorningBranch,eveningBranch}=state);
-  index=state.index;
-  if(!state.wasOverlayActive){overlay.classList.remove('active');return;}
- }else{index=Number(localStorage.getItem(KEY))||0;}
- locked=false;render();
- phoneDrawer.classList.add('is-open');phoneToggle.setAttribute('aria-expanded','true');
-}
-
 function showLivingChoice(){
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
@@ -9869,14 +9314,8 @@ function showLivingChoice(){
  const options=['방에서 자료 정리',v256PoliceContact?'은재의 방에서 대화':'??의 방에서 대화','말 걸기','빨래 수거'];
  const v421HideJeonghan=v421HideJeonghanOptionOnDay(v421MorningDay());
  const v432HideLaundry=localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1';
- // V272: Preview-only control is shown inside the Day-3 생활관 activity menu,
- // not on the shared Day-3 morning location-selection screen.
- const v272Day3LivingTest=v219IsDay3Activity()&&
-  Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)===3;
- el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>(i===1&&v421HideJeonghan)||(i===3&&v432HideLaundry)?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>'+
-  (v272Day3LivingTest?'<button type="button" class="v270-wiban-test" data-v270-wiban-test>［테스트］ 위반 엔딩 (6일차 아침 표시)</button>':'');
+ el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>(i===1&&v421HideJeonghan)||(i===3&&v432HideLaundry)?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>';
  el.style.display='flex';
- if(v272Day3LivingTest)el.querySelector('[data-v270-wiban-test]').onclick=e=>{e.stopPropagation();v270EnterEnding(true)};
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();livingBranch=Number(b.dataset.living);
   const v422Previous=v422MorningPriorVisits('living:'+livingBranch);
@@ -9923,8 +9362,9 @@ function showLivingChoice(){
    localStorage.setItem(V411_MINGYU_DAY_KEY,String(v430TriggerDay));
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
    areaSkipButton.hidden=true;
-   locked=false;index=V411_MINGYU_START;save();render();
+   // Save the one-time entry flag before the entry snapshot is captured.
    localStorage.setItem(V411_MINGYU_SEEN_KEY,'1');
+   locked=false;index=V411_MINGYU_START;save();render();
    return;
   }
   if(livingBranch===1){
@@ -9953,7 +9393,7 @@ function showLivingChoice(){
     }
    }
    if((Number(localStorage.getItem(countKey))||0)>=3){
-    v270EnterEnding(false);return;
+    v270EnterEnding();return;
    }
    if(v422Previous>=1){
     // Revisit: use the new Day-3 five-line scene in Bongbong's room.
@@ -10034,6 +9474,7 @@ function showLivingRecall(scene){
  speakerTag.textContent='승철 · 회상';
  content.classList.remove('vn-inner');content.textContent='“'+scene.text+'”';
  content.style.fontSize='';content.style.fontWeight='';content.style.color='#b9b9b9';
+ v4974RecordLine(scene,'승철 · 회상');
  portrait.classList.remove('living-silhouette','prayer-silhouette','art-silhouette');
  portrait.dataset.portraitKey='seungcheol-body1-default';
  portrait.dataset.officialShouldShow='1';
@@ -10075,10 +9516,10 @@ function showLivingEnd(){
  overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
- el.innerHTML='<h2>생활관 활동을 마쳤다.</h2><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button>';
+ el.innerHTML='<h2>생활관 활동을 마쳤다.</h2><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button>';
  el.style.display='flex';
  el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();returnToMorningActivities()};
- el.querySelector('.shindo-day1-restart').onclick=e=>{e.stopPropagation();restartFromDay1()};
+ 
 
 }
 function showPrayerChoice(){
@@ -10149,16 +9590,13 @@ function returnToMorningActivities(){
 // his dedicated post-confrontation revisits can begin. The date is used only
 // to order *subsequent* canvas visits, never to choose a calendar-script branch.
 const V427_MINGHAO_SPECIAL_DAY='shindo_minghao_special_complete_day_v427';
-const V427_MINGHAO_SPECIAL_TEST='shindo_minghao_special_test_v427';
 function v427MinghaoSpecialCompleted(){return v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY))>0}
 function v427MinghaoAfterSpecialVisits(){
  const completed=v421ValidDay(localStorage.getItem(V427_MINGHAO_SPECIAL_DAY));
  if(completed===0)return 0;
  return v422MorningVisitDays('art:2').filter(day=>day>completed&&day<v422Day()).length;
 }
-function startMinghaoSpecial(isTest){
- if(isTest)sessionStorage.setItem(V427_MINGHAO_SPECIAL_TEST,'1');
- else sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
+function startMinghaoSpecial(){
  stopArtAudio();stopVnTyping(false);clearTimeout(timer);
  artBranch=4;artLocation='main';artImage='';
  localStorage.setItem('shindo_art_branch_v105','4');
@@ -10176,9 +9614,8 @@ function showArtChoice(){
  // V420: Once 파기된 문서3 has been acquired on a prior investigation,
  // never offer the one-time '예술당 조사하기' item route again on later mornings.
  const v420ArtInvestigationAvailable=!hasEvidenceItem('destroyed-document-3');
- el.innerHTML='<h2>눈길이 가는 곳이 많다. 뭐부터 해볼까?</h2><div class="art-branch-options">'+options.map((text,i)=>(i===2&&!v420ArtInvestigationAvailable)?'':'<button data-art="'+(i+1)+'">'+text+'</button>').join('')+'<button type="button" class="shindo-special-test">[테스트] 명호 친밀도 60+ 특별 대화</button></div>';
+ el.innerHTML='<h2>눈길이 가는 곳이 많다. 뭐부터 해볼까?</h2><div class="art-branch-options">'+options.map((text,i)=>(i===2&&!v420ArtInvestigationAvailable)?'':'<button data-art="'+(i+1)+'">'+text+'</button>').join('')+'</div>';
  el.style.display='flex';
- el.querySelector('.shindo-special-test').onclick=e=>{e.stopPropagation();startMinghaoSpecial(true)};
  el.querySelectorAll('[data-art]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();stopArtAudio();stopVnTyping(false);artBranch=Number(b.dataset.art);
    const v422Previous=v422MorningPriorVisits('art:'+artBranch);
@@ -10188,7 +9625,7 @@ function showArtChoice(){
   window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1],v422Day());artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
   if(artBranch===2&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted()){
-   startMinghaoSpecial(false);return;
+   startMinghaoSpecial();return;
   }
   // V427: after the 60+ conversation, the first subsequent canvas visit
   // gets S02-2 once; later visits use S02-3. Before that event, visit 3+
@@ -10229,21 +9666,17 @@ function showArtChoice(){
 }
 function showArtEnd(){
  // Record the 60+ conversation only after the player reaches its final scene.
- // The dev-only '[테스트]' shortcut must not unlock the normal followups.
  if(scenes[index]?.specialMinghao){
-  if(sessionStorage.getItem(V427_MINGHAO_SPECIAL_TEST)!=='1'){
-   localStorage.setItem(V427_MINGHAO_SPECIAL_DAY,String(v422Day()));
-  }
-  sessionStorage.removeItem(V427_MINGHAO_SPECIAL_TEST);
+  localStorage.setItem(V427_MINGHAO_SPECIAL_DAY,String(v422Day()));
  }
  duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall');
  if(v292ContinueAfterMorning())return;
  locked=true;box.style.display='none';portrait.hidden=true;currentPortrait='';illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
- el.innerHTML='<h2>예술당 활동을 마쳤다.</h2><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button><button type="button" class="shindo-feedback-direct">피드백 화면 바로가기</button>';
+ el.innerHTML='<h2>예술당 활동을 마쳤다.</h2><button type="button" class="shindo-morning-return">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-feedback-direct">피드백 화면 바로가기</button>';
  el.style.display='flex';el.querySelector('.shindo-morning-return').onclick=e=>{e.stopPropagation();returnToMorningActivities()};
- el.querySelector('.shindo-day1-restart').onclick=e=>{e.stopPropagation();restartFromDay1()};
+ 
  el.querySelector('.shindo-feedback-direct').onclick=e=>{e.stopPropagation();window.SHINDO_openFeedback?.()};
 
 }
@@ -10252,9 +9685,9 @@ function showPrayerEnd(){
  locked=true;box.style.display='none';portrait.hidden=true;currentPortrait='';illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid');
- el.innerHTML='<h2>기도관 활동을 마쳤다.</h2><button type="button" class="shindo-prayer-reselect">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-day1-restart">↺ 1일차부터 다시 시작 (임시)</button><button type="button" class="shindo-feedback-direct">피드백 화면 바로가기</button>';el.style.display='flex';
+ el.innerHTML='<h2>기도관 활동을 마쳤다.</h2><button type="button" class="shindo-prayer-reselect">오전 활동 선택지 돌아가기</button><button type="button" class="shindo-feedback-direct">피드백 화면 바로가기</button>';el.style.display='flex';
  el.querySelector('.shindo-prayer-reselect').onclick=e=>{e.stopPropagation();returnToMorningActivities()};
- el.querySelector('.shindo-day1-restart').onclick=e=>{e.stopPropagation();restartFromDay1()};
+ 
  el.querySelector('.shindo-feedback-direct').onclick=e=>{e.stopPropagation();window.SHINDO_openFeedback?.()};
 
 }
@@ -10267,10 +9700,6 @@ const DOKSIL_ENDING_ILLUSTRATION='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA
 // remains unchanged; only its previously broken final title is made callable.
 function showJilsiEnding(){
  v304StopChanBgm();v304KillJilsiTicks();
- if(v303JilsiTestActive()){
-  v303RestoreJilsiTestLock();
-  sessionStorage.removeItem(V303_JILSI_TEST_KEY);
- }
  stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');locked=true;
@@ -10482,7 +9911,7 @@ function v270StartMusic(target=.2){
 }
 // V284: the WIBAN bell uses the original offering-bell file, loaded once as a
 // decoded buffer so its playback can start after the fade on mobile browsers.
-// Prime it from the player's direct click on the WIBAN test/entry button.
+// Prime it from the player's direct click on the WIBAN entry button.
 let v284BellBuffer=null,v284BellBufferPromise=null,v284BellContext=null;
 let v284BellSource=null,v284BellGainNode=null,v284BellGeneration=0;
 function v284PrimeBell(){
@@ -10558,15 +9987,13 @@ function v270FadeToNext(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>cover.classList.remove('shown')));
  },690);
 }
-function v270EnterEnding(isTest=false){
- // The entry/test button is a user gesture; unlock and preload the bell now.
+function v270EnterEnding(){
+ // The entry button is a user gesture; unlock and preload the bell now.
  void v284PrimeBell();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
  const day=Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
- // The provided preview explicitly displays Day 6; real play shows the next day.
- localStorage.setItem(V270_WIBAN_DAY_KEY,String(isTest?5:day));
- localStorage.setItem('shindo_wiban_test_v270',isTest?'1':'0');
+ localStorage.setItem(V270_WIBAN_DAY_KEY,String(day));
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  areaSkipButton.hidden=true;currentPortrait='';portrait.hidden=true;illustration.hidden=true;
  index=V270_WIBAN_START;locked=false;save();render();
@@ -10579,7 +10006,7 @@ function v270ShowChoice(){
  el.innerHTML='<h2>무엇을 고할까?</h2><button type="button" data-v270-answer="1">지훈의 규칙을 어긴 것을 말한다.</button><button type="button" data-v270-answer="2">다른 아무거나 말한다.</button>';
  el.style.display='flex';
  el.querySelectorAll('[data-v270-answer]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();localStorage.setItem('shindo_wiban_confession_answer_v270',b.dataset.v270Answer);
+  e.stopPropagation();v4974Choice('고해소 선택: '+b.textContent);localStorage.setItem('shindo_wiban_confession_answer_v270',b.dataset.v270Answer);
   el.style.display='none';locked=false;index++;save();render();
  });
 }
@@ -10944,519 +10371,7 @@ function next(userAdvance=false){
 }
 overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();if(v178BellWanted&&!v178BellStarted){prepareV178BellFromGesture();if(v178BellBuffer)startV178Bell();}next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
 
-// V393: A feedback-tab-only 13-person standing comparison. The viewer is
-// completely separate from the live VN: its own <img>, backdrop, and dialogue
-// markup prevent story-index updates, portrait fades, audio or save mutations.
-// Individual poses use the original V392/V394 solo placement calculation.
-// V396 adds a PC-only 0th screen: all 13 poses rendered together with one
-// UNSCALED in-game solo size, maintaining the exact game sizes and the
-// shared painted-bottom baseline. Live VN layout and portrait rules are untouched.
-const V393_STANDING_PEOPLE=Object.freeze([
- ['승철','seungcheol-body1-default'],['정한','jeonghan-body1-default'],
- ['조슈아','joshua-바디1-leader-기본-member'],['준휘','junhui-body1-default'],
- ['순영','soonyoung-body1-default'],['원우','wonwoo-body1-default'],
- ['지훈','jihoon-body1-default'],['명호','minghao-body1-default'],
- ['민규','mingyu-body1-default'],['석민','seokmin-body1-default'],
- ['승관','seungkwan-body1-default'],['한솔','hansol-body1-default'],
- ['찬','chan-body1-default']
-]);
-let v393StandingOverlay=null;
-let v393StandingIndex=1;
-let v393StandingRequest=0;
-const v396IsPcStanding=()=>window.innerWidth>750;
-const v396MinStandingIndex=()=>v396IsPcStanding()?0:1;
-let v393LastFocus=null;
-const v393StandingCss=document.createElement('style');
-// Reuse the shipping B-style dialogue layout (including V388 gradient,
-// V390 desktop name sizing, V391 side padding, and the mobile text anchors).
-const v393CssStart=style.textContent.indexOf('/* V377 · B cinematic subtitles.');
-const v393CssEnd=style.textContent.indexOf('/* V380 note:',v393CssStart);
-const v393DialogueCss=v393CssStart>=0&&v393CssEnd>v393CssStart
- ?style.textContent.slice(v393CssStart,v393CssEnd).replaceAll('#shindo-vn','#shindo-standing-compare')
- :'';
-v393StandingCss.textContent=v393DialogueCss+`
-#shindo-standing-compare{position:fixed;inset:0;z-index:2147483643;display:none;
- color:#fff;background:#050607;font-family:Pretendard,'Pretendard Variable',system-ui,sans-serif;
- align-items:flex-end;justify-content:center;isolation:isolate;overflow:hidden;touch-action:manipulation}
-#shindo-standing-compare.is-open{display:flex}
-#shindo-standing-compare .v393-backdrop{position:absolute;inset:0;z-index:0;
- background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)),url('story-backgrounds/bg-living-quarters-exterior.png');
- background-position:center 58%;background-size:cover;background-repeat:no-repeat;pointer-events:none}
-#shindo-standing-compare .vn-portrait{position:absolute;left:50%;z-index:1;
- transform:translate(var(--portrait-offset-x,-50%),var(--portrait-offset-y,0px)) scale(var(--portrait-scale,1));
- transform-origin:center bottom;width:auto;object-fit:contain;object-position:center bottom;
- pointer-events:none;user-select:none;translate:0 15vh}
-#shindo-standing-compare .vn-portrait[hidden]{display:none}
-#shindo-standing-compare .vn-box{position:relative;z-index:2;pointer-events:none}
-#shindo-standing-compare .vn-box:after{content:none!important}
-#shindo-standing-compare .v393-controls{position:absolute;z-index:5;
- top:calc(15px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
- display:flex;align-items:center;justify-content:center;gap:10px;
- max-width:calc(100% - 24px);padding:9px 12px;border-radius:12px;
- background:rgba(13,13,16,.85);border:1px solid rgba(255,255,255,.23);backdrop-filter:blur(8px)}
-#shindo-standing-compare .v393-controls button{font:700 15px Pretendard,sans-serif;white-space:nowrap;
- color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;
- background:rgba(55,55,63,.9);padding:9px 14px;cursor:pointer}
-#shindo-standing-compare .v393-controls button:disabled{opacity:.3;cursor:default}
-#shindo-standing-compare .v393-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#shindo-standing-compare .v393-count{font:750 15px Pretendard,sans-serif;min-width:128px;
- text-align:center;white-space:nowrap}
-#shindo-standing-compare .v393-status{position:absolute;z-index:5;top:86px;
- left:50%;transform:translateX(-50%);font-size:13px;color:#ddd;text-align:center;
- text-shadow:0 1px 3px #000;pointer-events:none}
-/* V396: isolated PC-only 0th comparison page at true, UNSCALED story sizes. Sprites are behind the
-   unchanged dialogue gradient; name markers stay readable above it. */
-#shindo-standing-compare .v396-all-sprites,
-#shindo-standing-compare .v396-all-labels{position:absolute;inset:0;display:none;pointer-events:none}
-#shindo-standing-compare .v396-all-sprites{z-index:1}
-#shindo-standing-compare .v396-all-labels{z-index:4}
-#shindo-standing-compare .v396-all-sprites.is-active,
-#shindo-standing-compare .v396-all-labels.is-active{display:block}
-#shindo-standing-compare .v396-sprite{position:absolute;width:auto;
- object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none}
-#shindo-standing-compare .v396-sprite[hidden]{display:none}
-#shindo-standing-compare .v396-label{position:absolute;transform:translateX(-50%);
- padding:3px 4px;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;
- white-space:nowrap;text-align:center;font:700 clamp(10px,.66vw,14px) Pretendard,sans-serif;
- text-shadow:0 1px 2px #000}
-@media(max-width:750px){
- #shindo-standing-compare .v396-all-sprites,
- #shindo-standing-compare .v396-all-labels{display:none!important}
- #shindo-standing-compare .v396-all-button{display:none!important}
- #shindo-standing-compare .v393-backdrop{background-position:center bottom}
- #shindo-standing-compare .vn-portrait{translate:0 0}
- #shindo-standing-compare .v393-controls{gap:5px;padding:7px;max-width:calc(100% - 12px)}
- #shindo-standing-compare .v393-controls button{font-size:12px;padding:7px 8px}
- #shindo-standing-compare .v393-count{font-size:12px;min-width:76px}
- #shindo-standing-compare .v393-status{top:73px;font-size:11px}
-}
-`;
-document.head.appendChild(v393StandingCss);
-// V396: PC-only 0th comparison: all 13 PNGs use their EXACT individual
-// in-game V394 size, horizontal center correction and painted-bottom anchor.
-// Only the anchor left position differs, distributing full-size sprites across
-// the screen. Shoulder/body overlap is intentional; no preview scale is used.
-function v396LayoutAllStanding(){
- if(!v393StandingOverlay||!v396IsPcStanding())return;
- const sprites=v393StandingOverlay.querySelector('.v396-all-sprites');
- const labels=v393StandingOverlay.querySelector('.v396-all-labels');
- const vw=window.innerWidth,vh=window.innerHeight;
- const edge=Math.max(24,Math.min(105,vw*.035));
- const step=(vw-edge*2)/V393_STANDING_PEOPLE.length;
- V393_STANDING_PEOPLE.forEach(([name,key],i)=>{
-  const img=sprites.children[i];
-  const metrics=v359SoloMetricsForKey(key);
-  if(!img||!metrics)return;
-  // Same function as the real VN and individual comparison: exact height,
-  // alpha-bottom alignment, face-centered X correction and PC +15vh translate.
-  v359ApplySoloProfile(key,metrics,img);
-  const center=edge+(i+.5)*step;
-  img.style.left=center.toFixed(2)+'px';
-  img.style.zIndex=String(i+1);
-  const tag=labels.children[i];
-  if(tag){
-   tag.style.left=center.toFixed(2)+'px';
-   tag.style.bottom=Math.max(14,vh*.08).toFixed(2)+'px';
-  }
- });
-}
-function v396RefreshAllStanding(request){
- const all=v393StandingOverlay.querySelector('.v396-all-sprites');
- const labels=v393StandingOverlay.querySelector('.v396-all-labels');
- const status=v393StandingOverlay.querySelector('.v393-status');
- if(!all.children.length){
-  V393_STANDING_PEOPLE.forEach(([name],i)=>{
-   const img=document.createElement('img');
-   img.className='vn-portrait v396-sprite';img.alt=`${name} 바디1 기본`;img.hidden=true;
-   img.decoding='async';all.appendChild(img);
-   const tag=document.createElement('span');
-   tag.className='v396-label';tag.textContent=`${i+1}. ${name}`;
-   labels.appendChild(tag);
-  });
- }
- all.classList.add('is-active');labels.classList.add('is-active');
- v396LayoutAllStanding();
- let loaded=0,failed=0;
- status.textContent='13명의 일러스트를 불러오는 중…';
- V393_STANDING_PEOPLE.forEach(([name,key],i)=>{
-  const img=all.children[i];
-  // Return visits use the successfully cached image without flickering.
-  if(img.dataset.v396Key===key&&img.getAttribute('src')&&img.complete&&img.naturalWidth){
-   img.hidden=false;loaded++;
-   status.textContent=loaded===13?'바디1 · 기본 | 13명 전체 비교':`로드 중 ${loaded}/13`;
-   return;
-  }
-  img.hidden=true;
-  preloadOfficialPortrait(key).then(path=>{
-   if(request!==v393StandingRequest||v393StandingIndex!==0||!v393StandingOverlay.classList.contains('is-open'))return;
-   let settled=false;
-   const finish=(ok)=>{
-    if(settled||request!==v393StandingRequest||v393StandingIndex!==0||!v393StandingOverlay.classList.contains('is-open'))return;
-    settled=true;
-    img.hidden=!ok;
-    if(ok)loaded++;else failed++;
-    status.textContent=loaded+failed===13?(failed?`일러스트 ${loaded}명 표시 · ${failed}명 불러오기 실패`:'바디1 · 기본 | 13명 전체 비교'):`로드 중 ${loaded+failed}/13`;
-   };
-   img.onload=()=>finish(true);
-   img.onerror=()=>{finish(false);console.warn('[SHINDO V396] Standing image failed:',key)};
-   img.dataset.v396Key=key;
-   img.src=path;
-   if(img.complete&&img.naturalWidth)finish(true);
-  }).catch(error=>{
-   if(request!==v393StandingRequest||v393StandingIndex!==0)return;
-   failed++;
-   status.textContent=`일러스트 ${loaded}명 표시 · ${failed}명 불러오기 실패`;
-   console.warn('[SHINDO V396] Standing image unavailable:',key,error);
-  });
- });
-}
-function v393RefreshStanding(){
- if(!v393StandingOverlay?.classList.contains('is-open'))return;
- const img=v393StandingOverlay.querySelector('.vn-portrait');
- const count=v393StandingOverlay.querySelector('.v393-count');
- const note=v393StandingOverlay.querySelector('.v393-status');
- const request=++v393StandingRequest;
- v393StandingOverlay.querySelector('[data-v393="prev"]').disabled=v393StandingIndex===v396MinStandingIndex();
- v393StandingOverlay.querySelector('[data-v393="next"]').disabled=v393StandingIndex===V393_STANDING_PEOPLE.length;
- const showAll=v393StandingIndex===0&&v396IsPcStanding();
- const all=v393StandingOverlay.querySelector('.v396-all-sprites');
- const labels=v393StandingOverlay.querySelector('.v396-all-labels');
- all.classList.toggle('is-active',showAll);
- labels.classList.toggle('is-active',showAll);
- if(showAll){
-  count.textContent='0 · 전체 비교';
-  v393StandingOverlay.querySelector('.vn-speaker').textContent='스탠딩 전체 비교';
-  v393StandingOverlay.querySelector('.vn-text').textContent='13명의 바디1 · 기본 일러스트를 한 화면에서 비교합니다.';
-  img.hidden=true;
-  v396RefreshAllStanding(request);
-  return;
- }
- const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex-1];
- count.textContent=`${name} · ${v393StandingIndex} / ${V393_STANDING_PEOPLE.length}`;
- v393StandingOverlay.querySelector('.vn-speaker').textContent=name;
- v393StandingOverlay.querySelector('.vn-text').textContent='스탠딩 크기와 위치를 비교하는 예시 화면입니다.';
- img.alt=`${name} 바디1 기본 일러스트`;
- img.hidden=true;
- note.textContent='일러스트를 불러오는 중…';
- const metrics=v359SoloMetricsForKey(key);
- if(!metrics||!officialKeyToFilename(key)){
-  note.textContent='일러스트 데이터를 찾을 수 없습니다.';return;
- }
- // Existing individual screenshot: leave V392/V394 placement unaltered.
- v359ApplySoloProfile(key,metrics,img);
- preloadOfficialPortrait(key).then(path=>{
-  if(request!==v393StandingRequest||!v393StandingOverlay.classList.contains('is-open'))return;
-  img.src=path;img.hidden=false;note.textContent='바디1 · 기본 | V394 하단 정렬 기준';
- }).catch(error=>{
-  if(request!==v393StandingRequest)return;
-  note.textContent='일러스트 로드 실패 — 파일 경로를 확인해주세요.';
-  console.warn('[SHINDO V393] Standing comparison image unavailable:',key,error);
- });
-}
-function v393OpenStanding(){
- if(!v393StandingOverlay){
-  const el=document.createElement('section');
-  el.id='shindo-standing-compare';el.setAttribute('role','dialog');
-  el.setAttribute('aria-modal','true');el.setAttribute('aria-label','스탠딩비교');
-  el.innerHTML='<div class="v393-backdrop" aria-hidden="true"></div>'+
-   '<div class="v396-all-sprites" aria-hidden="true"></div>'+
-   '<div class="v396-all-labels" aria-hidden="true"></div>'+
-   '<img class="vn-portrait" alt="" hidden>'+
-   '<div class="vn-box"><div class="vn-speaker"></div><span class="vn-text">스탠딩 크기와 위치를 비교하는 예시 화면입니다.</span></div>'+
-   '<div class="v393-controls"><button type="button" class="v396-all-button" data-v393="all">0번 전체</button>'+
-   '<button type="button" data-v393="prev">◀ 이전</button>'+
-   '<span class="v393-count" aria-live="polite"></span>'+
-   '<button type="button" data-v393="next">다음 ▶</button>'+
-   '<button type="button" data-v393="close">닫기</button></div>'+
-   '<div class="v393-status" role="status" aria-live="polite"></div>';
-  document.body.appendChild(el);
-  v393StandingOverlay=el;
-  el.addEventListener('click',event=>{
-   const button=event.target.closest('button[data-v393]');
-   if(!button)return;
-   event.stopPropagation();event.preventDefault();
-   if(button.dataset.v393==='close'){v393CloseStanding();return}
-   if(button.dataset.v393==='all'){
-    if(v396IsPcStanding()){v393StandingIndex=0;v393RefreshStanding()}
-    return;
-   }
-   const next=v393StandingIndex+(button.dataset.v393==='next'?1:-1);
-   if(next>=v396MinStandingIndex()&&next<=V393_STANDING_PEOPLE.length){v393StandingIndex=next;v393RefreshStanding()}
-  });
- }
- v393LastFocus=document.activeElement;
- v393StandingIndex=v396MinStandingIndex();
- v393StandingOverlay.classList.add('is-open');
- v393RefreshStanding();
- v393StandingOverlay.querySelector('[data-v393="next"]').focus();
-}
-function v393CloseStanding(){
- if(!v393StandingOverlay)return;
- ++v393StandingRequest;
- v393StandingOverlay.classList.remove('is-open');
- v393StandingOverlay.querySelector('.vn-portrait').hidden=true;
- if(v393LastFocus?.isConnected)v393LastFocus.focus();
-}
-// Capture game-wide Space/Enter handlers while the modal is open. The live VN
-// is never advanced by testing a pose or by pressing comparison controls.
-document.addEventListener('keydown',event=>{
- if(!v393StandingOverlay?.classList.contains('is-open'))return;
- const key=event.key;
- if(['ArrowLeft','ArrowRight','Escape','Enter',' '].includes(key)){
-  event.preventDefault();event.stopImmediatePropagation();
-  if(key==='Escape'){v393CloseStanding();return}
-  if(key==='ArrowLeft'&&v393StandingIndex>v396MinStandingIndex()){--v393StandingIndex;v393RefreshStanding()}
-  if(key==='ArrowRight'&&v393StandingIndex<V393_STANDING_PEOPLE.length){++v393StandingIndex;v393RefreshStanding()}
-  if((key==='Enter'||key===' ')&&event.target?.closest?.('button[data-v393]')){
-   event.target.click();
-  }
- }
-},true);
-window.addEventListener('resize',()=>{
- if(v393StandingOverlay?.classList.contains('is-open')){
-  if(v393StandingIndex===0){
-   if(!v396IsPcStanding()){v393StandingIndex=1;v393RefreshStanding()}
-   else v396LayoutAllStanding();
-   return;
-  }
-  const [name,key]=V393_STANDING_PEOPLE[v393StandingIndex-1];
-  const img=v393StandingOverlay.querySelector('.vn-portrait');
-  const metrics=v359SoloMetricsForKey(key);
-  if(metrics)v359ApplySoloProfile(key,metrics,img);
- }
-},{passive:true});
-// The inventory's feedback view is rendered by inventory-v109.js after this
-// script. Observe only its content and add our button after its normal render;
-// no inventory source, unlock state, or existing feedback button is altered.
-const v393Panel=document.getElementById('shindo-phone-panel');
-function v393AddInventoryButton(){
- if(!v393Panel)return;
- const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
- const content=v393Panel.querySelector('#shindo-inv-content');
- if(!selected||!content||content.querySelector('#shindo-v393-standing-button'))return;
- const button=document.createElement('button');
- button.type='button';button.id='shindo-v393-standing-button';
- button.className='inv-feedback';button.textContent='스탠딩비교';
- button.style.cssText='width:100%;margin-top:12px;padding:14px 10px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750';
- button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();v393OpenStanding()});
- content.appendChild(button);
-}
-// V485: Extend the existing two-column feedback test menu with Day 6/7 checkpoints.
-// Keep all earlier buttons, handlers and full-width controls unchanged.
-const V417_FEEDBACK_TESTS=[
- ['full_reset','전체초기화'],['mail_reset','초기화'],
- ['day1_intro','1일차 도입'],['day1_sanctuary','1일차 본당'],
- ['day1_confession','1일차 고해소'],['day2_intro','2일차 도입'],
- ['day2_offering','2일차 공양제'],['day2_morning','2일차 오전활동'],
- ['day2_confession','2일차 고해소'],['day2_contact','2일차 승관접선'],
- ['day2_afternoon','2일차 오후활동'],['day3_intro','3일차 도입'],
- ['day3_joshua','3일차 조슈아'],['day3_morning','3일차 오전활동'],
- ['day3_confession','3일차 고해소'],['day3_afternoon','3일차 오후활동'],
- ['day4_intro','4일차 도입'],['day4_morning','4일차 오전활동'],
- ['day4_confession','4일차 고해소'],['day4_afternoon','4일차 오후활동'],
- ['day5_intro','5일차 도입'],['day5_offering','5일차 공양제'],
- ['day5_morning','5일차 오전활동'],['day5_confession','5일차 고해소'],
- ['day5_afternoon','5일차 오후활동'],
- ['day6_intro','6일차 도입'],['day6_offering','6일차 공양제'],
- ['day6_morning','6일차 오전활동'],['day6_confession','6일차 고해소'],
- ['day6_afternoon','6일차 오후활동'],['day7_intro','7일차 도입'],
- ['day7_offering','7일차 공양제'],['day7_morning','7일차 오전활동'],
- ['gyeolsok','결속 엔딩'],['hyungje','형제 엔딩'],
- ['mingyu','민규 엔딩'],['jilsi','질시 엔딩']
-];
-// Reset destinations are distinct: full -> title scene, mail -> email login.
-function v417ResetTo(target){
- if(target!=='title'&&target!=='mail')return false;
- const gameKey=/^(?:shindo[_-]|svter[_-]|kamille[_-]|sh[_-]browser[_-])/i;
- for(let i=localStorage.length-1;i>=0;i--){
-  const key=localStorage.key(i);
-  if(gameKey.test(key))localStorage.removeItem(key);
- }
- for(let i=sessionStorage.length-1;i>=0;i--){
-  const key=sessionStorage.key(i);
-  if(gameKey.test(key))sessionStorage.removeItem(key);
- }
- sessionStorage.setItem('shindo_v417_boot_target',target);
- window.location.reload();return true;
-}
-// Use the established V343 saved-state preview mechanism for new checkpoints too.
-function v417DirectPreview(id){
- if(!v343CreatePreviewBackup())return false;
- try{
-  v277ClearTransientScenes();
-  v411StopMingyuBgm();stopEveningTick();v316StopTick();
-  v322StopTimerIng();v320StopTimerDone();
-  // V455: a preview from a different checkpoint must never inherit the bypass.
-  sessionStorage.removeItem(V455_DAY5_PM_TEST_PACKAGE_KEY);
-  const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
-  const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
-  overlay.classList.add('active');
-  overlay.classList.remove('confession-blackout','v293-day4-title','v411-mingyu-art','v414-mingyu-art-intro','v414-mingyu-text-fading');
-  box.style.opacity='';box.style.transition='';
-  illustration.hidden=true;portrait.hidden=true;currentPortrait='';
-  storyBackdrop.style.opacity='1';storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
-  switch(id){
-   case 'day4_intro':
-    localStorage.setItem('shindo_current_story_day_v109','4');
-    localStorage.removeItem(V219_MODE_KEY);
-    index=V293_DAY4_TITLE;locked=false;save();render();return true;
-   case 'day4_morning':
-    localStorage.setItem('shindo_current_story_day_v109','4');
-    index=V469_DAY4_OFFERING_END;
-    if(index<0)return false;
-    locked=false;save();render();return true;
-   case 'day4_confession':
-    return v317StartDay4ConfessionTest()===true;
-   case 'day4_afternoon':
-    v407EnterDay4Afternoon();return true;
-   // V452: all five Day-5 feedback checks use the real entry points.
-   // The V343 preview snapshot is already captured above, so testing cannot
-   // permanently replace the player's original progress after Restore.
-   case 'day5_intro':
-    localStorage.setItem('shindo_current_story_day_v109','5');
-    localStorage.removeItem(V219_MODE_KEY);
-    index=V419_DAY5_TITLE;locked=false;save();render();return true;
-   case 'day5_offering':
-    localStorage.setItem('shindo_current_story_day_v109','5');
-    localStorage.removeItem(V219_MODE_KEY);
-    index=V452_DAY5_OFFERING_START;locked=false;save();render();return true;
-   case 'day5_morning':
-    // Anchor the checkpoint to the authored offering-end scene, not the
-    // player's previous story index. Reloading a test stays on Day 5.
-    localStorage.setItem('shindo_current_story_day_v109','5');
-    localStorage.setItem(V219_MODE_KEY,'1');
-    index=V452_DAY5_OFFERING_START+6;locked=false;save();render();return true;
-   case 'day5_confession':
-    return v316AfternoonStart(5)===true;
-   case 'day5_afternoon':
-    // Only this feedback checkpoint bypasses the escape-package prerequisite.
-    // Keep the original afternoon menu and all investigation choices available.
-    sessionStorage.setItem(V455_DAY5_PM_TEST_PACKAGE_KEY,'1');
-    v452EnterDay5Afternoon();return true;
-   // V485: start from the actual authored Day-6/Day-7 entry points.
-   // Existing preview backup is captured before any preview-only state changes.
-   case 'day6_intro':
-    localStorage.setItem('shindo_current_story_day_v109','6');
-    localStorage.removeItem(V219_MODE_KEY);
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    localStorage.removeItem(V478_DAY6_PRAYER_KEY); // Let the tester choose either prayer branch.
-    index=V475_DAY6_TITLE;locked=false;save();render();return true;
-   case 'day6_offering':
-    localStorage.setItem('shindo_current_story_day_v109','6');
-    localStorage.removeItem(V219_MODE_KEY);
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    index=V469_DAY6_OFFERING_START;locked=false;save();render();return true;
-   case 'day6_morning':
-    localStorage.setItem('shindo_current_story_day_v109','6');
-    localStorage.setItem(V219_MODE_KEY,'1');
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    index=V478_DAY6_AFTER_OFFERING+2;locked=false;save();render();return true;
-   case 'day6_confession':
-    localStorage.removeItem(V219_MODE_KEY);
-    return v316AfternoonStart(6)===true;
-   case 'day6_afternoon':
-    localStorage.removeItem(V219_MODE_KEY);
-    v480EnterDay6Afternoon();return true;
-   case 'day7_intro':
-    localStorage.setItem('shindo_current_story_day_v109','7');
-    localStorage.removeItem(V219_MODE_KEY);
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    localStorage.removeItem(V484_DAY7_PRAYER_KEY); // Let the tester choose either prayer branch.
-    index=V482_DAY7_TITLE;locked=false;save();render();return true;
-   case 'day7_offering':
-    localStorage.setItem('shindo_current_story_day_v109','7');
-    localStorage.removeItem(V219_MODE_KEY);
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    index=V484_DAY7_OFFERING_START;locked=false;save();render();return true;
-   case 'day7_morning':
-    localStorage.setItem('shindo_current_story_day_v109','7');
-    localStorage.setItem(V219_MODE_KEY,'1');
-    localStorage.removeItem(V480_DAY6_PM_KEY);
-    index=V484_DAY7_MORNING_MENU;locked=false;save();render();return true;
-   case 'gyeolsok':
-    localStorage.setItem(V316_PM_DAY_KEY,'4');
-    localStorage.setItem('shindo_current_story_day_v109','4');
-    index=V335_PM_GYEOLSOK_DAYTITLE_START;locked=false;save();render();return true;
-   case 'hyungje':
-    return v351StartHyungjeEndingTest()===true;
-   case 'jilsi':
-    return v303StartJilsiEndingTest()===true;
-   default:return false;
-  }
- }catch(error){console.error('[SHINDO V417] Test preview failed',id,error);return false}
-}
-function v417StartFeedbackTest(id){
- if(v412MingyuTestActive()&&id!=='mingyu')v412ExitMingyuTest();
- if(id==='full_reset')return v417ResetTo('title');
- if(id==='mail_reset')return v417ResetTo('mail');
- if(id==='mingyu')return v412StartMingyuFeedbackTest()!==false;
- if(Object.prototype.hasOwnProperty.call(V282_CHECKPOINT_LABELS,id)){
-  return window.SHINDO_startCheckpointPreviewV343(id)===true;
- }
- return v417DirectPreview(id);
-}
-function v417CloseInventory(){
- phoneDrawer.classList.remove('is-open');
- phoneToggle.setAttribute('aria-expanded','false');
-}
-function v417EnsureFeedbackLayout(){
- if(!v393Panel)return;
- const selected=v393Panel.querySelector('.inv-tab[data-tab="feedback"][aria-selected="true"]');
- const content=v393Panel.querySelector('#shindo-inv-content');
- if(!selected||!content)return;
- let grid=content.querySelector('.v417-feedback-test-grid');
- if(!grid){
-  grid=document.createElement('div');grid.className='v417-feedback-test-grid';
-  const lead=content.querySelector('.inv-muted');
-  if(lead&&lead.parentElement===content)lead.insertAdjacentElement('afterend',grid);
-  else content.prepend(grid);
- }
- for(let n=0;n<V417_FEEDBACK_TESTS.length;n++){
-  const [id,label]=V417_FEEDBACK_TESTS[n];
-  let b=grid.querySelector('button[data-v417-test="'+id+'"]');
-  if(!b){
-   b=document.createElement('button');b.type='button';b.className='inv-feedback v417-feedback-test-button';
-   b.dataset.v417Test=id;b.textContent=label;
-   b.addEventListener('click',event=>{
-    event.stopPropagation();event.preventDefault();
-    if(v417StartFeedbackTest(id)!==false)v417CloseInventory();
-   });
-  }
-  if(grid.children[n]!==b)grid.insertBefore(b,grid.children[n]||null);
- }
- // Preserve the original linked feedback page button and its original handler.
- let wide=content.querySelector('.v417-feedback-fullwidth');
- if(!wide){wide=document.createElement('div');wide.className='v417-feedback-fullwidth';grid.insertAdjacentElement('afterend',wide)}
- let feedback=content.querySelector('.inv-feedback:not(.v417-feedback-test-button):not(.inv-feedback-reset):not(#shindo-v393-standing-button)');
- if(feedback){
-  if(feedback.textContent!=='피드백 페이지 바로가기')feedback.textContent='피드백 페이지 바로가기';
-  feedback.classList.add('v417-feedback-wide-button');
-  if(feedback.parentElement!==wide)wide.appendChild(feedback);
- }
- // The 2nd full-width control is the original standing comparison button.
- v393AddInventoryButton();
- const standing=content.querySelector('#shindo-v393-standing-button');
- if(standing){
-  if(standing.textContent!=='스탠딩 비교')standing.textContent='스탠딩 비교';standing.classList.add('v417-feedback-wide-button');
-  if(standing.parentElement!==wide)wide.appendChild(standing);
- }
- // The legacy standalone reset is replaced by the two explicitly requested reset entries.
- content.querySelector('.inv-feedback-reset')?.remove();
-}
-if(v393Panel){
- const prev=document.getElementById('shindo-v415-feedback-grid-style');if(prev)prev.remove();
- const style=document.createElement('style');style.id='shindo-v417-feedback-style';
- style.textContent=`
- #shindo-phone-panel .v417-feedback-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;align-items:stretch}
- #shindo-phone-panel .v417-feedback-test-button{display:block;box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:10px 6px;margin:0;font-size:12px;font-weight:750;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
- #shindo-phone-panel .v417-feedback-test-button[data-v417-test="day6_intro"]{grid-column:1} /* Start the eight new tests as four complete two-button rows. */
- #shindo-phone-panel .v417-feedback-fullwidth{display:flex;flex-direction:column;gap:9px;margin:12px 0}
- #shindo-phone-panel .v417-feedback-wide-button{box-sizing:border-box;display:block;width:100%;margin:0!important;padding:14px 10px;min-height:49px;border-radius:8px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
- `;
- document.head.appendChild(style);
- new MutationObserver(v417EnsureFeedbackLayout).observe(v393Panel,{childList:true,subtree:true});
- v417EnsureFeedbackLayout();
-}
+// V497-1: Developer feedback controls and standing comparison removed.
 
 // V425 — Prayer hall, third and later visits to the SAME selected activity.
 // Append only: all older saved scene indexes must remain unchanged.
@@ -12417,6 +11332,7 @@ v475LeaveButton.addEventListener('click',e=>{
  if(localStorage.getItem('shindo_v471_floor_forced')==='1')return;
  if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY))){v454Timeout();return}
  const exitIsDay6=v480Day6Active();
+ v4974Choice('고해소 탐색: 고해소 나가기');
  v475LeaveButton.hidden=true;
  v454StopTimer(true);v471StopSfx();
  stopVnTyping(false);
@@ -12497,6 +11413,8 @@ function v454ShowSearchMenu(which){
  menu.querySelectorAll('[data-v454-go]').forEach(button=>button.onclick=e=>{
   e.stopPropagation();
   const choice=button.dataset.v454Go;
+  if(!v454Tick())return;
+  if(choice!=='main')v4974Choice('고해소 탐색: '+button.textContent);
   if(choice==='floor'){
    const hasKey=localStorage.getItem(V471_KEY_FLAG)==='1';
    if(hasKey&&v473FloorSeenWithoutKey()){
@@ -12905,7 +11823,7 @@ function v452PlayDay5Bell(){
 }
 function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
 
-window.SHINDO_startStory=()=>{v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();sessionStorage.removeItem(V345_HYUNGJE_TEST_KEY);v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();sessionStorage.removeItem(V317_CONF_TEST_KEY);v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+window.SHINDO_startStory=()=>{v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
@@ -12933,8 +11851,9 @@ try{
   localStorage.setItem('shindo_scene_index_migrated_v176','1');
  }
 }catch(_){/* no persistent storage available */}
-let n=Number(localStorage.getItem(KEY));
- if(localStorage.getItem(V280_WIBAN_ACTIVE_KEY)==='1'){
+const v4973Resume=v4973ReadResume();
+let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
+ if(!v4973Resume&&localStorage.getItem(V280_WIBAN_ACTIVE_KEY)==='1'){
   const checkpoint=Number(localStorage.getItem(V280_WIBAN_RESUME_KEY));
   if(v280ValidWibanIndex(checkpoint) && !v280ValidWibanIndex(n)){
    n=checkpoint;
@@ -12942,10 +11861,23 @@ let n=Number(localStorage.getItem(KEY));
   }else if(!v280ValidWibanIndex(checkpoint))v280ClearWibanCheckpoint();
  }
  index=Number.isInteger(n)&&n>=0&&n<scenes.length?n:0;
- if(!scenes[index]?.v270Wiban)v280ClearWibanCheckpoint();
- revealed=scenes.slice(0,index+1).some(x=>x.reveal);jihoonRevealed=scenes.slice(0,index+1).some(x=>x.revealJihoon);
-currentPortrait='';for(const scene of scenes.slice(0,index+1)){if(scene.clearPortrait)currentPortrait='';if(scene.portrait)currentPortrait=scene.portrait}
-storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');if(scenes.slice(0,index+1).some(x=>x.enterSanctuary)&&!scenes.slice(0,index+1).some(x=>x.leaveSanctuary)){overlay.classList.add("sanctuary");if(!scenes[index].enterSanctuary)stopSanctuaryTick()}refreshInventoryVisibility();render()};
+ if(v4973Resume){
+  // Do not infer character reveals or branch values from globally appended scenes.
+  // The saved pre-render context is authoritative for this one replay.
+  v4975bApplyRuntime(v4973Resume.runtime);
+  v4972SetCursor(v4973Resume.cursor);
+ }else{
+  if(!scenes[index]?.v270Wiban)v280ClearWibanCheckpoint();
+  revealed=scenes.slice(0,index+1).some(x=>x.reveal);jihoonRevealed=scenes.slice(0,index+1).some(x=>x.revealJihoon);
+  currentPortrait='';for(const scene of scenes.slice(0,index+1)){if(scene.clearPortrait)currentPortrait='';if(scene.portrait)currentPortrait=scene.portrait}
+ }
+ storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
+ if(!v4973Resume&&scenes.slice(0,index+1).some(x=>x.enterSanctuary)&&!scenes.slice(0,index+1).some(x=>x.leaveSanctuary)){overlay.classList.add("sanctuary");if(!scenes[index].enterSanctuary)stopSanctuaryTick()}
+ refreshInventoryVisibility();
+ // The renderer reconstructs media/choices normally. Recreate only the inherited
+ // clock loops whose start cues may belong to an earlier dialogue.
+ if(v4973Resume)v4975bResumeInheritedClocks(v4973Resume.runtime,scenes[index]);
+ render();if(v4973Resume)sessionStorage.removeItem(V4973_RESUME);};
 // V478: authored Day-6 dawn, shared offering and next morning choice.
 // Appended only: V477 and older saved scene indices remain unchanged.
 const V478_DAY6_PRAYER_KEY='shindo_day6_prayer_result_v478';
@@ -13532,6 +12464,374 @@ function v486ShowSunjikEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
  later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v488StopBgm(0);v335RestartAfterEnding()};end.appendChild(b);v488StopBgm(2200)},7000);
 }
+
+
+// V497-2: authored entry indices only; never infer a checkpoint from a backdrop.
+let v4973BeforeRender=null,v4973Restoring=false;
+function v4975bCaptureRuntime(){
+ return {revision:2,
+  currentPortrait, artLocation, artImage, day2Morning, currentSceneBackdropKey,
+  selectedBranch, day2Prayer, prayerBranch, artBranch, livingBranch, mainBranch, confMorningBranch, eveningBranch, seungkwanTruthBranch,
+  revealed, jihoonRevealed, joshuaRevealed, jeonghanRevealed, mingyuRevealed, junhuiRevealed, seungkwanRevealed, hansolRevealed, seokminRevealed, chanRevealed, soonyoungRevealed, minghaoRevealed, eveningLivingEntered, confessionTickLouder,
+  contextClasses:V4975B_CONTEXT_CLASSES.filter(name=>overlay.classList.contains(name)),
+  prayerClockActive:prayerClockTimer!==null,accusationTickActive:v316TickTimer!==null};
+}
+function v4975bRuntimeValid(runtime){
+ return !!runtime&&runtime.revision===2&&
+  V4975B_RUNTIME_STRINGS.every(key=>typeof runtime[key]==='string')&&
+  V4975B_RUNTIME_NUMBERS.every(key=>Number.isSafeInteger(runtime[key])&&runtime[key]>=0)&&
+  V4975B_RUNTIME_BOOLEANS.every(key=>typeof runtime[key]==='boolean')&&
+  Array.isArray(runtime.contextClasses)&&runtime.contextClasses.every(name=>V4975B_CONTEXT_CLASSES.includes(name))&&
+  typeof runtime.prayerClockActive==='boolean'&&typeof runtime.accusationTickActive==='boolean';
+}
+function v4975bApplyRuntime(runtime){
+ if(!v4975bRuntimeValid(runtime))throw new Error('저장된 실행 상태가 올바르지 않습니다.');
+ currentPortrait=runtime.currentPortrait;
+ artLocation=runtime.artLocation;
+ artImage=runtime.artImage;
+ day2Morning=runtime.day2Morning;
+ currentSceneBackdropKey=runtime.currentSceneBackdropKey;
+ selectedBranch=runtime.selectedBranch;
+ day2Prayer=runtime.day2Prayer;
+ prayerBranch=runtime.prayerBranch;
+ artBranch=runtime.artBranch;
+ livingBranch=runtime.livingBranch;
+ mainBranch=runtime.mainBranch;
+ confMorningBranch=runtime.confMorningBranch;
+ eveningBranch=runtime.eveningBranch;
+ seungkwanTruthBranch=runtime.seungkwanTruthBranch;
+ revealed=runtime.revealed;
+ jihoonRevealed=runtime.jihoonRevealed;
+ joshuaRevealed=runtime.joshuaRevealed;
+ jeonghanRevealed=runtime.jeonghanRevealed;
+ mingyuRevealed=runtime.mingyuRevealed;
+ junhuiRevealed=runtime.junhuiRevealed;
+ seungkwanRevealed=runtime.seungkwanRevealed;
+ hansolRevealed=runtime.hansolRevealed;
+ seokminRevealed=runtime.seokminRevealed;
+ chanRevealed=runtime.chanRevealed;
+ soonyoungRevealed=runtime.soonyoungRevealed;
+ minghaoRevealed=runtime.minghaoRevealed;
+ eveningLivingEntered=runtime.eveningLivingEntered;
+ confessionTickLouder=runtime.confessionTickLouder;
+ for(const name of V4975B_CONTEXT_CLASSES)overlay.classList.toggle(name,runtime.contextClasses.includes(name));
+ // Keep the previous logical backdrop key for branch-dependent transitions, but
+ // never reveal the previous photograph on a fresh reload. Prime only a matching
+ // target; otherwise the normal renderer loads the requested new background.
+ const file=getSceneBackdrop(index+1,scenes[index]);
+ delete storyBackdrop.dataset.backdropReady;
+ if(currentSceneBackdropKey===(file||'__none')){
+  setSceneBackdropImage(file);storyBackdrop.dataset.backdropReady='1';storyBackdrop.style.opacity='1';
+ }
+}
+function v4975bResumeInheritedClocks(runtime,scene){
+ if(runtime.prayerClockActive&&scene?.prayerRoom&&!scene.prayerStart&&!scene.artHall)startPrayerClock();
+ if(runtime.accusationTickActive&&scene?.v316Confession&&!scene.v316TickStart&&!scene.v316S01&&!scene.v326S03&&scene.kind!=='v316-target-select')v316StartTick(1000);
+}
+function v4973CaptureBeforeRender(){
+ try{
+  const runtime=v4975bCaptureRuntime();if(!v4975bRuntimeValid(runtime))return null;
+  return {index,state:v4973ReadState(),runtime};
+ }catch(_){return null;}
+}
+function v4973ReadState(){
+ const state=v295ReadCurrentStoryState();
+ for(const key of [KEY,'shindo_story_started_v37','shindo_sleep_gate_v48','shindo_scene_index_migrated_v176',V295_CHECKPOINT_SNAPSHOTS,V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED]){
+  const value=localStorage.getItem(key);if(value!==null)state[key]=value;
+ }
+ state[KEY]=String(index);return state;
+}
+let v4972EntryCache;
+function v4972Entries(){return v4972EntryCache??=( [
+  [0,'도입',1],
+  [scenes.findIndex(x=>x.text==="봉고차가 천천히 속도를 줄인다."),'봉고차',1],
+  [scenes.findIndex(x=>x.text==="(정신을 차리고 보니 어느덧 본당 앞이었다.)"),'본당',1],
+  [v282FindCheckpointScene("day1_sanctuary"),'본당',1,true],
+  [scenes.findIndex(x=>x.v213BedtimeEntry),'생활관 개인실',1],
+  [v282FindCheckpointScene("day1_confession"),'고해소',1],
+  [scenes.findIndex(x=>x.text==="(…고요 속에 걷다 보니 어느덧 마을 입구 앞이다.)"),'마을 입구',1],
+  [scenes.findIndex(x=>x.text==="와, 공기 죽여준다."),'숲길',1],
+  [DAY2_START,'도입',2],
+  [v282FindCheckpointScene("day2_offering"),'공양제',2],
+  [EVENING_DAY2_START,'오후 고해소',2],
+  [v282FindCheckpointScene("day2_contact"),'승관과의 만남',2],
+  [V215_DAY3_COMMON_START,'도입',3],
+  [PRAYER_SCENE_START,'기도관',0],
+  [ART_SCENE_START,'예술당',0],
+  [LIVING_SCENE_START,'생활관',0],
+  [MAIN_SCENE_START,'본당',0],
+  [CONFESSIONAL_MORNING_START,'오전 고해소',0],
+  [GONGYANG_SCENE_START,'공양실',0],
+  [V289_CONF_REPEAT_START,'오전 고해소',0],
+  [V290_GONGYANG_REPEAT_START,'공양실',0],
+  [V439_GONGYANG_MULTI_START,'공양실',0],
+  [V223_LOCKED_JUNHUI_FIRST_START,'공양실',0],
+  [V486_PRAYER_START,'기도관',0],
+  [V451_MORNING_CONFESSION_START,'오후 고해소',0],
+  [V316_PM_START,'오후 고해소',0,true],
+  [V291_DAY3_PM_START,'오후 고해소',0],
+  [V197_DENY_TRASH_OFFSET,'쓰레기장',0],
+  [V197_DENY_TRASH_CHOICE_OFFSET,'쓰레기장',0,true],
+  [V197_DENY_RECYCLING_OFFSET,'쓰레기장 분리수거함',0],
+  [V197_DENY_INCINERATOR_CHECK_OFFSET,'쓰레기장 소각로',0],
+  [V201_PATROL_START,'야간순찰 자원',0],
+  [V201_PATROL_LIBRARY,'본당 도서실',0],
+  [V201_PATROL_OFFICE,'본당 사무실',0],
+  [V205_ESCAPE_START,'탈출 시도',0],
+  [V208_SLEEP_START,'생활관 개인실',0],
+  [V293_DAY3_BEDTIME_START,'생활관 개인실',0],
+  [V477_GENERAL_BED_START,'생활관 개인실',0],
+  [V482_DAY6_GENERAL_BED_START,'생활관 개인실',0],
+  [V454_INTRO,'고해소 탐색',0],
+  [V230_DAY3_PRAYER_CLEAN_START,'기도관',0,true],
+  [V230_DAY3_PRAYER_WAKE_START,'기도관',0,true],
+  [V241_DAY3_PRAYER_SEOKMIN_CASE3_START,'기도관',0,true],
+  [V242_DAY3_PRAYER_SEOKMIN_CASE1_START,'기도관',0,true],
+  [V242_DAY3_PRAYER_SEOKMIN_CASE4_START,'기도관',0,true],
+  [V243_DAY3_PRAYER_CHAN_FOLLOWUP_START,'기도관',0,true],
+  [V311_JILSI_S01_PRAYER_FOLLOWUP_START,'기도관',0,true],
+  [V425_HANSOL_THIRD_START,'기도관',0,true],
+  [V425_HANSOL_REPEAT_START,'기도관',0,true],
+  [V425_SEUNGCHEOL_REPEAT_START,'기도관',0,true],
+  [V425_SEOKMIN_REPEAT_START,'기도관',0,true],
+  [V426_CHAN_THIRD_START,'기도관',0,true],
+  [V426_CHAN_REPEAT_START,'기도관',0,true],
+  [V244_ART_CASE1_START,'예술당',0,true],
+  [V244_ART_CASE2_START,'예술당',0,true],
+  [V244_ART_CASE3_START,'예술당',0,true],
+  [V247_DAY3_ART_MINGHAO_FOLLOWUP_START,'예술당',0,true],
+  [V427_SOONYOUNG_NO_POLICE_START,'예술당',0,true],
+  [V427_SOONYOUNG_POLICE_START,'예술당',0,true],
+  [V427_MINGHAO_BEFORE_START,'예술당',0,true],
+  [V427_MINGHAO_AFTER_FIRST_START,'예술당',0,true],
+  [V427_MINGHAO_AFTER_REPEAT_START,'예술당',0,true],
+  [V255_DAY3_LIVING_RESEARCH_REPEAT_START,'생활관 개인실',0,true],
+  [V256_DAY3_JEONGHAN_CASE2_START,'생활관 방 방문',0,true],
+  [V256_DAY4_EUNJAE_CASE13_START,'생활관 방 방문',0,true],
+  [V256_DAY4_JEONGHAN_SEARCH_REVISIT_START,'생활관 방 방문',0,true],
+  [V257_DAY3_JEONGHAN_POLICE_PACKAGE_START,'생활관 방 방문',0,true],
+  [V262_DAY5_EUNJAE_CASE13_START,'생활관 방 방문',0,true],
+  [V269_DAY3_LIVING_JIHOON_FOLLOWUP_START,'생활관 복도',0,true],
+  [V286_DAY3_LIVING_MINGYU_FOLLOWUP_START,'생활관 세탁실',0,true],
+  [V432_EUNJAE_FOURTH_START,'생활관 방 방문',0,true],
+  [V432_EUNJAE_FIFTH_START,'생활관 방 방문',0,true],
+  [V432_JIHOON_THIRD_START,'생활관 복도',0,true],
+  [V438_LAUNDRY_THIRD_START,'생활관 세탁실',0,true],
+  [V224_DAY3_OFFICE_TYPE3_START,'본당 사무실',0,true],
+  [V225_DAY3_OFFICE_TYPE2_START,'본당 사무실',0,true],
+  [V226_DAY3_OFFICE_TYPE1_START,'본당 사무실',0,true],
+  [V435_OFFICE_THIRD_START,'본당 사무실',0,true],
+  [V219_DAY3_LIBRARY_START,'본당 도서실',0,true],
+  [V287_DAY4_LIBRARY_START,'본당 도서실',0,true],
+  [V288_DAY4_LIBRARY_TOLD_START,'본당 도서실',0,true],
+  [V436_LIBRARY_NO_POLICE_START,'본당 도서실',0,true],
+  [V436_LIBRARY_POLICE_START,'본당 도서실',0,true],
+  [scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===1),'본당 사무실',0,true],
+  [scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===2),'본당 도서실',0,true],
+  [V312_DAY4_ROUTE_START,'도입',4],
+  [V469_DAY4_OFFERING_START,'공양제',4],
+  [V452_DAY5_INTRO_START,'도입',5],
+  [V452_DAY5_OFFERING_START,'공양제',5],
+  [V478_DAY6_INTRO_START,'도입',6],
+  [V469_DAY6_OFFERING_START,'공양제',6],
+  [V484_DAY7_INTRO_START,'도입',7],
+  [V484_DAY7_OFFERING_START,'공양제',7],
+  // V497-5e: authored place-entry paths, not background-image changes.
+  [scenes.findIndex((x,i)=>i>ART_SCENE_START&&x.artBranch===3),'예술당 사무실 조사',0],
+  [scenes.findIndex((x,i)=>i>LIVING_SCENE_START&&x.livingBranch===1),'생활관 개인실',0],
+  [scenes.findIndex((x,i)=>i>LIVING_SCENE_START&&x.livingBranch===2),'생활관 방 방문',0],
+  [scenes.findIndex((x,i)=>i>LIVING_SCENE_START&&x.livingBranch===3),'생활관 복도',0],
+  [scenes.findIndex((x,i)=>i>LIVING_SCENE_START&&x.livingBranch===4),'생활관 세탁실',0],
+  [V411_MINGYU_START,'생활관 세탁실',0,true],
+  [V432_LAUNDRY_ACCEPT_START,'생활관 세탁실',0,true],
+  [V432_LAUNDRY_REFUSAL_START,'생활관 세탁실',0,true],
+  [V314_DAY4_SEOKMIN_SINGLE_VISIT_START,'기도관',0,true],
+  [scenes.findIndex((x,i)=>i>=V178_OFFSET&&x.v178Hold==='deny'),'생활관 · 오후활동',2],
+  [scenes.findIndex((x,i)=>i>=V178_OFFSET&&x.v178&&x.eveningLocation==='bongbong'),'생활관 개인실',2],
+  [scenes.findIndex((x,i)=>i>=V178_OFFSET&&x.v178&&x.eveningLocation==='corridor'),'생활관 복도',2],
+  [scenes.findIndex((x,i)=>i>=V178_OFFSET&&x.v178&&x.eveningLocation==='eunjae'),'은재의 방',2],
+  [scenes.findIndex(x=>x.text==='개인실로 몰래 돌아가 침대에 몸을 파묻었다.'),'생활관 개인실',2],
+  [V209_ACCEPT_BEDROOM,'생활관 개인실',2,true],
+  [V209_TRASH_BEDROOM,'생활관 개인실',2],
+  [V209_PATROL_BEDROOM,'생활관 개인실',2],
+  [V210_PATROL_LIBRARY_BEDROOM,'생활관 개인실',2],
+  [V293_DAY3_NIGHT_START,'생활관 · 오후활동',3],
+  [V407_DAY4_PM_CHOICE,'생활관 · 오후활동',4],
+  [V476_LIVING_HINT_START,'생활관 · 오후활동',5],
+  [V452_DAY5_AFTERNOON_CHECKPOINT,'생활관 · 오후활동',5,true],
+  [V480_DAY6_AFTERNOON_CHECKPOINT,'생활관 · 오후활동',6],
+  [V419_DAY4_BEDROOM_START,'생활관 개인실',4],
+  [V477_JUNHUI_BED_START,'생활관 개인실',5],
+  [scenes.findIndex((x,i)=>i>=V475_EXIT_START&&i<V476_LIVING_HINT_START&&x.backdrop==='bg-bongbong-room.jpg'),'생활관 개인실',5],
+  [scenes.findIndex((x,i)=>i>=V482_DAY6_EXIT_START&&x.backdrop==='bg-bongbong-room.jpg'),'생활관 개인실',6],
+  [scenes.findIndex((x,i)=>i>=V215_DAY3_JOSHUA_START&&i<V215_DAY3_NORMAL_START&&x.backdrop==='bg-prayer-hall-exterior.jpg'),'기도관 · 새벽기도',3],
+  [scenes.findIndex((x,i)=>i>=V312_DAY4_JOSHUA_START&&i<V312_DAY4_BEFORE_OFFERING&&x.backdrop==='bg-prayer-hall-exterior.jpg'),'기도관 · 새벽기도',4],
+  [V452_DAY5_PRAYER_ATTEND_START,'기도관 · 새벽기도',5],
+  [V478_DAY6_ATTEND_START,'기도관 · 새벽기도',6],
+  [V484_DAY7_ATTEND_START,'기도관 · 새벽기도',7],
+  [V299_CHAN_COMMON_START,'중앙광장 · 찬과의 만남',0],
+  [scenes.findIndex((x,i)=>i>=V484_DAY7_POLICE_START&&i<V484_DAY7_NO_POLICE_START&&x.backdrop==='bg-village-front.png'),'승관과의 만남',7],
+  [scenes.findIndex((x,i)=>i>=V411_MINGYU_S01_START&&i<V411_MINGYU_S02_START&&x.backdrop==='bg-confession-inside.png'),'오후 고해소',0],
+  [V411_MINGYU_BGM_START_INDEX,'도입',0],
+  [scenes.findIndex((x,i)=>i>=V411_MINGYU_BGM_START_INDEX&&i<V411_MINGYU_S02_START&&x.backdrop==='bg-central-square.jpg'),'공양제',0],
+  ...Object.entries(V218_GONGYANG_START_BY_DAY).filter(([day])=>Number(day)===3).map(([day,at])=>[at,'공양제',Number(day)])
+ ].filter(([at])=>Number.isInteger(at)&&at>=0&&at<scenes.length));}
+function v4972Cursor(){try{return JSON.parse(sessionStorage.getItem('svter_v4972_cursor')||'null')}catch(_){return null}}
+function v4972SetCursor(value){try{sessionStorage.setItem('svter_v4972_cursor',JSON.stringify(value))}catch(_){} }
+function v4972Day(){return Number(localStorage.getItem('shindo_current_story_day_v109'))||1}
+function v4972Snapshot(type,place,day,entry,step){
+ const state=v4973ReadState(),runtime=v4975bCaptureRuntime();
+ // Both auto and manual saves need a coherent pre-render replay. A partial
+ // snapshot must never be written as a usable checkpoint.
+ if(v4973BeforeRender?.index!==index||!v4975bRuntimeValid(v4973BeforeRender.runtime)||!v4975bRuntimeValid(runtime))throw new Error('현재 실행 상태를 안전하게 저장할 수 없습니다.');
+ return {schema:1,type,day,place,index,entry,step:Number.isInteger(step)&&step>0?step:null,createdAt:Date.now(),state,
+  runtime,
+  sceneKind:scenes[index]?.kind||'',phase:type==='auto'?'before-render-body':'displayed',replay:v4973BeforeRender};
+}
+// V497-4: record only the rendered text and committed choices, not scene arrays.
+function v4974Write(type,speaker,parts,dayOverride){
+ try{
+  if(v4973Restoring||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
+  const cursor=v4972Cursor();
+  if(type==='line'&&!v4975dCurrentOccurrence)throw new Error('대화 출력 식별값을 저장할 수 없습니다.');
+  const entry={type,index,day:Number(dayOverride)||cursor?.day||v4972Day(),place:cursor?.place||'장소 미확인',speaker,parts,...(type==='line'?{occurrence:v4975dCurrentOccurrence}:{})};
+  window.SHINDO_saveArchiveV497.appendTranscript(entry).then(added=>{if(added)document.dispatchEvent(new Event('shindo-v4974-transcript-change'))}).catch(error=>{
+   console.warn('[SHINDO V497-4] 대화 기록 저장 실패',error);document.dispatchEvent(new Event('shindo-v4974-transcript-error'));
+  });
+ }catch(error){console.warn('[SHINDO V497-4] 대화 기록 준비 실패',error);document.dispatchEvent(new Event('shindo-v4974-transcript-error'))}
+}
+function v4974RecordLine(scene,explicitSpeaker){
+ const parts=[];const italic=!!scene.italicText||!!scene.inner;
+ function walk(node,bold=false){
+  if(node.nodeType===3){if(node.nodeValue)parts.push({text:node.nodeValue,bold:bold||!!scene.boldAll,italic});return;}
+  if(node.nodeType!==1)return;
+  if(node.tagName==='BR'){parts.push({text:'\n',bold:false,italic});return;}
+  for(const child of node.childNodes)walk(child,bold||node.tagName==='STRONG'||node.tagName==='B');
+ }
+ walk(content);
+ const speaker=explicitSpeaker||(scene.kind==='dialogue'?(scene.inner?'김봉봉':speakerTag.textContent||'??'):'상황설명');
+ v4974Write('line',speaker,parts);
+}
+function v4974Choice(label,day){v4974Write('choice','선택지명',[{text:String(label)}],day)}
+window.SHINDO_v4974Choice=v4974Choice;
+// V497-5c: the cursor describes actual play, NOT whether an archive write
+// succeeded. Never rewind it from an asynchronous save failure.
+function v4975cAutoFailure(error){
+ console.warn('[SHINDO V497-5c] 자동저장 실패',error);
+ document.dispatchEvent(new CustomEvent('shindo-v4972-save-error',{detail:'자동저장에 실패했습니다. 기존 저장기록은 유지됩니다.'}));
+}
+function v4972EntryHook(scene){
+ try{
+  if(!scene||!overlay.classList.contains('active')||v4973Restoring)return;
+  // V497-5e: render() skips unselected branch lines; do not register them as visits.
+  if((scene.prayer&&day2Prayer&&scene.prayer!==day2Prayer)||
+     (scene.branch&&selectedBranch&&scene.branch!==selectedBranch)||
+     (scene.prayerBranch&&prayerBranch&&scene.prayerBranch!==prayerBranch)||
+     (scene.artBranch&&artBranch&&scene.artBranch!==artBranch)||
+     (scene.livingBranch&&livingBranch&&scene.livingBranch!==livingBranch)||
+     (scene.mainBranch&&mainBranch&&scene.mainBranch!==mainBranch)||
+     (scene.confMorningBranch&&confMorningBranch&&scene.confMorningBranch!==confMorningBranch)||
+     (scene.eveningBranch&&eveningBranch&&scene.eveningBranch!==eveningBranch)||
+     (scene.v316Confession&&scene.v316Days&&!scene.v316Days.includes(Number(localStorage.getItem(V316_PM_DAY_KEY))||4))||
+     (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
+  const prior=v4972Cursor();
+  const match=v4972Entries().find(([at])=>at===index);
+  const day=match?.[2]||v4972Day();
+  // The fallback branch starts cover direct entry paths; a subactivity in
+  // the same room is not a new physical visit. Main-hall rooms are distinct.
+  const sameRoom=match?.[3]&&prior?.place===match[1]&&prior?.day===day;
+  if(match&&!sameRoom){
+   if(prior?.index===index&&prior?.day===day&&prior?.place===match[1])return;
+   const cursor={index,entry:index,place:match[1],day,step:1};
+   v4972SetCursor(cursor);
+   // Even snapshot preparation failure must not corrupt place/step metadata.
+   const record=v4972Snapshot('auto',match[1],day,index,1);
+   window.SHINDO_saveArchiveV497.add(record).then(()=>document.dispatchEvent(new Event('shindo-v4972-save-change'))).catch(v4975cAutoFailure);
+  }else if(prior&&prior.index!==index){
+   const step=Number.isInteger(prior.step)&&prior.step>0?prior.step+1:null;
+   v4972SetCursor({...prior,index,step});
+  }
+ }catch(error){v4975cAutoFailure(error)}
+}
+function v4972ManualRestriction(scene){
+ if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'||localStorage.getItem(V454_DEADLINE_KEY))return '고해소 탐색은 직접저장이 불가합니다.';
+ if(scene?.kind==='v316-target-select'||localStorage.getItem('shindo_v316_selection_deadline'))return '고발 선택 중에는 직접저장이 불가합니다.';
+ if(!overlay.classList.contains('active')||!scene||overlay.querySelector('.shindo-ending'))return '현재는 직접저장이 불가합니다.';
+ if(scene.kind==='v205-timed-choice'||scene.recall||scene.v344AutoAdvanceMs||scene.v299JilsiArt||scene.v486FinalLine||scene.follow||scene.delayedConfessionBlackout)return '현재 연출 중에는 직접저장이 불가합니다.';
+ if(overlay.querySelector('.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask'))return '현재 연출 중에는 직접저장이 불가합니다.';
+ const dialogue=['line','dialogue','narration'].includes(scene.kind)&&box.style.display!=='none'&&!locked;
+ const choices=overlay.querySelector('.shindo-choices');
+ const choice=!!choices&&choices.style.display==='flex'&&(/choice/.test(scene.kind)||scene.kind==='v178-hold');
+ if(!dialogue&&!choice)return '현재 연출 중에는 직접저장이 불가합니다.';
+ return '';
+}
+window.SHINDO_v4972ManualSave=async()=>{
+ const reason=v4972ManualRestriction(scenes[index]);if(reason)throw new Error(reason);
+ if(v4973Restoring||v4973BeforeRender?.index!==index)throw new Error('현재 시점은 저장할 수 없습니다.');
+ const cursor=v4972Cursor();
+ const record=v4972Snapshot('manual',cursor?.place||'장소 미확인',cursor?.day||v4972Day(),cursor?.entry??null,cursor?.step??null);
+ const result=await window.SHINDO_saveArchiveV497.add(record);
+ document.dispatchEvent(new Event('shindo-v4972-save-change'));return result;
+};
+
+// V497-3: restore a validated record and reload to dispose of live media/timers.
+function v4973ReadResume(checkScene=true){try{
+ const resume=JSON.parse(sessionStorage.getItem(V4973_RESUME)||'null');
+ return resume&&Number.isInteger(resume.index)&&resume.index>=0&&(!checkScene||!!scenes[resume.index])&&
+  localStorage.getItem(KEY)===String(resume.index)&&v4975bRuntimeValid(resume.runtime)?resume:null;
+}catch(_){return null}}
+function v4973StateKey(key){return v295IsStoryStateKey(key)||[KEY,'shindo_story_started_v37','shindo_sleep_gate_v48','shindo_scene_index_migrated_v176',V295_CHECKPOINT_SNAPSHOTS,V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED].includes(key)}
+function v4973RawState(){const result={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(v4973StateKey(k))result[k]=localStorage.getItem(k)}return result}
+function v4973ReplaceState(state){
+ for(const key of Object.keys(v4973RawState()))if(!Object.prototype.hasOwnProperty.call(state,key))localStorage.removeItem(key);
+ for(const [key,value] of Object.entries(state))if(v4973StateKey(key))localStorage.setItem(key,value);
+}
+function v4973Validate(record){
+ if(!record||record.schema!==1||!Number.isInteger(record.index)||!scenes[record.index]||!['auto','manual'].includes(record.type))throw new Error('지원하지 않는 저장기록입니다.');
+ if(record.replay?.index!==record.index||!v4975bRuntimeValid(record.replay.runtime)||!v4975bRuntimeValid(record.runtime))throw new Error('이전 작업 버전 또는 불완전한 저장기록은 복원할 수 없습니다.');
+ const source=record.replay;
+ if(!source.state||typeof source.state!=='object'||Array.isArray(source.state)||source.state[KEY]!==String(record.index)||Object.entries(source.state).some(([k,v])=>!v4973StateKey(k)||typeof v!=='string'))throw new Error('저장 데이터가 올바르지 않습니다.');
+ if(record.type==='manual'&&(scenes[record.index].v454Explore||scenes[record.index].kind==='v316-target-select'))throw new Error('제한 구간의 직접저장은 복원할 수 없습니다.');
+ return source;
+}
+window.SHINDO_v4973Restore=async(id)=>{
+ if(v4973Restoring)throw new Error('이미 복원 중입니다.');
+ v4973Restoring=true;
+ let prior,priorResume,priorCursor;
+ try{
+  const records=await window.SHINDO_saveArchiveV497.list();
+  const target=id==null?records[0]:records.find(r=>r.id===id);
+  const source=v4973Validate(target);
+  await window.SHINDO_saveArchiveV497.prune(target.id,record=>{
+   v4973Validate(record);prior=v4973RawState();priorResume=sessionStorage.getItem(V4973_RESUME);priorCursor=sessionStorage.getItem('svter_v4972_cursor');
+   const state={...source.state,[KEY]:String(target.index),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1'};
+   if(target.place==='고해소 탐색')delete state[V454_DEADLINE_KEY];
+   delete state['shindo_v316_selection_deadline'];
+   const cursor={index:target.index,entry:target.entry,day:target.day,place:target.place,step:target.step};
+   sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:source.runtime,cursor}));
+   v4973ReplaceState(state);v4972SetCursor(cursor);
+  },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
+  location.reload();
+ }catch(e){v4973Restoring=false;throw e;}
+};
+// Add retry alongside each existing ending's restart without altering its timing.
+function v4973AttachEndingButtons(){
+ for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
+  if(original.dataset.v4973Bound)return;original.dataset.v4973Bound='1';
+  const group=document.createElement('div');group.className='v4973-restart-group';original.replaceWith(group);group.append(original);
+  const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='죽은 시점부터 다시 하기';retry.disabled=true;group.append(retry);
+  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(records[0]);retry.disabled=false}catch(_){}}).catch(()=>{});
+  retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{await window.SHINDO_v4973Restore(null)}catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false}};
+  const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
+ }
+}
+const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textContent=`
+#shindo-vn .v4973-restart-group{position:absolute;top:calc(50% + 115px);left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;justify-content:center;max-width:96vw}
+#shindo-vn .v4973-restart-group .shindo-restart{position:static;transform:none;white-space:nowrap}
+#shindo-vn .v4973-restart-group .shindo-restart:disabled{opacity:.45;cursor:default}
+@media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
+`;document.head.append(v4973EndingStyle);
+new MutationObserver(v4973AttachEndingButtons).observe(overlay,{childList:true,subtree:true});
 
 })();
 

@@ -126,8 +126,9 @@
   panel.querySelector('[data-tab="people"]')?.classList.toggle('shindo-affinity-unread',any);
  }
  // Story runtime supplies the day; old records are migrated only where their labels are unambiguous.
- window.SHINDO_addPlayRecord=(type,label,day)=>{
+ window.SHINDO_addPlayRecord=(type,label,day,transcriptLabel)=>{
   if(!type||!label)return;
+   if(type==='선택')window.SHINDO_v4974Choice?.(transcriptLabel||label,day);
   const records=load(HISTORY,[]);if(!Array.isArray(records))return;
   const resolvedDay=Number(day)||Number(localStorage.getItem(HISTORY_DAY))||null;
   const id=(resolvedDay||'unknown')+'|'+type+'|'+label;
@@ -254,7 +255,7 @@
    }
    if(changed)save(AFFINITY_EVENTS,ledger);
   }
-  v424MigratePreviouslyPaidJeonghan();
+  if(!sessionStorage.getItem('svter_v4973_resume'))v424MigratePreviouslyPaidJeonghan();
  // Repair existing V107-V110 saves using only recorded, actually selected actions.
  // Inferred progress positions are NOT sufficient evidence for an affinity grant.
  function restoreAffinityFromHistory(){
@@ -285,7 +286,7 @@
    }
   }
  }
- restoreAffinityFromHistory();
+ if(!sessionStorage.getItem('svter_v4973_resume'))restoreAffinityFromHistory();
  // V445: The disclosure choice was already recorded by the story in V444,
  // but older inventory code ignored its +10 event. Repair ONLY an explicit
  // saved disclosure choice; never infer it from knowing or meeting police.
@@ -300,7 +301,7 @@
    grantAffinity('afternoon','승관 기자 신분 공개',2);
   }
  }
- v445RepairSavedSeungkwanDisclosure();
+ if(!sessionStorage.getItem('svter_v4973_resume'))v445RepairSavedSeungkwanDisclosure();
  // V113: Older saves may contain a completed room event without every
  // participant's corresponding +5 in the saved aggregate. Recalculate the
  // minimum earned affinity from the chronological, once-only event ledger.
@@ -372,7 +373,7 @@
   }
   if(changed){save(AFFINITY,actual);document.dispatchEvent(new Event('shindo-inventory-change'))}
  }
- reconcileRoomBonuses();
+ if(!sessionStorage.getItem('svter_v4973_resume'))reconcileRoomBonuses();
  affinityNoticesReady=true;
  const style=document.createElement('style');
  style.textContent=`
@@ -380,7 +381,7 @@
  #shindo-phone-panel *{box-sizing:border-box}
  #shindo-phone-panel .inv-shell{height:100%;display:flex;flex-direction:column;padding:clamp(12px,2vw,24px);gap:14px}
  #shindo-phone-panel .inv-title{font-size:clamp(18px,2vw,26px);font-weight:750}
- #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
  #shindo-phone-panel button{font:inherit;cursor:pointer;color:#eee}
  #shindo-phone-panel .inv-tab{font-size:13px;padding:10px 6px;border-radius:6px;border:1px solid #777;background:#393939}
  #shindo-phone-panel .inv-tab[aria-selected=true]{background:#eee;color:#161616}
@@ -433,14 +434,16 @@
  #shindo-phone-panel .inv-person-score{font-variant-numeric:tabular-nums;white-space:nowrap}
  #shindo-phone-panel .inv-meter{height:7px;background:#595959;border-radius:5px;overflow:hidden;margin:11px 0 0}
  #shindo-phone-panel .inv-fill{height:100%;background:#b05555}
+ #shindo-phone-panel .inv-save-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
  #shindo-phone-panel .inv-history{display:flex;flex-direction:column;gap:5px;font-size:13px}
  #shindo-phone-panel .inv-time{font-size:11px;color:#999}
  #shindo-phone-panel .inv-feedback{width:100%;padding:14px 10px;border-radius:8px;background:#4b3434;border:1px solid #9e6767}
- #shindo-phone-panel .inv-feedback-reset{display:block;margin-top:12px;background:#353535;border-color:#868686;color:#f3f3f3}
- @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
+ #shindo-phone-panel .inv-feedback{box-sizing:border-box;display:block;margin:0!important;min-height:49px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
+ @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
  `;
+ style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="sub" role="tab">서브</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="sub" role="tab">서브</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -611,10 +614,58 @@
    content.append(card)
   });
  }
- function feedback(){empty('기존 베타테스트 피드백 페이지로 이동합니다. 진행 중인 게임 기록은 유지됩니다.');const btn=make('button','inv-feedback','피드백 페이지 열기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);const restart=make('button','inv-feedback inv-feedback-reset','아예 처음부터 다시 하기');restart.type='button';restart.addEventListener('click',()=>window.SHINDO_restartFromOpening?.());content.append(restart)}
- function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,sub:subItems,people,history,feedback})[active]()}
- panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;render()}));
- document.addEventListener('shindo-inventory-change',render);
+ function feedback(){const btn=make('button','inv-feedback','피드백 페이지 바로가기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);}
+
+ // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
+ let v4972UiToken=0,v4972Busy=false,v4972Notice='',v4974LogOpen=false,v4974DayFilter='all',v4974LogError=false;
+ function saves(){
+  const token=++v4972UiToken;
+  if(v4974LogOpen){v4974ShowTranscript(token);return;}
+  const actions=make('div','inv-save-actions');
+  const transcript=make('button','inv-tab','대화 스크립트');transcript.type='button';transcript.disabled=v4972Busy;transcript.onclick=()=>{v4974LogOpen=true;v4974DayFilter='all';render()};
+  const manual=make('button','inv-tab','직접저장');manual.type='button';manual.disabled=v4972Busy;
+  actions.append(transcript,manual);content.append(actions);
+  const notice=make('p','inv-muted',v4972Notice||'저장기록을 선택하면 해당 시점으로 돌아갈 수 있습니다.');content.append(notice);
+  const list=make('div','inv-save-list');content.append(list);
+  manual.onclick=async()=>{
+   if(v4972Busy)return;v4972Busy=true;manual.disabled=true;
+   try{await window.SHINDO_v4972ManualSave();v4972Notice='현재 플레이 시점이 저장되었습니다.';}
+   catch(error){v4972Notice=error?.message||'저장에 실패했습니다.';if(v4972Notice==='고해소 탐색은 직접저장이 불가합니다.'||v4972Notice==='고발 선택 중에는 직접저장이 불가합니다.')window.alert(v4972Notice);}
+   finally{v4972Busy=false;if(active==='saves')render()}
+  };
+  if(!window.SHINDO_saveArchiveV497){list.textContent='저장 기능을 불러올 수 없습니다.';return;}
+  window.SHINDO_saveArchiveV497.list().then(records=>{
+   if(active!=='saves'||token!==v4972UiToken||!list.isConnected)return;
+   if(!records.length){list.append(make('p','inv-muted','아직 저장기록이 없습니다.'));return;}
+   for(const r of records){const card=make('button','inv-card inv-history');card.type='button';card.style.cssText='width:100%;text-align:left;color:inherit';card.disabled=v4972Busy;card.onclick=async()=>{if(v4972Busy||!window.confirm('해당 시점으로 돌아가시겠습니까? 이후의 플레이 및 저장기록은 삭제됩니다.'))return;v4972Busy=true;card.disabled=true;try{await window.SHINDO_v4973Restore(r.id)}catch(e){v4972Notice=e.message||'복원에 실패했습니다.';v4972Busy=false;if(active==='saves')render()}};
+    card.append(make('span','inv-muted',r.type==='auto'?'자동저장':'직접저장'),make('strong','',r.day+'일차 · '+r.place),make('span','inv-muted',r.type==='auto'?'장소 시작 지점':(Number.isInteger(r.step)&&r.step>0?'스크립트 '+r.step+'번':'스크립트 순번 미확인')),make('span','inv-time',new Date(r.createdAt).toLocaleString('ko-KR')));list.append(card);}
+  }).catch(()=>{if(list.isConnected)list.textContent='저장기록을 불러오지 못했습니다.'});
+ }
+ function v4974ShowTranscript(token){
+  const actions=make('div','inv-save-actions');const back=make('button','inv-tab','← 저장기록');back.type='button';back.onclick=()=>{v4974LogOpen=false;render()};
+  const filter=make('select','inv-transcript-filter');filter.setAttribute('aria-label','일차 선택');actions.append(back,filter);content.append(actions);
+  const note=make('p','inv-muted',v4974LogError?'일부 대화 기록 저장에 실패했습니다.':'실제 플레이에서 기록된 대사 및 선택지만 표시합니다. 업데이트 이전의 대사는 소급 생성하지 않습니다.');content.append(note);
+  const body=make('div','inv-transcript');content.append(body);body.textContent='불러오는 중…';
+  window.SHINDO_saveArchiveV497.transcript().then(rows=>{
+   if(active!=='saves'||!v4974LogOpen||token!==v4972UiToken||!body.isConnected)return;
+   filter.append(new Option('전체 일차','all'));for(const day of [...new Set(rows.map(r=>r.day))].sort((a,b)=>a-b))filter.append(new Option(day+'일차',String(day)));
+   filter.value=v4974DayFilter;if(!filter.value)filter.value='all';
+   function draw(){body.replaceChildren();let group=null;const visible=rows.filter(r=>filter.value==='all'||String(r.day)===filter.value);
+    if(!visible.length){body.append(make('p','inv-muted','아직 기록된 대화가 없습니다.'));return;}
+    for(const r of visible){const next=r.day+'일차 '+r.place;if(next!==group){group=next;body.append(make('h3','inv-transcript-heading','— '+group+' —'));}
+     const line=make('p','inv-transcript-line');line.append(make('span','inv-transcript-speaker',r.speaker+' / '));
+     for(const part of r.parts||[]){const span=make('span','',part.text);if(part.bold)span.style.fontWeight='700';if(part.italic){span.style.fontStyle='italic';span.style.fontSynthesis='style';}line.append(span);}body.append(line);
+    }
+   }
+   filter.onchange=()=>{v4974DayFilter=filter.value;draw()};draw();
+  }).catch(()=>{if(body.isConnected)body.textContent='대화 스크립트를 불러오지 못했습니다.'});
+ }
+ document.addEventListener('shindo-v4974-transcript-error',()=>{v4974LogError=true});
+ document.addEventListener('shindo-v4972-save-change' ,()=>{if(active==='saves'&&!v4972Busy&&!v4974LogOpen)render()});
+ document.addEventListener('shindo-v4972-save-error',event=>{v4972Notice=event.detail;if(active==='saves')render()});
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,sub:subItems,people,history,saves,feedback})[active]()}
+ panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;v4974LogOpen=false;render()}));
+ document.addEventListener('shindo-inventory-change',()=>{if(active==='saves'&&v4974LogOpen)return;render()});
  document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});
  document.getElementById('shindo-phone-putaway')?.addEventListener('click',()=>closeEvidenceDetail(false));
  // Story transitions can close the drawer without going through the putaway button.
