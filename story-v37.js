@@ -7224,6 +7224,8 @@ function render(){
   index=V479_DAY6_APPROACH_START+(index-(V451_MORNING_CONFESSION_START+2));save();render();return;
  }
  const scene=scenes[index];
+ // V499: skip undisclosed-journalist lines before saving or recording output.
+ if(scene?.v499PoliceOnly&&!v441PoliceContact()){index++;save();render();return;}
  // V488: keep the bespoke Seokmin track alive across dialogue, date interludes
  // and ending art; scene numbers, rather than wall time, drive the dynamics.
  v488SyncBgm(scene);
@@ -7582,7 +7584,11 @@ if(scene.kind==='day2-morning-choice'){
   }else showDay2Choice('morning');
   return;
  }
- if(scene.kind==='v451-morning-confession-end'){v451ContinueAfterApproach(v421MorningDay());return;}
+ if(scene.kind==='v451-morning-confession-end'){
+  if(v421MorningDay()===4){index=V499_DAY4_MEMORY_START;save();render();return;}
+  v451ContinueAfterApproach(v421MorningDay());return;
+ }
+ if(scene.kind==='v499-memory-end'){v451ContinueAfterApproach(4);return;}
  if(scene.kind==='v290-gongyang-end'){showGongyangEnd();return;}
  if(scene.kind==='v290-gift-check'){v290StartGiftChoice();return;}
  if(scene.kind==='v223-locked-junhui-first-end'){v223FinishLockedJunhuiMorning();return;}
@@ -10280,6 +10286,10 @@ function next(userAdvance=false){
   locked=true;storyBackdrop.classList.add('shindo-v256-faded');
   timer=setTimeout(()=>{locked=false;index++;save();render()},610);return;
  }
+ if(scenes[index]?.v499DuoFadeAfter&&duoLayer.classList.contains('is-active')){
+  locked=true;duoLayer.style.transition='opacity 560ms ease';duoLayer.style.opacity='0';
+  timer=setTimeout(()=>{duoLayer.classList.remove('is-active');duoLayer.style.removeProperty('opacity');duoLayer.style.removeProperty('transition');locked=false;index=v279NextIndexFor(index);save();render();},560);return;
+ }
  if(scenes[index]?.portraitFadeOutAfter&&!portrait.hidden&&!portrait.classList.contains('v178-fadeout')){
   portrait.classList.add('v178-fadeout');locked=true;timer=setTimeout(()=>{portrait.classList.remove('v178-fadeout');locked=false;if(index<scenes.length-1){index=v279NextIndexFor(index);save();render()}else finish()},560);return;
  }
@@ -12466,6 +12476,38 @@ function v486ShowSunjikEnding(){
 }
 
 
+const V499_DAY4_MEMORY_START=scenes.length;
+scenes.push(
+ {"kind": "narration", "text": "고해소로 가는 길, 문득 점심 때 본 광경이 떠올랐다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "narration", "text": "생활관 뒤편에서 웃고 떠들던 의외의 조합.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "dialogue", "text": "아니 그때 쟤가 말도 안 되는 데다가 패스를 했다니깐?", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "승철", "portrait": "seungcheol-body2-flustered"},
+ {"kind": "dialogue", "text": "잠깐. 최승철씨. 스탑.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "민규", "portrait": "mingyu-body1-pouting"},
+ {"kind": "dialogue", "text": "아니, 형 니가 먼저 오른쪽으로 달라매!", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "민규", "portrait": "mingyu-body1-pleading"},
+ {"kind": "dialogue", "text": "김민규와 이석민, 부승관, 그리고 최승철...", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "duo": ["seungcheol-body2-flustered", "mingyu-body1-eyesmile"]},
+ {"kind": "narration", "text": "왁자지껄하게 웃으며 떠드는 모습.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "duo": ["seungkwan-body2-eyesmile", "seokmin/석민_바디1_은은미소"], "v499DuoFadeAfter": true},
+ {"kind": "narration", "text": "근처 신도들은 늘 있는 일이라는 듯 대수롭지 않게 지나갔다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "dialogue", "text": "뭘 웃길 웃으세요.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "민규", "portrait": "mingyu-body1-eyesmile"},
+ {"kind": "dialogue", "text": "구기종목 좋아하는 부승관씨께서는 여기 낄 자격이 없으세요.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "민규", "duo": ["mingyu-body1-eyesmile", "seungkwan-body1-sweating"]},
+ {"kind": "dialogue", "text": "야 뭐 쟤는 왜 갑자기 나한테 불똥이 튀냐?", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "승관", "duo": ["mingyu-body1-eyesmile", "seungkwan-body3-sweating"]},
+ {"kind": "dialogue", "text": "어우~ 다들 시끄러워 죽겠네.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "석민", "portrait": "seokmin-body2-eyesmile", "portraitFadeOutAfter": true},
+ {"kind": "dialogue", "text": "(경찰들도 다른 신도들과 최대한 어울리려 노력한다던데.)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "clearPortrait": true, "v499PoliceOnly": true},
+ {"kind": "dialogue", "text": "(정말 그래 보이네.)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "clearPortrait": true, "v499PoliceOnly": true},
+ {"kind": "narration", "text": "누가 보면 오랜 식구 같았다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "duo": ["seungcheol-body1-eyesmile", "seungkwan-body1-smile"]},
+ {"kind": "dialogue", "text": "(민규야 워낙 두루두루 친하니 그렇다 쳐도…)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "duo": ["mingyu-body1-eyesmile", "seokmin/석민_바디2_은은미소"]},
+ {"kind": "dialogue", "text": "(최승철 쪽이 의외네.)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "duo": ["seungcheol-body2-eyesmile", "seokmin-body1-smile"]},
+ {"kind": "narration", "text": "승철은 연신 눈꼬리를 처지도록 웃었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "portrait": "seungcheol-body2-eyesmile"},
+ {"kind": "narration", "text": "정말 편한 상대 앞에서만 나오는 눈빛이었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "portrait": "seungcheol-body1-smile", "portraitFadeOutAfter": true},
+ {"kind": "narration", "text": "그러고 보니 승철은 유독 다른 신도 앞에서 저런 식이었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "narration", "text": "전부는 아니지만 지훈과 찬은 물론,", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "narration", "text": "순영이나 정한을 비롯해 다른 사제들에게도….", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "dialogue", "text": "(이곳을 정말 소중히 여기나 보다.)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "clearPortrait": true},
+ {"kind": "dialogue", "text": "(아 이런, 고해성사에 늦겠어!)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "clearPortrait": true},
+ {"kind": "narration", "text": "발걸음을 재촉했다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "narration", "text": "딴생각에 빠진 사이 시간만 흘렀다.", "backdrop": "bg-confession-outside.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "narration", "text": "추측하는 것도 좋지만, 일단 일정부터 제때 소화하자.", "backdrop": "bg-confession-outside.png", "v499Day4Memory": true, "clearPortrait": true},
+ {"kind": "v499-memory-end", "v499Day4Memory": true, "backdrop": "bg-confession-outside.png", "clearPortrait": true}
+);
+
 // V497-2: authored entry indices only; never infer a checkpoint from a backdrop.
 let v4973BeforeRender=null,v4973Restoring=false;
 function v4975bCaptureRuntime(){
@@ -12568,6 +12610,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V223_LOCKED_JUNHUI_FIRST_START,'공양실',0],
   [V486_PRAYER_START,'기도관',0],
   [V451_MORNING_CONFESSION_START,'오후 고해소',0],
+  [V499_DAY4_MEMORY_START,'생활관 외부 · 회상',4],
+  [V499_DAY4_MEMORY_START+25,'오후 고해소',4],
   [V316_PM_START,'오후 고해소',0,true],
   [V291_DAY3_PM_START,'오후 고해소',0],
   [V197_DENY_TRASH_OFFSET,'쓰레기장',0],
