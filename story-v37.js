@@ -4926,6 +4926,37 @@ const style=document.createElement('style');style.textContent=`
   }
 }
 
+/* V492: requested film dialogue arrow, mobile speaker, shake and ending artwork only. */
+#shindo-vn:not(.v489-original-dialogue) .vn-box::after{
+  position:fixed;left:calc(50vw + 428px);top:calc(100dvh - 171px);
+  right:auto;bottom:auto;width:36px;font-size:14px;text-align:center;
+}
+@media(max-width:750px){
+  #shindo-vn:not(.v489-original-dialogue) .vn-box::after{
+    left:min(383px,calc(100vw - 28px));top:calc(100dvh - 143px);
+    width:28px;font-size:13px;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+    left:21px;top:calc(100dvh - 236px);width:80px;font-size:21px;
+  }
+}
+/* Transforming the parent changes the containing block of its fixed children.
+   Shake each visual layer instead, keeping the original amplitudes and timing. */
+#shindo-vn.day2-shake:not(.v489-original-dialogue) .vn-box,
+#shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft{animation:none}
+#shindo-vn.day2-shake:not(.v489-original-dialogue) .vn-box::before,
+#shindo-vn.day2-shake:not(.v489-original-dialogue) .vn-box .vn-speaker,
+#shindo-vn.day2-shake:not(.v489-original-dialogue) .vn-box .vn-text{animation:day2-screen-shake .32s linear 5}
+#shindo-vn.day2-shake:not(.v489-original-dialogue) .vn-box::after{animation:vn-pulse 1.2s infinite,day2-screen-shake .32s linear 5}
+#shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft::before,
+#shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft .vn-speaker,
+#shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft .vn-text{animation:shindo-soft-box-shake .26s ease-in-out 1}
+#shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft::after{animation:vn-pulse 1.2s infinite,shindo-soft-box-shake .26s ease-in-out 1}
+/* Only the film artwork becomes 70% transparent, not the dialogue text.
+   Match actual displayed ending assets, including the separate Wiban final art. */
+#shindo-vn:not(.v489-original-dialogue):has(.vn-illustration:not([hidden])[src^="story-illustrations/ending-"]) .vn-box::before,
+#shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.3}
+
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
