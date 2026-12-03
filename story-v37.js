@@ -4437,11 +4437,11 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .vn-portrait.v486-seokmin-shadow{filter:brightness(var(--v486-portrait-brightness,1))!important;transition:filter .38s ease}
 #shindo-vn.v486-seokmin-art .vn-illustration{position:absolute;inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:v486-art-fade .85s ease-out both}
 @keyframes v486-art-fade{from{opacity:0}to{opacity:1}}
-#shindo-vn .v486-police-trio{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:0;z-index:1;pointer-events:none}
-#shindo-vn .v486-police-trio[hidden]{display:none}
-#shindo-vn .v486-police-trio img{height:70vh;max-width:38vw;width:33.33%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 3px 14px rgba(0,0,0,.35))}
+/* V500: three separate full-size standing portraits; transparent canvases may overlap. */
+#shindo-vn .v486-police-trio{position:absolute;inset:0;display:block;overflow:hidden;z-index:1;pointer-events:none}
+#shindo-vn .v486-police-trio[hidden],#shindo-vn .v486-police-trio img[hidden]{display:none}
+#shindo-vn .v486-police-trio img{position:absolute;width:auto;max-width:none;object-fit:contain;object-position:bottom;transform:translateX(-50%);transform-origin:center bottom;filter:drop-shadow(0 3px 14px rgba(0,0,0,.35))}
 #shindo-vn .v486-police-trio.is-silhouette img{filter:brightness(0)!important}
-@media(max-width:750px){#shindo-vn .v486-police-trio{bottom:170px}#shindo-vn .v486-police-trio img{height:52vh;max-width:33vw;object-fit:contain;object-position:bottom}}
 #shindo-vn.v486-seokmin-art .vn-box{z-index:2}
 #shindo-vn.v486-seokmin-art .vn-hint{display:none!important}
 #shindo-vn .shindo-ending-v486 .shindo-ending-copy{max-width:850px}
@@ -12399,15 +12399,36 @@ scenes.push({"kind":"v486-sunjik-ending","v486Story":true,"v486Seq":109,"backdro
 const V486_OTHER_CHOICE_PENDING=scenes.length;scenes.push({kind:'v486-seokmin-pending',v486Story:true,backdrop:'bg-prayer-hall-interior.jpg'});
 
 let v486TrioLayer=null;
+function v500LayoutTrio(){
+ if(!v486TrioLayer||v486TrioLayer.hidden)return;
+ const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=650;
+ const anchors=mobile?[20,50,80]:[23,50,77];
+ // Match the standard V394/V392 standing scale and painted bottom.
+ // This layer has no V380 desktop translate, so use the visible baseline directly.
+ const baseline=vh*V394_VISIBLE_BOTTOM_RATIO;
+ [...v486TrioLayer.children].forEach((img,i)=>{
+  const relative=officialKeyToFilename(img.dataset.trioKey);
+  const metrics=V359_SOLO_METRICS[relative];
+  const bounds=v365FaceDuoBounds(relative,V360_DUO_BOUNDS[relative]);
+  if(!metrics||!bounds)return;
+  const [,naturalW,naturalH]=metrics;
+  const height=mobile?v394MobileCanvasHeight()*naturalH/2112:Math.min(vh*.75,900,vw*.7625*naturalH/naturalW);
+  const dx=bounds[2]*height;
+  img.style.height=height.toFixed(2)+'px';
+  img.style.bottom=(baseline-(1-bounds[1])*height).toFixed(2)+'px';
+  img.style.left=`calc(${anchors[i]}% ${dx<0?'-':'+'} ${Math.abs(dx).toFixed(2)}px)`;
+ });
+}
+window.addEventListener('resize',v500LayoutTrio,{passive:true});
 function v486ShowTrio(shadow){
  if(!v486TrioLayer){
   const wrap=document.createElement('div');wrap.className='v486-police-trio';
   for(const key of ['jeonghan/정한_바디3_당황','soonyoung/순영_바디3_기본','seungkwan/승관_바디4_걱정']){
-   const el=document.createElement('img');el.alt='';el.dataset.officialShouldShow='1';wrap.appendChild(el);assignOfficialPortrait(el,key);
+   const el=document.createElement('img');el.alt='';el.hidden=true;el.dataset.trioKey=key;el.dataset.officialShouldShow='1';wrap.appendChild(el);assignOfficialPortrait(el,key);
   }
   overlay.insertBefore(wrap,box);v486TrioLayer=wrap;
  }
- v486TrioLayer.hidden=false;v486TrioLayer.classList.toggle('is-silhouette',shadow);
+ v486TrioLayer.hidden=false;v486TrioLayer.classList.toggle('is-silhouette',shadow);v500LayoutTrio();
 }
 function v486HideTrio(){if(v486TrioLayer)v486TrioLayer.hidden=true;}
 function v486ShowChoice(){
