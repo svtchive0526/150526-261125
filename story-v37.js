@@ -12371,6 +12371,18 @@ v454TimerStyle.textContent=`
 #shindo-vn .v475-leave-confession:hover{background:rgba(48,48,51,.94)}
 #shindo-vn .v475-leave-confession[hidden]{display:none!important}
 @media(max-width:750px){#shindo-vn .v475-leave-confession{right:calc(21px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));padding:8px 12px;font-size:13px}}
+/* V495: exploration HUD only. Match the V490/V491 film artwork bounds;
+   keep the mobile choice visibility rule and the drawer's top-screen exception. */
+#shindo-vn .v495-explore-hud{position:fixed;right:max(0px,calc(50vw - 510px));bottom:calc(322px + 7px);z-index:10035;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;max-width:100vw;pointer-events:none}
+#shindo-vn .v495-explore-hud .v454-countdown{position:static;inset:auto;transform:none;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:none;padding:0}
+#shindo-vn .v495-explore-hud .v475-leave-confession{position:static;inset:auto;flex-shrink:0;pointer-events:auto;white-space:nowrap}
+#shindo-vn.v489-original-dialogue .v495-explore-hud{right:calc(clamp(24px,9vw,180px) + 110px);bottom:calc(clamp(35px,5vh,70px) + 14vh + 76px)}
+@media(min-width:751px){#shindo-vn .vn-illustration.v464-record-illustration:not([hidden]) ~ .v495-explore-hud .v454-countdown,#shindo-vn .vn-illustration.v465-calendar-illustration:not([hidden]) ~ .v495-explore-hud .v454-countdown{text-shadow:none!important}}
+@media(max-width:750px){
+ #shindo-vn .v495-explore-hud{right:max(0px,calc(100vw - 415px),env(safe-area-inset-right));bottom:calc(248px + 7px);gap:8px}
+ #shindo-vn.v489-original-dialogue .v495-explore-hud{right:calc(21px + env(safe-area-inset-right));bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom))}
+ #shindo-vn .v495-explore-hud:has(.v470-drawer-screen),#shindo-vn.v489-original-dialogue .v495-explore-hud:has(.v470-drawer-screen){top:calc(18px + env(safe-area-inset-top));bottom:auto;right:calc(21px + env(safe-area-inset-right))}
+}
 #shindo-vn .v471-transition-mask{position:absolute;inset:0;z-index:10080;pointer-events:none;background:#000;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art{position:absolute;inset:0;z-index:10090;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art.is-visible{opacity:1}
@@ -12383,7 +12395,8 @@ let v454ClockElement=null;
 const v475LeaveButton=document.createElement('button');
 v475LeaveButton.type='button';v475LeaveButton.className='v475-leave-confession';
 v475LeaveButton.textContent='고해소 나가기';v475LeaveButton.hidden=true;
-overlay.appendChild(v475LeaveButton);
+const v495ExploreHud=document.createElement('div');v495ExploreHud.className='v495-explore-hud';
+ v495ExploreHud.appendChild(v475LeaveButton);overlay.appendChild(v495ExploreHud);
 function v475ShowLeaveFor(scene){
  const timedInterior=!!scene?.v454Explore&&index>V454_LOCK_SCENE&&!!localStorage.getItem(V454_DEADLINE_KEY);
  const forced=localStorage.getItem('shindo_v471_floor_forced')==='1';
@@ -12404,7 +12417,7 @@ v475LeaveButton.addEventListener('click',e=>{
  v471FadeJump(exitIsDay6?V482_DAY6_EXIT_START:V475_EXIT_START,650);
 });
 function v454Clock(){
- if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">남은 시간</span><span class="v454-countdown-value">05:00</span>';overlay.appendChild(v454ClockElement)}
+ if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">제한시간</span><span class="v454-countdown-value">05:00</span>';v495ExploreHud.prepend(v454ClockElement)}
  return v454ClockElement;
 }
 function v454StopLock(){if(v454LockLayer){v454LockLayer.remove();v454LockLayer=null}}
