@@ -7573,8 +7573,8 @@ if(scene.kind==='sleep-transition'){
 }
 if(scene.kind==='choice'){showChoice();return}
 if(scene.kind==='day2-prayer-choice'){showDay2Choice('prayer');return}
-if(scene.prayerStart&&!v219IsDay3Activity())window.SHINDO_applyAffinityEvent?.('room','기도관',2);
-if(index===ART_SCENE_START&&!v219IsDay3Activity())window.SHINDO_applyAffinityEvent?.('room','예술당',2);
+if(scene.prayerStart&&!v219IsDay3Activity()&&getMorningAffinityDay()===2&&day2Morning==='기도관')window.SHINDO_applyAffinityEvent?.('room','기도관',2);
+if(index===ART_SCENE_START&&!v219IsDay3Activity()&&getMorningAffinityDay()===2&&day2Morning==='예술당')window.SHINDO_applyAffinityEvent?.('room','예술당',2);
 if(scene.kind==='day2-morning-choice'){
   if(fadingOutOfSquare){
    locked=true;
@@ -8378,7 +8378,7 @@ function v219StartLocation(room, selectedDay){
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
   const v289ConfDay=room==='고해소'?currentMorningDay:0;
  const v289VisitDay=room==='고해소'&&v289ConfDay>=3&&v289ConfDay<=13?v289ConfDay:3;
- const v290GongDay=room==='공양실'?Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||3):0;
+ const v290GongDay=room==='공양실'?currentMorningDay:0;
  const v290VisitDay=room==='공양실'&&v290GongDay>=3&&v290GongDay<=13?v290GongDay:3;
   localStorage.setItem(V219_MODE_KEY,'1');
   const morningDay=room==='고해소'?v289VisitDay:room==='공양실'?v290VisitDay:laterMorningDay?currentMorningDay:3;
@@ -8491,7 +8491,7 @@ function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidd
    localStorage.removeItem('shindo_gongyang_test_active_v172');
    localStorage.removeItem('shindo_escape_package_v167');
   }
-  if(prayer){day2Prayer=Number(b.dataset.choice);window.SHINDO_addPlayRecord?.('선택','새벽기도: '+options[day2Prayer-1]);localStorage.setItem('shindo_day2_prayer',String(day2Prayer));window.SHINDO_applyAffinityEvent?.('prayer',day2Prayer===1?'참석':'불참',2);el.style.display='none';locked=false;next()}else{day2Morning=options[Number(b.dataset.choice)-1];window.SHINDO_addPlayRecord?.('선택','오전 활동 장소: '+day2Morning);localStorage.setItem('shindo_day2_morning',day2Morning);window.SHINDO_applyAffinityEvent?.('room',day2Morning,getMorningAffinityDay());
+  if(prayer){day2Prayer=Number(b.dataset.choice);window.SHINDO_addPlayRecord?.('선택','새벽기도: '+options[day2Prayer-1]);localStorage.setItem('shindo_day2_prayer',String(day2Prayer));window.SHINDO_applyAffinityEvent?.('prayer',day2Prayer===1?'참석':'불참',2);el.style.display='none';locked=false;next()}else{day2Morning=options[Number(b.dataset.choice)-1];window.SHINDO_addPlayRecord?.('선택','오전 활동 장소: '+day2Morning);localStorage.setItem('shindo_day2_morning',day2Morning);window.SHINDO_applyAffinityEvent?.('room',day2Morning,2);
  if(day2Morning==='예술당'){
   artBranch=0;artLocation='main';artImage='';stopArtAudio();el.style.display='none';currentPortrait='';portrait.hidden=true;index=ART_SCENE_START;save();locked=true;enterMorningBuilding('bg-art-hall-exterior.jpg',()=>{locked=false;render()});
  }else if(day2Morning==='기도관'){

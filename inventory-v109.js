@@ -143,13 +143,13 @@
   '사제':['조슈아','원우','명호','준휘','한솔'],
   '경찰':['정한','승관','석민','순영']
  };
- const ROOMS={
+ const LEGACY_ROOMS={
   '기도관':['한솔','승철','석민','찬'],
   '예술당':['순영','명호'],
   // V424: Selecting the living quarters always gives Jeonghan +5 once per day.
   '생활관':['정한']
  };
- const PERSON_EVENTS={
+ const LEGACY_PERSON_EVENTS={
   '기도관 활동: 단상 위 청소':'한솔',
   '기도관 활동: 자는 사람 깨우기':'승철',
   '기도관 활동: 성경 한 장 넘기기':'석민',
@@ -161,6 +161,36 @@
   '생활관 활동: ??의 방에서 대화':'정한',
   '생활관 활동: 은재의 방에서 대화':'정한'
  };
+ // V501: confirmed morning activity rules. Legacy repair mappings above
+ // are retained only for pre-existing historical repair; do not backfill
+ // newly introduced rewards from an incomplete past ledger.
+ const ROOMS={
+  '기도관':['한솔','승철','석민','찬'],
+  '예술당':['순영','명호'],
+  '생활관':['정한','지훈','민규'],
+  '본당':['조슈아','승관'],
+  '고해소':['원우'],
+  '공양실':['준휘']
+ };
+ const PERSON_EVENTS={...LEGACY_PERSON_EVENTS,
+  '생활관 활동: 말 걸기':'지훈',
+  '본당 탐색: 사무실':'조슈아',
+  '본당 탐색: 도서실':'승관'
+ };
+ function morningRoomChanges(label,day,legacy=false){
+  const roster=(legacy?LEGACY_ROOMS:ROOMS)[label];
+  if(!Array.isArray(roster))return null;
+  return roster.filter(name=>label!=='본당'||name!=='승관'||day>=3)
+   .map(name=>[name,!legacy&&(label==='고해소'||label==='공양실')?20:5]);
+ }
+ function morningPerson(label,day,legacy=false){
+  if(label==='본당 탐색: 도서실'&&day<3)return null;
+  return (legacy?LEGACY_PERSON_EVENTS:PERSON_EVENTS)[label]||null;
+ }
+ function morningAffinityLocked(name){
+  return load('shindo_affinity_locks_v222',{})?.[name]===true||
+   (name==='준휘'&&localStorage.getItem('shindo_junhui_affinity_locked_v205')==='1');
+ }
  // All participants start at zero except Joshua. Do not wipe existing scores on upgrades.
  function getAffinity(){const result=load(AFFINITY,{});if(!result||typeof result!=='object'||Array.isArray(result))return {};
   if(!Object.prototype.hasOwnProperty.call(result,'조슈아') || (!isDeceased('조슈아')&&Number(result['조슈아'])===0))result['조슈아']=100;
@@ -170,7 +200,7 @@
  window.SHINDO_setAffinity=(person,score)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Each authored event may be granted only once per day, even after a reload or revisit.
  // All negative values are clamped at zero; positive values at 100.
- function grantAffinity(kind,label,day=2){
+ function grantAffinity(kind,label,day=2,legacy=false){
   const d=Math.max(1,Math.floor(Number(day)||2));
   let changes=null, eventId=null;
   if(kind==='prayer'){
@@ -205,11 +235,10 @@
    eventId=d+'|은재경찰방문|'+label;
    changes=label==='1'?[['순영',15]]:[['승관',15]];
   }else if(kind==='room'){
-   if(!ROOMS[label])return false;
+   changes=morningRoomChanges(label,d,legacy);if(!changes)return false;
    eventId=d+'|장소|'+label;
-   changes=ROOMS[label].map(name=>[name,5]);
   }else if(kind==='person'){
-   const person=PERSON_EVENTS[label];if(!person)return false;
+   const person=morningPerson(label,d,legacy);if(!person)return false;
    // Both the pre-contact and post-contact labels name the SAME activity.
    // A day cannot grant Jeonghan's +15 twice by switching the displayed name.
    const canonical=(label==='생활관 활동: 은재의 방에서 대화')?'생활관 활동: ??의 방에서 대화':label;
@@ -224,6 +253,7 @@
   for(const [name,delta] of changes){
    // Confirmed death freezes the exact saved score, including negative awards.
    if(isDeceased(name))continue;
+   if((kind==='room'||kind==='person'||kind==='eunjae-police-visit')&&morningAffinityLocked(name))continue;
    if(name==='민규'){const locks=load('shindo_affinity_locks_v222',{});if(locks?.[name])continue;}
    const before=Number(values[name])||0;
    const after=Math.max(0,Math.min(100,Math.round(before+delta)));
@@ -232,6 +262,7 @@
   }
   // Preserve the completed-event marker as part of the same synchronous operation.
   save(AFFINITY,values);ledger.push(eventId);save(AFFINITY_EVENTS,ledger);
+  if(!legacy&&(kind==='room'||kind==='person'))localStorage.setItem('shindo_morning_affinity_rules_v501','1');
   addUnread(changed);
   document.dispatchEvent(new Event('shindo-inventory-change'));
   return true;
@@ -274,19 +305,19 @@
     if(/불참|않는다/.test(label))grantAffinity('prayer','불참',2);
     else if(/참석/.test(label))grantAffinity('prayer','참석',2);
    }
-   if(label.startsWith('오전 활동 장소: '))grantAffinity('room',label.slice('오전 활동 장소: '.length),2);
+   if(label.startsWith('오전 활동 장소: '))grantAffinity('room',label.slice('오전 활동 장소: '.length),2,true);
    // The legacy migration has no trustworthy per-day visit attribution for
    // living-quarters conversations. Do not invent a Day-2 visit from a
    // Day-3+ record; only actual clicks and V423 paid credits are migrated.
-   if(PERSON_EVENTS[label] && !label.startsWith('생활관 활동:')){
+   if(LEGACY_PERSON_EVENTS[label] && !label.startsWith('생활관 활동:')){
     const room=label.startsWith('기도관')?'기도관':'예술당';
     // Room visit is implied by an authored individual selection.
-    grantAffinity('room',room,2);
-    grantAffinity('person',label,2);
+    grantAffinity('room',room,2,true);
+    grantAffinity('person',label,2,true);
    }
   }
  }
- if(!sessionStorage.getItem('svter_v4973_resume'))restoreAffinityFromHistory();
+ if(!sessionStorage.getItem('svter_v4973_resume')&&localStorage.getItem('shindo_morning_affinity_rules_v501')!=='1')restoreAffinityFromHistory();
  // V445: The disclosure choice was already recorded by the story in V444,
  // but older inventory code ignored its +10 event. Repair ONLY an explicit
  // saved disclosure choice; never infer it from knowing or meeting police.
@@ -350,11 +381,11 @@
     // Jeonghan's own +15 is accounted for by the ordinary individual ledger.
     if(parts[2]==='1')changes=[['순영',15]];
     else if(parts[2]==='3')changes=[['승관',15]];
-   }else if(parts[1]==='장소'&&ROOMS[parts.slice(2).join('|')]){
+   }else if(parts[1]==='장소'&&LEGACY_ROOMS[parts.slice(2).join('|')]){
     hasRoom=true;
-    changes=ROOMS[parts.slice(2).join('|')].map(n=>[n,5]);
+    changes=morningRoomChanges(parts.slice(2).join('|'),Number(parts[0]),true);
    }else if(parts[1]==='개별'){
-    const person=PERSON_EVENTS[parts.slice(2).join('|')];
+    const person=morningPerson(parts.slice(2).join('|'),Number(parts[0]),true);
     if(person)changes=[[person,15]];
    }
    for(const [name,delta] of changes){
@@ -365,7 +396,7 @@
   const actual=getAffinity();let changed=false;
   for(const [name,value] of Object.entries(expected)){
    // Historical ledger repair must not alter deceased characters on reload.
-   if(isDeceased(name))continue;
+   if(isDeceased(name)||morningAffinityLocked(name))continue;
    if(name==='민규'&&load('shindo_affinity_locks_v222',{})?.[name])continue;
    if(value>(Number(actual[name])||0)){
     actual[name]=value;changed=true;
@@ -373,7 +404,7 @@
   }
   if(changed){save(AFFINITY,actual);document.dispatchEvent(new Event('shindo-inventory-change'))}
  }
- if(!sessionStorage.getItem('svter_v4973_resume'))reconcileRoomBonuses();
+ if(!sessionStorage.getItem('svter_v4973_resume')&&localStorage.getItem('shindo_morning_affinity_rules_v501')!=='1')reconcileRoomBonuses();
  affinityNoticesReady=true;
  const style=document.createElement('style');
  style.textContent=`
