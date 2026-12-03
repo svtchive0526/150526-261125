@@ -439,6 +439,8 @@
  #shindo-phone-panel .inv-time{font-size:11px;color:#999}
  #shindo-phone-panel .inv-feedback{width:100%;padding:14px 10px;border-radius:8px;background:#4b3434;border:1px solid #9e6767}
  #shindo-phone-panel .inv-feedback{box-sizing:border-box;display:block;margin:0!important;min-height:49px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
+ #shindo-phone-panel .inv-feedback.inv-full-reset{margin-top:9px!important;background:#492b2b;border-color:#a86464}
+ #shindo-phone-panel .inv-feedback.inv-full-reset:disabled{opacity:.5;cursor:default}
  @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
  `;
  style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
@@ -614,7 +616,15 @@
    content.append(card)
   });
  }
- function feedback(){const btn=make('button','inv-feedback','피드백 페이지 바로가기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);}
+ function feedback(){const btn=make('button','inv-feedback','피드백 페이지 바로가기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);
+  const reset=make('button','inv-feedback inv-full-reset','전체 초기화');reset.type='button';
+  reset.addEventListener('click',()=>{
+   if(typeof window.SHINDO_requestFullResetV498!=='function'){alert('현재 전체 초기화를 실행할 수 없습니다.');return;}
+   if(!confirm('지금까지의 모든 플레이 기록, 저장기록 및 대화 스크립트가 삭제되며 복구할 수 없습니다. 신도 타이틀 화면으로 돌아가시겠습니까?'))return;
+   reset.disabled=true;
+   try{window.SHINDO_requestFullResetV498();}catch(error){reset.disabled=false;alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}
+  });content.append(reset);
+ }
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
  let v4972UiToken=0,v4972Busy=false,v4972Notice='',v4974LogOpen=false,v4974DayFilter='all',v4974LogError=false;
