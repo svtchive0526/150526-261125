@@ -4957,6 +4957,13 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn:not(.v489-original-dialogue):has(.vn-illustration:not([hidden])[src^="story-illustrations/ending-"]) .vn-box::before,
 #shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.3}
 
+/* V496: recall grayscale must not establish a containing block for fixed film layers. */
+#shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box{filter:none}
+#shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box::before,
+#shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box::after,
+#shindo-vn.is-recall:not(.v489-original-dialogue) .vn-speaker,
+#shindo-vn.is-recall:not(.v489-original-dialogue) .vn-text{filter:grayscale(1)}
+
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
