@@ -4882,6 +4882,50 @@ const style=document.createElement('style');style.textContent=`
   }
 }
 
+
+/* V491 · precise, separate one-line and wrapped-dialogue coordinates.
+   Previous dialogue styles remain intact for .v489-original-dialogue rollback.
+   The line count is frozen from the COMPLETE rendered text before the typewriter
+   starts, so typing does not make the dialogue jump vertically. */
+#shindo-vn:not(.v489-original-dialogue) .vn-text{
+  left:calc(50vw - 466px);
+  top:calc(100dvh - 198.5px); /* 701.5 at 900px */
+  width:930px;
+  font-size:inherit; /* V490 PC default: 25px; preserve inline scene scaling */
+  line-height:1.5;
+  text-align:left;
+}
+#shindo-vn.v491-multiline:not(.v489-original-dialogue) .vn-text{
+  top:calc(100dvh - 218.5px); /* 681.5 at 900px */
+}
+@media(max-width:750px){
+  #shindo-vn:not(.v489-original-dialogue) .vn-box{font-size:18px}
+  #shindo-vn:not(.v489-original-dialogue) .vn-box::before{
+    left:-9px;
+    top:calc(100dvh - 248px); /* 596 at 844px */
+    width:424px;
+    height:200px;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+    left:21px;
+    top:calc(100dvh - 235.5px); /* 608.5 at 844px */
+    width:80px;
+    font-size:22.75px;
+    text-align:center;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-text{
+    left:26px;
+    top:calc(100dvh - 149px); /* 695 at 844px */
+    width:340px;
+    font-size:inherit; /* 18px from .vn-box, except inline scene scaling */
+    line-height:1.3;
+    text-align:left;
+  }
+  #shindo-vn.v491-multiline:not(.v489-original-dialogue) .vn-text{
+    top:calc(100dvh - 162px); /* 682 at 844px */
+  }
+}
+
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
@@ -6446,6 +6490,34 @@ function beginVnTyping(onComplete=null,onProgress=null){
  }
  vnTypingTimer=requestAnimationFrame(frame);
 }
+/* V491 · Measure full styled dialogue before typewriter clears its text nodes.
+   This measures rendered rows, including automatic wrapping and explicit newline,
+   with scene fontScale and inline <strong> markup. The row state is NOT recalculated
+   during 30ms typewriter ticks, avoiding vertical movement as words appear. */
+function v491SetFullDialogueLineLayout(){
+ const style=getComputedStyle(content);
+ const lineHeight=parseFloat(style.lineHeight);
+ let lines=1;
+ if(Number.isFinite(lineHeight) && lineHeight>0){
+  // Using total box height mislabels a single giant <strong> as multiline.
+  // Group real fragment bottoms into visual baselines instead.
+  const range=document.createRange();range.selectNodeContents(content);
+  const bottoms=Array.from(range.getClientRects())
+   .filter(rect=>rect.width>0&&rect.height>0)
+   .map(rect=>rect.bottom).sort((a,b)=>a-b);
+  let prior=null;let rows=0;
+  for(const bottom of bottoms){
+   if(prior===null||bottom-prior>lineHeight*.55){rows++;prior=bottom}
+  }
+  if(rows>0)lines=rows;
+  else lines=Math.max(1,Math.round(content.getBoundingClientRect().height/lineHeight));
+ }
+ // Explicit newlines (including blanks) always count.
+ const explicitLines=String(content.textContent||'').split('\n').length;
+ lines=Math.max(lines,explicitLines);
+ overlay.classList.toggle('v491-multiline',lines>=2);
+ overlay.dataset.v491LineCount=String(lines);
+}
 function startConfessionQuestionTransition(){
  // Dialogue stays visible and legible; only the portrait fades.
  locked=true;
@@ -7840,6 +7912,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    content.replaceChildren(root);
   }
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target)node.style.fontSize=String(scene.boldScale)+'em'}}
+ v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  if(scene.kind==='dialogue'||scene.kind==='narration')queueMicrotask(()=>warmUpcomingPortraits(index));
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
  const v335TypingComplete=scene.v344AutoAdvanceMs?(()=>{
