@@ -4783,6 +4783,105 @@ const style=document.createElement('style');style.textContent=`
   }
 }
 
+
+/* V490 · approved simulator coordinates (PC reference 1440x900, mobile 390x844).
+   Preserve the entire V488/V489 CSS above for local original-dialogue rollback.
+   Portraits, backdrops, choice UI, story content and save logic are unchanged.
+   Film uses the original V489 PNG; its native art is drawn into the dimensions below.
+   Name and text coordinates are independent, matching the user's simulator settings. */
+#shindo-vn:not(.v489-original-dialogue) .vn-box{
+  background:transparent;
+  font-size:25px; /* PC dialogue baseline; inline per-scene styling still takes precedence */
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-box::before{
+  content:"";
+  position:fixed;
+  inset:auto;
+  left:calc(50vw - 510px);
+  top:calc(100dvh - 322px);
+  width:1020px;
+  height:260px;
+  aspect-ratio:auto;
+  background:url('story-ui/film-dialogue-v489.png') center / 100% 100% no-repeat;
+  clip-path:none;
+  z-index:0;
+  pointer-events:none;
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+  position:fixed;
+  left:calc(50vw - 440px);
+  top:calc(100dvh - 308px);
+  right:auto;
+  bottom:auto;
+  width:200px;
+  max-width:none;
+  min-width:0;
+  padding:0;
+  margin:0;
+  font-size:30px;
+  text-align:center;
+  line-height:1.35;
+  z-index:2;
+}
+#shindo-vn:not(.v489-original-dialogue) .vn-text{
+  position:fixed;
+  left:calc(50vw - 466px);
+  top:calc(100dvh - 215px);
+  right:auto;
+  bottom:auto;
+  width:930px;
+  max-width:none;
+  font-size:inherit;
+  line-height:1.6;
+  text-align:left;
+  z-index:2;
+}
+@media(max-width:750px){
+  #shindo-vn:not(.v489-original-dialogue) .vn-box{
+    background:transparent;
+    font-size:20px;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-box::before{
+    position:fixed;
+    inset:auto;
+    left:-24px;
+    top:calc(100dvh - 264px);
+    width:600px;
+    height:230px;
+    aspect-ratio:auto;
+    background:url('story-ui/film-dialogue-v489.png') center / 100% 100% no-repeat;
+    clip-path:none;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
+    position:fixed;
+    left:27px;
+    top:calc(100dvh - 248px);
+    right:auto;
+    bottom:auto;
+    width:100px;
+    max-width:none;
+    min-width:0;
+    padding:0;
+    margin:0;
+    font-size:22.75px;
+    line-height:1.35;
+    text-align:center;
+    white-space:nowrap;
+  }
+  #shindo-vn:not(.v489-original-dialogue) .vn-text{
+    position:fixed;
+    left:30px;
+    top:calc(100dvh - 164px);
+    right:auto;
+    bottom:auto;
+    width:330px;
+    max-width:none;
+    font-size:inherit;
+    line-height:1.5;
+    text-align:left;
+  }
+}
+
 `;document.head.appendChild(style);
 const storyUnderlay=document.createElement('div');storyUnderlay.id='shindo-story-underlay';document.body.appendChild(storyUnderlay);
 const storyBackdrop=document.createElement('div');storyBackdrop.id='shindo-story-backdrop';document.body.appendChild(storyBackdrop);
