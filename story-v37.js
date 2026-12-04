@@ -7230,6 +7230,8 @@ function render(){
  // and ending art; scene numbers, rather than wall time, drive the dynamics.
  v488SyncBgm(scene);
  v503Sync(scene);
+ // V504: preserve the outgoing dialogue during the ending-art crossfade.
+ if(scene?.v503Seq===171){v504ShowFallArtwork();return;}
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -10191,6 +10193,8 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ // V504: the last narration crossfades directly into the ending art.
+ if(scenes[index]?.v503Seq===170){index=V503_AT(171);save();render();return;}
  // V341: the three Seungcheol illustration lines advance on user clicks.
  // Only after the third line is fully displayed does clicking trigger the fade.
  if(scenes[index]?.v341GyeolsokFadeOnClick){
@@ -12628,7 +12632,7 @@ function v503Control(scene){
   const done=()=>{if(index!==V503_AT(135))return;locked=false;index=V503_AT(136);save();render()};
   a.addEventListener('ended',done,{once:true});a.addEventListener('error',done,{once:true});a.play().catch(done);return true;
  }
- if(n===155||n===171){v471FadeJump(index+1,880);return true;}
+ if(n===155){v471FadeJump(index+1,880);return true;}
  if(n===156){
   localStorage.setItem('shindo_current_story_day_v109','8');locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
   overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
@@ -12639,6 +12643,47 @@ function v503Control(scene){
  if(n===172){v486ShowSunjikEnding(true);return true;}
  return false;
 }
+// V504: isolated [몰락] artwork. Keep V503 scene indices and ending controller.
+function v504ShowFallArtwork(){
+ locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+ const at=index;
+ overlay.querySelectorAll('.v504-fall-art').forEach(el=>el.remove());
+ const layer=document.createElement('div');layer.className='v504-fall-art';
+ const art=document.createElement('img');art.alt='몰락 엔딩 일러스트';layer.appendChild(art);overlay.appendChild(layer);
+ const active=()=>index===at&&layer.isConnected&&scenes[index]?.v503Seq===171;
+ let started=false;
+ function begin(){
+  if(started||!active())return;started=true;clearTimeout(timer);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!active())return;
+   box.style.transition='opacity 850ms ease';box.style.opacity='0';layer.style.opacity='1';
+   timer=setTimeout(()=>{
+    if(!active())return;
+    box.style.display='none';portrait.hidden=true;illustration.hidden=true;v359RemoveSoloGhost();
+    // Four full seconds AFTER the incoming fade has completed.
+    timer=setTimeout(()=>{
+     if(!active())return;
+     art.style.opacity='0';
+     timer=setTimeout(()=>{
+      if(!active())return;
+      box.style.opacity='';box.style.transition='';currentPortrait='';
+      index=V503_AT(172);save();render();layer.remove();
+     },650);
+    },4000);
+   },850);
+  }));
+ }
+ art.onload=begin;art.onerror=()=>{art.hidden=true;begin();};
+ art.src='story-illustrations/ending-jeonghan-v504.png';
+ // Missing asset/network failure must not strand the player on a locked scene.
+ if(art.complete&&art.naturalWidth)begin();else if(!started)timer=setTimeout(()=>{art.hidden=true;begin();},10000);
+}
+const v504ArtStyle=document.createElement('style');v504ArtStyle.textContent=`
+#shindo-vn .v504-fall-art{position:absolute;inset:0;z-index:14;background:#000;opacity:0;transition:opacity .85s ease;pointer-events:none;overflow:hidden}
+#shindo-vn .v504-fall-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1;transition:opacity .65s ease}
+#shindo-vn .v504-fall-art img[hidden]{display:none}
+`;document.head.appendChild(v504ArtStyle);
+
 const v503Style=document.createElement('style');v503Style.textContent=`#shindo-story-backdrop.v503-dim{filter:brightness(.7)!important}#shindo-vn.v503-dim .vn-portrait,#shindo-vn.v503-dim .vn-duo img{filter:brightness(.7)!important}`;document.head.appendChild(v503Style);
 
 let v4973BeforeRender=null,v4973Restoring=false;
