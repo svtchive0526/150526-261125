@@ -3853,9 +3853,10 @@ function v316Unlocked(name){
 }
 function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
 function v316ShowTargetSelection(){
+ const screen=index,isV507=!!scenes[index]?.v507Target,response=isV507?V507_AT(252):V325_PM_S02_START;
  // A committed accusation survives a reload; never reopen selection or reroll.
  if(localStorage.getItem(V316_PM_TARGET_KEY)){
-  v323StopAccusationAudioAndTimers();v316Go(V325_PM_S02_START);return;
+  v323StopAccusationAudioAndTimers();v316Go(response);return;
  }
  // Preserve the existing absolute deadline across reloads; only replace active audio.
  v322StopTimerIng();v320StopTimerDone();
@@ -3878,7 +3879,7 @@ function v316ShowTargetSelection(){
   // V322: crossfade out the countdown, then play the bell once.
   v322StopTimerIng(automatic?0:130);
   v320PlayTimerDone();
-  if(!automatic)v339ArmGyeolsokBgm();
+  if(!automatic&&!isV507)v339ArmGyeolsokBgm();
   const name=p?.[0]||'';localStorage.setItem(V316_PM_TARGET_KEY,name);
   window.SHINDO_addPlayRecord?.('선택','오후 고해소 고발: '+name+(automatic?' (시간초과)':''),Number(localStorage.getItem(V316_PM_DAY_KEY))||4);
   cards.hidden=true;confirm.hidden=false;
@@ -3890,17 +3891,17 @@ function v316ShowTargetSelection(){
   let forwarded=false;
   let fadeTimer=null;
   const advance=()=>{
-   if(forwarded || index!==V316_PM_TARGET_SCREEN)return;
+   if(forwarded || index!==screen)return;
    forwarded=true;
    if(fadeTimer!==null){clearInterval(fadeTimer);fadeTimer=null;}
-   v316Go(V325_PM_S02_START); // This also stops the bell and countdown audio.
+   v316Go(response); // This also stops the bell and countdown audio.
   };
   setTimeout(()=>{
    const bell=v320TimerDoneAudio;
-   if(forwarded || index!==V316_PM_TARGET_SCREEN || !bell || bell.paused)return;
+   if(forwarded || index!==screen || !bell || bell.paused)return;
    const fadeStart=performance.now(),initialVolume=bell.volume;
    fadeTimer=setInterval(()=>{
-    if(forwarded || index!==V316_PM_TARGET_SCREEN || bell.paused){clearInterval(fadeTimer);fadeTimer=null;return;}
+    if(forwarded || index!==screen || bell.paused){clearInterval(fadeTimer);fadeTimer=null;return;}
     bell.volume=Math.max(0,initialVolume*(1-(performance.now()-fadeStart)/250));
    },25);
   },2250);
@@ -7635,6 +7636,10 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
  if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
  if(scene.v503Seq&&v503Control(scene))return;
+ if(scene.v507Seq===173||scene.v507Seq===183){if(scene.v507Seq===183)sound('confessionDoor');locked=false;index++;save();render();return;}
+ if(scene.v507Seq===211){const labels=['왜 하필 지금입니까?','제가 고발하면 그 사람은 어떻게 되죠?'];v316ShowChoices('고발에 대해 묻는다.',labels,which=>{window.SHINDO_addPlayRecord?.('선택','8일차 고해소: '+labels[which],8);v316Go(V507_AT(which===0?212:220));});return;}
+ if(scene.v507Seq===240){const labels=['고발한다.','고발하지 않는다.','눈앞에 있는 이를 고발한다.'];v316StartTick(1000);v316ShowChoices('누구를 고발할까?',labels,which=>{v316StopTick();v316ClearDeadline();localStorage.setItem(V316_PM_DAY_KEY,'8');localStorage.setItem(V316_PM_BRANCH_KEY,['S01','S02','S03'][which]);localStorage.removeItem(V316_PM_TARGET_KEY);window.SHINDO_addPlayRecord?.('선택','오후 고해소: '+labels[which],8);v316Go(which===0?V507_TARGET_SCREEN:which===1?V507_AT(241):V326_PM_S03_START);});return;}
+ if(scene.kind==='v507-pending'){v486ShowPending();const m=overlay.querySelector('.shindo-choices p');if(m)m.textContent='은재의 방 후속 스크립트는 아직 등록되지 않았습니다.';return;}
  if(scene.kind==='v486-endday7'){v471FadeJump(V486_DAY8_TITLE,880);return;}
  if(scene.kind==='v486-day8-title'){v486ShowDay8Title();return;}
  if(scene.kind==='v486-day8-enter'){v471FadeJump(V486_DAY8_DIALOGUE_START,690);return;}
@@ -7931,6 +7936,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    }
    content.replaceChildren(root);
   }
+ if(scene.v507ColorPhrase){const raw=content.textContent,phrase=scene.v507ColorPhrase,at=raw.indexOf(phrase);if(at>=0){const span=document.createElement('span');span.style.color='#9B4C4C';if(scene.v507BoldPhrase){const b=document.createElement('strong');b.textContent=scene.v507BoldPhrase;span.append(b,document.createTextNode(phrase.slice(b.textContent.length)));}else span.textContent=phrase;content.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));}}
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target)node.style.fontSize=String(scene.boldScale)+'em'}}
  if(['line','dialogue','narration'].includes(scene.kind))v4974RecordLine(scene);
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
@@ -10197,7 +10203,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine)return;
+ if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
  if(scenes[index]?.v304FinalFadeAfter){if(vnTypingTimer!==null){stopVnTyping(true);return;}v304FadeToJilsiEnding();return;} // Unskippable: only V281's automatic timeline advances.
  if(v205HammerBlocked)return;
  if(locked)return;
@@ -12624,6 +12630,103 @@ scenes.push(
  {"kind":"dialogue","text":"공조를 할 거면 제대로 했어야 했는데.","v503Seq":171,"v505FallLine":4,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504","speaker":"주인공"},
  {"kind":"dialogue","text":"정말 제대로 망했다.","v503Seq":171,"v505FallLine":5,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504","speaker":"주인공","boldAll":true}
 );
+
+// V507: CSV rows 173–257, appended to preserve all existing save indices.
+const V507_START=scenes.length;
+const V507_AT=n=>V507_START+n-173;
+scenes.push(
+{"kind":"v507-transition","text":"","v507Seq":173,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"narration","text":"석민과의 대화 후, 일단 침착하게 오늘치 신앙 활동을 해나갔다.","v507Seq":174,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"narration","text":"다른 경찰들을 찾아 나서려 했으나 허사였다.","v507Seq":175,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"dialogue","text":"아니 지금 한시가 급한데!","v507Seq":176,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"어느덧 석양이 지고 있었다.","v507Seq":177,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"narration","text":"슬슬 고해소로 가지 않으면 의심을 받을 터였다.","v507Seq":178,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"(확 그냥, 아프다고 뻥 칠까?!)","v507Seq":179,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"(…아무리 내가 거짓말에 능통하다지만.)","v507Seq":180,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"(그 사제까지 속여먹을 자신은 없다.)","v507Seq":181,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"치과 끌려가는 일곱 살배기처럼 터덜터덜 고해소로 향했다….","v507Seq":182,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"v507-transition","text":"","v507Seq":183,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true},
+{"kind":"dialogue","text":"“고해소는 신성한 장소입니다.","v507Seq":184,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"거짓을 고하지 않을 것임을 맹세하십니까?”","v507Seq":185,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"“예. 맹세합니다.”","v507Seq":186,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"narration","text":"고해성사는 그야말로 청산유수였다.","v507Seq":187,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"미사 중에 졸고 딴생각을 했습니다, 기도에 빠지려고 했었습니다.","v507Seq":188,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"기도관 앞자리 오씨가 자꾸 젊은 사람이 결혼은 안 하냐길래,","v507Seq":189,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_어이없음"},
+{"kind":"narration","text":"다른 신도와 함께 저러니까 대머리지 하며 험담했습니다….","v507Seq":190,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_어이없음"},
+{"kind":"narration","text":"뭐든 털어놓았다. 급했으니까.","v507Seq":191,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"얼른 끝내고 나가고 싶었으니까.","v507Seq":192,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"벽 너머 사제는 오늘도 고요하다.","v507Seq":193,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본","v486Shade":70},
+{"kind":"narration","text":"…문득 궁금해진다.","v507Seq":194,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본","v486Shade":70},
+{"kind":"dialogue","text":"(어디까지 말해야 그가 반응할까?)","v507Seq":195,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디2_기본","v486Shade":70},
+{"kind":"dialogue","text":"“이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다.”","v507Seq":196,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_기본","v486Shade":70},
+{"kind":"narration","text":"속으로 숫자를 셌다. 3, 2, 1….","v507Seq":197,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본","v486Shade":35},
+{"kind":"dialogue","text":"“최근 불온한 움직임을 보이는 신도가 있습니까?”","v507Seq":198,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"narration","text":"또다. 벌써 4일째 함정 질문이다.","v507Seq":199,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"dialogue","text":"(누구라도 말하면 바로 끌려가서 내가 공양 당하겠지.)","v507Seq":200,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"dialogue","text":"“없습니다. 다들 친절하시죠.”","v507Seq":201,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"dialogue","text":"“신도님.”","v507Seq":202,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_미소","boldAll":true},
+{"kind":"dialogue","text":"“정녕 오늘도 고발하지 않으시겠습니까?”","v507Seq":203,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_미소","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"narration","text":"…그런데, 오늘은 다르다.","v507Seq":204,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_미소"},
+{"kind":"narration","text":"지난 며칠은 떠보는 쪽이었다면,","v507Seq":205,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_미소"},
+{"kind":"narration","text":"오늘은 좀 더…","v507Seq":206,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_미소"},
+{"kind":"narration","text":"진지하다.","v507Seq":207,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_미소","boldAll":true},
+{"kind":"dialogue","text":"“망설이는 기척이 느껴지는군요.","v507Seq":208,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"dialogue","text":"궁금한 게 있으신 모양입니다.”","v507Seq":209,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"dialogue","text":"“솔직하게 물으셔도 됩니다.”","v507Seq":210,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"v507-choice","text":"고발에 대해 묻는다. > 왜 하필 지금입니까?, 제가 고발하면 그 사람은 어떻게 되죠?","v507Seq":211,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true},
+{"kind":"dialogue","text":"“글쎄요. 더 이를 수도 있었고, 더 늦어질 수도 있었습니다.”","v507Seq":212,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음"},
+{"kind":"dialogue","text":"“하나 확실한 건, 그분이 봉봉 씨를 믿으신다는 점입니다.”","v507Seq":213,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","v507ColorPhrase":"그분이 봉봉 씨를 믿으신다는 점입니다.","v507BoldPhrase":"그분"},
+{"kind":"dialogue","text":"“그러니 봉봉 씨의 고발은 받아들여질 것입니다.”","v507Seq":214,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","boldAll":true},
+{"kind":"dialogue","text":"“여전히 믿기 어려운 얼굴이시군요.”","v507Seq":215,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_미소"},
+{"kind":"dialogue","text":"“그렇다면, 이러면 어떨까요.”","v507Seq":216,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_미소"},
+{"kind":"dialogue","text":"“제 이름과 직분을 걸고 서약합니다.”","v507Seq":217,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_미소","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"dialogue","text":"“오늘부터의 고발은 그 자체로 효력을 갖습니다.”","v507Seq":218,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"dialogue","text":"“그리고 영원한 비밀로 남을 것입니다.”","v507Seq":219,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","boldAll":true,"fontScale":1.1,"textColor":"#9B4C4C"},
+{"kind":"dialogue","text":"“고발은… 신성합니다.”","v507Seq":220,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"dialogue","text":"“탈락을 허락해 내일로 나아가게 해주니 말입니다.”","v507Seq":221,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_기본","boldAll":true},
+{"kind":"narration","text":"들어온 첫날, ‘공양’에 대해 들었던 말이 스치고 지나간다.","v507Seq":222,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"‘다만 흐름에서 탈락하는 불온한 자는 고해를 통해 드러나니’","v507Seq":223,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"즉 내가 고발하는 이는…","v507Seq":224,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"높은 확률로 살아서 다음날을 보기는 어려울 거다.","v507Seq":225,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"dialogue","text":"(아마도 공양을 당하겠지.)","v507Seq":226,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디2_미소","boldAll":true},
+{"kind":"dialogue","text":"(만약 내 고발이 효력을 갖는다면…)","v507Seq":227,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"주인공","portrait":"wonwoo/원우_바디2_미소","boldAll":true},
+{"kind":"narration","text":"나 역시도 고발로 위치를 공고히 할 수 있다.","v507Seq":228,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_미소","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"narration","text":"사제들에게 신뢰를 준다든지 방해가 되는 사람을 치워버린다든지.","v507Seq":229,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_미소","v507ColorPhrase":"방해가 되는 사람을 치워버린다든지."},
+{"kind":"narration","text":"물론, 그러지 않아도 된다.","v507Seq":230,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_미소"},
+{"kind":"narration","text":"전처럼 침묵하며 지내도 되고.","v507Seq":231,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_미소"},
+{"kind":"narration","text":"그러나…","v507Seq":232,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_미소"},
+{"kind":"dialogue","text":"“제 이름과 직분을 걸고 서약합니다.”","v507Seq":233,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_미소","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"dialogue","text":"“오늘부터의 고발은 그 자체로 효력을 갖습니다.”","v507Seq":234,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"dialogue","text":"“그리고 영원한 비밀로 남을 것입니다.”","v507Seq":235,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","boldAll":true,"fontScale":1.1,"textColor":"#9B4C4C"},
+{"kind":"narration","text":"등을 타고 식은땀이 흐른다.","v507Seq":236,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디2_눈웃음"},
+{"kind":"dialogue","text":"“신도님.”","v507Seq":237,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음"},
+{"kind":"dialogue","text":"“다시 한번 묻겠습니다.”","v507Seq":238,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음"},
+{"kind":"dialogue","text":"“혹시 최근 불온한 움직임을 보이는 신도가 있나요?”","v507Seq":239,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디2_기본","boldAll":true,"textColor":"#9B4C4C"},
+{"kind":"v507-choice","text":"4일차 [고발] 선택지 연출 그대로","v507Seq":240,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true},
+{"kind":"dialogue","text":"“따로 없으시군요.”","v507Seq":241,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"“오늘도….”","v507Seq":242,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"narration","text":"한참 침묵이 이어진다.","v507Seq":243,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"“그게 당신의 평온이라면, 어쩔 수 없겠네요.”","v507Seq":244,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_미소"},
+{"kind":"dialogue","text":"“당신의 생활에 행복과 안식이 있기를.”","v507Seq":245,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_미소","portraitFadeOutAfter":true},
+{"kind":"narration","text":"마침내 떨어진 고마운 축객령.","v507Seq":246,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true},
+{"kind":"narration","text":"후들거리는 다리로 고해소를 나섰다.","v507Seq":247,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"(과연 얼마나 오래 고발하지 않고 버틸 수 있을까.)","v507Seq":248,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"이곳에서의 생활이 한층 더 꼬여 버렸다.","v507Seq":249,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"하지만 지금은 그런 생각에 잠겨있을 때가 아니다.","v507Seq":250,"v486Story":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+{"kind":"narration","text":"얼른 은재의 방으로 가 보자.","v507Seq":251,"v486Story":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"boldWord":"은재의 방"},
+{"kind":"dialogue","text":"“잘 들었습니다. 이로써 덜어내셨습니다.”","v507Seq":252,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"dialogue","text":"“당신의 생활에 행복과 안식이 있기를.”","v507Seq":253,"v486Story":true,"backdrop":"bg-confession-inside.png","clearPortrait":true,"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음","portraitFadeOutAfter":true,"boldAll":true},
+{"kind":"narration","text":"후들거리는 다리로 고해소를 나섰다.","v507Seq":254,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"앞으로 많은 것들이 달라질 거라는 예감이 들었다.","v507Seq":255,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"하지만 지금은 그런 생각에 잠겨있을 때가 아니다.","v507Seq":256,"v486Story":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+{"kind":"narration","text":"얼른 은재의 방으로 가 보자.","v507Seq":257,"v486Story":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"boldWord":"은재의 방"}
+);
+const V507_TARGET_SCREEN=scenes.length;scenes.push({kind:"v316-target-select",v507Target:true,v486Story:true,backdrop:"bg-confession-inside.png",clearPortrait:true});
+const V507_PENDING=scenes.length;scenes.push({kind:"v507-pending",v486Story:true,backdrop:"bg-living-quarters-exterior.png",clearPortrait:true});
+scenes[V507_AT(219)].v279NextIndex=V507_AT(236);
+scenes[V507_AT(251)].v279NextIndex=V507_PENDING;
+scenes[V507_AT(257)].v279NextIndex=V507_PENDING;
+
 let v503Music=null;
 function v503StopMusic(fade=false){
  const a=v503Music;v503Music=null;if(!a)return;
@@ -12642,7 +12745,7 @@ function v503Control(scene){
  const n=scene.v503Seq;
  if(n===130){
   if(Number(v298GetAffinityMap()['정한']||0)<50){index=V503_AT(131);save();render();}
-  else {v486ShowPending();const m=overlay.querySelector('.shindo-choices p');if(m)m.textContent='정한 친밀도 50 이상 분기의 후속 스크립트는 아직 등록되지 않았습니다.';}
+  else {localStorage.setItem('shindo_current_story_day_v109','8');index=V507_AT(173);save();render();}
   return true;
  }
  if(n===135){
@@ -12749,6 +12852,7 @@ function v4973ReadState(){
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
   [0,'도입',1],
+  ...[[173,'기도관 외부'],[178,'고해소 외부'],[183,'고해소'],[247,'고해소 외부'],[250,'생활관 외부'],[254,'고해소 외부'],[256,'생활관 외부']].map(([n,place])=>[V507_AT(n),place,8]),
   ...[[110,'기도관',7],[131,'기도관 외부',7],[133,'생활관 외부',7],[134,'생활관 복도',7],[136,'은재의 방',7],[158,'공양제',8]].map(([n,place,day])=>[V503_AT(n),place,day]),
   [scenes.findIndex(x=>x.text==="봉고차가 천천히 속도를 줄인다."),'봉고차',1],
   [scenes.findIndex(x=>x.text==="(정신을 차리고 보니 어느덧 본당 앞이었다.)"),'본당',1],
