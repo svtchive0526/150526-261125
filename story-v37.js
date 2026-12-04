@@ -7229,6 +7229,7 @@ function render(){
  // V488: keep the bespoke Seokmin track alive across dialogue, date interludes
  // and ending art; scene numbers, rather than wall time, drive the dynamics.
  v488SyncBgm(scene);
+ v503Sync(scene);
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -7629,7 +7630,8 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v484-day7-morning-choice'){v484ShowMorning();return;}
  if(scene.kind==='v486-prayer-entry'){v471FadeJump(V486_PRAYER_START+1,700);return;}
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
- if(scene.kind==='v486-seokmin-pending'){v486ShowPending();return;}
+ if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
+ if(scene.v503Seq&&v503Control(scene))return;
  if(scene.kind==='v486-endday7'){v471FadeJump(V486_DAY8_TITLE,880);return;}
  if(scene.kind==='v486-day8-title'){v486ShowDay8Title();return;}
  if(scene.kind==='v486-day8-enter'){v471FadeJump(V486_DAY8_DIALOGUE_START,690);return;}
@@ -7841,7 +7843,7 @@ if(scene.specialMinghao){
   window.SHINDO_markCharacterMet?.('한솔');
  }
 }
-if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering||scene.v471After||scene.v486Story)&&(scene.portrait||duoVisible))){
+if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering||scene.v471After||scene.v486Story||scene.v499Day4Memory||duoVisible)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
  if(scene.clearPortrait||scene.v486Trio||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';portrait.hidden=true}
  if(duoVisible){v359RemoveSoloGhost();currentPortrait='';portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
@@ -12443,7 +12445,8 @@ function v486ShowChoice(){
  for(const button of menu.querySelectorAll('[data-v486]'))button.onclick=e=>{
   e.stopPropagation();const option=button.dataset.v486;
   window.SHINDO_addPlayRecord?.('선택','7일차 기도관: '+button.textContent,7);
-  menu.style.display='none';locked=false;index=option==='lie'?V486_LIE_START:V486_OTHER_CHOICE_PENDING;save();render();
+  v4974Choice('7일차 기도관: '+button.textContent,7);
+  menu.style.display='none';locked=false;index=option==='lie'?V486_LIE_START:V503_START;save();render();
  };
 }
 function v486ShowPending(){
@@ -12479,7 +12482,7 @@ function v486ArtHold(){
  illustration.hidden=false;
  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v486-seokmin-art-hold')return;locked=false;index++;save();render();},3500);
 }
-function v486ShowSunjikEnding(){
+function v486ShowSunjikEnding(v503Fall=false){
  stopVnTyping(false);stopEveningTick();v454StopTimer?.(true);
  stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -12487,7 +12490,7 @@ function v486ShowSunjikEnding(){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  overlay.classList.add('confession-blackout');
  const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';
- end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>순직</h1><p>정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.</p></div></div>';
+ end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>'+ (v503Fall?'몰락':'순직') +'</h1><p>'+ (v503Fall?'아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.':'정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.') +'</p></div></div>';
  overlay.appendChild(end);
  const later=(cb,ms)=>endingTimers.push(setTimeout(cb,ms));
  const copy=end.querySelector('.shindo-ending-copy');
@@ -12531,6 +12534,113 @@ scenes.push(
 );
 
 // V497-2: authored entry indices only; never infer a checkpoint from a backdrop.
+// V503: CSV rows 110–172, appended without shifting existing scene indices.
+const V503_START=scenes.length;
+scenes.push(
+{"kind":"dialogue","text":"정신 차려요.","v503Seq":110,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"정한 씨 불러올게요.","v503Seq":111,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디2_신도화"},
+{"kind":"narration","text":"마음 같아서는 어깨라도 붙들고 흔들고 싶었지만, 할 수 없이 주먹을 꽉 쥐었다.","v503Seq":112,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_신도화"},
+{"kind":"dialogue","text":"(정 급하면… 딱 한 대만 때릴까?)","v503Seq":113,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디1_신도화"},
+{"kind":"dialogue","text":"동료들을 생각하라고요. 지금 그쪽이 이러면 어떡해!","v503Seq":114,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디1_초조","boxShakeSoft":true},
+{"kind":"narration","text":"은재의 방에서 정보를 브리핑하던 형사 이석민을 떠올린다.","v503Seq":115,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_초조"},
+{"kind":"narration","text":"카밀레교에 가족을 잃은 사람들, 그리고 공양이 된 신도들.","v503Seq":116,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_초조"},
+{"kind":"narration","text":"승관의 옆에서 함께 슬퍼하고 공감하던 석민의 모습을.","v503Seq":117,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_놀람"},
+{"kind":"narration","text":"진솔한 인간성은 그가 가진 힘이자 무기다.","v503Seq":118,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_놀람","boldAll":true},
+{"kind":"dialogue","text":"(아무리 힘들어도 그걸 포기한다면, 너무 슬플 테니까.)","v503Seq":119,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디1_놀람"},
+{"kind":"narration","text":"깨질 것만 같던 석민의 눈빛이,","v503Seq":120,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_기본"},
+{"kind":"narration","text":"조금은 단단해진다.","v503Seq":121,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_기본"},
+{"kind":"dialogue","text":"(이걸로… 된 걸까?)","v503Seq":122,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디1_당황"},
+{"kind":"dialogue","text":"그, 너무 고마운데 목소리는 좀 낮추는 쪽이…","v503Seq":123,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디2_당황"},
+{"kind":"dialogue","text":"아니지금말이되는소리를해야지내가목소리를,","v503Seq":124,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디2_당황","boldAll":true},
+{"kind":"dialogue","text":"아- 알았어, 알았어.","v503Seq":125,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디2_초조"},
+{"kind":"dialogue","text":"꼭 다시 생각해볼게요.","v503Seq":126,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디2_당황"},
+{"kind":"dialogue","text":"…….","v503Seq":127,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seokmin/석민_바디1_초조"},
+{"kind":"dialogue","text":"…….","v503Seq":128,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디1_당황"},
+{"kind":"dialogue","text":"아니 진짜, 진짜로. 걱정시켜서 미안해요.","v503Seq":129,"v486Story":true,"backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디1_미소","portraitFadeOutAfter":true},
+{"kind":"v503-branch","text":"","v503Seq":130,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"narration","text":"일단 석민과의 대화는 그렇게 끝났으나, 마음 한구석이 내내 불안했다.","v503Seq":131,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true},
+{"kind":"dialogue","text":"얼른 정한과 순영, 승관을 찾아 소식을 전해야겠어.","v503Seq":132,"v486Story":true,"backdrop":"bg-prayer-hall-exterior.jpg","clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"그러나 넓은 부지를 돌아다니며 몰래 사람을 찾는 건 쉽지 않았다.","v503Seq":133,"v486Story":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true},
+{"kind":"narration","text":"결국 오후까지 기다려, 몰래 은재의 방으로 찾아가는 수밖에 없었다.","v503Seq":134,"v486Story":true,"backdrop":"bg-living-corridor.jpg","clearPortrait":true},
+{"kind":"v503-knock","text":"","v503Seq":135,"v486Story":true,"backdrop":"bg-living-corridor.jpg","clearPortrait":true},
+{"kind":"dialogue","text":"서, 선배. 봉봉 씨 왔어요.","v503Seq":136,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_삐질삐질"},
+{"kind":"narration","text":"당황한 부승관, 나를 노려보는 권순영.","v503Seq":137,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"duo":["seungkwan/승관_바디1_삐질삐질","soonyoung/순영_바디1_눈뜬의아"]},
+{"kind":"narration","text":"여전히 넋 나간 눈빛의 이석민까지.","v503Seq":138,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_신도화"},
+{"kind":"dialogue","text":"(뭐지? 이 분위기는…)","v503Seq":139,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"주인공","duo":["seokmin/석민_바디1_신도화","soonyoung/순영_바디2_눈뜬의아"]},
+{"kind":"dialogue","text":"눈치 빠르긴.","v503Seq":140,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_눈뜬의아"},
+{"kind":"dialogue","text":"내일 철수하거든? 이렇게 된 거, 너도 같이 나가자.","v503Seq":141,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_기본"},
+{"kind":"dialogue","text":"형! 그걸 지금,","v503Seq":142,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디3_놀람"},
+{"kind":"dialogue","text":"어쩔 수 없잖아.","v503Seq":143,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"narration","text":"윤정한이 기민하게 선수를 쳤다.","v503Seq":144,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"portrait":"jeonghan/정한_바디1_기본"},
+{"kind":"dialogue","text":"내가 설명할게. 소식이 샜어.","v503Seq":145,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_기본"},
+{"kind":"dialogue","text":"누가 흘린 건지는 모르겠지만….","v503Seq":146,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_정색"},
+{"kind":"dialogue","text":"당장 위험한 상황인 만큼 탈출이 우선이고.","v503Seq":147,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_정색"},
+{"kind":"dialogue","text":"계획은 내일 밤.","v503Seq":148,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_정색"},
+{"kind":"dialogue","text":"오늘은 여길 죄다 정리하고 없던 일로 만들 거야.","v503Seq":149,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_기본"},
+{"kind":"narration","text":"이들의 눈빛에서 알 수 있었다.","v503Seq":150,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"duo":["jeonghan/정한_바디1_정색","soonyoung/순영_바디1_기본"],"v503Dim":true},
+{"kind":"dialogue","text":"(소식을 흘린 게 나라고 의심하는구나.)","v503Seq":151,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"주인공","duo":["seungkwan/승관_바디2_삐질삐질","seokmin/석민_바디1_은은미소"],"v499DuoFadeAfter":true,"v503Dim":true},
+{"kind":"dialogue","text":"(충분한 신뢰를 안겨주지 못했기 때문이겠지.)","v503Seq":152,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"speaker":"주인공","v503Dim":true},
+{"kind":"narration","text":"그러니 석민이 수상하다는 걸 밝혀도, 나를 믿지 못할 거다.","v503Seq":153,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v503Dim":true},
+{"kind":"narration","text":"어쩌다 이렇게 되어버린 걸까….","v503Seq":154,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v503Dim":true},
+{"kind":"v503-fade","text":"","v503Seq":155,"v486Story":true,"backdrop":"bg-eunjae-room.jpg","clearPortrait":true},
+{"kind":"v503-title","text":"8일차 아침 문구 화면","v503Seq":156,"v486Story":true,"backdrop":"","clearPortrait":true},
+{"kind":"v503-enter","text":"","v503Seq":157,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
+{"kind":"narration","text":"다음 날, 약속한 탈출의 아침이 밝아왔다.","v503Seq":158,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
+{"kind":"narration","text":"그리고 이번 공양제에서 처음으로 두 명의 공양자가 지정되었다.","v503Seq":159,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"gongyangBell":"01","gongyangBellMs":6350,"v406OfferingBellStart":true},
+{"kind":"narration","text":"공양자는 김봉봉과… 윤정한.","v503Seq":160,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"jeonghan/정한_바디3_당황","v257BoldPhrases":["김봉봉","윤정한"]},
+{"kind":"narration","text":"정한 역시 못지않게 당황한 눈치였다.","v503Seq":161,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"jeonghan/정한_바디3_당황"},
+{"kind":"dialogue","text":"“외부와 접촉하여 우리의 신앙을 흔들고,”","v503Seq":162,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"교주","portrait":"elder/노인네_찌푸림","boldAll":true,"fontScale":1.1,"textColor":"#BE3F3F"},
+{"kind":"dialogue","text":"“교리를 의심하며 부정한 배도자들!”","v503Seq":163,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"교주","portrait":"elder/노인네_찌푸림","boldAll":true,"fontScale":1.1,"textColor":"#BE3F3F"},
+{"kind":"dialogue","text":"“이에 불경죄를 선고한다!!”","v503Seq":164,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"교주","portrait":"elder/노인네_극대노","boldAll":true,"fontScale":1.1,"textColor":"#BE3F3F"},
+{"kind":"narration","text":"정한은 끝까지 순영이나 승관, 석민의 쪽을 바라보지 않았다.","v503Seq":165,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"jeonghan/정한_바디3_공양,정색"},
+{"kind":"narration","text":"의심의 손길이 그들만은 피해 가길 바라는 듯이.","v503Seq":166,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"jeonghan/정한_바디3_공양,정색"},
+{"kind":"narration","text":"그러나 속으로는 정한도 알 터였다.","v503Seq":167,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_신도화","v486Shade":95},
+{"kind":"narration","text":"똑똑한 사람이었으니까.","v503Seq":168,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_신도화"},
+{"kind":"narration","text":"아직 세 명의 경찰이 남아있지만,","v503Seq":169,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_신도화"},
+{"kind":"narration","text":"그들 역시 잡히는 건 시간문제이리라.","v503Seq":170,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디2_신도화","portraitFadeOutAfter":true,"boldAll":true,"fontScale":1.2,"textColor":"#BE3F3F"},
+{"kind":"v503-fade","text":"","v503Seq":171,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
+{"kind":"v503-ending","text":"타이틀: 몰락, 설명: 아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다., 신도神道","v503Seq":172,"v486Story":true,"backdrop":"","clearPortrait":true});
+const V503_AT=n=>V503_START+n-110;
+let v503Music=null;
+function v503StopMusic(fade=false){
+ const a=v503Music;v503Music=null;if(!a)return;
+ if(!fade){a.pause();return;}
+ const start=a.volume,at=performance.now();
+ const tick=()=>{const k=Math.min(1,(performance.now()-at)/2200);a.volume=start*(1-k);if(k<1)requestAnimationFrame(tick);else a.pause()};tick();
+}
+function v503Sync(scene){
+ const n=scene?.v503Seq;
+ overlay.classList.toggle('v503-dim',!!scene?.v503Dim);
+ storyBackdrop.classList.toggle('v503-dim',!!scene?.v503Dim);
+ if(n>=131&&n<=171){if(!v503Music){const a=new Audio('story-audio/suspicious.mp3');a.volume=.25;a.loop=true;v503Music=a;a.play().catch(()=>{if(v503Music===a)v503Music=null})}}
+ else if(n===172)v503StopMusic(true);else v503StopMusic();
+}
+function v503Control(scene){
+ const n=scene.v503Seq;
+ if(n===130){
+  if(Number(v298GetAffinityMap()['정한']||0)<50){index=V503_AT(131);save();render();}
+  else {v486ShowPending();const m=overlay.querySelector('.shindo-choices p');if(m)m.textContent='정한 친밀도 50 이상 분기의 후속 스크립트는 아직 등록되지 않았습니다.';}
+  return true;
+ }
+ if(n===135){
+  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+  const a=new Audio('story-audio/knock_sound02.wav');a.volume=.4;
+  const done=()=>{if(index!==V503_AT(135))return;locked=false;index=V503_AT(136);save();render()};
+  a.addEventListener('ended',done,{once:true});a.addEventListener('error',done,{once:true});a.play().catch(done);return true;
+ }
+ if(n===155||n===171){v471FadeJump(index+1,880);return true;}
+ if(n===156){
+  localStorage.setItem('shindo_current_story_day_v109','8');locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+  overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+  const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent='8일차 아침';center.style.display='block';
+  timer=setTimeout(()=>{if(index!==V503_AT(156))return;center.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='1';locked=false;index++;save();render()},2300);return true;
+ }
+ if(n===157){v471FadeJump(index+1,690);return true;}
+ if(n===172){v486ShowSunjikEnding(true);return true;}
+ return false;
+}
+const v503Style=document.createElement('style');v503Style.textContent=`#shindo-story-backdrop.v503-dim{filter:brightness(.7)!important}#shindo-vn.v503-dim .vn-portrait,#shindo-vn.v503-dim .vn-duo img{filter:brightness(.7)!important}`;document.head.appendChild(v503Style);
+
 let v4973BeforeRender=null,v4973Restoring=false;
 function v4975bCaptureRuntime(){
  return {revision:2,
@@ -12608,6 +12718,7 @@ function v4973ReadState(){
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
   [0,'도입',1],
+  ...[[110,'기도관',7],[131,'기도관 외부',7],[133,'생활관 외부',7],[134,'생활관 복도',7],[136,'은재의 방',7],[158,'공양제',8]].map(([n,place,day])=>[V503_AT(n),place,day]),
   [scenes.findIndex(x=>x.text==="봉고차가 천천히 속도를 줄인다."),'봉고차',1],
   [scenes.findIndex(x=>x.text==="(정신을 차리고 보니 어느덧 본당 앞이었다.)"),'본당',1],
   [v282FindCheckpointScene("day1_sanctuary"),'본당',1,true],
