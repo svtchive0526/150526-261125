@@ -4912,10 +4912,10 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft .vn-speaker,
 #shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft .vn-text{animation:shindo-soft-box-shake .26s ease-in-out 1}
 #shindo-vn:not(.v489-original-dialogue) .vn-box.box-shake-soft::after{animation:vn-pulse 1.2s infinite,shindo-soft-box-shake .26s ease-in-out 1}
-/* Only the film artwork becomes 70% transparent, not the dialogue text.
+/* Only the film artwork becomes 35% transparent, not the dialogue text.
    Match actual displayed ending assets, including the separate Wiban final art. */
 #shindo-vn:not(.v489-original-dialogue):has(.vn-illustration:not([hidden])[src^="story-illustrations/ending-"]) .vn-box::before,
-#shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.3}
+#shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.65}
 
 /* V496: recall grayscale must not establish a containing block for fixed film layers. */
 #shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box{filter:none}
@@ -12667,7 +12667,7 @@ const v505FallStyle=document.createElement('style');v505FallStyle.textContent=`
 #shindo-vn.v505-fall-dialogue .vn-illustration{position:absolute;inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:v486-art-fade .85s ease-out both}
 #shindo-vn.v505-fall-dialogue .vn-box{z-index:2}
 #shindo-vn.v505-fall-dialogue .vn-hint{display:none!important}
-#shindo-vn.v505-fall-dialogue:not(.v489-original-dialogue) .vn-box::before{opacity:.3}
+#shindo-vn.v505-fall-dialogue:not(.v489-original-dialogue) .vn-box::before{opacity:.65}
 `;document.head.appendChild(v505FallStyle);
 
 const v503Style=document.createElement('style');v503Style.textContent=`#shindo-story-backdrop.v503-dim{filter:brightness(.7)!important}#shindo-vn.v503-dim .vn-portrait,#shindo-vn.v503-dim .vn-duo img{filter:brightness(.7)!important}`;document.head.appendChild(v503Style);
