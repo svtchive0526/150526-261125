@@ -5192,7 +5192,7 @@ function v368SoloLayout(name,relative,metrics){
   maxWidth=`${maxW}px`;
   paintedHeight=Math.min(cssHeight,maxW*naturalH/naturalW);
   bottom=Math.max(155,Math.min(vh*.23,245));
-  if(/^elder-/.test(name||'')){
+  if(/^elder[-/]/.test(name||'')){
    // V399: Anchor all three elder expressions to the actual painted bottom,
    // exactly like V394 mobile. Do not normalize their heads on PC.
    // V380's visual +15vh translate is already compensated by this anchor.
@@ -5369,7 +5369,7 @@ function v359ApplySoloProfile(name,metrics,targetPortrait){
  // V383: Keep the V369 elder compensation and correct the remaining
  // slight left shift seen in the supplied mobile screenshot. Scoped to elder
  // only; this changes neither the face-center metrics nor other characters.
- if(/^elder-/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
+ if(/^elder[-/]/.test(name)&&window.innerWidth<=750&&!metrics?.faceCentered)shift+=window.innerWidth*.089;
  shift=v365ClampSoloFaceShift(shift,metrics,name);
  // V414: this specific offering pose has a different face/painted-body offset.
  // Use the precomputed painted-art center instead of its face-center metric.
@@ -5377,13 +5377,13 @@ function v359ApplySoloProfile(name,metrics,targetPortrait){
   const artCenter=V359_SOLO_METRICS[relative]?.[0];
   if(Number.isFinite(artCenter))shift=artCenter*layout.paintedHeight;
  }
- if(/^elder-/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.142;
+ if(/^elder[-/]/.test(name)&&window.innerWidth<=750)shift+=window.innerWidth*.142;
  // V384: Elder only. Match the actual visible center from the two V383
  // screenshots (desktop / mobile), without changing the existing scale,
  // height, bottom or expression-specific artwork. All three elder expressions
  // share this same horizontal correction so changing the face cannot jump.
  // Desktop: 4.6vw right; mobile: 1.1vw left relative to V383.
- if(/^elder-/.test(name))shift+=window.innerWidth*(window.innerWidth<=750?-.011:.046);
+ if(/^elder[-/]/.test(name))shift+=window.innerWidth*(window.innerWidth<=750?-.011:.046);
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
  profilePortrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
@@ -7231,7 +7231,8 @@ function render(){
  v488SyncBgm(scene);
  v503Sync(scene);
  // V504: preserve the outgoing dialogue during the ending-art crossfade.
- if(scene?.v503Seq===171){v504ShowFallArtwork();return;}
+ if(scene?.v503Seq===171&&!scene.v505FallLine){index=V505_FALL_START;save();render();return;}
+ overlay.classList.toggle('v505-fall-dialogue',!!scene?.v505FallLine);
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -7955,6 +7956,16 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
      }else{locked=false;index++;save();render();}
     },2000);
    }):(scene.recall?(()=>{timer=setTimeout(()=>{locked=false;next()},1300)}):(scene.delayedConfessionBlackout?startConfessionQuestionTransition:null)));
+ if(scene.v505FallLine){
+  // Same unskippable typed dialogue cadence as the existing Seokmin ending.
+  locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+  beginVnTyping(()=>{if(scenes[index]!==scene)return;timer=setTimeout(()=>{
+   if(scenes[index]!==scene)return;
+   if(scene.v505FallLine===5){v471FadeJump(V503_AT(172),650);return;}
+   locked=false;index++;save();render();
+  },1450)});
+  return;
+ }
  if(scene.v486FinalLine){
   locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
   beginVnTyping(()=>{if(scenes[index]!==scene)return;timer=setTimeout(()=>{if(scenes[index]!==scene)return;locked=false;index++;save();render()},1450)});
@@ -10186,7 +10197,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(scenes[index]?.v281WibanFinal)return;
+ if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine)return;
  if(scenes[index]?.v304FinalFadeAfter){if(vnTypingTimer!==null){stopVnTyping(true);return;}v304FadeToJilsiEnding();return;} // Unskippable: only V281's automatic timeline advances.
  if(v205HammerBlocked)return;
  if(locked)return;
@@ -12605,6 +12616,14 @@ scenes.push(
 {"kind":"v503-fade","text":"","v503Seq":171,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
 {"kind":"v503-ending","text":"타이틀: 몰락, 설명: 아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다., 신도神道","v503Seq":172,"v486Story":true,"backdrop":"","clearPortrait":true});
 const V503_AT=n=>V503_START+n-110;
+const V505_FALL_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"정한을 보고 있으니 어제 은재의 방에서의 모습이 떠올랐다.","v503Seq":171,"v505FallLine":1,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504"},
+ {"kind":"narration","text":"석민에 대해 얘기하려 했으나 그들이 믿어주지 않을까 봐","v503Seq":171,"v505FallLine":2,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504"},
+ {"kind":"narration","text":"결국 조용히 했던, 비겁한 내 모습도.","v503Seq":171,"v505FallLine":3,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504"},
+ {"kind":"dialogue","text":"공조를 할 거면 제대로 했어야 했는데.","v503Seq":171,"v505FallLine":4,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504","speaker":"주인공"},
+ {"kind":"dialogue","text":"정말 제대로 망했다.","v503Seq":171,"v505FallLine":5,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"illustration":"ending-jeonghan-v504","speaker":"주인공","boldAll":true}
+);
 let v503Music=null;
 function v503StopMusic(fade=false){
  const a=v503Music;v503Music=null;if(!a)return;
@@ -12643,46 +12662,13 @@ function v503Control(scene){
  if(n===172){v486ShowSunjikEnding(true);return true;}
  return false;
 }
-// V504: isolated [몰락] artwork. Keep V503 scene indices and ending controller.
-function v504ShowFallArtwork(){
- locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
- const at=index;
- overlay.querySelectorAll('.v504-fall-art').forEach(el=>el.remove());
- const layer=document.createElement('div');layer.className='v504-fall-art';
- const art=document.createElement('img');art.alt='몰락 엔딩 일러스트';layer.appendChild(art);overlay.appendChild(layer);
- const active=()=>index===at&&layer.isConnected&&scenes[index]?.v503Seq===171;
- let started=false;
- function begin(){
-  if(started||!active())return;started=true;clearTimeout(timer);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(!active())return;
-   box.style.transition='opacity 850ms ease';box.style.opacity='0';layer.style.opacity='1';
-   timer=setTimeout(()=>{
-    if(!active())return;
-    box.style.display='none';portrait.hidden=true;illustration.hidden=true;v359RemoveSoloGhost();
-    // Four full seconds AFTER the incoming fade has completed.
-    timer=setTimeout(()=>{
-     if(!active())return;
-     art.style.opacity='0';
-     timer=setTimeout(()=>{
-      if(!active())return;
-      box.style.opacity='';box.style.transition='';currentPortrait='';
-      index=V503_AT(172);save();render();layer.remove();
-     },650);
-    },4000);
-   },850);
-  }));
- }
- art.onload=begin;art.onerror=()=>{art.hidden=true;begin();};
- art.src='story-illustrations/ending-jeonghan-v504.png';
- // Missing asset/network failure must not strand the player on a locked scene.
- if(art.complete&&art.naturalWidth)begin();else if(!started)timer=setTimeout(()=>{art.hidden=true;begin();},10000);
-}
-const v504ArtStyle=document.createElement('style');v504ArtStyle.textContent=`
-#shindo-vn .v504-fall-art{position:absolute;inset:0;z-index:14;background:#000;opacity:0;transition:opacity .85s ease;pointer-events:none;overflow:hidden}
-#shindo-vn .v504-fall-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;opacity:1;transition:opacity .65s ease}
-#shindo-vn .v504-fall-art img[hidden]{display:none}
-`;document.head.appendChild(v504ArtStyle);
+// V505: full-screen ending artwork behind the normal translucent dialogue.
+const v505FallStyle=document.createElement('style');v505FallStyle.textContent=`
+#shindo-vn.v505-fall-dialogue .vn-illustration{position:absolute;inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:v486-art-fade .85s ease-out both}
+#shindo-vn.v505-fall-dialogue .vn-box{z-index:2}
+#shindo-vn.v505-fall-dialogue .vn-hint{display:none!important}
+#shindo-vn.v505-fall-dialogue:not(.v489-original-dialogue) .vn-box::before{opacity:.3}
+`;document.head.appendChild(v505FallStyle);
 
 const v503Style=document.createElement('style');v503Style.textContent=`#shindo-story-backdrop.v503-dim{filter:brightness(.7)!important}#shindo-vn.v503-dim .vn-portrait,#shindo-vn.v503-dim .vn-duo img{filter:brightness(.7)!important}`;document.head.appendChild(v503Style);
 
@@ -12979,7 +12965,7 @@ function v4972ManualRestriction(scene){
  if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'||localStorage.getItem(V454_DEADLINE_KEY))return '고해소 탐색은 직접저장이 불가합니다.';
  if(scene?.kind==='v316-target-select'||localStorage.getItem('shindo_v316_selection_deadline'))return '고발 선택 중에는 직접저장이 불가합니다.';
  if(!overlay.classList.contains('active')||!scene||overlay.querySelector('.shindo-ending'))return '현재는 직접저장이 불가합니다.';
- if(scene.kind==='v205-timed-choice'||scene.recall||scene.v344AutoAdvanceMs||scene.v299JilsiArt||scene.v486FinalLine||scene.follow||scene.delayedConfessionBlackout)return '현재 연출 중에는 직접저장이 불가합니다.';
+ if(scene.kind==='v205-timed-choice'||scene.recall||scene.v344AutoAdvanceMs||scene.v299JilsiArt||scene.v486FinalLine||scene.v505FallLine||scene.follow||scene.delayedConfessionBlackout)return '현재 연출 중에는 직접저장이 불가합니다.';
  if(overlay.querySelector('.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask'))return '현재 연출 중에는 직접저장이 불가합니다.';
  const dialogue=['line','dialogue','narration'].includes(scene.kind)&&box.style.display!=='none'&&!locked;
  const choices=overlay.querySelector('.shindo-choices');
