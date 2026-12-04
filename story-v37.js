@@ -7821,7 +7821,8 @@ if(scene.kind==='image'){
 }
 
 if(scene.kind==='dialogue'&&scene.speaker==='원우'&&!scene.maskSpeaker)window.SHINDO_markCharacterMet?.('원우');
-const duoVisible=(scene.specialMinghao||scene.v247MinghaoFollowup||scene.v257PoliceDuo||(scene.v344Hyungje&&scene.duo))?setSpecialPortraits(scene):false;
+// V502: render any authored multi-character duo scene, not only a few legacy branches.
+const duoVisible=scene.duo?setSpecialPortraits(scene):false;
  if(scene.v486Trio){v486ShowTrio(!!scene.v486TrioSilhouette);currentPortrait='';portrait.hidden=true;}
  if(!duoVisible&&duoLayer.classList.contains('is-active')){v361ClearPcDuo();v360ClearMobileDuo();duoLayer.classList.remove('is-active');duoLeft.hidden=true;duoRight.hidden=true;}
 // V224: regular single-portrait recall needs the same visual mode as duo recalls.
