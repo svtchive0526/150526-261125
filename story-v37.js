@@ -4068,6 +4068,7 @@ function v292ContinueAfterMorning(){
   }
   // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
   if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return true;}
+  if(day===8&&!v441PoliceContact()){v471Move(V516_AT(310));return true;}
   if(day===8){const n=v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'));if(n){v471Move(V515_AT(n));return true;}}
   // V451: all completed Day-4–13 morning routes enter the same five-line
   // approach BEFORE the existing afternoon-confessional / special-event routing.
@@ -6804,7 +6805,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v514Seq||scenes[index]?.v515Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=index;
@@ -6844,7 +6845,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v514Seq||scenes[index]?.v515Seq)return;
+ if(scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget();if(target<=index || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7219,6 +7220,11 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ const v516Scene=scenes[index];
+ if(v516Scene?.v516Seq){
+  if(v441PoliceContact()){v515Finish();return;}
+  if(v516Scene.v516Silhouette){const key=v516Portrait(v514Unavailable('정한'),v514Unavailable('순영'));if(key)v516Scene.portrait=key;else delete v516Scene.portrait;}
+ }
  const v515n=scenes[index]?.v515Seq;
  if(v515n&&v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'))!==(v515n<=279?247:280)){v515Finish();return;}
  const v514n=scenes[index]?.v514Seq;
@@ -7662,6 +7668,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v486-prayer-entry'){v471FadeJump(V486_PRAYER_START+1,700);return;}
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
  if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
+ if(scene.kind==='v516-control'){v471Move(index+1);return;}
  if(scene.kind==='v515-control'){v471Move(index+1);return;}
  if(scene.kind==='v514-control'){
   if(scene.v514Seq===223){if(v514CanExorcism(1,v421MorningDay()))localStorage.setItem('shindo_v514_seokmin_success_done','1');save();v513ShowMorning();return;}
@@ -10248,7 +10255,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control')return;
+ if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
  if(scenes[index]?.v304FinalFadeAfter){if(vnTypingTimer!==null){stopVnTyping(true);return;}v304FadeToJilsiEnding();return;} // Unskippable: only V281's automatic timeline advances.
@@ -10257,6 +10264,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(scenes[index]?.v516Seq===330){v515Finish();return;}
  if([279,309].includes(scenes[index]?.v515Seq)){v515Finish();return;}
  if(scenes[index]?.v514Seq===246){
   if(!v514Unavailable('석민')){window.SHINDO_lockAffinity?.('석민');localStorage.setItem('shindo_v514_seokmin_failed','1');save();}
@@ -13359,6 +13367,32 @@ scenes.push(
 );
 function v515Route(contact,soonDead,jeongDead){return !contact?0:!soonDead?247:!jeongDead?280:0;}
 function v515Finish(){v451ContinueAfterApproach(8);}
+// V516: general route note acquisition.
+const V516_START=scenes.length;const V516_AT=n=>V516_START+n-310;
+scenes.push(
+{"kind":"v516-control","text":"","v516Seq":310,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"또 고해성사 시간이 찾아왔다.","v516Seq":311,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"일주일째지만 아직도 적응이 안 된다.","v516Seq":312,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"어지간한 회사 면접보다 더 한 압박 면접이다.","v516Seq":313,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"어디 면접관 하면 잘하시겠네…","v516Seq":314,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"터덜터덜 고해소로 발을 옮기던 중,","v516Seq":315,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"툭.","v516Seq":316,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"앞서 걷던 신도가 쪽지를 떨어뜨렸다.","v516Seq":317,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v516Silhouette":true,"v486Shade":100},
+{"kind":"dialogue","text":"\"저기…!\"","v516Seq":318,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","v516Silhouette":true,"v486Shade":100,"portraitFadeOutAfter":true},
+{"kind":"narration","text":"쪽지를 주워 들자 적힌 글자가 눈에 들어왔다.","v516Seq":319,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"v516-control","text":"","v516Seq":320,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"evidence-popup","text":"","v516Seq":321,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"evidenceId":"torn-note-1","evidenceTitle":"찢어진쪽지1","evidenceDescription":"쪽지가 반쪽으로 찢어져있다.\n뭘 의미하는 걸까?","evidenceArt":"torn-note-1","v515Pickup":true},
+{"kind":"v516-control","text":"","v516Seq":322,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"알파벳이 몇 개, 그리고 '이번 주 당ㅈ'이라고 적혀 있다.","v516Seq":323,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"(당과 ㅈ이 들어가는 단어…? 아, 당직?)","v516Seq":324,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","boldPhrase":"당직"},
+{"kind":"narration","text":"급히 고개를 들어 신도를 쳐다봤으나…","v516Seq":325,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"내 말을 듣지 못했는지 그대로 멀어져 갔다.","v516Seq":326,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"이곳에서 승철과 지훈만큼이나 오래된 신도다.","v516Seq":327,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"그런 사람이 떨어뜨린 거라면…","v516Seq":328,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"남은 기간 조사에 도움이 될지도 모른다.","v516Seq":329,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"챙겨 둬야겠다.","v516Seq":330,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true}
+);
+function v516Portrait(jeongDead,soonDead){return !jeongDead?"jeonghan/정한_바디1_기본":!soonDead?"soonyoung/순영_바디1_기본":"";}
 
 let v503Music=null;
 function v503StopMusic(fade=false){
@@ -13499,6 +13533,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V514_AT(245),'기도관 외부',8],
   [V515_AT(247),'고해소 외부',8],
   [V515_AT(280),'고해소 외부',8],
+  [V516_AT(310),'고해소 외부',8],
   ...[[173,'기도관 외부'],[178,'고해소 외부'],[183,'고해소'],[247,'고해소 외부'],[250,'생활관 외부'],[254,'고해소 외부'],[256,'생활관 외부']].map(([n,place])=>[V507_AT(n),place,7]),
   ...[[110,'기도관',7],[131,'기도관 외부',7],[133,'생활관 외부',7],[134,'생활관 복도',7],[136,'은재의 방',7],[158,'공양제',8]].map(([n,place,day])=>[V503_AT(n),place,day]),
   [scenes.findIndex(x=>x.text==="봉고차가 천천히 속도를 줄인다."),'봉고차',1],
