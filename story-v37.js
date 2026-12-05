@@ -4068,6 +4068,7 @@ function v292ContinueAfterMorning(){
   }
   // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
   if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return true;}
+  if(day===8){const n=v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'));if(n){v471Move(V515_AT(n));return true;}}
   // V451: all completed Day-4–13 morning routes enter the same five-line
   // approach BEFORE the existing afternoon-confessional / special-event routing.
   v451StartMorningConfessionBridge(day);return true;
@@ -6257,7 +6258,7 @@ function showEvidencePopup(scene){
  }
  const pop=document.createElement('div');pop.className='shindo-evidence-overlay';
  pop.innerHTML='<div class="shindo-evidence-card"><div class="shindo-evidence-kicker">증거품을 획득했다.</div><div class="shindo-evidence-title"></div><div class="shindo-evidence-desc"></div><button class="shindo-evidence-confirm" type="button">확인</button></div>';
- if(scene.v256EscapePackage||scene.v466ItemPickup||scene.v474SubItemPickup)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
+ if(scene.v256EscapePackage||scene.v466ItemPickup||scene.v474SubItemPickup||scene.v515Pickup)pop.querySelector('.shindo-evidence-kicker').textContent='아이템을 획득했다.';
  if(scene.v466PhonePickup)pop.style.zIndex='10040';
  if(scene.v474SubItemPickup){pop.classList.add('v474-notebook-overlay');pop.style.zIndex='10040';pop.style.backgroundColor='rgba(0,0,0,0)';pop.style.transition='background-color .68s ease'}
  pop.querySelector('.shindo-evidence-title').textContent='['+scene.evidenceTitle+' 획득]';
@@ -6269,7 +6270,7 @@ function showEvidencePopup(scene){
   card.classList.add('shindo-evidence-card-burner');
   evidenceDesc.classList.add('shindo-evidence-desc-burner');
   evidenceDesc.textContent=scene.evidenceDescription;
- }else if(scene.evidenceId==='old-notebook'){
+ }else if(scene.evidenceId==='old-notebook'||scene.v515Pickup){
   evidenceDesc.style.whiteSpace='pre-line';
   evidenceDesc.textContent=scene.evidenceDescription;
  }else if(scene.evidenceId==='destroyed-document-2'){
@@ -6296,7 +6297,7 @@ function showEvidencePopup(scene){
  // V193: Keep the card hidden until the image is ready.
  // V199: Escape route only: fade the existing background to black before showing
  // the card; fade the card out, then instantly uncover the original background.
- const escapeRoutePopup=scene.evidenceId==='escape-route';
+ const escapeRoutePopup=scene.evidenceId==='escape-route'||scene.v515Pickup;
  card.style.animation='none';
  card.style.opacity='0';
  if(escapeRoutePopup){
@@ -6368,6 +6369,9 @@ function showEvidencePopup(scene){
     pop.remove();
     locked=false;index=scene.v474ReturnIndex;save();render();
    },700);
+  }else if(scene.v515Pickup){
+   card.style.transition='opacity .35s ease';card.style.opacity='0';
+   setTimeout(()=>{if(!pop.isConnected||scenes[index]!==scene)return;pop.style.transition='background-color .65s ease';pop.style.backgroundColor='transparent';setTimeout(()=>{if(!pop.isConnected||scenes[index]!==scene)return;pop.remove();locked=false;next()},650)},360);
   }else if(escapeRoutePopup){
    // No background fade-in: keep black until the card is fully gone, then
    // remove the cover in one frame and render the next trash-yard line.
@@ -6800,7 +6804,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v514Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v514Seq||scenes[index]?.v515Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=index;
@@ -6840,7 +6844,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v514Seq)return;
+ if(scenes[index]?.v514Seq||scenes[index]?.v515Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget();if(target<=index || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7215,6 +7219,8 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ const v515n=scenes[index]?.v515Seq;
+ if(v515n&&v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'))!==(v515n<=279?247:280)){v515Finish();return;}
  const v514n=scenes[index]?.v514Seq;
  if(v514n>=202&&v514n<=222&&!v514CanExorcism(1,v421MorningDay())){v471Move(V514_AT(223));return;}
  if(v514n>=224&&v514n<=246&&!v514CanExorcism(2,v421MorningDay())){if(v292ContinueAfterMorning())return;v219ShowMorningEnd('오전 활동을 마쳤습니다.');return;}
@@ -7656,6 +7662,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v486-prayer-entry'){v471FadeJump(V486_PRAYER_START+1,700);return;}
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
  if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
+ if(scene.kind==='v515-control'){v471Move(index+1);return;}
  if(scene.kind==='v514-control'){
   if(scene.v514Seq===223){if(v514CanExorcism(1,v421MorningDay()))localStorage.setItem('shindo_v514_seokmin_success_done','1');save();v513ShowMorning();return;}
   if(scene.v514Seq===224){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';timer=setTimeout(()=>{if(index===V514_AT(224))v471Move(V514_AT(225));},690);return;}
@@ -7846,7 +7853,7 @@ if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
 }
-illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
+illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='torn-note-1'||scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
 // V464: Mark only the three authored purification-record illustrations for scoped UI styling.
 illustration.classList.toggle('v464-record-illustration',
  scene.illustration==='purification-record-jeonghan'||
@@ -10241,7 +10248,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control')return;
+ if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
  if(scenes[index]?.v304FinalFadeAfter){if(vnTypingTimer!==null){stopVnTyping(true);return;}v304FadeToJilsiEnding();return;} // Unskippable: only V281's automatic timeline advances.
@@ -10250,6 +10257,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if([279,309].includes(scenes[index]?.v515Seq)){v515Finish();return;}
  if(scenes[index]?.v514Seq===246){
   if(!v514Unavailable('석민')){window.SHINDO_lockAffinity?.('석민');localStorage.setItem('shindo_v514_seokmin_failed','1');save();}
   showPrayerEnd();return;
@@ -13281,6 +13289,77 @@ function v513Control(scene){const n=scene.v513Seq;
 // Future authored day transitions may call this entry point; never create Day 14.
 function v513EnterOffering(day){if(!Number.isInteger(day)||day<8||day>13)return false;localStorage.setItem('shindo_current_story_day_v109',String(day));v471Move(V513_AT(18));return true;}
 
+
+// V515: append CSV 247–309; existing indices preserved.
+const V515_START=scenes.length;const V515_AT=n=>V515_START+n-247;
+scenes.push(
+{"kind":"narration","text":"오전 활동을 마치고 고해소로 향하는데,","v515Seq":247,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"뒤에서 누군가 뛰어왔다.","v515Seq":248,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v471Sound":"run"},
+{"kind":"dialogue","text":"봉봉! 퀵뉴스.","v515Seq":249,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"dialogue","text":"얼른 여기 와봐, 사람 없는 데로.","v515Seq":250,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"dialogue","text":"정한이 형이 뭘 털어왔게.","v515Seq":251,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_미소"},
+{"kind":"narration","text":"순영이 웬 프로필을 보여줬다.","v515Seq":252,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디1_미소"},
+{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":253,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_미소"},
+{"kind":"dialogue","text":"뭐 하고 있는지 잘 봐봐.","v515Seq":254,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},
+{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":255,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_노려봄","boldAll":true},
+{"kind":"dialogue","text":"그렇단 건….","v515Seq":256,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_노려봄"},
+{"kind":"dialogue","text":"진짜 교주가 맞을까?","v515Seq":257,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_노려봄","boldAll":true,"fontScale":1.2},
+{"kind":"dialogue","text":"…….","v515Seq":258,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디2_노려봄"},
+{"kind":"narration","text":"여기 처음 들어온 날,","v515Seq":259,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디2_노려봄"},
+{"kind":"narration","text":"짜 맞춘 듯 사이비 교주스럽게 생긴 노인이라 생각한 기억이 난다.","v515Seq":260,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디2_노려봄","boldPhrase":"짜 맞춘 듯 사이비 교주스럽게 생긴 노인"},
+{"kind":"narration","text":"만약 그 직감이 맞다면…","v515Seq":261,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디2_노려봄"},
+{"kind":"dialogue","text":"파이팅해야지, 너도.","v515Seq":262,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"narration","text":"툭툭. 아무렇지 않게 어깨를 치는 손길에 비명을 지를 뻔했다.","v515Seq":263,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"dialogue","text":"(사람 생각하는데 갑자기 놀래키지 말라고!)","v515Seq":264,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디2_미소"},
+{"kind":"dialogue","text":"아, 그리고 이것도.","v515Seq":265,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},
+{"kind":"narration","text":"순영이 건넨 건 웬 반쪽짜리 쪽지였다.","v515Seq":266,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디1_기본","portraitFadeOutAfter":true},
+{"kind":"v515-control","text":"","v515Seq":267,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"evidence-popup","text":"","v515Seq":268,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"evidenceId":"torn-note-1","evidenceTitle":"찢어진쪽지1","evidenceDescription":"쪽지가 반쪽으로 찢어져있다.\n뭘 의미하는 걸까?","evidenceArt":"torn-note-1","v515Pickup":true},
+{"kind":"v515-control","text":"","v515Seq":269,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"암호인가?","v515Seq":270,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_기본","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"뭔가 복잡~하니 쓰여있는데 난 영 모르겠더라.","v515Seq":271,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_질색","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"기자면 똑똑하잖아. 풀고 알려주라.","v515Seq":272,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"이거 하나만으론 모르겠는데…","v515Seq":273,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디2_미소","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"나머지 반쪽도 있어야 할 거 같아요.","v515Seq":274,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디2_미소","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"오오 봐봐, 벌써 알아냈잖아!","v515Seq":275,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_미소"},
+{"kind":"dialogue","text":"할 수 있어! 파이팅!!","v515Seq":276,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_미소"},
+{"kind":"dialogue","text":"(미친놈인가…)","v515Seq":277,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_미소","portraitFadeOutAfter":true},
+{"kind":"narration","text":"갑자기 머릿속이 어수선해졌다.","v515Seq":278,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"일단 최대한 티를 내지 않고 고해소로 향했다.","v515Seq":279,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"narration","text":"오전 활동을 마치고 고해소로 향하던 참이었다.","v515Seq":280,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"어, 정한 씨가 왜 여기-","v515Seq":281,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_눈웃음","v486Shade":70},
+{"kind":"dialogue","text":"에이. 놀래키려 했는데.","v515Seq":282,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_눈웃음"},
+{"kind":"narration","text":"유들유들한 얼굴이 수풀 속에서 불쑥 튀어나왔다.","v515Seq":283,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디1_눈웃음"},
+{"kind":"dialogue","text":"왜 그렇게 이상한 얼굴로 쳐다봐?","v515Seq":284,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미소"},
+{"kind":"dialogue","text":"원래 좀 특이해야 기억에 남고~ 그러는 건데.","v515Seq":285,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미소"},
+{"kind":"dialogue","text":"(사이비 잠입만 해도 충분히 기억에 남을 일인데 말이지.)","v515Seq":286,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_미소"},
+{"kind":"dialogue","text":"계속 날 안 믿네. 섭섭하다.","v515Seq":287,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미묘"},
+{"kind":"dialogue","text":"그럼 이거라도 봐. 흥미로워할 거 같아서.","v515Seq":288,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_미소"},
+{"kind":"narration","text":"근처에 사람이 없는 걸 확인한 뒤,","v515Seq":289,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디2_미소"},
+{"kind":"narration","text":"정한은 웬 프로필을 보여줬다.","v515Seq":290,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디2_미소"},
+{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":291,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_정색"},
+{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":292,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_정색","boldAll":true},
+{"kind":"dialogue","text":"그렇단 건….","v515Seq":293,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_정색"},
+{"kind":"dialogue","text":"진짜 교주가 맞을까?","v515Seq":294,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_정색","boldAll":true,"fontScale":1.2},
+{"kind":"dialogue","text":"…….","v515Seq":295,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디2_정색"},
+{"kind":"narration","text":"여기 처음 들어온 날,","v515Seq":296,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디1_기본"},
+{"kind":"narration","text":"짜 맞춘 듯 사이비 교주스럽게 생긴 노인이라 생각한 기억이 난다.","v515Seq":297,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디1_기본","boldPhrase":"짜 맞춘 듯 사이비 교주스럽게 생긴 노인"},
+{"kind":"narration","text":"만약 그 직감이 맞다면…","v515Seq":298,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디1_기본"},
+{"kind":"dialogue","text":"아, 그리고 이것도.","v515Seq":299,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_기본"},
+{"kind":"narration","text":"정한이 건넨 건 웬 반쪽짜리 쪽지였다.","v515Seq":300,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디2_기본","portraitFadeOutAfter":true},
+{"kind":"v515-control","text":"","v515Seq":301,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"evidence-popup","text":"","v515Seq":302,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"evidenceId":"torn-note-1","evidenceTitle":"찢어진쪽지1","evidenceDescription":"쪽지가 반쪽으로 찢어져있다.\n뭘 의미하는 걸까?","evidenceArt":"torn-note-1","v515Pickup":true},
+{"kind":"v515-control","text":"","v515Seq":303,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true},
+{"kind":"dialogue","text":"암호인가?","v515Seq":304,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디2_기본","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"이거 하나만으론 모르겠는데…","v515Seq":305,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_기본","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"나머지 반 쪽을 합쳐야지 해독할 수 있을 거 같거든요.","v515Seq":306,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_기본","illustration":"torn-note-1"},
+{"kind":"dialogue","text":"설마 하나 더 발견하면 나더러 가지고 오라고?!","v515Seq":307,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_눈웃음","boldAll":true,"screenShake":true},
+{"kind":"narration","text":"정한은 싱긋 웃기만 할 뿐이었다.","v515Seq":308,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디1_눈웃음","portraitFadeOutAfter":true},
+{"kind":"narration","text":"일단 최대한 티를 내지 않고 고해소로 향했다.","v515Seq":309,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true}
+);
+function v515Route(contact,soonDead,jeongDead){return !contact?0:!soonDead?247:!jeongDead?280:0;}
+function v515Finish(){v451ContinueAfterApproach(8);}
+
 let v503Music=null;
 function v503StopMusic(fade=false){
  const a=v503Music;v503Music=null;if(!a)return;
@@ -13418,6 +13497,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V514_AT(202),'공양제',8,true],
   [V514_AT(224),'기도관',8,true],
   [V514_AT(245),'기도관 외부',8],
+  [V515_AT(247),'고해소 외부',8],
+  [V515_AT(280),'고해소 외부',8],
   ...[[173,'기도관 외부'],[178,'고해소 외부'],[183,'고해소'],[247,'고해소 외부'],[250,'생활관 외부'],[254,'고해소 외부'],[256,'생활관 외부']].map(([n,place])=>[V507_AT(n),place,7]),
   ...[[110,'기도관',7],[131,'기도관 외부',7],[133,'생활관 외부',7],[134,'생활관 복도',7],[136,'은재의 방',7],[158,'공양제',8]].map(([n,place,day])=>[V503_AT(n),place,day]),
   [scenes.findIndex(x=>x.text==="봉고차가 천천히 속도를 줄인다."),'봉고차',1],
