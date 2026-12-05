@@ -7310,6 +7310,8 @@ function render(){
  v503Sync(scene);
  // V504: preserve the outgoing dialogue during the ending-art crossfade.
  if(scene?.v503Seq===171&&!scene.v505FallLine){index=V505_FALL_START;save();render();return;}
+ // V535: a restored legacy transition row must never expose the old art at default size.
+ if(scene?.v528Seq===318||scene?.v528Seq===319)illustration.hidden=true;
  overlay.classList.toggle('v505-fall-dialogue',!!scene?.v505FallLine||!!scene?.v524Art);
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
@@ -10367,6 +10369,8 @@ function next(userAdvance=false){
   const at=index;locked=true;box.style.transition='opacity 500ms ease';box.style.opacity='0';timer=setTimeout(()=>{if(index!==at)return;box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(at+1)},500);return;
  }
  // V504: the last narration crossfades directly into the ending art.
+ // V535: keep the full-screen Hansol artwork until the black mask covers it.
+ if(scenes[index]?.v528Seq===317){v471FadeJump(V528_AT(319),850);return;}
  if(scenes[index]?.v524Seq===20){v526LibraryGlitch();return;}
  if(scenes[index]?.v524Seq===62){v471FadeJump(V524_AT(64),880);return;}
  if(scenes[index]?.v524Seq===121){v471FadeJump(V524_AT(123),850);return;}
