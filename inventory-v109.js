@@ -59,6 +59,8 @@
  // V446: The item labels, detail text, and artwork keys are taken from the
  // corresponding acquisition scenes; saved inventories store these IDs only.
  const evidenceInfo={
+  'torn-note-2':{name:'찢어진쪽지2',description:'어제 습득한 쪽지의 나머지 반 쪽이다.',image:'torn-note-2'},
+  'complete-note':{name:'완성된쪽지',description:'쪽지 양쪽을 모두 다 모았다.\n이제 해독할 수 있을지도.',image:'complete-note'},
   'torn-note-1':{name:'찢어진쪽지1',description:'쪽지가 반쪽으로 찢어져있다.\n뭘 의미하는 걸까?',image:'torn-note-1'},
   'destroyed-document-1':{name:'파기된 문서1',description:'신도들의 기부 이력이다. 이 명단에 있는 이름은 거주지에 없는 사람들의 이름같다.',image:'destroyed-document-1'},
   'destroyed-document-2':{name:'파기된 문서2',description:'마을의 내부 지도다. 밖으로 이어지는 길마다 전부 X자가 쳐진 채다.',image:'destroyed-document-2'},
@@ -557,6 +559,7 @@
    img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';
    img.addEventListener('error',()=>img.remove(),{once:true});
    card.append(img);
+   if(id==='complete-note'){const back=make('img','inv-evidence-detail-art');back.src='story-illustrations/complete-note-back.png';back.alt='완성된쪽지 뒷면';back.addEventListener('error',()=>back.remove(),{once:true});card.append(back);}
   }
   card.append(description,close);overlay.append(card);
   // Keep the dialog inside the inventory panel, not the running VN story.
@@ -586,7 +589,7 @@
    }
    const body=make('div','inv-evidence-main');
    body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
-   if(id==='torn-note-1')body.lastElementChild.style.whiteSpace='pre-line';
+   if(id==='torn-note-1'||id==='complete-note')body.lastElementChild.style.whiteSpace='pre-line';
    card.append(body);content.append(card);
    card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id)});
    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id)}});
