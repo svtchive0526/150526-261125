@@ -7230,6 +7230,8 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ const v521Scene=scenes[index];
+ if(v521Scene?.v521Seq||v521Scene?.kind==='v521-day9-pending')localStorage.setItem('shindo_current_story_day_v109',v521Scene.v521Seq===461||v521Scene.kind==='v521-day9-pending'?'9':'8');
  const v520Scene=scenes[index];
  if(v520Scene?.v520Seq||v520Scene?.v520Target){
   const n=v520Scene.v520Seq;
@@ -7693,6 +7695,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v486-prayer-entry'){v471FadeJump(V486_PRAYER_START+1,700);return;}
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
  if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
+ if(scene.kind==='v521-control'||scene.kind==='v521-day9-pending'){v521Control(scene);return;}
  if(scene.kind==='v520-control'||scene.kind==='v520-choice'){v520Control(scene);return;}
  if(scene.kind==='v519-control'||scene.kind==='v519-choice'||scene.kind==='v519-afternoon-end'){v519Control(scene);return;}
  if(scene.kind==='v516-control'){v471Move(index+1);return;}
@@ -10282,7 +10285,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -13510,6 +13513,7 @@ function v519QuestionDestination(which){return V519_AT(which===0?366:381);}
 function v519Control(scene){
  const n=scene.v519Seq;
  if(scene.kind==='v519-afternoon-end'){
+  if((localStorage.getItem('shindo_v480_day6_afternoon_finish_reason')||'normal')==='normal'){v471Move(V521_AT(453));return;}
   v292ShowPendingAfternoon(8);const el=overlay.querySelector('.shindo-choices');
   if(el){el.querySelector('h2').textContent='8일차 오후활동 종료';el.querySelector('p').textContent='이후 스크립트는 아직 등록되지 않았습니다.';}return;
  }
@@ -13622,6 +13626,39 @@ function v520Control(scene){
   timer=setTimeout(()=>{if(index!==V520_AT(442))return;center.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(V520_AT(443));},2300);return;
  }
  if(n===451){if(!v519Day8Activity()){v480EnterDay6Afternoon(8);return;}v480ShowDay6Afternoon();return;}
+}
+
+// V521: shared Day-8 bedtime, append-only CSV 453–461.
+const V521_START=scenes.length;const V521_AT=n=>V521_START+n-453;
+scenes.push(
+{"kind":"v521-control","text":"","v521Seq":453,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전"},
+{"kind":"dialogue","text":"오늘도 벌써 잘 시간이라니.","v521Seq":454,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"dialogue","text":"오늘 얻은 쪽지, 뭘 말하는걸까?","v521Seq":455,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"dialogue","text":"분명 중요한 단서일 것 같은 느낌이 든다.","v521Seq":456,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"dialogue","text":"그치만 오늘 체력은 이미 한계야.","v521Seq":457,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"dialogue","text":"내일 더 생각해 봐야겠다…","v521Seq":458,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"dialogue","text":"오늘은 이만 자야지..","v521Seq":459,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전","speaker":"주인공"},
+{"kind":"v521-control","text":"","v521Seq":460,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":8,"activityType":"취침 전"},
+{"kind":"v521-control","text":"","v521Seq":461,"v486Story":true,"backdrop":"","clearPortrait":true,"storyDay":9,"activityType":"도입"}
+);
+const V521_DAY9_PENDING=scenes.length;scenes.push({kind:'v521-day9-pending',v486Story:true,backdrop:'',clearPortrait:true,storyDay:9,activityType:'도입'});
+function v521Control(scene){
+ const n=scene.v521Seq;
+ if(n===453){v471Move(V521_AT(454));return;}
+ if(n===460){v471FadeJump(V521_AT(461),880);return;}
+ if(n===461){
+  localStorage.setItem('shindo_current_story_day_v109','9');locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+  overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+  const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();
+  center.textContent='9일차';center.style.display='block';center.style.opacity='1';
+  timer=setTimeout(()=>{if(index!==V521_AT(461))return;center.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(V521_DAY9_PENDING);},2300);return;
+ }
+ if(scene.kind==='v521-day9-pending'){
+  overlay.classList.remove('v293-day4-title');overlay.classList.add('confession-blackout');storyBackdrop.style.opacity='0';
+  const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
+  v292ShowPendingAfternoon(9);const menu=overlay.querySelector('.shindo-choices');
+  if(menu){menu.querySelector('h2').textContent='9일차 도입';menu.querySelector('p').textContent='이후 스크립트는 아직 등록되지 않았습니다.';}return;
+ }
 }
 
 let v503Music=null;
@@ -13755,6 +13792,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V509_AT(258),'생활관 복도',7],
   [V509_AT(259),'은재의 방',7],
   [V509_AT(292),'생활관 개인실',7],
+  [V521_AT(453),'생활관 개인실',8],
   [V513_AT(1),'도입',8],
   [V513_AT(8),'기도관 · 새벽기도',8],
   [V513_AT(18),'공양제',0],
