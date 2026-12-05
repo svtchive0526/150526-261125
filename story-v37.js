@@ -14585,7 +14585,7 @@ function v528Control(scene){
  if(n===319){v528ShowEnding();return;}
  if([162,223].includes(n)){
   locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
-  const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent=v528Day(scene)+'일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title','confession-blackout');v528Advance()},2300);return;
+  const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent=v528Day(scene)+'일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title','confession-blackout');currentSceneBackdropKey='__v532_title_exit__';v528Advance()},2300);return;
  }
  if([161,222,302,318].includes(n)){v471FadeJump(v528Next(index),850);return;}
  // Background-only control rows are not dialogue or manual-save targets.
