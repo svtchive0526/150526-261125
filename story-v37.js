@@ -8922,6 +8922,7 @@ function showV178Holding(type){
    const selected=available.find(choice=>choice.value===value);if(!selected)return;
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
    if(selected.name==='쓰레기장')window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
+   if(selected.name==='탈출 시도')window.SHINDO_applyAffinityEvent?.('afternoon','탈출 시도',activityDay);
    if(selected.name==='그냥 자자'){
     if(activityDay===2||activityDay===3)localStorage.setItem(activityDay===3?V312_DAY3_SLEEP_KEY:V312_DAY2_SLEEP_KEY,'1');
     window.SHINDO_applyAffinityEvent?.('sleep','그냥 자자',activityDay);
@@ -8971,6 +8972,7 @@ function showV178Holding(type){
     if(!(v453Day5Active()||v480Day6Active())||!v455CanEnterConfessionalExplore())return;
     const actualDay=v480Day6Active()?v510ReuseDay():5;
     window.SHINDO_addPlayRecord?.('선택',actualDay+'일차 야간순찰 자원: 고해소 탐색',actualDay);
+    window.SHINDO_applyAffinityEvent?.('afternoon','고해소 탐색',actualDay);
     el.style.display='none';locked=false;v454StopTimer();index=V453_DAY5_CONFESSION_EXPLORE_PENDING;save();render();
    };
   }

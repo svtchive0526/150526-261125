@@ -193,7 +193,7 @@
  }
  // All participants start at zero except Joshua. Do not wipe existing scores on upgrades.
  function getAffinity(){const result=load(AFFINITY,{});if(!result||typeof result!=='object'||Array.isArray(result))return {};
-  if(!Object.prototype.hasOwnProperty.call(result,'조슈아') || (!isDeceased('조슈아')&&Number(result['조슈아'])===0))result['조슈아']=100;
+  if(!Object.prototype.hasOwnProperty.call(result,'조슈아'))result['조슈아']=100;
   return result;
  }
  function updateAffinity(person,score){if(isDeceased(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
@@ -216,6 +216,13 @@
    changes=[...GROUPS['경찰'].map(name=>[name,-10]),
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
+  }else if(kind==='afternoon'&&['쓰레기장 수색','분리수거함 수색','소각로 청소','본당 도서실 수사','본당 사무실 수사','고해소 탐색','탈출 시도'].includes(label)){
+   // V511: one committed non-sleep activity award per actual story day.
+   if(d<2||d>13)return false;
+   eventId=d+'|저녁 활동|조사';
+   changes=[...GROUPS['경찰'].map(name=>[name,10]),
+    ...GROUPS['사제'].map(name=>[name,-10]),
+    ...GROUPS['신도'].map(name=>[name,-5])];
   }else if(kind==='afternoon'){
    // V445: First meeting (+10) applies in either branch. Disclosing journalist
    // identity is a separate, once-only +10, and never consumes the meeting award.
@@ -247,13 +254,16 @@
   }else return false;
   const ledger=load(AFFINITY_EVENTS,[]);if(!Array.isArray(ledger))return false;
   if(ledger.includes(eventId))return false;
+  // Sleep and investigation are mutually exclusive daily team rewards.
+  const teamEvening=eventId===d+'|저녁 활동|조사'||eventId===d+'|저녁 활동|그냥 자자';
+  if(teamEvening&&(ledger.includes(d+'|저녁 활동|조사')||ledger.includes(d+'|저녁 활동|그냥 자자')))return false;
   if(kind==='eunjae-police-visit'&&ledger.some(id=>typeof id==='string'&&id.endsWith('|은재경찰방문|'+label)))return false;
   const values=getAffinity();
   const changed=[];
   for(const [name,delta] of changes){
    // Confirmed death freezes the exact saved score, including negative awards.
    if(isDeceased(name))continue;
-   if((kind==='room'||kind==='person'||kind==='eunjae-police-visit')&&morningAffinityLocked(name))continue;
+   if((teamEvening||kind==='room'||kind==='person'||kind==='eunjae-police-visit')&&morningAffinityLocked(name))continue;
    if(name==='민규'){const locks=load('shindo_affinity_locks_v222',{});if(locks?.[name])continue;}
    const before=Number(values[name])||0;
    const after=Math.max(0,Math.min(100,Math.round(before+delta)));
@@ -340,6 +350,8 @@
  function reconcileRoomBonuses(){
   const ledger=load(AFFINITY_EVENTS,[]);
   if(!Array.isArray(ledger)||!ledger.some(id=>typeof id==='string'&&id.includes('|장소|')))return;
+  // V511: old minimum-score reconstruction cannot safely reconstruct new deductions.
+  if(ledger.some(id=>typeof id==='string'&&id.endsWith('|저녁 활동|조사')))return;
   const expected={'조슈아':100};
   let hasRoom=false;
   for(const id of ledger){
@@ -397,6 +409,8 @@
   for(const [name,value] of Object.entries(expected)){
    // Historical ledger repair must not alter deceased characters on reload.
    if(isDeceased(name)||morningAffinityLocked(name))continue;
+   // A stored Joshua score (including zero) is authoritative, not an initialization flag.
+   if(name==='조슈아'&&Object.prototype.hasOwnProperty.call(load(AFFINITY,{}),name))continue;
    if(name==='민규'&&load('shindo_affinity_locks_v222',{})?.[name])continue;
    if(value>(Number(actual[name])||0)){
     actual[name]=value;changed=true;
