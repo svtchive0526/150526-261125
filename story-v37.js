@@ -7585,7 +7585,8 @@ const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.bra
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
 if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v469Day4Offering && !scene.v469Day6Offering && !scene.v484Day7Offering && !scene.v411Mingyu && !(scene.v513Seq>=18&&scene.v513Seq<=201)&& !(scene.v522Seq>=18&&scene.v522Seq<=29)){
- stopGongyangBell();
+ // V536: Rapture bell cues are managed by v528Sync and their own 6.35s timer.
+ if(!scene.v528Seq)stopGongyangBell();
  stopLeaderShout();
 }
 if(index>=DAY2_START){stopConfessionTick();stopSanctuaryTick()}
