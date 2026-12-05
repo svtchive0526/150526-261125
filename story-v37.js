@@ -13282,7 +13282,7 @@ scenes.push(
 {"kind":"narration","text":"서늘한 종소리에 참새들이 일제히 날아올랐다.","v514Seq":202,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
 {"kind":"narration","text":"공양제도 어느덧 일주일째에 접어들었다.","v514Seq":203,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true},
 {"kind":"dialogue","text":"(매일 한 명씩 잡아 처형했으면 슬슬 그만할 때도 되지 않나 싶지만.)","v514Seq":204,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공","portrait":"elder/노인네_찌푸림"},
-{"kind":"dialogue","text":"…역경을 지나, 번성으로!","v514Seq":205,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"노인네","portrait":"elder/노인네_극대노","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"…역경을 지나, 번성으로!","v514Seq":205,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"교주","portrait":"elder/노인네_극대노","portraitFadeOutAfter":true},
 {"kind":"dialogue","text":"(저들은 그렇게 생각하지 않겠지.)","v514Seq":206,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공"},
 {"kind":"narration","text":"발걸음을 옮기려던 찰나 누군가가 앞길을 막아섰다.","v514Seq":207,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_미소","v486Shade":60},
 {"kind":"narration","text":"석민이었다. 다행히 어제의 소름 돋는 눈빛이 아니었다.","v514Seq":208,"v486Story":true,"backdrop":"bg-central-square.jpg","clearPortrait":true,"portrait":"seokmin/석민_바디1_미소"},
