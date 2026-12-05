@@ -196,7 +196,8 @@
   if(!Object.prototype.hasOwnProperty.call(result,'조슈아'))result['조슈아']=100;
   return result;
  }
- function updateAffinity(person,score){if(isDeceased(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
+ function v514SeokminFrozen(name){return name==='석민'&&localStorage.getItem('shindo_v514_seokmin_failed')==='1';}
+ function updateAffinity(person,score){if(isDeceased(person)||v514SeokminFrozen(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
  window.SHINDO_setAffinity=(person,score)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Each authored event may be granted only once per day, even after a reload or revisit.
  // All negative values are clamped at zero; positive values at 100.
@@ -262,7 +263,7 @@
   const changed=[];
   for(const [name,delta] of changes){
    // Confirmed death freezes the exact saved score, including negative awards.
-   if(isDeceased(name))continue;
+   if(isDeceased(name)||v514SeokminFrozen(name))continue;
    if((teamEvening||kind==='room'||kind==='person'||kind==='eunjae-police-visit')&&morningAffinityLocked(name))continue;
    if(name==='민규'){const locks=load('shindo_affinity_locks_v222',{});if(locks?.[name])continue;}
    const before=Number(values[name])||0;
