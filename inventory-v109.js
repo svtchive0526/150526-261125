@@ -89,7 +89,7 @@
  // Future character routes may call this central status writer instead of
  // duplicating Mingyu's storage/refresh logic.
  window.SHINDO_markCharacterDead=(name)=>{
-  if(!PEOPLE.some(p=>p[0]===name))return false;
+  if(name==='원우'||!PEOPLE.some(p=>p[0]===name))return false;
   const stored=load(CHARACTER_STATUS,{});
   const statuses=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
   if(isDeceased(name))return true;
