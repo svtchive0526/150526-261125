@@ -10303,6 +10303,37 @@ function v287ShowDay4LibraryEnd(){
  menu.innerHTML='<h2>'+v421MorningDay()+'일차 오전 활동</h2><p>도서실 대화를 마쳤습니다. 이후 스토리는 추후 연결됩니다.</p>';
  menu.style.display='flex';
 }
+// V526: single full-screen glitch on leaving the anonymous library silhouette.
+function v526LibraryGlitch(){
+ const at=index;
+ locked=true;
+ portrait.classList.add('v178-fadeout');
+ const layer=document.createElement('div');
+ layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;z-index:10100;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0px,transparent 5px,rgba(0,0,0,.22) 6px,transparent 8px);opacity:0';
+ overlay.appendChild(layer);
+ const bands=[];
+ for(const [top,height,shift] of [[12,9,16],[36,5,-23],[62,11,19],[84,4,-12]]){
+  const band=document.createElement('div');
+  band.style.cssText=`position:absolute;left:-3%;right:-3%;top:${top}%;height:${height}%;background:rgba(70,12,16,.18);backdrop-filter:contrast(1.35) saturate(.55);-webkit-backdrop-filter:contrast(1.35) saturate(.55);transform:translateX(${shift}px)`;
+  layer.appendChild(band);bands.push(band);
+ }
+ const animations=[];
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ if(typeof layer.animate==='function'){
+  animations.push(layer.animate([{opacity:0},{opacity:.75,offset:.18},{opacity:.48,offset:.56},{opacity:0}],{duration:560,easing:'linear'}));
+  if(!reduced)animations.push(overlay.animate([{translate:'0 0'},{translate:'-5px 0',offset:.15},{translate:'5px 1px',offset:.32},{translate:'-3px -1px',offset:.48},{translate:'2px 0',offset:.65},{translate:'0 0'}],{duration:420,easing:'steps(1,end)'}));
+ }else layer.style.opacity='.5';
+ const cleanup=()=>{layer.remove();animations.forEach(a=>a.cancel());};
+ // Independent cleanup also covers a restore cancelling the story timer.
+ setTimeout(cleanup,600);
+ timer=setTimeout(()=>{
+  cleanup();
+  if(index!==at||!overlay.classList.contains('active'))return;
+  portrait.classList.remove('v178-fadeout');
+  v471Move(V524_AT(21));
+ },560);
+}
 function next(userAdvance=false){
  if(index===V312_DAY4_JOSHUA_END-1 && vnTypingTimer===null && !locked){locked=false;index=V312_DAY4_JOSHUA_END;save();render();return;}
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
@@ -10328,6 +10359,7 @@ function next(userAdvance=false){
   const at=index;locked=true;box.style.transition='opacity 500ms ease';box.style.opacity='0';timer=setTimeout(()=>{if(index!==at)return;box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(at+1)},500);return;
  }
  // V504: the last narration crossfades directly into the ending art.
+ if(scenes[index]?.v524Seq===20){v526LibraryGlitch();return;}
  if(scenes[index]?.v524Seq===62){v471FadeJump(V524_AT(64),880);return;}
  if(scenes[index]?.v524Seq===121){v471FadeJump(V524_AT(123),850);return;}
  if(scenes[index]?.v503Seq===170){index=V503_AT(171);save();render();return;}
