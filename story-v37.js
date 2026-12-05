@@ -5223,13 +5223,13 @@ function v368SoloLayout(name,relative,metrics){
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
 }
 
-// V394: position the visible painted bottom at 850/1071 of viewport height.
-// On a 2048×1071 PC this is y=850 CSS px from the top; mobile uses the same
-// proportional baseline (390×844 => y≈670). PC V380 adds a visual +15vh
+// V518: position the visible painted bottom at 73.365% of viewport height.
+// On a 2048×1071 PC this is y≈786 CSS px from the top; mobile uses the same
+// proportional baseline (390×844 => y≈619). PC V380 adds a visual +15vh
 // translation, so the CSS bottom offset compensates without changing that rule.
 // The original face-centered X positioning and duo left/right anchors remain.
 const V392_MINGYU_BASELINE_RELATIVE='mingyu/민규_바디1_기본.png';
-const V394_VISIBLE_BOTTOM_RATIO=1-850/1071;
+const V394_VISIBLE_BOTTOM_RATIO=1-0.73365;
 function v392MingyuVisibleBottom(){
  const vh=window.innerHeight;
  return vh*(V394_VISIBLE_BOTTOM_RATIO+(window.innerWidth>750?.15:0));
