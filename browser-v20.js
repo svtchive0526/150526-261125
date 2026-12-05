@@ -356,5 +356,8 @@ document.addEventListener('keydown',e=>{
 },true);
 // Useful for manual QA without changing any normal player-facing controls.
 window.SHINDO_browserGuide={replay:k=>{if(!SH_GUIDE_COPY[k])return;shGuideFinish(false);shGuideSessionSeen.delete(k);try{localStorage.removeItem(SH_GUIDE_KEYS[k])}catch(e){}if(k==='intro')shGuideMaybeIntro();else if(k==='tabs'?mode==='tabs':mode==='new')shGuideShow(k)},isActive:()=>shGuideActive};
-persist();if(!tabs.length)openNew();else sync();scrollTopNow();window.SHINDO_browser={openNew,openTabs,openAttachment:()=>create('document'),openChurch:()=>create('church'),selectMail:()=>{const mail=tabs.find(t=>t.type==='mail');if(mail)select(mail.id);else create('mail')}};shGuideMaybeIntro();
+persist();if(!tabs.length)openNew();else sync();scrollTopNow();window.SHINDO_browser={openNew,openTabs,openAttachment:()=>create('document'),openChurch:()=>create('church'),selectMail:()=>{const mail=tabs.find(t=>t.type==='mail');if(mail)select(mail.id);else create('mail')}};
+// V523: consume the remembered-session inbox request once, after the tab API exists.
+if(window.__shindoV523ResumeInbox){delete window.__shindoV523ResumeInbox;window.SHINDO_browser.selectMail();}
+shGuideMaybeIntro();
 })();

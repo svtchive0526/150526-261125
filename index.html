@@ -721,7 +721,7 @@ const state={inbox:inbox.map(m=>newMailState('inbox',m,defaultMailImportant('inb
  document.getElementById('empty-label').textContent=`더 이상 ${folder==='inbox'?'받은':'보낸'} 메일이 존재하지 않습니다.`;
  updateMailCounts();
 }
-document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault();const user=document.getElementById('user').value.trim();const pass=document.getElementById('password').value;const valid=(user==='Bong2'||user==='Bong2@carat.kr')&&pass==='bongbong526**';document.getElementById('login-error').hidden=valid;document.getElementById('password-field').classList.toggle('error',!valid);if(valid){try{if(document.getElementById('svter-remember-login').checked)localStorage.setItem('svter_mail_remembered_v77','1');else localStorage.removeItem('svter_mail_remembered_v77')}catch(e){}document.getElementById('login-page').style.display='none';document.getElementById('mail-page').style.display='block';render()}});document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.clear);el.value='';el.focus()}));document.getElementById('ip-toggle').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});document.querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>{folder=b.dataset.folder;closeMobileMailMenu();closeMailPanel();render()}));
+document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault();const user=document.getElementById('user').value.trim();const pass=document.getElementById('password').value;const valid=(user==='Bong2'||user==='Bong2@carat.kr')&&pass==='bongbong526**';document.getElementById('login-error').hidden=valid;document.getElementById('password-field').classList.toggle('error',!valid);if(valid){try{if(document.getElementById('svter-remember-login').checked)localStorage.setItem('svter_mail_remembered_v77','1');else localStorage.removeItem('svter_mail_remembered_v77')}catch(e){}v523OpenAuthenticatedInbox()}});document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.clear);el.value='';el.focus()}));document.getElementById('ip-toggle').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});document.querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>{folder=b.dataset.folder;closeMobileMailMenu();closeMailPanel();render()}));
 document.getElementById('mail-home').addEventListener('click',returnToInbox);
 document.getElementById('chips').addEventListener('click',e=>{if(e.target.closest('#mobile-menu-toggle'))toggleMobileMailMenu()});document.getElementById('mail-list').addEventListener('change',e=>{if(e.target.matches('.check')){state[folder][Number(e.target.dataset.index)].checked=e.target.checked;e.target.closest('.mail-row').classList.toggle('row-checked',e.target.checked)}});document.getElementById('mail-list').addEventListener('click',e=>{const b=e.target.closest('.important');if(b){const item=state[folder][Number(b.dataset.index)];item.important=!item.important;b.classList.toggle('on',item.important);if(folder==='sent'&&userSent[Number(b.dataset.index)]){userSent[Number(b.dataset.index)].important=item.important;try{localStorage.setItem(USER_SENT_KEY,JSON.stringify(userSent))}catch(e){}}storeMailFlags();updateMailCounts();b.setAttribute('aria-pressed',String(item.important));return}if(e.target.closest('.check'))return;const row=e.target.closest('.mail-row');if(row&&row.classList.contains('openable'))openMail(folder,Array.from(row.parentNode.children).indexOf(row))});
 
@@ -817,6 +817,15 @@ document.getElementById("mail-menu-backdrop").addEventListener("click",closeMobi
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMailMenu()});
 function closeMobileMailMenu(){document.getElementById("mail-page").classList.remove("mobile-menu-open");document.documentElement.classList.remove("sh-mobile-mail-menu-open");const b=document.getElementById("mobile-menu-toggle");if(b)b.setAttribute("aria-expanded","false")}
 function toggleMobileMailMenu(){const open=document.getElementById("mail-page").classList.toggle("mobile-menu-open");document.documentElement.classList.toggle("sh-mobile-mail-menu-open",open);if(open){const nav=document.getElementById("mail-nav");if(nav)nav.scrollTop=0;}const b=document.getElementById("mobile-menu-toggle");if(b)b.setAttribute("aria-expanded",String(open));}
+// V523: synchronize the authenticated inbox and the fictional browser tab.
+// Called only by the existing successful login or remembered-session boot.
+function v523OpenAuthenticatedInbox(){
+ const login=document.getElementById('login-page'),mail=document.getElementById('mail-page');
+ folder='inbox';closeMobileMailMenu();closeMailPanel();render();
+ document.getElementById('app').classList.add('ready');
+ login.style.display='none';mail.style.display='block';
+ window.SHINDO_browser?.selectMail?.();
+}
 function returnToInbox(){folder="inbox";closeMobileMailMenu();closeMailPanel();render();window.scrollTo({top:0,behavior:"smooth"})}
 // V236: distinguish reading a mail from composing/sending; preserve existing panel actions.
 function closeMailPanel(){mailPanel.classList.remove('active');mailContent.classList.remove('panel-mode','mail-reading');mailContent.closest('.mail-layout')?.classList.remove('mail-reading');mailPanel.innerHTML=''}
@@ -1551,7 +1560,7 @@ if(v417BootTarget==='title'){
  lockScreen.classList.remove('lock-visible','lock-unlocking','pin-open');lockScreen.style.display='none';lockScreen.setAttribute('aria-hidden','true');
  document.documentElement.classList.remove('svter-resuming-lock');document.body.classList.add('sh-browser-unlocked');
  document.getElementById('login-page').style.display='none';document.getElementById('mail-page').style.display='block';
- document.getElementById('app').classList.add('ready');folder='inbox';render();
+ document.getElementById('app').classList.add('ready');v523OpenAuthenticatedInbox();window.__shindoV523ResumeInbox=true;
 }else if(hasReachedLock()){
  rememberLockReached();
  // The notification has already arrived: skip disclaimer, loading, title, and chime.
@@ -1761,4 +1770,4 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="browser-v20.js"></script><script src="story-v37.js?v=522"></script><script src="inventory-v109.js?v=522"></script><script src="sleep-gate-v48.js"></script><script src="mail-login-persist-v268.js"></script></body></html>
+</script><script src="browser-v20.js?v=523"></script><script src="story-v37.js?v=522"></script><script src="inventory-v109.js?v=522"></script><script src="sleep-gate-v48.js"></script><script src="mail-login-persist-v268.js"></script></body></html>
