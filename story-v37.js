@@ -106,6 +106,10 @@ const V4975B_CONTEXT_CLASSES=Object.freeze(['sanctuary','day','confession-blacko
 const inventoryStyle=document.createElement('style');
 inventoryStyle.textContent=`
 #shindo-phone-drawer{--phone-w:min(38vw,650px);--phone-gap:23px;--phone-btn-w:31px;--phone-btn-gap:23px;position:fixed;inset:0 auto 0 0;width:calc(var(--phone-w) + var(--phone-gap) + var(--phone-btn-gap) + var(--phone-btn-w));height:100dvh;z-index:32000;pointer-events:none;display:none;transform:translateX(calc(-1 * (var(--phone-w) + var(--phone-btn-gap))));transition:transform .65s cubic-bezier(.22,1,.36,1);will-change:transform}
+/* V517: dim the game behind the inventory without dimming the drawer. */
+#shindo-phone-dim{position:fixed;inset:0;z-index:31999;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s linear .3s}
+#shindo-phone-dim:has(+ #shindo-phone-drawer.is-visible.is-open){opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){#shindo-phone-dim{transition:none}}
 #shindo-phone-drawer.is-visible{display:block}
 #shindo-phone-drawer.is-open{transform:translateX(0)}
 #shindo-phone-panel{position:absolute;top:6.5%;bottom:6.5%;left:var(--phone-gap);width:var(--phone-w);border-radius:12px;background:#303030;pointer-events:auto}
@@ -131,6 +135,10 @@ const phoneDrawer=document.createElement('div');
 phoneDrawer.id='shindo-phone-drawer';
 phoneDrawer.setAttribute('aria-label','인벤토리 휴대폰');
 phoneDrawer.innerHTML='<div id="shindo-phone-panel" aria-label="휴대폰 화면"></div><button type="button" id="shindo-phone-toggle" aria-label="휴대폰 꺼내기" aria-expanded="false"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M7 5l11 11L7 27"/></svg></button><button type="button" id="shindo-phone-putaway">집어넣기</button>';
+const v517PhoneDim=document.createElement('div');
+v517PhoneDim.id='shindo-phone-dim';
+v517PhoneDim.setAttribute('aria-hidden','true');
+document.body.appendChild(v517PhoneDim);
 document.body.appendChild(phoneDrawer);
 const phoneToggle=phoneDrawer.querySelector('#shindo-phone-toggle');
 function setPhoneOpen(open){
@@ -7860,7 +7868,7 @@ if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
 }
-illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='torn-note-1'||scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
+illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='actor-photo'||scene.illustration==='torn-note-1'||scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
 // V464: Mark only the three authored purification-record illustrations for scoped UI styling.
 illustration.classList.toggle('v464-record-illustration',
  scene.illustration==='purification-record-jeonghan'||
@@ -13305,11 +13313,11 @@ scenes.push(
 {"kind":"narration","text":"뒤에서 누군가 뛰어왔다.","v515Seq":248,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v471Sound":"run"},
 {"kind":"dialogue","text":"봉봉! 퀵뉴스.","v515Seq":249,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
 {"kind":"dialogue","text":"얼른 여기 와봐, 사람 없는 데로.","v515Seq":250,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_미소"},
-{"kind":"dialogue","text":"정한이 형이 뭘 털어왔게.","v515Seq":251,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_미소"},
-{"kind":"narration","text":"순영이 웬 프로필을 보여줬다.","v515Seq":252,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"soonyoung/순영_바디1_미소"},
-{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":253,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_미소"},
-{"kind":"dialogue","text":"뭐 하고 있는지 잘 봐봐.","v515Seq":254,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},
-{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":255,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_노려봄","boldAll":true},
+{"kind":"dialogue","text":"정한이 형이 뭘 털어왔게.","v515Seq":251,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_미소","portraitFadeOutAfter":true},
+{"kind":"narration","text":"순영이 웬 프로필을 보여줬다.","v515Seq":252,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"illustration":"actor-photo"},
+{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":253,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","illustration":"actor-photo"},
+{"kind":"dialogue","text":"뭐 하고 있는지 잘 봐봐.","v515Seq":254,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","illustration":"actor-photo"},
+{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":255,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","boldAll":true,"illustration":"actor-photo"},
 {"kind":"dialogue","text":"그렇단 건….","v515Seq":256,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_노려봄"},
 {"kind":"dialogue","text":"진짜 교주가 맞을까?","v515Seq":257,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_노려봄","boldAll":true,"fontScale":1.2},
 {"kind":"dialogue","text":"…….","v515Seq":258,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디2_노려봄"},
@@ -13341,12 +13349,12 @@ scenes.push(
 {"kind":"dialogue","text":"왜 그렇게 이상한 얼굴로 쳐다봐?","v515Seq":284,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미소"},
 {"kind":"dialogue","text":"원래 좀 특이해야 기억에 남고~ 그러는 건데.","v515Seq":285,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미소"},
 {"kind":"dialogue","text":"(사이비 잠입만 해도 충분히 기억에 남을 일인데 말이지.)","v515Seq":286,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_미소"},
-{"kind":"dialogue","text":"계속 날 안 믿네. 섭섭하다.","v515Seq":287,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미묘"},
-{"kind":"dialogue","text":"그럼 이거라도 봐. 흥미로워할 거 같아서.","v515Seq":288,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_미소"},
-{"kind":"narration","text":"근처에 사람이 없는 걸 확인한 뒤,","v515Seq":289,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디2_미소"},
-{"kind":"narration","text":"정한은 웬 프로필을 보여줬다.","v515Seq":290,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"portrait":"jeonghan/정한_바디2_미소"},
-{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":291,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_정색"},
-{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":292,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_정색","boldAll":true},
+{"kind":"dialogue","text":"계속 날 안 믿네. 섭섭하다.","v515Seq":287,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디1_미묘","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"그럼 이거라도 봐. 흥미로워할 거 같아서.","v515Seq":288,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","illustration":"actor-photo"},
+{"kind":"narration","text":"근처에 사람이 없는 걸 확인한 뒤,","v515Seq":289,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"illustration":"actor-photo"},
+{"kind":"narration","text":"정한은 웬 프로필을 보여줬다.","v515Seq":290,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"illustration":"actor-photo"},
+{"kind":"dialogue","text":"이건… 교주잖아?","v515Seq":291,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","illustration":"actor-photo"},
+{"kind":"dialogue","text":"배우였어, 이 사람.","v515Seq":292,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","boldAll":true,"illustration":"actor-photo"},
 {"kind":"dialogue","text":"그렇단 건….","v515Seq":293,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디1_정색"},
 {"kind":"dialogue","text":"진짜 교주가 맞을까?","v515Seq":294,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"정한","portrait":"jeonghan/정한_바디2_정색","boldAll":true,"fontScale":1.2},
 {"kind":"dialogue","text":"…….","v515Seq":295,"v486Story":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"speaker":"주인공","portrait":"jeonghan/정한_바디2_정색"},
