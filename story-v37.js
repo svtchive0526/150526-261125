@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -3865,7 +3865,7 @@ function v316Unlocked(name){
 }
 function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
 function v316ShowTargetSelection(){
- const screen=index,isV524=!!scenes[index]?.v524Target,isV522=!!scenes[index]?.v522Target,isV520=!!scenes[index]?.v520Target,isV519=!!scenes[index]?.v519Target,isV510=!!scenes[index]?.v510Target,isV507=!!scenes[index]?.v507Target||isV510||isV519||isV520||isV522||isV524,response=isV524?V524_AT(41):isV522?V522_AT(41):isV520?V520_AT(413):isV519?V519_AT(350):isV510?V510_AT(103):isV507?V507_AT(252):V325_PM_S02_START;
+ const screen=index,isV553=!!scenes[index]?.v553Target,isV524=!!scenes[index]?.v524Target,isV522=!!scenes[index]?.v522Target,isV520=!!scenes[index]?.v520Target,isV519=!!scenes[index]?.v519Target,isV510=!!scenes[index]?.v510Target,isV507=!!scenes[index]?.v507Target||isV510||isV519||isV520||isV522||isV524||isV553,response=isV553?V553_AT(536):isV524?V524_AT(41):isV522?V522_AT(41):isV520?V520_AT(413):isV519?V519_AT(350):isV510?V510_AT(103):isV507?V507_AT(252):V325_PM_S02_START;
  // A committed accusation survives a reload; never reopen selection or reroll.
  if(isV524?localStorage.getItem(V524_COMMIT_KEY)==='1':localStorage.getItem(V316_PM_TARGET_KEY)){
   v323StopAccusationAudioAndTimers();v316Go(response);return;
@@ -4078,6 +4078,7 @@ function v292ContinueAfterMorning(){
   // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
   if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return true;}
   if(day===9){v522StartConfession();return true;}
+  if(day===10){if(v298ShouldOfferJilsi(day))v451StartMorningConfessionBridge(day);else v553StartConfession();return true;}
   if(day===8&&!v441PoliceContact()){v471Move(V516_AT(310));return true;}
   if(day===8){const n=v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'));if(n){v471Move(V515_AT(n));return true;}}
   // V451: all completed Day-4–13 morning routes enter the same five-line
@@ -4124,6 +4125,7 @@ function v298ContinueRegularAfternoon(day){
  localStorage.setItem(V298_JILSI_DAY_KEY,String(d));
  localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
  if(d===3){v291EnterDay3Afternoon();return;}
+ if(d===10){v553StartConfession();return;}
  const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===d);
  if(target>=0){stopEveningTick();localStorage.removeItem(V219_MODE_KEY);const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;locked=false;index=target;save();render();return}
  v292ShowPendingAfternoon(d);
@@ -6824,7 +6826,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6864,7 +6866,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7241,6 +7243,7 @@ function v354StopHyungjeSfx(){
 function render(){
  if(v4973Restoring)return;
  if(v550Prepare(scenes[index]))return;
+ if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);if(scenes[index]?.v553Target)localStorage.setItem(V316_PM_DAY_KEY,'10');overlay.classList.remove('confession-blackout','v293-day4-title');}
  if(v528TryEnter(scenes[index]))return;
  v528Prepare(scenes[index]);
  if(scenes[index]?.v525Seq||scenes[index]?.v525OfferingBridge){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);overlay.classList.remove('confession-blackout','v293-day4-title');}
@@ -7728,6 +7731,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v486-seokmin-choice'){v486ShowChoice();return;}
  if(scene.kind==='v486-seokmin-pending'){index=V503_START;save();render();return;}
  if(scene.kind==='v550-control'){v550Control(scene);return;}
+ if(scene.kind==='v553-control'){v553Control(scene);return;}
  if(scene.kind==='v525-control'){v525Control(scene);return;}
  if(scene.kind==='v528-control'){v528Control(scene);return;}
  if(scene.kind==='v524-control'){v524Control(scene);return;}
@@ -8035,7 +8039,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   content.style.fontSynthesisStyle=scene.v486Story&&scene.italicText&&[58,59,60].includes(scene.v486Seq)?'auto':''; // V493: allow synthetic italic only for the three Day 7 prayer lines.
  if(scene.redWord){const at=content.textContent.indexOf(scene.redWord);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');b.style.color=scene.redWordColor||'#d41616';b.textContent=scene.redWord;content.append(b,document.createTextNode(txt.slice(at+scene.redWord.length)))}}
  if(scene.boldPhrase){const at=content.textContent.indexOf(scene.boldPhrase);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');if(scene.boldPhraseColor)b.style.color=scene.boldPhraseColor;b.textContent=scene.boldPhrase;content.append(b,document.createTextNode(txt.slice(at+scene.boldPhrase.length)))}}
- if(scene.boldWord){const target=scene.boldWord;const at=content.textContent.indexOf(target);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');if(scene.boldWordColor)b.style.color=scene.boldWordColor;b.textContent=target;content.append(b,document.createTextNode(txt.slice(at+target.length)))}}
+ if(scene.boldWord){const target=scene.boldWord;const at=content.textContent.indexOf(target);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');if(scene.boldWordColor)b.style.color=scene.boldWordColor;if(scene.v553ItalicWord===target){b.style.fontStyle='italic';b.style.fontSynthesisStyle='auto';}b.textContent=target;content.append(b,document.createTextNode(txt.slice(at+target.length)))}}
   const v335DynamicBoldTarget=scene.v335BoldTarget?(v335AccusationTarget()||''):'';
   const v335BoldTerms=[...(Array.isArray(scene.v257BoldPhrases)?scene.v257BoldPhrases:[])];
   if(v335DynamicBoldTarget)v335BoldTerms.push(v335DynamicBoldTarget);
@@ -14632,6 +14636,7 @@ function v528ExitDay(scene){
  if([98,105].includes(scene?.v510Seq))return 7;
  if([372,385].includes(scene?.v519Seq)||[435,448].includes(scene?.v520Seq))return 8;
  if([56,65].includes(scene?.v522Seq))return 9;
+ if([553,559].includes(scene?.v553Seq))return 10;
  return null;
 }
 function v528TryEnter(scene){
@@ -14960,6 +14965,68 @@ function v550Prepare(scene){
 }
 function v550Control(scene){if(scene.v550Seq===364){v471Move(v550Next(index));return;}if(scene.v550Seq===517){v513ShowMorning();return;}}
 
+// V553: Day 10 common confession, CSV 518–560. Append only; retain existing indices.
+const V553_START=scenes.length,V553_AT=n=>V553_START+n-518;
+scenes.push(
+{"kind":"v553-control","text":"","v553Seq":518,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"518","일차":"10일차","오전활동":"고해소 전","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"고해소 외부 배경 전환","일러스트":""},"v292AfternoonConfessionalStart":true,"v292AfternoonConfessionalDay":10},
+{"kind":"dialogue","text":"어느새 열흘 째다.","v553Seq":519,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"519","일차":"10일차","오전활동":"고해소 전","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"어느새 열흘 째다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"고해소로 가는 중이지만…","v553Seq":520,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"520","일차":"10일차","오전활동":"고해소 전","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"고해소로 가는 중이지만…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"유일하게 적응되지 않는 곳이다.","v553Seq":521,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"521","일차":"10일차","오전활동":"고해소 전","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"유일하게 적응되지 않는 곳이다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"(오늘은 또 어떤 말을 하고, 어떤 거짓말을 해야…)","v553Seq":522,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"522","일차":"10일차","오전활동":"고해소 전","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(오늘은 또 어떤 말을 하고, 어떤 거짓말을 해야…)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v553-control","text":"","v553Seq":523,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"523","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"고해소 내부 배경 전환, 고해소 문 열리는 효과음(대화창 넘어가도 사운드 유지)","일러스트":""}},
+{"kind":"dialogue","text":"고해소는 신성한 장소입니다.","v553Seq":524,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"524","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"원우","출력대사":"고해소는 신성한 장소입니다.","연출":"","일러스트":"원우_바디1_기본"},"speaker":"원우","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"거짓을 고하지 않을 것임을 맹세하십니까?","v553Seq":525,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"525","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"원우","출력대사":"거짓을 고하지 않을 것임을 맹세하십니까?","연출":"","일러스트":"원우_바디1_눈감음"},"speaker":"원우","portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"dialogue","text":"예. 맹세합니다.","v553Seq":526,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"526","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"예. 맹세합니다.","연출":"","일러스트":"원우_바디1_눈감음"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_눈감음"},
+{"kind":"dialogue","text":"(원우 사제와 대화하면 초등학교 과학실험 시간이 떠오른다.)","v553Seq":527,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"527","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(원우 사제와 대화하면 초등학교 과학실험 시간이 떠오른다.)","연출":"","일러스트":"원우_바디1_기본"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"(앞에 선생님이 뭐라고 말하는데 잘 들리지도 않고,)","v553Seq":528,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"528","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(앞에 선생님이 뭐라고 말하는데 잘 들리지도 않고,)","연출":"","일러스트":"원우_바디1_기본"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"(이 한 방울을 넣으면…)","v553Seq":529,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"529","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(이 한 방울을 넣으면…)","연출":"","일러스트":"원우_바디1_기본"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"(플라스크가 폭발할까 싶어 조마조마하던 그 시간.)","v553Seq":530,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"530","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(플라스크가 폭발할까 싶어 조마조마하던 그 시간.)","연출":"","일러스트":"원우_바디1_기본"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본"},
+{"kind":"dialogue","text":"(문제는 그 플라스크가 내 목숨값이라는 거다.)","v553Seq":531,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"531","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"(문제는 그 플라스크가 내 목숨값이라는 거다.)","연출":"볼드체","일러스트":"원우_바디1_기본"},"speaker":"주인공","portrait":"wonwoo/원우_바디1_기본","boldAll":true},
+{"kind":"dialogue","text":"신도님,","v553Seq":532,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"532","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"원우","출력대사":"신도님,","연출":"","일러스트":"원우_바디1_눈웃음"},"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"dialogue","text":"최근 불온한 움직임을 보이는 신도가 있습니까?","v553Seq":533,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"533","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"원우","출력대사":"최근 불온한 움직임을 보이는 신도가 있습니까?","연출":"","일러스트":"원우_바디1_눈웃음"},"speaker":"원우","portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"narration","text":"…다시 한번 선택의 시간이다.","v553Seq":534,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"534","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"…다시 한번 선택의 시간이다.","연출":"","일러스트":"원우_바디1_눈웃음"},"portrait":"wonwoo/원우_바디1_눈웃음"},
+{"kind":"v553-control","text":"","v553Seq":535,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"535","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"선택지","출력대사":"","연출":"4일차 고발 선택지","일러스트":""}},
+{"kind":"dialogue","text":"이로써 고뇌를 한층 덜어내셨습니다.","v553Seq":536,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"536","일차":"10일차","오전활동":"고해소","선택지구분":"고발한다 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"이로써 고뇌를 한층 덜어내셨습니다.","연출":"","일러스트":"원우_바디2_눈웃음"},"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음"},
+{"kind":"dialogue","text":"…예, 그렇군요.","v553Seq":537,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"537","일차":"10일차","오전활동":"고해소","선택지구분":"고발하지 않는다 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"…예, 그렇군요.","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"원우","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"dialogue","text":"질문이 있다면 오늘도 편히 말씀하시길 바랍니다.","v553Seq":538,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"538","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"원우","출력대사":"질문이 있다면 오늘도 편히 말씀하시길 바랍니다.","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"원우","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"v553-control","text":"어떻게 반응할까? > 되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까?, 믿을 수 없다. 함구하자.","v553Seq":539,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"539","일차":"10일차","오전활동":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"선택지","출력대사":"어떻게 반응할까? > 되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까?, 믿을 수 없다. 함구하자.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"없습니다.","v553Seq":540,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"540","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"없습니다.","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"dialogue","text":"반대로 사제님께서 저한테 궁금한 게 있는 게 아닙니까?","v553Seq":541,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"541","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"반대로 사제님께서 저한테 궁금한 게 있는 게 아닙니까?","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"dialogue","text":"제 과거력을 이유로…","v553Seq":542,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"542","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"제 과거력을 이유로…","연출":"","일러스트":"원우_바디2_어이없음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_어이없음"},
+{"kind":"dialogue","text":"끊임없이 저를 의심하시는 걸로 보입니다.","v553Seq":543,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"543","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"끊임없이 저를 의심하시는 걸로 보입니다.","연출":"","일러스트":"원우_바디2_어이없음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_어이없음"},
+{"kind":"narration","text":"줄곧 하고 싶었던 말을 드디어 내뱉고 말았다.","v553Seq":544,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"544","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"줄곧 하고 싶었던 말을 드디어 내뱉고 말았다.","연출":"","일러스트":"원우_바디2_어이없음"},"portrait":"wonwoo/원우_바디2_어이없음"},
+{"kind":"narration","text":"당황하거나 불쾌해할 줄 알았던 것과는 다르게,","v553Seq":545,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"545","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"당황하거나 불쾌해할 줄 알았던 것과는 다르게,","연출":"","일러스트":"원우_바디2_눈감음"},"portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"narration","text":"‘내일 날씨가 어떻게 되나요?’라는 말이라도 들은 것처럼…","v553Seq":546,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"546","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"‘내일 날씨가 어떻게 되나요?’라는 말이라도 들은 것처럼…","연출":"","일러스트":"원우_바디2_기본"},"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"narration","text":"전원우는 침착한 표정을 유지했다.","v553Seq":547,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"547","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"전원우는 침착한 표정을 유지했다.","연출":"","일러스트":"원우_바디2_기본"},"portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"dialogue","text":"예. 저는 당신을 믿지 않습니다.","v553Seq":548,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"548","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"예. 저는 당신을 믿지 않습니다.","연출":"","일러스트":"원우_바디2_기본"},"speaker":"원우","portrait":"wonwoo/원우_바디2_기본"},
+{"kind":"dialogue","text":"하지만 그분께서는 다르십니다.","v553Seq":549,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"549","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"하지만 그분께서는 다르십니다.","연출":"","일러스트":"원우_바디2_노려봄"},"speaker":"원우","portrait":"wonwoo/원우_바디2_노려봄"},
+{"kind":"dialogue","text":"저는 그분을 믿을 뿐입니다.","v553Seq":550,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"550","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"저는 그분을 믿을 뿐입니다.","연출":"그분 볼드체+이탤릭체 효과 처리","일러스트":"원우_바디2_노려봄"},"speaker":"원우","portrait":"wonwoo/원우_바디2_노려봄","boldWord":"그분","v553ItalicWord":"그분"},
+{"kind":"dialogue","text":"애석하게도 봉봉 씨는 아닌 것 같네요.","v553Seq":551,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"551","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"애석하게도 봉봉 씨는 아닌 것 같네요.","연출":"","일러스트":"원우_바디2_노려봄(대화창 넘어가며 페이드아웃)"},"speaker":"원우","portrait":"wonwoo/원우_바디2_노려봄","portraitFadeOutAfter":true},
+{"kind":"narration","text":"그게 고해성사의 끝이었다.","v553Seq":552,"v486Story":true,"storyDay":10,"activityType":"고해소 외부","backdrop":"bg-confession-outside.png","clearPortrait":true,"v553Source":{"순번":"552","일차":"10일차","오전활동":"고해소 외부","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그게 고해성사의 끝이었다.","연출":"고해소 외부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"그분이라는 건 역시…","v553Seq":553,"v486Story":true,"storyDay":10,"activityType":"생활관 외부","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v553Source":{"순번":"553","일차":"10일차","오전활동":"생활관 외부","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그분이라는 건 역시…","연출":"생활관 외부 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"생활관으로 돌아가는 내내 불안감에 시달렸다.","v553Seq":554,"v486Story":true,"storyDay":10,"activityType":"생활관 외부","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v553Source":{"순번":"554","일차":"10일차","오전활동":"고해소","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"생활관으로 돌아가는 내내 불안감에 시달렸다.","연출":"","일러스트":""}},
+{"kind":"ending","text":"","v553Seq":555,"v486Story":true,"storyDay":10,"activityType":"엔딩","backdrop":"","clearPortrait":true,"v553Source":{"순번":"555","일차":"10일차","오전활동":"엔딩","선택지구분":"되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까? 선택 시","출력조건":"공통","캐릭터/그외":"엔딩","출력대사":"","연출":"독실 엔딩 연결","일러스트":""},"endingRoute":"doksil-day8-leader-question"},
+{"kind":"dialogue","text":"…없습니다.","v553Seq":556,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"556","일차":"10일차","오전활동":"고해소","선택지구분":"믿을 수 없다. 함구하자. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"…없습니다.","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"dialogue","text":"이만 나가보겠습니다.","v553Seq":557,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"557","일차":"10일차","오전활동":"고해소","선택지구분":"믿을 수 없다. 함구하자. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이만 나가보겠습니다.","연출":"","일러스트":"원우_바디2_눈감음"},"speaker":"주인공","portrait":"wonwoo/원우_바디2_눈감음"},
+{"kind":"dialogue","text":"당신의 생활에 행복과 안식이 함께하기를.","v553Seq":558,"v486Story":true,"storyDay":10,"activityType":"고해소","backdrop":"bg-confession-inside.png","clearPortrait":true,"v553Source":{"순번":"558","일차":"10일차","오전활동":"고해소","선택지구분":"믿을 수 없다. 함구하자. 선택 시","출력조건":"공통","캐릭터/그외":"원우","출력대사":"당신의 생활에 행복과 안식이 함께하기를.","연출":"","일러스트":"원우_바디2_눈웃음(대화창 넘어가며 페이드아웃)"},"speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","portraitFadeOutAfter":true},
+{"kind":"narration","text":"그게 고해성사의 끝이었다.","v553Seq":559,"v486Story":true,"storyDay":10,"activityType":"생활관 외부","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v553Source":{"순번":"559","일차":"10일차","오전활동":"생활관 외부","선택지구분":"믿을 수 없다. 함구하자. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그게 고해성사의 끝이었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"생활관으로 돌아가는 발길이 가볍다.","v553Seq":560,"v486Story":true,"storyDay":10,"activityType":"생활관 외부","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v553Source":{"순번":"560","일차":"10일차","오전활동":"생활관 외부","선택지구분":"믿을 수 없다. 함구하자. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"생활관으로 돌아가는 발길이 가볍다.","연출":"","일러스트":""}}
+);
+const V553_TARGET=scenes.length;scenes.push({kind:'v316-target-select',v553Target:true,v486Story:true,storyDay:10,activityType:'고해소',backdrop:'bg-confession-inside.png',clearPortrait:true});
+const V553_PENDING=scenes.length;scenes.push({kind:'v553-control',v553Pending:true,v486Story:true,storyDay:10,activityType:'생활관 외부',backdrop:'bg-living-quarters-exterior.png',clearPortrait:true});
+function v553Next(current){const n=scenes[current]?.v553Seq;if(n===536)return V553_AT(538);if(n===560)return V553_PENDING;return null;}
+function v553StartConfession(){localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.setItem('shindo_current_story_day_v109','10');v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();v471Move(V553_AT(518));}
+function v553Control(scene){
+ const n=scene.v553Seq;
+ if(scene.v553Pending){v292ShowPendingAfternoon(10);const el=overlay.querySelector('.shindo-choices');if(el){el.querySelector('h2').textContent='10일차 고해소 종료';el.querySelector('p').textContent='이후 스크립트는 아직 등록되지 않았습니다.';}return;}
+ if(n===518||n===523){if(n===523)sound('confessionDoor');v471Move(V553_AT(n+1));return;}
+ if(n===535){const labels=['고발한다.','고발하지 않는다.','눈앞에 있는 이를 고발한다.'];v316StartTick(1000);v316ShowChoices('누구를 고발할까?',labels,i=>{
+ v316StopTick();v316ClearDeadline();localStorage.setItem(V316_PM_DAY_KEY,'10');localStorage.setItem(V316_PM_BRANCH_KEY,['S01','S02','S03'][i]);localStorage.removeItem(V316_PM_TARGET_KEY);
+ const a=v513Read('shindo_v513_accusations',{});delete a[10];localStorage.setItem('shindo_v513_accusations',JSON.stringify(a));
+ window.SHINDO_addPlayRecord?.('선택','오후 고해소: '+labels[i],10);v316Go(i===0?V553_TARGET:i===1?V553_AT(537):V326_PM_S03_START);});return;}
+ if(n===539){const labels=['되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까?','믿을 수 없다. 함구하자.'];v316ShowChoices('어떻게 반응할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택','10일차 고해소: '+labels[i],10);v316Go(V553_AT(i===0?540:556));});return;}
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
   [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
@@ -14967,6 +15034,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V525_AT(132),'도입',10],
   [V525_AT(138),'기도관 · 새벽기도',10],
   [V550_AT(378),'은재의 방',10],
+  ...[[518,'고해소 외부'],[523,'고해소'],[552,'고해소 외부'],[553,'생활관 외부'],[559,'생활관 외부']].map(([n,p])=>[V553_AT(n),p,10]),
   ...[[3,'공양제'],[13,'생활관 외부'],[15,'본당 도서실'],[21,'고해소 외부'],[27,'고해소'],[47,'고해소 외부'],[54,'생활관 외부'],[55,'생활관 · 오후활동'],[57,'생활관 개인실'],[65,'생활관 개인실'],[77,'생활관 복도'],[94,'은재의 방']].map(([n,p])=>[V524_AT(n),p,0]),
   [0,'도입',1],
   [V509_MISSED_START,'생활관 복도',7],
@@ -15149,11 +15217,11 @@ function v4974Write(type,speaker,parts,dayOverride){
 }
 function v4974RecordLine(scene,explicitSpeaker){
  const parts=[];const italic=!!scene.italicText||!!scene.inner;
- function walk(node,bold=false){
-  if(node.nodeType===3){if(node.nodeValue)parts.push({text:node.nodeValue,bold:bold||!!scene.boldAll,italic});return;}
+ function walk(node,bold=false,wordItalic=false){
+  if(node.nodeType===3){if(node.nodeValue)parts.push({text:node.nodeValue,bold:bold||!!scene.boldAll,italic:italic||wordItalic});return;}
   if(node.nodeType!==1)return;
   if(node.tagName==='BR'){parts.push({text:'\n',bold:false,italic});return;}
-  for(const child of node.childNodes)walk(child,bold||node.tagName==='STRONG'||node.tagName==='B');
+  for(const child of node.childNodes)walk(child,bold||node.tagName==='STRONG'||node.tagName==='B',wordItalic||!!(scene.v553ItalicWord&&node.style?.fontStyle==='italic'));
  }
  walk(content);
  const speaker=explicitSpeaker||(scene.kind==='dialogue'?(scene.inner?'김봉봉':speakerTag.textContent||'??'):'상황설명');
@@ -15208,7 +15276,7 @@ function v4972ManualRestriction(scene){
  if(overlay.querySelector('.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask'))return '현재 연출 중에는 직접저장이 불가합니다.';
  const dialogue=['line','dialogue','narration'].includes(scene.kind)&&box.style.display!=='none'&&!locked;
  const choices=overlay.querySelector('.shindo-choices');
- const choice=!!choices&&choices.style.display==='flex'&&(/choice/.test(scene.kind)||scene.kind==='v178-hold'||([7,201].includes(scene.v513Seq)||scene.v514Seq===223||scene.v519Seq===388||scene.v520Seq===451||[7,29,40,48].includes(scene.v522Seq)||[40,55,56].includes(scene.v524Seq)||scene.v525Seq===137||scene.v550Seq===517));
+ const choice=!!choices&&choices.style.display==='flex'&&(/choice/.test(scene.kind)||scene.kind==='v178-hold'||([7,201].includes(scene.v513Seq)||scene.v514Seq===223||scene.v519Seq===388||scene.v520Seq===451||[7,29,40,48].includes(scene.v522Seq)||[40,55,56].includes(scene.v524Seq)||scene.v525Seq===137||scene.v550Seq===517||[535,539].includes(scene.v553Seq)));
  if(!dialogue&&!choice)return '현재 연출 중에는 직접저장이 불가합니다.';
  return '';
 }
