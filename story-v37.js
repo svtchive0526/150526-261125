@@ -4939,8 +4939,8 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn:not(.v489-original-dialogue):has(.vn-illustration:not([hidden])[src^="story-illustrations/ending-"]) .vn-box::before,
 #shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.65}
 
-/* V537: narration uses the supplied nameless film; geometry stays unchanged. */
-#shindo-vn:not(.v489-original-dialogue).v537-narration .vn-box::before{
+/* V543: choose the supplied nameless film by the rendered speaker label, not scene kind. */
+#shindo-vn:not(.v489-original-dialogue) .vn-box:has(> .vn-speaker:empty)::before{
   background-image:url("story-ui/film-narration-v537.png");
 }
 
@@ -7241,7 +7241,6 @@ function v354StopHyungjeSfx(){
 function render(){
  if(v4973Restoring)return;
  if(v528TryEnter(scenes[index]))return;
- overlay.classList.toggle('v537-narration',scenes[index]?.kind==='narration'||scenes[index]?.kind==='line');
  v528Prepare(scenes[index]);
  if(scenes[index]?.v525Seq||scenes[index]?.v525OfferingBridge){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);overlay.classList.remove('confession-blackout','v293-day4-title');}
  const v524Scene=scenes[index];
@@ -7972,7 +7971,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if((scene.livingHall||scene.mainHall)&&!scene.portrait)currentPortrait='';
  if(scene.portrait)currentPortrait=scene.portrait;
  if(scene.portraitPlaceholder)currentPortrait='';
- speakerTag.textContent=scene.kind==='narration'||scene.inner?'':(scene.maskSpeaker||scene.speaker==='한솔'&&!hansolRevealed||scene.speaker==='석민'&&!seokminRevealed||scene.speaker==='찬'&&!chanRevealed?'??':scene.speaker==='순영'&&!soonyoungRevealed?'??':scene.speaker==='명호'&&!minghaoRevealed?'??':scene.speaker==='조슈아'&&!joshuaRevealed?'??':scene.speaker==='정한'&&!jeonghanRevealed?'??':scene.speaker==='민규'&&!mingyuRevealed?'??':scene.speaker==='준휘'&&!junhuiRevealed?'??':scene.speaker==='주인공'?'김봉봉':scene.speaker==='승철'&&!revealed?'??':scene.speaker==='지훈'&&!jihoonRevealed?'??':scene.speaker);
+ speakerTag.textContent=String((scene.kind==='narration'||scene.inner?'':(scene.maskSpeaker||scene.speaker==='한솔'&&!hansolRevealed||scene.speaker==='석민'&&!seokminRevealed||scene.speaker==='찬'&&!chanRevealed?'??':scene.speaker==='순영'&&!soonyoungRevealed?'??':scene.speaker==='명호'&&!minghaoRevealed?'??':scene.speaker==='조슈아'&&!joshuaRevealed?'??':scene.speaker==='정한'&&!jeonghanRevealed?'??':scene.speaker==='민규'&&!mingyuRevealed?'??':scene.speaker==='준휘'&&!junhuiRevealed?'??':scene.speaker==='주인공'?'김봉봉':scene.speaker==='승철'&&!revealed?'??':scene.speaker==='지훈'&&!jihoonRevealed?'??':scene.speaker))??'').trim();
  content.classList.toggle('vn-inner',!!scene.inner);
  if(currentPortrait){
   const specialSolo=!!(scene.specialMinghao&&scene.portrait&&!duoVisible);
