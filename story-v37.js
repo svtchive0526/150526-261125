@@ -170,7 +170,7 @@ const scenes=[
  {kind:'line',text:'엔진 소리가 낮아지고 덜컹거림이 멎는다. 몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다.'},
  {kind:'line',text:'시동이 꺼졌다. 도착한 모양이다.'},
  {kind:'line',text:'…얼마나 잤지?'},
- {kind:'line',text:'하필 이런 데서 졸다니. 사이비교 본거지로 걸어 들어가면서, 태평하게 쿨쿨 잠이나 자는 기자가 어디 있단 말이냐.'},
+ {kind:'line',text:'하필 이런 데서 졸다니.',v544VanStart:true},
  {kind:'line',text:'...여기 있다.'},
  {kind:'line',text:'특종 쫓느라 며칠 밤낮으로 고생했더니 몸이 먼저 항복해버렸다.'},
  {kind:'line',text:'내 이름은 김봉봉. 어리버리한 새 신도인 척하고 있지만, 사실은 기자다.'},
@@ -6589,7 +6589,7 @@ const SKIP_REPLAY='shindo_area_skip_replay_v171';
 function hasCompletedDay1(){
  if(localStorage.getItem(SKIP_REACHED)==='1')return true;
  const n=Number(localStorage.getItem(KEY));
- return (Number.isInteger(n)&&n>=DAY2_START&&!scenes[n]?.v213Day1Bedtime) || localStorage.getItem(KEY)==='complete' || !!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169');
+ return (Number.isInteger(n)&&v544LogicalIndex(n)>=DAY2_START&&!scenes[n]?.v213Day1Bedtime) || localStorage.getItem(KEY)==='complete' || !!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169');
 }
 function flagReplay(){if(hasCompletedDay1())localStorage.setItem(SKIP_REPLAY,'1')}
 // V183: Resolve police introductions from reached story position as well as
@@ -6788,7 +6788,7 @@ function findCurrentAreaSkipTarget(){
  // One day-one region at a time. The confessional stops BEFORE the choice.
  const choiceIndex=scenes.findIndex(x=>x.kind==='choice');
  const early=[[4,16],[17,56],[57,61],[62,67],[68,93]];
- for(const [a,b] of early)if(index>=a&&index<b)return b;
+ for(const [a,b] of early)if(v544LogicalIndex(index)>=a&&v544LogicalIndex(index)<b)return b;
  if(index>=94&&index<choiceIndex)return choiceIndex;
  // Day 2: the common square ends at the manual morning-activity choice.
  const squareStart=scenes.findIndex(x=>x.square && String(x.text||'').includes('중앙광장으로 가볼까'));
@@ -6827,7 +6827,7 @@ function updateAreaSkipButton(){
  if(scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
- areaSkipButton.hidden=target<=index;
+ areaSkipButton.hidden=target<=v544LogicalIndex(index);
  areaSkipButton.dataset.skipTarget=String(target);
 }
 function runSkippedSceneState(from,to){
@@ -6866,11 +6866,11 @@ function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
  if(scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
- const target=findCurrentAreaSkipTarget();if(target<=index || v205HammerBlocked)return;
+ const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
  // Nothing may silently cross a player decision, ending, or protected common-scene boundary.
- for(let i=index+1;i<target;i++)if(AREA_CHOICE_KINDS.has(scenes[i]?.kind)||scenes[i]?.kind==='ending')return;
- runSkippedSceneState(index,target);
+ for(let i=from+1;i<target;i++)if(AREA_CHOICE_KINDS.has(scenes[i]?.kind)||scenes[i]?.kind==='ending')return;
+ runSkippedSceneState(from,target);
  clearTimeout(timer);timer=null;clearConfessionQuestionTimers();stopVnTyping(false);
  stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();stopConfessionTick();stopSanctuaryTick();stopEndingBell();
  if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
@@ -7439,7 +7439,7 @@ function render(){
  }
  // V207: Resume BGM only inside the escape scene; never restart it per line.
  if(index>=V205_ESCAPE_START && index<V205_ESCAPE_LIE+100 && scene?.eveningLocation==='village' && !v207EscapeMusicFading)v207StartEscapeMusic();
- if(!scene.v213Day1Bedtime)v183SyncPoliceIdentityAt(index);
+ if(!scene.v213Day1Bedtime)v183SyncPoliceIdentityAt(v544LogicalIndex(index));
  if(scene.v287Recall||scene.v287Day4Library||scene.v288Day4Library||scene.v436LibraryRepeat)areaSkipButton.hidden=true;
  if(scene.v299Chan||scene.v298Jilsi)areaSkipButton.hidden=true;
  // V295: Day-3 skip is calculated by updateAreaSkipButton(), not hidden globally.
@@ -7547,7 +7547,8 @@ function render(){
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
    scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v484Day7||scene.v486Story||scene.v425PrayerRepeat||
    scene.v427ArtRepeat||scene.v432Living;
-  if(!keepDay){
+  if(scene.v544VanContinuation){localStorage.setItem('shindo_current_story_day_v109','1');}
+  else if(!keepDay){
    const inferredDay=scene.v218GongyangDay||
     (scene.v316Confession?(Number(localStorage.getItem(V316_PM_DAY_KEY))||4):
      scene.v291Day3Confession?3:
@@ -7556,7 +7557,7 @@ function render(){
      v219IsDay3Activity()?3:
      scene.v213Day1Bedtime?1:
      (scene.day3Morning||scene.kind==='v205-day3'||scene.v178Hold==='day3-after-escape'||scene.v178Hold==='day3-after-sleep')?3:
-     index>=DAY2_START?2:1);
+     v544LogicalIndex(index)>=DAY2_START?2:1);
    localStorage.setItem('shindo_current_story_day_v109',String(inferredDay));
   }
  }catch(_){}
@@ -7598,7 +7599,7 @@ if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.
  if(!scene.v528Seq)stopGongyangBell();
  stopLeaderShout();
 }
-if(index>=DAY2_START){stopConfessionTick();stopSanctuaryTick()}
+if(v544LogicalIndex(index)>=DAY2_START){stopConfessionTick();stopSanctuaryTick()}
 if(scene.prayer&&day2Prayer&&scene.prayer!==day2Prayer){index++;save();render();return}
 if(scene.branch&&selectedBranch&&scene.branch!==selectedBranch){index++;save();render();return}
  if(scene.prayerBranch&&prayerBranch&&scene.prayerBranch!==prayerBranch){index++;save();render();return}
@@ -12087,11 +12088,11 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
   v4972SetCursor(v4973Resume.cursor);
  }else{
   if(!scenes[index]?.v270Wiban)v280ClearWibanCheckpoint();
-  revealed=scenes.slice(0,index+1).some(x=>x.reveal);jihoonRevealed=scenes.slice(0,index+1).some(x=>x.revealJihoon);
-  currentPortrait='';for(const scene of scenes.slice(0,index+1)){if(scene.clearPortrait)currentPortrait='';if(scene.portrait)currentPortrait=scene.portrait}
+  revealed=scenes.slice(0,v544LogicalIndex(index)+1).some(x=>x.reveal);jihoonRevealed=scenes.slice(0,v544LogicalIndex(index)+1).some(x=>x.revealJihoon);
+  currentPortrait='';for(const scene of scenes.slice(0,v544LogicalIndex(index)+1)){if(scene.clearPortrait)currentPortrait='';if(scene.portrait)currentPortrait=scene.portrait}
  }
  storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
- if(!v4973Resume&&scenes.slice(0,index+1).some(x=>x.enterSanctuary)&&!scenes.slice(0,index+1).some(x=>x.leaveSanctuary)){overlay.classList.add("sanctuary");if(!scenes[index].enterSanctuary)stopSanctuaryTick()}
+ if(!v4973Resume&&scenes.slice(0,v544LogicalIndex(index)+1).some(x=>x.enterSanctuary)&&!scenes.slice(0,v544LogicalIndex(index)+1).some(x=>x.leaveSanctuary)){overlay.classList.add("sanctuary");if(!scenes[index].enterSanctuary)stopSanctuaryTick()}
  refreshInventoryVisibility();
  // The renderer reconstructs media/choices normally. Recreate only the inherited
  // clock loops whose start cues may belong to an earlier dialogue.
@@ -14691,6 +14692,16 @@ function v538Advance(scene){
  if(n===337||n===344||n===351){const to=r?.[n===337?'bedReturn':n===344?'preReturn':'postReturn'];if(Number.isInteger(to)&&scenes[to]){v471Move(to);return true;}locked=true;return true;}
  return false;
 }
+
+// V544: append two independent narration scenes without shifting any saved index.
+const V544_VAN_ORIGIN=scenes.findIndex(scene=>scene.v544VanStart===true);
+const V544_VAN_EXTRA=scenes.length;
+scenes.push(
+ {kind:'line',text:'사이비 본거지로 걸어 들어가면서, 태평하게 쿨쿨 잠이나 잤다.',v544VanContinuation:true,backdrop:'bg-van-interior.png',clearPortrait:true,v279NextIndex:V544_VAN_EXTRA+1},
+ {kind:'line',text:'이런 기자가 대체 어디 있단 말이냐.',v544VanContinuation:true,backdrop:'bg-van-interior.png',clearPortrait:true,v279NextIndex:V544_VAN_ORIGIN+1}
+);
+scenes[V544_VAN_ORIGIN].v279NextIndex=V544_VAN_EXTRA;
+function v544LogicalIndex(at){return scenes[at]?.v544VanContinuation?V544_VAN_ORIGIN:at;}
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
