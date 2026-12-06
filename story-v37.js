@@ -4937,6 +4937,11 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn:not(.v489-original-dialogue):has(.vn-illustration:not([hidden])[src^="story-illustrations/ending-"]) .vn-box::before,
 #shindo-vn:not(.v489-original-dialogue):has(.v281-wiban-final-art.is-visible) .vn-box::before{opacity:.65}
 
+/* V537: narration uses the supplied nameless film; geometry stays unchanged. */
+#shindo-vn:not(.v489-original-dialogue).v537-narration .vn-box::before{
+  background-image:url("story-ui/film-narration-v537.png");
+}
+
 /* V496: recall grayscale must not establish a containing block for fixed film layers. */
 #shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box{filter:none}
 #shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box::before,
@@ -7233,6 +7238,7 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v528TryEnter(scenes[index]))return;
+ overlay.classList.toggle('v537-narration',scenes[index]?.kind==='narration'||scenes[index]?.kind==='line');
  v528Prepare(scenes[index]);
  if(scenes[index]?.v525Seq||scenes[index]?.v525OfferingBridge){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);overlay.classList.remove('confession-blackout','v293-day4-title');}
  const v524Scene=scenes[index];
