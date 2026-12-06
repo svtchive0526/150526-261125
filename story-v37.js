@@ -14291,8 +14291,27 @@ function v4975bResumeInheritedClocks(runtime,scene){
 function v4973CaptureBeforeRender(){
  try{
   const runtime=v4975bCaptureRuntime();if(!v4975bRuntimeValid(runtime))return null;
-  return {index,state:v4973ReadState(),runtime};
+  return {index,state:v4973ReadState(),runtime:v540OpeningRuntime(runtime,index)};
  }catch(_){return null;}
+}
+// V540: the authored opening is a clean game-state boundary, even for an
+// older archive whose opening snapshot contains progress from another run.
+function v540IsOpening(at){return at===0||(scenes[at]?.kind==='transition'&&scenes[at]?.text==='1일차 아침'&&at<DAY2_START);}
+function v540OpeningState(state,at){
+ if(!v540IsOpening(at))return state;
+ const clean={[KEY]:String(at),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1','shindo_current_story_day_v109':'1','shindo_affinity_v107':'{"조슈아":100}','shindo_affinity_events_v111':'[]','shindo_evidence_items_v105':'[]','shindo_sub_items_v474':'[]','shindo_play_history_v107':'[]','shindo_met_characters_v108':'[]','shindo_character_status_v299':'{}','shindo_affinity_locks_v222':'{}'};
+ // Preserve saved replay eligibility and transcript occurrence identity only.
+ for(const key of [SKIP_REPLAY,SKIP_REACHED,V4975D_OCCURRENCE_KEY])if(typeof state[key]==='string')clean[key]=state[key];
+ return clean;
+}
+function v540OpeningRuntime(runtime,at){
+ if(!v540IsOpening(at))return runtime;
+ const clean={...runtime};
+ for(const key of V4975B_RUNTIME_STRINGS)clean[key]=key==='artLocation'?'main':'';
+ for(const key of V4975B_RUNTIME_NUMBERS)clean[key]=0;
+ for(const key of V4975B_RUNTIME_BOOLEANS)clean[key]=false;
+ clean.contextClasses=[];clean.prayerClockActive=false;clean.accusationTickActive=false;
+ return clean;
 }
 function v4973ReadState(){
  v528RememberAudio();
@@ -14301,7 +14320,7 @@ function v4973ReadState(){
  for(const key of [KEY,'shindo_story_started_v37','shindo_sleep_gate_v48','shindo_scene_index_migrated_v176',V295_CHECKPOINT_SNAPSHOTS,V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED]){
   const value=localStorage.getItem(key);if(value!==null)state[key]=value;
  }
- state[KEY]=String(index);return state;
+ state[KEY]=String(index);return v540OpeningState(state,index);
 }
 // V525: Day 10 introduction and dawn prayer, CSV 132–146. Append only.
 const V525_START=scenes.length;const V525_AT=n=>V525_START+n-132;
@@ -14831,7 +14850,7 @@ function v4972Cursor(){try{return JSON.parse(sessionStorage.getItem('svter_v4972
 function v4972SetCursor(value){try{sessionStorage.setItem('svter_v4972_cursor',JSON.stringify(value))}catch(_){} }
 function v4972Day(){return Number(localStorage.getItem('shindo_current_story_day_v109'))||1}
 function v4972Snapshot(type,place,day,entry,step){
- const state=v4973ReadState(),runtime=v4975bCaptureRuntime();
+ const state=v4973ReadState(),runtime=v540OpeningRuntime(v4975bCaptureRuntime(),index);
  // Both auto and manual saves need a coherent pre-render replay. A partial
  // snapshot must never be written as a usable checkpoint.
  if(v4973BeforeRender?.index!==index||!v4975bRuntimeValid(v4973BeforeRender.runtime)||!v4975bRuntimeValid(runtime))throw new Error('현재 실행 상태를 안전하게 저장할 수 없습니다.');
@@ -14955,11 +14974,11 @@ window.SHINDO_v4973Restore=async(id)=>{
   const source=v4973Validate(target);
   await window.SHINDO_saveArchiveV497.prune(target.id,record=>{
    v4973Validate(record);prior=v4973RawState();priorResume=sessionStorage.getItem(V4973_RESUME);priorCursor=sessionStorage.getItem('svter_v4972_cursor');
-   const state={...source.state,[KEY]:String(target.index),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1'};
+   const state={...v540OpeningState(source.state,target.index),[KEY]:String(target.index),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1'};
    if(target.place==='고해소 탐색')delete state[V454_DEADLINE_KEY];
    delete state['shindo_v316_selection_deadline'];
    const cursor={index:target.index,entry:target.entry,day:target.day,place:target.place,step:target.step};
-   sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:source.runtime,cursor}));
+   sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
   },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
   location.reload();
