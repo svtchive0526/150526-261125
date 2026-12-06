@@ -6573,7 +6573,7 @@ function startConfessionQuestionTransition(){
    confessionQuestionTimers.push(setTimeout(()=>{locked=false},130));
  },780));
 }
-function save(){try{
+function save(){if(v4973Restoring)return;try{
  localStorage.setItem(KEY,String(index));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');
  if(scenes[index]?.v270Wiban){
   localStorage.setItem('shindo_wiban_active_v280','1');
@@ -7237,6 +7237,7 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ if(v4973Restoring)return;
  if(v528TryEnter(scenes[index]))return;
  overlay.classList.toggle('v537-narration',scenes[index]?.kind==='narration'||scenes[index]?.kind==='line');
  v528Prepare(scenes[index]);
@@ -10363,6 +10364,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
+ if(v4973Restoring)return;
  if(index===V312_DAY4_JOSHUA_END-1 && vnTypingTimer===null && !locked){locked=false;index=V312_DAY4_JOSHUA_END;save();render();return;}
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
@@ -12039,7 +12041,7 @@ function v452PlayDay5Bell(){
 }
 function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
 
-window.SHINDO_startStory=()=>{v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+window.SHINDO_startStory=()=>{v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
@@ -12093,7 +12095,12 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
  // The renderer reconstructs media/choices normally. Recreate only the inherited
  // clock loops whose start cues may belong to an earlier dialogue.
  if(v4973Resume)v4975bResumeInheritedClocks(v4973Resume.runtime,scenes[index]);
- render();if(v4973Resume)sessionStorage.removeItem(V4973_RESUME);};
+ render();if(v4973Resume){
+  // Manual saves describe an already displayed scene. Replaying its rendering
+  // reconstructs UI, then the exact displayed snapshot wins over replay writes.
+  if(v4973Resume.displayedState&&index===v4973Resume.index){v4973ReplaceState(v4973Resume.displayedState);document.dispatchEvent(new Event('shindo-inventory-change'));}
+  sessionStorage.removeItem(V4973_RESUME);
+ }};
 // V478: authored Day-6 dawn, shared offering and next morning choice.
 // Appended only: V477 and older saved scene indices remain unchanged.
 const V478_DAY6_PRAYER_KEY='shindo_day6_prayer_result_v478';
@@ -14948,8 +14955,20 @@ window.SHINDO_v4972ManualSave=async()=>{
 function v4973ReadResume(checkScene=true){try{
  const resume=JSON.parse(sessionStorage.getItem(V4973_RESUME)||'null');
  return resume&&Number.isInteger(resume.index)&&resume.index>=0&&(!checkScene||!!scenes[resume.index])&&
-  localStorage.getItem(KEY)===String(resume.index)&&v4975bRuntimeValid(resume.runtime)?resume:null;
+  (localStorage.getItem(KEY)===String(resume.index)||(checkScene&&resume.state&&v541ValidState(resume.state,resume.index)))&&v4975bRuntimeValid(resume.runtime)?resume:null;
 }catch(_){return null}}
+// V541: validate and replace the entire game-state namespace, never merge it.
+function v541ValidState(state,at){return !!state&&typeof state==='object'&&!Array.isArray(state)&&state[KEY]===String(at)&&Object.entries(state).every(([k,v])=>v4973StateKey(k)&&typeof v==='string');}
+function v541NormalizeState(state,record){
+ const result={...v540OpeningState(state,record.index),[KEY]:String(record.index),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1'};
+ if(record.place==='고해소 탐색')delete result[V454_DEADLINE_KEY];
+ delete result['shindo_v316_selection_deadline'];return result;
+}
+function v541ReapplyResumeState(){
+ // Startup scripts can run migrations before the story opens. Reassert the
+ // selected snapshot, not the live state left by the abandoned timeline.
+ const resume=v4973ReadResume();if(resume?.state&&v541ValidState(resume.state,resume.index))v4973ReplaceState(resume.state);
+}
 function v4973StateKey(key){return v295IsStoryStateKey(key)||[KEY,'shindo_story_started_v37','shindo_sleep_gate_v48','shindo_scene_index_migrated_v176',V295_CHECKPOINT_SNAPSHOTS,V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED].includes(key)}
 function v4973RawState(){const result={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(v4973StateKey(k))result[k]=localStorage.getItem(k)}return result}
 function v4973ReplaceState(state){
@@ -14960,7 +14979,7 @@ function v4973Validate(record){
  if(!record||record.schema!==1||!Number.isInteger(record.index)||!scenes[record.index]||!['auto','manual'].includes(record.type))throw new Error('지원하지 않는 저장기록입니다.');
  if(record.replay?.index!==record.index||!v4975bRuntimeValid(record.replay.runtime)||!v4975bRuntimeValid(record.runtime))throw new Error('이전 작업 버전 또는 불완전한 저장기록은 복원할 수 없습니다.');
  const source=record.replay;
- if(!source.state||typeof source.state!=='object'||Array.isArray(source.state)||source.state[KEY]!==String(record.index)||Object.entries(source.state).some(([k,v])=>!v4973StateKey(k)||typeof v!=='string'))throw new Error('저장 데이터가 올바르지 않습니다.');
+ if(!v541ValidState(source.state,record.index)||!v541ValidState(record.state,record.index))throw new Error('저장 데이터가 올바르지 않습니다.');
  if(record.type==='manual'&&(scenes[record.index].v454Explore||scenes[record.index].kind==='v316-target-select'))throw new Error('제한 구간의 직접저장은 복원할 수 없습니다.');
  return source;
 }
@@ -14974,11 +14993,10 @@ window.SHINDO_v4973Restore=async(id)=>{
   const source=v4973Validate(target);
   await window.SHINDO_saveArchiveV497.prune(target.id,record=>{
    v4973Validate(record);prior=v4973RawState();priorResume=sessionStorage.getItem(V4973_RESUME);priorCursor=sessionStorage.getItem('svter_v4972_cursor');
-   const state={...v540OpeningState(source.state,target.index),[KEY]:String(target.index),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1'};
-   if(target.place==='고해소 탐색')delete state[V454_DEADLINE_KEY];
-   delete state['shindo_v316_selection_deadline'];
+   const state=v541NormalizeState(source.state,target);
+   const displayedState=target.type==='manual'?v541NormalizeState(target.state,target):null;
    const cursor={index:target.index,entry:target.entry,day:target.day,place:target.place,step:target.step};
-   sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor}));
+   sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor,state,displayedState}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
   },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
   location.reload();
