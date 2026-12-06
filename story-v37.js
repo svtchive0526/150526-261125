@@ -3877,7 +3877,7 @@ function v316ShowTargetSelection(){
  // V322: the countdown is a single edited soundtrack, not repeated ticks.
  v316StopTick();
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
- const eligible=V316_TARGETS.filter(p=>v316Unlocked(p[0])&&!window.SHINDO_isCharacterDeceased?.(p[0])&&v513Read('shindo_character_status_v299',{})[p[0]]!=='실종');
+ const eligible=V316_TARGETS.filter(p=>v316Unlocked(p[0])&&!window.SHINDO_isCharacterDeceased?.(p[0])&&v513Read('shindo_character_status_v299',{})[p[0]]!=='실종'&&!v538ExcludeAccusation(p[0],Number(localStorage.getItem(V316_PM_DAY_KEY))));
  let el=overlay.querySelector('.shindo-v316-targets');if(!el){el=document.createElement('div');el.className='shindo-v316-targets';overlay.appendChild(el)}
  el.innerHTML='<div class="v316-panel"><h2>누구를 고발할까?</h2><p class="v316-warning">고발하지 않는다는 선택지로는 돌아갈 수 없다.</p><div class="v316-time"><div class="v316-track"><div class="v316-fill"></div></div><span class="v316-count">13초</span></div><div class="v316-cards"></div><div class="v316-confirm" hidden></div></div>';
  el.style.display='flex';
@@ -6823,7 +6823,7 @@ function findCurrentAreaSkipTarget(){
 }
 function updateAreaSkipButton(){
  if(scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
- if(scenes[index]?.v411Mingyu){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=index;
  areaSkipButton.dataset.skipTarget=String(target);
@@ -7287,7 +7287,8 @@ function render(){
  if(scenes[index]?.v510Target)localStorage.setItem(V316_PM_DAY_KEY,'7');
  if(scenes[index]?.v507Seq||scenes[index]?.v507Target||(scenes[index]?.v509Seq>=258&&scenes[index]?.v509Seq<=301))localStorage.setItem('shindo_current_story_day_v109','7');
  if(scenes[index]?.v507Target)localStorage.setItem(V316_PM_DAY_KEY,'7');
- if(scenes[index]?.v513Seq===18||scenes[index]?.v522Seq===18)v513OfferingPlan();
+ if(scenes[index]?.v513Seq===18||scenes[index]?.v522Seq===18){v513OfferingPlan();if(v538BeforeOffering())return;}
+ if(v538BeforeBed(scenes[index]))return;
  if(scenes[index]?.v513Seq){overlay.classList.remove('confession-blackout','v293-day4-title');}
  v4975dCurrentOccurrence=v4975dPrepareOccurrence();
  v4973BeforeRender=v4973CaptureBeforeRender();
@@ -9266,6 +9267,8 @@ function v411ShowChoice(){
  v316ShowChoices('너무 간절해 보인다. 어떡할까?',['승낙한다.','승낙하지 않는다.'],which=>{
   localStorage.setItem(V432_MINGYU_CHOICE_KEY,which===0?'accept':'refuse');
   window.SHINDO_addPlayRecord?.('선택','민규 부탁: '+(which===0?'승낙한다.':'승낙하지 않는다.'),Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2);
+  const day=Number(localStorage.getItem(V411_MINGYU_DAY_KEY))||2;
+  if(which===0&&day>=7&&day<13){v538Write({day,bedStarted:false,preStarted:false,postStarted:false});v411Go(V538_AT(320));return;}
   v411Go(which===0?V411_MINGYU_S01_START:V411_MINGYU_S02_START);
  });
 }
@@ -9460,7 +9463,7 @@ function showLivingChoice(){
  const v256PoliceContact=(v219IsDay3Activity()||v256LaterDay)&&v441PoliceContact();
  const options=['방에서 자료 정리',v256PoliceContact?'은재의 방에서 대화':'??의 방에서 대화','말 걸기','빨래 수거'];
  const v421HideJeonghan=v421HideJeonghanOptionOnDay(v421MorningDay());
- const v432HideLaundry=localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1';
+ const v432HideLaundry=!v538LaundryStatus()&&localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1';
  el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>!v514PersonAvailable('생활관',i+1)||(i===1&&v421HideJeonghan)||(i===3&&v432HideLaundry)?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>';
  el.style.display='flex';
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
@@ -9470,7 +9473,7 @@ function showLivingChoice(){
   const v423PoliceRoom=livingBranch===2&&v441PoliceContact();
   const v423PoliceOrdinal=v423PoliceRoom?v423PriorPoliceRoomVisits()+1:0;
   if(livingBranch===2&&v421HideJeonghanOptionOnDay(v421MorningDay()))return;
-  if(livingBranch===4&&localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1')return;
+  if(livingBranch===4&&!v538LaundryStatus()&&localStorage.getItem(V432_LAUNDRY_REFUSAL_DONE_KEY)==='1')return;
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_living_branch_v219':(v256LaterDay?'shindo_later_living_branch_v256':'shindo_living_branch_v156'),String(livingBranch));
   // V260: preserve the authored Day-3 Jeonghan story case IDs.
   // Affinity is now independent of these story cases: the ordinary room +15
@@ -9484,6 +9487,12 @@ function showLivingChoice(){
    v260JeonghanPolice?(v260Day2Jeonghan?'1':'3'):(v260Day2Jeonghan?'2':'4'));
   v422RecordMorningVisit('living:'+livingBranch);
   window.SHINDO_addPlayRecord?.('선택','생활관 활동: '+options[livingBranch-1],v422Day());
+  if(livingBranch===4&&v538LaundryStatus()){
+   const status=v538LaundryStatus();
+   if(!v538LaundryAvailable(status))return;
+   el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+   v471Move(status==='dead'?V432_LAUNDRY_ACCEPT_START:V538_MISSING_START);return;
+  }
   // V424: The location itself ALWAYS awards Jeonghan +5 at location
   // selection (the common 'room' rule, once per story day).
   // Talking in his room adds the ordinary Jeonghan +15 on EVERY visit,
@@ -9503,7 +9512,7 @@ function showLivingChoice(){
   // A seen flag without its trigger-day stamp is evidence of that interrupted path.
   const v430MingyuSeen=localStorage.getItem(V411_MINGYU_SEEN_KEY)==='1';
   const v430MingyuInterrupted=v430MingyuSeen && !v421ValidDay(localStorage.getItem(V411_MINGYU_DAY_KEY));
-  if(livingBranch===4 && (!v430MingyuSeen || v430MingyuInterrupted) &&
+  if(livingBranch===4 && v422Day()<12 && v422Previous>=1 && (!v430MingyuSeen || v430MingyuInterrupted) &&
      Number(v298GetAffinityMap()['민규']||0)>=70){
    const v430TriggerDay=getMorningAffinityDay();
    localStorage.setItem(V411_MINGYU_DAY_KEY,String(v430TriggerDay));
@@ -9636,6 +9645,8 @@ function showLivingRecall(scene){
 }
 
 function showLivingEnd(){
+ if(scenes[index]?.v432LaundryAcceptedEnd&&v538LaundryStatus()==='dead')localStorage.setItem(V538_DEAD_DONE,'1');
+ if(scenes[index]?.v538MissingEnd)localStorage.setItem(V538_MISSING_DONE,'1');
  if(scenes[index]?.v432LaundryRefusalEnd){
   localStorage.setItem(V432_LAUNDRY_REFUSAL_DONE_KEY,'1');
  }
@@ -9774,7 +9785,7 @@ function showArtChoice(){
    v422RecordMorningVisit('art:'+artBranch);
   window.SHINDO_addPlayRecord?.('선택','예술당 활동: '+options[artBranch-1],v422Day());artLocation='main';artImage='';
   localStorage.setItem(v219IsDay3Activity()?'shindo_day3_art_branch_v219':'shindo_art_branch_v105',String(artBranch));window.SHINDO_applyAffinityEvent?.('person','예술당 활동: '+options[artBranch-1],getMorningAffinityDay());
-  if(artBranch===2&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted()){
+  if(artBranch===2&&v422Previous>=1&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted()){
    startMinghaoSpecial();return;
   }
   // V427: after the 60+ conversation, the first subsequent canvas visit
@@ -10366,6 +10377,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(v538Advance(scenes[index]))return;
  if(scenes[index]?.v516Seq===330){v515Finish();return;}
  if([279,309].includes(scenes[index]?.v515Seq)){v515Finish();return;}
  if(scenes[index]?.v514Seq===246){
@@ -13374,6 +13386,7 @@ function v514Unavailable(name){
 function v514PersonAvailable(room,branch){
  const names={'기도관':['한솔','승철','석민','찬'],'예술당':['순영','명호',''],'생활관':['','정한','지훈','민규'],'본당':['조슈아','','승관'],'고해소':['원우'],'공양실':['준휘']};
  const name=names[room]?.[branch-1];
+ if(room==='생활관'&&branch===4&&v538LaundryStatus())return v538LaundryAvailable(v538LaundryStatus());
  return (!name||!v514Unavailable(name))&&!(room==='기도관'&&branch===3&&localStorage.getItem('shindo_v514_seokmin_failed')==='1');
 }
 function v514RoomAvailable(room,day){
@@ -13400,7 +13413,7 @@ function v513Control(scene){const n=scene.v513Seq;
  if(n===7){v316ShowChoices('새벽기도에 참여할까?',['참여한다.','참여하지 않는다.'],i=>{const day=v513Day(),choice=i?'불참':'참석';window.SHINDO_applyAffinityEvent?.('prayer',choice,day);window.SHINDO_addPlayRecord?.('선택',day+'일차 새벽기도: '+choice,day);v471Move(V513_AT(i?13:8));});return;}
  if(n===12||n===17){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';timer=setTimeout(()=>{if(scenes[index]?.v513Seq===n)v471FadeJump(V513_AT(18),690)},3000);return;}
  if(n===18){const plan=v513OfferingPlan();locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';playGongyangBell('01',6350,true);timer=setTimeout(()=>{if(scenes[index]?.v513Seq===18)v471Move(V513_AT(plan.lines[0]))},690);return;}
- if(n===201){locked=true;v513FinishOffering();if(v524AfterOffering(v513Day()))return;if(v514CanExorcism(1,v513Day())&&localStorage.getItem('shindo_v514_seokmin_success_done')!=='1'){v471Move(V514_AT(202));return;}v513ShowMorning();return;}
+ if(n===201){locked=true;v513FinishOffering();if(v524AfterOffering(v513Day()))return;if(v538AfterOffering())return;if(v514CanExorcism(1,v513Day())&&localStorage.getItem('shindo_v514_seokmin_success_done')!=='1'){v471Move(V514_AT(202));return;}v513ShowMorning();return;}
 }
 // Future authored day transitions may call this entry point; never create Day 14.
 function v513EnterOffering(day){if(!Number.isInteger(day)||day<8||day>13)return false;localStorage.setItem('shindo_current_story_day_v109',String(day));v471Move(V513_AT(18));return true;}
@@ -13917,7 +13930,7 @@ function v522Control(scene){
  if(n===18){const plan=v513OfferingPlan();playGongyangBell('01',6350,true);after(690,V522_AT(plan.name?27:19));return;}
  if(n===27){const plan=v513OfferingPlan();v471Move(plan.name?V513_AT(plan.lines[0]):V522_AT(19));return;}
  if(n===28){v513FinishOffering();if(v524AfterOffering(9))return;v471Move(V522_AT(29));return;}
- if(n===29){v513FinishOffering();if(v524AfterOffering(9))return;v513ShowMorning();return;}
+ if(n===29){v513FinishOffering();if(v524AfterOffering(9))return;if(v538AfterOffering())return;v513ShowMorning();return;}
  if(n===34){sound('confessionDoor');v471Move(V522_AT(35));return;}
  if(n===40){const labels=['고발한다.','고발하지 않는다.','눈앞에 있는 이를 고발한다.'];v316StartTick(1000);v316ShowChoices('누구를 고발할까?',labels,i=>{
   v316StopTick();v316ClearDeadline();localStorage.setItem(V316_PM_DAY_KEY,'9');localStorage.setItem(V316_PM_BRANCH_KEY,['S01','S02','S03'][i]);localStorage.removeItem(V316_PM_TARGET_KEY);
@@ -14612,8 +14625,61 @@ function v528ShowEnding(){
 }
 function v528Clear(){v528Stop();v528Ending=false;localStorage.removeItem(V528_KEY)}
 
+// V538: MinGyu late acceptance, one-visit absence aftermath, and first-visit gates.
+// Every original scene index stays unchanged. Control/reuse-only CSV rows are metadata, not dialogue.
+const V538_SOURCE=Object.freeze([{"순번":"320","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"…알았어, 대신 이번 딱 한 번만이야.","연출":"","일러스트":""},{"순번":"321","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"","출력대사":"","연출":"배경 페이드 아웃 > 민규_엔딩 일러스트 페이드 인","일러스트":""},{"순번":"322","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"그 말에 민규는 날아갈 듯이 기뻐했다.","연출":"","일러스트":""},{"순번":"323","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"그 모습을 보고 있자니 기분이 좋아지는 것도 사실이었다.","연출":"","일러스트":""},{"순번":"324","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"(그래. 얼마나 답답했겠어.)","연출":"","일러스트":""},{"순번":"325","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"민규","출력대사":"봉봉아, 진짜 너무너무 고마워.","연출":"","일러스트":""},{"순번":"326","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"민규","출력대사":"이 은혜는 평생 안 잊을게!","연출":"","일러스트":""},{"순번":"327","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"","출력대사":"","연출":"민규_엔딩 일러스트 페이드 아웃 > 생활관 세탁실 배경 페이드 인","일러스트":""},{"순번":"328","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"기쁨에 겨워 폴짝폴짝 뛰다가도 금세 눈빛이 진지해졌다.","연출":"","일러스트":""},{"순번":"329","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"나름의 계획이 있나 보다.","연출":"","일러스트":""},{"순번":"330","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"그걸 보니 마음이 한결 놓인다.","연출":"","일러스트":""},{"순번":"331","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"알아서 잘하는 사람이니까 이것도 믿어보자.","연출":"","일러스트":""},{"순번":"332","일차":"조건 만족한 일차 당일","오전활동":"세탁실","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"반은 가벼워지고, 반은 무거워진 마음으로 세탁실을 나섰다.","연출":"","일러스트":""},{"순번":"333","일차":"조건 만족한 일차 당일","오전활동":"고해소 외부","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 오후 대화 씬)","일러스트":""},{"순번":"334","일차":"조건 만족한 일차 당일","오전활동":"고해소","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 오후 고해소 씬)","일러스트":""},{"순번":"335","일차":"조건 만족한 일차 당일","오전활동":"오후활동","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 오후활동 씬)","일러스트":""},{"순번":"336","일차":"조건 만족한 일차 당일","오전활동":"봉봉이방","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"그러고 보니 김민규 얘는 잘 들어오고 있겠지?","연출":"해당 일차 자기 전 스크립트보다 먼저 출력","일러스트":""},{"순번":"337","일차":"조건 만족한 일차 당일","오전활동":"봉봉이방","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"해달라는 대로 야간순찰도 대신 서줬는데.","연출":"해당 일차 자기 전 스크립트보다 먼저 출력","일러스트":""},{"순번":"338","일차":"조건 만족한 일차 당일","오전활동":"봉봉이방","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 자기 전 스크립트)","일러스트":""},{"순번":"339","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 다음 일차 안내 화면)","일러스트":""},{"순번":"340","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"봉봉이방","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 다음 일차 도입)","일러스트":""},{"순번":"341","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"새벽기도","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 다음 일차 새벽기도)","일러스트":""},{"순번":"342","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"신도들 사이를 눈으로 끊임없이 훑었다.","연출":"해당 일차 다음 일차 공양제 스크립트보다 먼저 출력","일러스트":""},{"순번":"343","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"어딜 봐도 민규는 없다.","연출":"해당 일차 다음 일차 공양제 스크립트보다 먼저 출력","일러스트":""},{"순번":"344","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"새벽 3시 전에는 돌아온다며.","연출":"해당 일차 다음 일차 공양제 스크립트보다 먼저 출력","일러스트":""},{"순번":"345","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(해당 일차 다음 일차 공양제)","일러스트":""},{"순번":"346","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"","출력대사":"","연출":"마을길 배경 전환","일러스트":""},{"순번":"347","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"나도 발길 닿는 대로 광장을 벗어났다.","연출":"","일러스트":""},{"순번":"348","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"(확실한 건 하나야. 오늘 민규는 공양되지 않았다.)","연출":"","일러스트":""},{"순번":"349","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"(도망치다 붙잡혔다면 공양에서 봤을 텐데.)","연출":"볼드체","일러스트":""},{"순번":"350","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"주인공","출력대사":"(물론 그 자리에서 처형당했다면 얘기가 다르지만….)","연출":"","일러스트":""},{"순번":"351","일차":"조건 만족한 일차 하루 뒤 일차","오전활동":"공양제","선택지구분":"승낙한다. 선택 시","출력조건":"7일차 이후 + 민규 친밀도 70 이상 + 오전활동 [빨래 수거] 선택 시","캐릭터/그외":"상황설명","출력대사":"고개를 저어 허튼 생각을 떨쳐냈다.","연출":"","일러스트":""}]);
+const V538_ROUTE='shindo_v538_mingyu_route',V538_DEAD_DONE='shindo_v538_mingyu_dead_laundry_done',V538_MISSING_DONE='shindo_v538_mingyu_missing_laundry_done';
+const V538_INDICES={};const V538_AT=n=>V538_INDICES[n];
+for(const row of V538_SOURCE){
+ const n=Number(row['순번']);if(!row['출력대사'])continue;
+ const speaker=row['캐릭터/그외'],art=n>=322&&n<=326;
+ const backdrop=n<=332?'bg-living-laundry.jpg':n<=337?'bg-bongbong-room.jpg':n<=344?'bg-central-square.jpg':'bg-village-front.png';
+ V538_INDICES[n]=scenes.length;
+ scenes.push({kind:speaker==='상황설명'?'narration':'dialogue',text:row['출력대사'],...(speaker==='상황설명'?{}:{speaker}),v538Seq:n,v486Story:true,clearPortrait:true,backdrop:art?'':backdrop,activityType:n<=332?'세탁실':n<=337?'취침 전':n<=344?'공양제':'마을길',...(art?{illustration:'ending-mingyu',v524Art:true}:{}),...(row['연출']==='볼드체'?{boldAll:true}:{})});
+}
+const V538_ACCEPT_END=scenes.length;scenes.push({kind:'living-end',text:'',v486Story:true,clearPortrait:true,backdrop:'bg-living-laundry.jpg',activityType:'세탁실'});
+const V538_MISSING_START=scenes.length;
+for(const [speaker,text,bold] of [
+ ['상황설명','보송한 빨래 냄새와 덜덜대는 탈수기 소리.'],['상황설명','모든 게 여전했다.'],['주인공','민규가 없다는 것만 빼면.',true],['상황설명','지금이라도 저 문을 열고 다시 들어올 것만 같은데….'],['상황설명','길을 막고 서 있는 나를 신도들이 힐끔거리며 쳐다봤다.'],['상황설명','결국 어쩔 수 없이 세탁실을 나섰다.'],['상황설명','무소식이 희소식이란 말을 주문처럼 외면서.']]){
+ scenes.push(v286MingyuScene(speaker==='상황설명'?'narration':'dialogue',text,speaker==='상황설명'?null:speaker,{livingLocation:'laundry',v432Living:true,v432LaundryAccepted:true,v538MissingLaundry:true,clearPortrait:true,...(bold?{boldAll:true}:{})}));
+}
+scenes.push(v286MingyuScene('living-end','',null,{livingLocation:'laundry',v432Living:true,v432LaundryAcceptedEnd:true,v538MissingEnd:true,clearPortrait:true}));
+function v538State(){return v513Read(V538_ROUTE,null)}
+function v538Write(r){localStorage.setItem(V538_ROUTE,JSON.stringify(r))}
+function v538LaundryStatus(){const status=String(v513Read('shindo_character_status_v299',{})['민규']||'').toLowerCase();return window.SHINDO_isCharacterDeceased?.('민규')===true||['사망','dead','deceased'].includes(status)?'dead':['실종','missing'].includes(status)?'missing':'';}
+function v538LaundryAvailable(status){return status==='dead'?localStorage.getItem(V538_DEAD_DONE)!=='1':status==='missing'?v421MorningDay()>=8&&localStorage.getItem(V538_MISSING_DONE)!=='1':false;}
+function v538ExcludeAccusation(name,day){const r=v538State();return name==='민규'&&!!r&&Number(r.day)===day;}
+function v538BeforeBed(scene){
+ const r=v538State();if(!r||r.bedStarted||r.day!==v4972Day())return false;
+ // 9일차 has fixed office investigation rather than generic free afternoon activity.
+ if(!((r.day===7&&scene?.v510Seq===110)||(r.day===8&&scene?.v521Seq===453)||(r.day===9&&scene?.v522Seq===157)))return false;
+ r.bedStarted=true;r.bedReturn=index;v538Write(r);v471Move(V538_AT(336));return true;
+}
+function v538BeforeOffering(){
+ const r=v538State(),day=v513Day();if(!r||r.preStarted||day!==r.day+1)return false;
+ // Missing is not death; never overwrite a genuine death state.
+ if(v538LaundryStatus()==='dead')return false;
+ const statuses=v513Read('shindo_character_status_v299',{});statuses['민규']='실종';localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));v411LockMingyu(false);
+ r.preStarted=true;r.preReturn=index;v538Write(r);v471Move(V538_AT(342));return true;
+}
+function v538AfterOffering(){
+ const r=v538State();if(!r||!r.preStarted||r.postStarted||v513Day()!==r.day+1||v538LaundryStatus()!=='missing')return false;
+ r.postStarted=true;r.postReturn=index;v538Write(r);v471Move(V538_AT(347));return true;
+}
+function v538Advance(scene){
+ const n=scene?.v538Seq;if(!n)return false;
+ if(n===320){v471FadeJump(V538_AT(322),850);return true;}
+ if(n===326){v471FadeJump(V538_AT(328),850);return true;}
+ if(n===332){v471Move(V538_ACCEPT_END);return true;}
+ if((n>=322&&n<326)||(n>=328&&n<332)||n===336||(n>=342&&n<344)||(n>=347&&n<351)){v471Move(V538_AT(n+1));return true;}
+ const r=v538State();
+ if(n===337||n===344||n===351){const to=r?.[n===337?'bedReturn':n===344?'preReturn':'postReturn'];if(Number.isInteger(to)&&scenes[to]){v471Move(to);return true;}locked=true;return true;}
+ return false;
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+  [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
   ...[[147,'고해소 외부'],[156,'생활관 개인실'],[164,'생활관 개인실'],[169,'기도관 · 새벽기도'],[175,'공양제'],[190,'생활관 개인실'],[225,'생활관 개인실'],[251,'생활관 복도'],[254,'생활관 내부'],[255,'중앙광장'],[256,'쓰레기장'],[264,'마을길']].map(([n,p])=>[V528_AT(n),p,0]),
   [V525_AT(132),'도입',10],
   [V525_AT(138),'기도관 · 새벽기도',10],
