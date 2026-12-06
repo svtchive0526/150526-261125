@@ -629,7 +629,8 @@
   if(known&&portrait){const img=make('img','inv-avatar');img.src='story-portraits/'+portrait;img.alt=name+' 프로필';img.loading='lazy';img.onerror=()=>{img.replaceWith(make('div','inv-avatar inv-avatar-unknown','??'))};card.append(img)}
   else{card.append(make('div','inv-avatar inv-avatar-unknown',known?'??':'??'))}
   const main=make('div','inv-person-main'),top=make('div','inv-person-top');
-  top.append(make('span','',known?name:'??'),make('span','inv-person-score',known?(score+' / 100'):'??'));
+  const unmeasurable=name==='한솔'&&load('shindo_v528_rapture_route',{})?.affinityUnmeasurable===true;
+  top.append(make('span','',known?name:'??'),make('span','inv-person-score',known?(unmeasurable?'측정불가':score+' / 100'):'??'));
   const meter=make('div','inv-meter'),fill=make('div','inv-fill');fill.style.width=known?score+'%':'0%';
   meter.append(fill);main.append(top,meter);card.append(main);content.append(card)
  })}
@@ -675,6 +676,13 @@
    reset.disabled=true;
    try{window.SHINDO_requestFullResetV498();}catch(error){reset.disabled=false;alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}
   });content.append(reset);
+  const rapture=make('button','inv-feedback inv-full-reset','[휴거엔딩 진입]');rapture.type='button';
+  rapture.addEventListener('click',()=>{
+   if(typeof window.SHINDO_testRaptureV545!=='function'){alert('현재 휴거 테스트를 실행할 수 없습니다.');return;}
+   if(!confirm('휴거 엔딩 테스트를 시작합니다. 현재 진행 위치, 한솔 친밀도(최소 80), 저장기록이 변경됩니다. 계속하시겠습니까?'))return;
+   try{window.SHINDO_testRaptureV545();drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');}
+   catch(error){alert(error.message||'휴거 테스트를 시작하지 못했습니다.');}
+  });content.append(rapture);
  }
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
