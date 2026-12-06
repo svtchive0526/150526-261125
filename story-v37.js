@@ -14544,18 +14544,6 @@ function v528TryEnter(scene){
  localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
  v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();v471Move(V528_AT(147));return true;
 }
-// V530: explicit feedback-menu test entry; normal eligibility remains unchanged.
-window.SHINDO_testRaptureV530=()=>{
- if(!overlay.classList.contains('active')||locked||!['dialogue','narration'].includes(scenes[index]?.kind))throw new Error('일반 대화 화면에서 테스트를 시작해 주세요.');
- v524Clear();
- v471RemoveFade();v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();
- stopVnTyping(false);clearTimeout(timer);timer=null;
- localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
- localStorage.setItem(V528_KEY,JSON.stringify({day:7,target:'준휘',police:v441PoliceContact(),offeringDone:true}));
- hansolRevealed=true;localStorage.setItem('shindo_hansol_known_v99','1');
- overlay.classList.remove('sanctuary','day','confession-blackout','art-blackout','v293-day4-title');
- v4972SetCursor(null);v471Move(V528_AT(147));
-};
 function v528Day(scene){return Number(v528State()?.day)+Number(scene?.v528DayOffset||0)}
 function v528Allowed(scene,state){return (!scene.v528Accused||scene.v528Accused===state.target)&&(!scene.v528PoliceOnly||state.police)}
 function v528Next(current){const scene=scenes[current];if(!scene?.v528Seq||scene.v528Seq>=319)return null;const state=v528State();if(!state)return null;for(let n=scene.v528Seq+1;n<=319;n++)if(v528Allowed(scenes[V528_AT(n)],state))return V528_AT(n);return V528_AT(319)}

@@ -675,13 +675,6 @@
    reset.disabled=true;
    try{window.SHINDO_requestFullResetV498();}catch(error){reset.disabled=false;alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}
   });content.append(reset);
-  const rapture=make('button','inv-feedback','[휴거] 엔딩 테스트');rapture.type='button';
-  rapture.addEventListener('click',()=>{
-   if(typeof window.SHINDO_testRaptureV530!=='function'){alert('현재 휴거 테스트를 실행할 수 없습니다.');return;}
-   if(!confirm('휴거 엔딩 테스트를 시작합니다. 현재 진행 위치와 자동저장 기록이 변경됩니다. 계속하시겠습니까?'))return;
-   try{window.SHINDO_testRaptureV530();drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');}
-   catch(error){alert(error.message||'휴거 테스트를 시작하지 못했습니다.');}
-  });content.append(rapture);
  }
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
