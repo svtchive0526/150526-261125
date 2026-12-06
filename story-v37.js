@@ -14582,7 +14582,17 @@ function v545Apply(cue){
  const latest=v528State()||state;latest.affinityCues={...latest.affinityCues,[cue.seq]:true};if(cue.seq===323)latest.affinityUnmeasurable=true;
  localStorage.setItem(V528_KEY,JSON.stringify(latest));document.dispatchEvent(new Event('shindo-inventory-change'));return message;
 }
-function v545Sound(fast){const a=new Audio('story-audio/error-signal.mp3');a.volume=fast?.225:.125;v545Audio.add(a);let cutoff=null;const done=()=>{clearTimeout(cutoff);v545Audio.delete(a);};a.addEventListener('ended',done,{once:true});a.addEventListener('error',done,{once:true});a.play().then(()=>{if(!v545Audio.has(a)){a.pause();return;}cutoff=setTimeout(()=>{a.pause();done();},1000);}).catch(done);}
+function v545Sound(fast){
+ const handle={stop:null,timer:null,pause(){clearTimeout(this.timer);this.stop?.();this.stop=null;}};
+ v545Audio.add(handle);
+ const active=()=>v545Audio.has(handle);
+ // Reuse the exact mail chime; each notification owns independent oscillators.
+ lockNotificationChime(fast?.09:.05,active).then(stop=>{
+  if(!active()){stop?.();return;}
+  if(!stop){v545Audio.delete(handle);return;}
+  handle.stop=stop;handle.timer=setTimeout(()=>{handle.pause();v545Audio.delete(handle);},1000);
+ }).catch(()=>{handle.pause();v545Audio.delete(handle);});
+}
 function v545Show(cue,message,done){
  const fast=cue.seq>=319;const el=document.createElement('div');el.className='v545-affinity-popup'+(fast?' is-fast':'');el.setAttribute('role','status');el.style.setProperty('--v545-color',fast?V545_COLORS[cue.seq-319]:(cue.seq===196?'#E32C2C':'#E8E8E8'));el.style.setProperty('--v545-strength',fast?String((cue.seq-318)/5):'0');
  const label=document.createElement('span');label.className='v545-affinity-text';label.textContent='한솔 친밀도 '+message;el.append(label);overlay.append(el);v545Popup=el;v545Sound(fast);

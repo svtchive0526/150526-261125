@@ -987,23 +987,24 @@ updateLockClock();setInterval(updateLockClock,1000);
 // Notification chime: synthesized, short two-tone alert; browser audio permission is respected.
 // Reuse the game's audio context, but recover from browsers suspending it after navigation.
 // Playback is attempted even when the optional typing-sound toggle was not selected.
-async function lockNotificationChime(){
+async function lockNotificationChime(volumeScale=1,isActive=null){
  try{
    const AudioCtor=window.AudioContext||window.webkitAudioContext;
    if(!AudioCtor)return;
    audioContext=audioContext||new AudioCtor();
    if(audioContext.state!=='running')await audioContext.resume();
-   if(audioContext.state!=='running')return;
-   const ctx=audioContext,t=ctx.currentTime+.015;
+   if(audioContext.state!=='running'||(isActive&&!isActive()))return;
+   const ctx=audioContext,t=ctx.currentTime+.015,nodes=[];
    for(const [delay,freq] of [[0,880],[.15,1174.66]]){
      const osc=ctx.createOscillator(),gain=ctx.createGain();
      osc.type='sine';osc.frequency.value=freq;
      gain.gain.setValueAtTime(.0001,t+delay);
-     gain.gain.exponentialRampToValueAtTime(.19,t+delay+.014);
+     gain.gain.exponentialRampToValueAtTime(.19*volumeScale,t+delay+.014);
      gain.gain.exponentialRampToValueAtTime(.0001,t+delay+.38);
      osc.connect(gain);gain.connect(ctx.destination);
-     osc.start(t+delay);osc.stop(t+delay+.4);
+     osc.start(t+delay);osc.stop(t+delay+.4);nodes.push({osc,gain});
    }
+   return ()=>{for(const {osc,gain} of nodes){try{gain.disconnect();osc.stop();}catch(_){}}};
  }catch(e){console.warn('Notification chime unavailable:',e)}
 }
 // The player has already interacted with the game by the time the church mail arrives.
@@ -1770,4 +1771,4 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="browser-v20.js?v=523"></script><script src="story-v37.js?v=547"></script><script src="inventory-v109.js?v=545"></script><script src="sleep-gate-v48.js"></script><script src="mail-login-persist-v268.js"></script></body></html>
+</script><script src="browser-v20.js?v=523"></script><script src="story-v37.js?v=548"></script><script src="inventory-v109.js?v=545"></script><script src="sleep-gate-v48.js"></script><script src="mail-login-persist-v268.js"></script></body></html>
