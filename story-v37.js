@@ -7259,6 +7259,7 @@ function render(){
  if(v4973Restoring)return;
  v556SyncHansolIdentity();
  v558LeaderSync(scenes[index]);
+ v559TapeSync(scenes[index]);
  if(v554Prepare(scenes[index]))return;
  if(v550Prepare(scenes[index]))return;
  if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);if(scenes[index]?.v553Target)localStorage.setItem(V316_PM_DAY_KEY,'10');overlay.classList.remove('confession-blackout','v293-day4-title');}
@@ -8141,7 +8142,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v558LeaderStop();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){v558LeaderStop();v559TapeReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -9901,7 +9902,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){v558LeaderStop();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){v558LeaderStop();v559TapeReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -15169,6 +15170,43 @@ function v554ShowArt(type){
  if(v554Art?.dataset.art===type)return;
  v554Art?.remove();const el=document.createElement('img');el.className='v554-ending-art';el.alt='';el.dataset.art=type;el.src=type==='junhui'?'story-backgrounds/bg-junhui-ending.png':DOKSIL_ENDING_ILLUSTRATION;overlay.insertBefore(el,box);v554Art=el;
 }
+// V559 — original recorder SFX, independently played for exactly 0–3 seconds.
+const V559_TAPE_SRC='story-audio/tape-player-sounds.mp3';
+let v559TapeBufferPromise=null,v559TapeSource=null,v559TapePlayed=false,v559TapeGeneration=0;
+function v559TapeBuffer(ctx){
+ if(!v559TapeBufferPromise){
+  v559TapeBufferPromise=fetch(V559_TAPE_SRC,{cache:'force-cache'}).then(response=>{
+   if(!response.ok)throw Error('HTTP '+response.status);return response.arrayBuffer();
+  }).then(raw=>ctx.decodeAudioData(raw)).catch(error=>{v559TapeBufferPromise=null;throw error;});
+ }
+ return v559TapeBufferPromise;
+}
+function v559TapeReset(){
+ v559TapeGeneration++;v559TapePlayed=false;
+ const source=v559TapeSource;v559TapeSource=null;
+ if(source){try{source.stop();}catch(_){}try{source.disconnect();}catch(_){}}
+}
+function v559TapeSync(scene){
+ const n=scene?.v554Seq;
+ const inRoom=(Number.isInteger(n)&&n>=617&&n<=673)||!!(scene?.v554Pending&&v554State().opened&&!v554State().otherActivity);
+ if(!inRoom){if(v559TapePlayed||v559TapeSource)v559TapeReset();return;}
+ // Preload during successful entry, without emitting audio before the cue.
+ if(n===617){const ctx=audioContext();if(ctx)v559TapeBuffer(ctx).catch(()=>{});}
+ if(n!==645||v559TapePlayed)return;
+ const ctx=audioContext();if(!ctx)return;
+ v559TapePlayed=true;
+ const generation=v559TapeGeneration;
+ v559TapeBuffer(ctx).then(buffer=>{
+  if(generation!==v559TapeGeneration)return;
+  const source=ctx.createBufferSource();source.buffer=buffer;source.loop=false;
+  source.connect(ctx.destination);v559TapeSource=source;
+  source.onended=()=>{if(v559TapeSource===source)v559TapeSource=null;try{source.disconnect();}catch(_){}};
+  // Web Audio schedules the end on the audio clock, independent of dialogue timers.
+  try{source.start(0,0,Math.min(3,buffer.duration));}catch(error){v559TapeSource=null;source.disconnect();throw error;}
+ }).catch(error=>console.warn('[V559 recorder SFX] playback failed:',error));
+}
+window.addEventListener('pagehide',v559TapeReset);
+
 // V558 — independent leader-room BGM. Start on CSV 617; no dialogue SFX ownership.
 // Two streaming media elements avoid decoding a ten-minute stereo file into RAM.
 const V558_LEADER_BGM_SRC='story-audio/piano-and-violin-suspenseful.mp3';
