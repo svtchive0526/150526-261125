@@ -15540,7 +15540,7 @@ window.addEventListener('pagehide',v564FootReset);
 // V558 — independent leader-room BGM. Start on CSV 617; no dialogue SFX ownership.
 // Two streaming media elements avoid decoding a ten-minute stereo file into RAM.
 const V558_LEADER_BGM_SRC='story-audio/piano-and-violin-suspenseful.mp3?v=563';
-const V558_LEADER_BGM_VOLUME=.15, V558_LEADER_BGM_OVERLAP=6;
+const V558_LEADER_BGM_VOLUME=.075, V558_LEADER_BGM_OVERLAP=6;
 let v558LeaderTrack=null;
 function v558LeaderBgmAllowed(scene){
  if(scene?.v558LeaderBgmStop)return false; // reserved for the future CSV stop cue
