@@ -15637,7 +15637,7 @@ function v561FadeLeaderBgm(){
  if(!t.started){v558LeaderStop();return;}
  t.stopping=true;t.want=false;clearInterval(t.timer);
  const levels=t.channels.map(c=>(c.gain?c.gain.gain.value:c.a.volume)/V558_LEADER_BGM_VOLUME);
- const began=performance.now(),duration=2000;
+ const began=performance.now(),duration=10000;
  t.stopTimer=setInterval(()=>{if(v558LeaderTrack!==t){clearInterval(t.stopTimer);return;}const f=Math.max(0,1-(performance.now()-began)/duration);t.channels.forEach((c,i)=>v558LeaderLevel(c,levels[i]*f));if(f===0)v558LeaderStop();},50);
 }
 function v558LeaderSync(scene){
