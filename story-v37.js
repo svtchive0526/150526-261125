@@ -5191,7 +5191,27 @@ function v367DuoReferenceTopY(){
 }
 // V368: A SOLO uses the same per-person visual size and head line as the
 // existing two-person composition. Do not move/resize any duo portrait.
+// V563: elder expressions use the same canonical canvas scale as the other
+// characters. The original three PNGs are cropped; V555's new PNGs have padding.
+// Use their real painted bounds rather than applying old viewport-dependent shifts.
+const V563_ELDER_ART=Object.freeze({
+ 'elder/노인네_기본.png':[1055,1707,0,1707,527.5],
+ 'elder/노인네_찌푸림.png':[1055,1707,0,1707,527.5],
+ 'elder/노인네_극대노.png':[1220,1704,0,1704,610],
+ 'elder/노인네_당황.png':[2048,1696,237,1682,1218],
+ 'elder/노인네_눈감음.png':[2048,1696,237,1682,1218]
+});
+const V563_ELDER_VISIBLE_RATIO=(1682-237)/1696;
+function v563ElderLayout(relative){
+ const art=V563_ELDER_ART[relative];if(!art)return null;
+ const [w,h,top,end,center]=art,vw=window.innerWidth,vh=window.innerHeight;
+ const commonCanvas=vw<=650?v394MobileCanvasHeight():Math.min(vh*.75,900,vw*.7625*2112/2550);
+ const scale=commonCanvas*V563_ELDER_VISIBLE_RATIO/(end-top);
+ const paintedHeight=h*scale,alphaBottom=end/h;
+ return {cssHeight:paintedHeight,paintedHeight,maxWidth:'none',bottom:v392MingyuVisibleBottom()-(1-alphaBottom)*paintedHeight,offsetY:0,top:top/h,alphaBottom,elderShift:(w/2-center)*scale};
+}
 function v368SoloLayout(name,relative,metrics){
+ const elder=v563ElderLayout(relative);if(elder)return elder;
  const vw=window.innerWidth,vh=window.innerHeight;
  const mobile=vw<=650;  // duo breakpoint, not the old 750px solo breakpoint
  const alphaBounds=V360_DUO_BOUNDS[relative];
@@ -5415,6 +5435,7 @@ function v359ApplySoloProfile(name,metrics,targetPortrait){
  // share this same horizontal correction so changing the face cannot jump.
  // Desktop: 4.6vw right; mobile: 1.1vw left relative to V383.
  if(/^elder[-/]/.test(name))shift+=window.innerWidth*(window.innerWidth<=750?-.011:.046);
+ if(Number.isFinite(layout.elderShift))shift=layout.elderShift;
  const x=getPortraitProfile(name).x||'-50%';
  shift=Math.round(shift*100)/100;
  profilePortrait.style.setProperty('--portrait-offset-x',Math.abs(shift)>=.01?`calc(${x} ${shift>=0?'+':'-'} ${Math.abs(shift)}px)`:x);
@@ -15468,7 +15489,7 @@ window.addEventListener('pagehide',v559TapeReset);
 
 // V558 — independent leader-room BGM. Start on CSV 617; no dialogue SFX ownership.
 // Two streaming media elements avoid decoding a ten-minute stereo file into RAM.
-const V558_LEADER_BGM_SRC='story-audio/piano-and-violin-suspenseful.mp3';
+const V558_LEADER_BGM_SRC='story-audio/piano-and-violin-suspenseful.mp3?v=563';
 const V558_LEADER_BGM_VOLUME=.15, V558_LEADER_BGM_OVERLAP=6;
 let v558LeaderTrack=null;
 function v558LeaderBgmAllowed(scene){
@@ -15476,19 +15497,34 @@ function v558LeaderBgmAllowed(scene){
  const n=scene?.v554Seq;
  return (Number.isInteger(n)&&n>=617&&n<=891)||!!(scene?.v554Pending&&!scene.v561LeaderFinished&&v554State().opened&&!v554State().otherActivity);
 }
-function v558LeaderChannel(){
- const a=new Audio();a.preload='auto';a.loop=false;a.volume=0;
- const channel={a,source:null,gain:null};
+// V563: use native streaming for ordinary browsers; no silent MediaElementSource
+// connected to a suspended shared AudioContext during preload. iOS may ignore
+// HTMLMediaElement.volume, so use a dedicated, gesture-unlocked context there.
+let v563LeaderAudioContext=null;
+const V563_LEADER_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+function v563LeaderUnlock(){
+ if(!V563_LEADER_IOS)return;
  try{
-  const ctx=audioContext();
-  if(ctx&&ctx.createMediaElementSource){
-   const gain=ctx.createGain();gain.gain.value=0;
-   const source=ctx.createMediaElementSource(a);source.connect(gain);gain.connect(ctx.destination);
-   channel.source=source;channel.gain=gain;a.volume=1;
-  }
- }catch(error){console.warn('[V558 BGM] media routing fallback:',error);}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!v563LeaderAudioContext||v563LeaderAudioContext.state==='closed')v563LeaderAudioContext=new C();
+  if(v563LeaderAudioContext.state!=='running')v563LeaderAudioContext.resume().then(()=>{if(v558LeaderTrack)v558LeaderTick(v558LeaderTrack);}).catch(()=>{});
+ }catch(error){console.warn('[V563 BGM] audio unlock:',error);}
+}
+function v558LeaderChannel(){
+ const a=new Audio();a.preload='auto';a.loop=false;a.volume=0;a.muted=false;
+ const channel={a,source:null,gain:null};
  a.src=V558_LEADER_BGM_SRC;
+ a.addEventListener('error',()=>console.warn('[V563 BGM] audio load failed:',a.error?.code,a.src));
  return channel;
+}
+function v563LeaderRoute(channel){
+ if(!V563_LEADER_IOS||channel.source)return;
+ const ctx=v563LeaderAudioContext;if(!ctx||ctx.state!=='running')return;
+ try{
+  const a=channel.a,gain=ctx.createGain();gain.gain.value=a.volume;
+  const source=ctx.createMediaElementSource(a);source.connect(gain);gain.connect(ctx.destination);
+  channel.source=source;channel.gain=gain;a.volume=1;
+ }catch(error){console.warn('[V563 BGM] native playback fallback:',error);}
 }
 function v558LeaderLevel(channel,fraction){
  const value=V558_LEADER_BGM_VOLUME*Math.max(0,Math.min(1,fraction));
@@ -15502,6 +15538,7 @@ function v558LeaderStop(){
 function v558LeaderPlay(t,c,onReady){
  if(!t.active||t.pending)return;
  t.pending=true;
+ v563LeaderRoute(c);
  c.a.play().then(()=>{
   if(!t.active||t.stopping){c.a.pause();t.pending=false;return;}
   t.pending=false;onReady();
@@ -15523,6 +15560,9 @@ function v558LeaderTick(t){
   if(!t.pending&&Date.now()>=t.retryAfter){v558LeaderLevel(from,1);v558LeaderPlay(t,from,()=>{t.started=true;});}
   return;
  }
+ // A media session can pause on an interruption or a restored browser tab.
+ // Resume the same stream instead of creating another independent BGM.
+ if(a.paused&&!a.ended&&!t.pending&&Date.now()>=t.retryAfter){v558LeaderPlay(t,from,()=>{});return;}
  if(t.fade){
   // Advance the blend using the incoming media clock, so dialogue/typing never resets it.
   const p=a.ended?1:Math.max(0,Math.min(1,b.currentTime/t.fade.duration));
@@ -15561,7 +15601,7 @@ function v558LeaderSync(scene){
  v558LeaderStop();
 }
 // Browsers may block playback on a restored scene until the next interaction.
-function v558LeaderRetry(){const t=v558LeaderTrack;if(!t)return;const ctx=audioContext();if(ctx?.state==='suspended')ctx.resume().catch(()=>{});t.retryAfter=0;v558LeaderTick(t);}
+function v558LeaderRetry(){const t=v558LeaderTrack;if(!t)return;v563LeaderUnlock();for(const c of t.channels)v563LeaderRoute(c);t.retryAfter=0;v558LeaderTick(t);}
 window.addEventListener('pointerdown',v558LeaderRetry,true);
 window.addEventListener('keydown',v558LeaderRetry,true);
 window.addEventListener('pagehide',v558LeaderStop);
@@ -15584,7 +15624,7 @@ function v554Prepare(scene){
  if(n>=828&&n<=900&&!v561Allowed(n,Number(v554State().reasonChoice),v441PoliceContact(),v554Dead)){v471Move(v561Next(n));return true;}
  return false;
 }
-function v554EnterLeader(){if(!v554AfternoonActive())return;window.SHINDO_addPlayRecord?.('선택','10일차 야간순찰 자원: 교주실 탐색',10);window.SHINDO_applyAffinityEvent?.('afternoon','교주실 탐색',10);localStorage.removeItem(V554_KEY);v471Move(V554_AT(562));}
+function v554EnterLeader(){if(!v554AfternoonActive())return;v563LeaderUnlock();window.SHINDO_addPlayRecord?.('선택','10일차 야간순찰 자원: 교주실 탐색',10);window.SHINDO_applyAffinityEvent?.('afternoon','교주실 탐색',10);localStorage.removeItem(V554_KEY);v471Move(V554_AT(562));}
 function v554EndActivity(reason){v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();localStorage.removeItem(V480_DAY6_PM_KEY);v554Set({otherActivity:reason});v471Move(V554_PENDING);}
 function v554Hide(){locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const m=overlay.querySelector('.shindo-choices');if(m)m.style.display='none';}
 function v554Control(scene){const n=scene.v554Seq;
