@@ -15356,7 +15356,7 @@ scenes.push(
 {"kind":"narration","text":"서로만 있다면 뭐든 할 수 있을 듯이.","v554Seq":863,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"863","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 준휘/명호/한솔 모두 사망판정 아닐 시","캐릭터/그외":"상황설명","출력대사":"서로만 있다면 뭐든 할 수 있을 듯이.","연출":"볼드체","일러스트":""},"boldAll":true},
 {"kind":"narration","text":"기묘한 정적이 방을 채웠다.","v554Seq":864,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"864","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 준휘/명호/한솔 중 1명 이상 사망판정 시","캐릭터/그외":"상황설명","출력대사":"기묘한 정적이 방을 채웠다.","연출":"","일러스트":""}},
 {"kind":"narration","text":"마치 이곳에 없는 동료를 기리듯이.","v554Seq":865,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"865","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 준휘/명호/한솔 중 1명 이상 사망판정 시","캐릭터/그외":"상황설명","출력대사":"마치 이곳에 없는 동료를 기리듯이.","연출":"볼드체","일러스트":""},"boldAll":true},
-{"kind":"dialogue","text":"만약에 우리가 여길 떠나는 걸 들킨다면?","v554Seq":866,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"866","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 준휘/명호/한솔 모두 사망판정 아닐 시","캐릭터/그외":"명호","출력대사":"만약에 우리가 여길 떠나는 걸 들킨다면?","연출":"","일러스트":"명호_바디3_당황"},"speaker":"명호","portrait":"minghao/명호_바디3_당황"},
+{"kind":"dialogue","text":"만약에 우리가 여길 떠나는 걸 들킨다면?","v554Seq":866,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"866","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 준휘/명호/한솔 모두 사망판정 아닐 시 / 도어락 풀기 성공 시 + 명호 생존 시","캐릭터/그외":"명호","출력대사":"만약에 우리가 여길 떠나는 걸 들킨다면?","연출":"","일러스트":"명호_바디3_당황"},"speaker":"명호","portrait":"minghao/명호_바디3_당황"},
 {"kind":"dialogue","text":"만약에 우리가 여길 떠나는 걸 들킨다면?","v554Seq":867,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"867","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 명호 사망판정 시","캐릭터/그외":"한솔","출력대사":"만약에 우리가 여길 떠나는 걸 들킨다면?","연출":"","일러스트":"한솔_바디2_고민"},"speaker":"한솔","portrait":"hansol/한솔_바디2_고민"},
 {"kind":"dialogue","text":"만약에 우리가 여길 떠나는 걸 들킨다면?","v554Seq":868,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"868","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시 + 명호/한솔 사망판정 시","캐릭터/그외":"준휘","출력대사":"만약에 우리가 여길 떠나는 걸 들킨다면?","연출":"","일러스트":"준휘_바디2_의심"},"speaker":"준휘","portrait":"junhui/준휘_바디2_의심"},
 {"kind":"dialogue","text":"그건 이미 대비했지.","v554Seq":869,"v486Story":true,"storyDay":10,"activityType":"교주실","backdrop":"bg-leader-room.jpg","clearPortrait":true,"v561Source":{"순번":"869","일차":"10일차","오전활동":"교주실","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 풀기 성공 시","캐릭터/그외":"조슈아","출력대사":"그건 이미 대비했지.","연출":"","일러스트":"조슈아_바디2(교주)_미소(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디2(교주)_미소(교주)"},
@@ -15399,7 +15399,8 @@ function v561Allowed(n,choice,contact,dead){
  if(n>=835&&n<=840)return choice===2;
  if(n>=841&&n<=848)return choice===3;
  if(n>=849&&n<=855)return choice===3&&contact;
- if(n>=861&&n<=863||n===866||n>=876&&n<=887)return all;
+ if(n>=861&&n<=863||n>=876&&n<=887)return all;
+ if(n===866)return all||!dead('명호');
  if(n===864||n===865)return !all;
  if(n===867)return dead('명호')&&!dead('한솔');
  if(n===868)return dead('명호')&&dead('한솔')&&!dead('준휘');
