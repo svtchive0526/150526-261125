@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -7278,6 +7278,9 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ // V569: redirect older police-contact saves parked inside Day 9 note analysis before rendering.
+ const v569Resume=v569BedRedirect(scenes[index]);
+ if(v569Resume!==null){v471Move(v569Resume);return;}
  v556SyncHansolIdentity();
  v558LeaderSync(scenes[index]);
  v559TapeSync(scenes[index]);
@@ -14001,6 +14004,16 @@ function v522Control(scene){
  if(n===61||n===164){hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent='10일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(n===61?V522_AT(62):V522_DAY10_PENDING)},2300);return;}
 }
 scenes[V522_AT(26)].v279NextIndex=V522_AT(29);
+
+// V569: police-contact Day 9 bedtime omits the note analysis (111–156).
+// Keep original rows and saved scene indices for the non-contact route.
+function v569BedRedirect(scene){
+ const n=scene?.v522Seq;
+ return n>=111&&n<=156&&v441PoliceContact()?V522_AT(157):null;
+}
+function v569BedNext(current){
+ return scenes[current]?.v522Seq===110&&v441PoliceContact()?V522_AT(157):null;
+}
 
 // V524: original Isolation CSV rows (1-based data rows; CSV only labels first row).
 const V524_START=scenes.length;
