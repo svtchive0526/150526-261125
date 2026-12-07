@@ -15488,17 +15488,18 @@ function v559TapeSync(scene){
 }
 window.addEventListener('pagehide',v559TapeReset);
 
-// V564 — independent, unedited community footsteps excerpts with a one-second fade.
+// V565 — independent footsteps excerpts and full chair SFX; keep playing across dialogue.
 const V564_FOOT_SRC='story-audio/community-footsteps.mp3';
-const V564_FOOT_CUES={627:5,888:4};
-let v564FootBufferPromise=null,v564FootPlayed=new Set(),v564FootPlayers=new Set(),v564FootGeneration=0;
-function v564FootBuffer(ctx){
- if(!v564FootBufferPromise){
-  v564FootBufferPromise=fetch(V564_FOOT_SRC,{cache:'force-cache'}).then(response=>{
+const V565_CHAIR_SRC='story-audio/pushing-chair.mp3';
+const V564_FOOT_CUES={627:5,889:4};
+let v564FootBufferPromises=new Map(),v564FootPlayed=new Set(),v564FootPlayers=new Set(),v564FootGeneration=0;
+function v564FootBuffer(ctx,src=V564_FOOT_SRC){
+ if(!v564FootBufferPromises.has(src)){
+  v564FootBufferPromises.set(src,fetch(src,{cache:'force-cache'}).then(response=>{
    if(!response.ok)throw Error('HTTP '+response.status);return response.arrayBuffer();
-  }).then(raw=>ctx.decodeAudioData(raw)).catch(error=>{v564FootBufferPromise=null;throw error;});
+  }).then(raw=>ctx.decodeAudioData(raw)).catch(error=>{v564FootBufferPromises.delete(src);throw error;}));
  }
- return v564FootBufferPromise;
+ return v564FootBufferPromises.get(src);
 }
 function v564FootReset(){
  v564FootGeneration++;v564FootPlayed.clear();
@@ -15509,16 +15510,17 @@ function v564FootSync(scene){
  const n=scene?.v554Seq;
  const inRoom=(Number.isInteger(n)&&n>=617&&n<=900)||!!scene?.v561LeaderFinished;
  if(!inRoom){if(v564FootPlayed.size||v564FootPlayers.size)v564FootReset();return;}
- if(n===617){const ctx=audioContext();if(ctx)v564FootBuffer(ctx).catch(()=>{});}
- const duration=V564_FOOT_CUES[n];
- if(!duration||v564FootPlayed.has(n))return;
+ if(n===617){const ctx=audioContext();if(ctx){v564FootBuffer(ctx).catch(()=>{});v564FootBuffer(ctx,V565_CHAIR_SRC).catch(()=>{});}}
+ const chair=n===888, excerpt=V564_FOOT_CUES[n];
+ if((!chair&&!excerpt)||v564FootPlayed.has(n))return;
  const ctx=audioContext();if(!ctx)return;
  v564FootPlayed.add(n);const generation=v564FootGeneration;
- v564FootBuffer(ctx).then(async buffer=>{
+ v564FootBuffer(ctx,chair?V565_CHAIR_SRC:V564_FOOT_SRC).then(async buffer=>{
   if(generation!==v564FootGeneration)return;
   if(ctx.state==='suspended')await ctx.resume();
   if(generation!==v564FootGeneration)return;
-  if(buffer.duration<duration)throw Error('Footsteps asset shorter than cue');
+  const duration=chair?buffer.duration:excerpt;
+  if(buffer.duration<duration)throw Error('SFX asset shorter than cue');
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=buffer;source.loop=false;source.connect(gain);gain.connect(ctx.destination);
   const p={source,gain};v564FootPlayers.add(p);
@@ -15526,10 +15528,12 @@ function v564FootSync(scene){
   source.onended=clean;
   const start=ctx.currentTime;
   gain.gain.setValueAtTime(1,start);
-  gain.gain.setValueAtTime(1,start+duration-1);
-  gain.gain.linearRampToValueAtTime(0,start+duration);
+  if(!chair){
+   gain.gain.setValueAtTime(1,start+duration-1);
+   gain.gain.linearRampToValueAtTime(0,start+duration);
+  }
   try{source.start(start,0,duration);}catch(error){clean();throw error;}
- }).catch(error=>{if(generation===v564FootGeneration)v564FootPlayed.delete(n);console.warn('[V564 footsteps SFX] playback failed:',error);});
+ }).catch(error=>{if(generation===v564FootGeneration)v564FootPlayed.delete(n);console.warn('[V565 room SFX] playback failed:',error);});
 }
 window.addEventListener('pagehide',v564FootReset);
 
