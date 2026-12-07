@@ -2668,7 +2668,7 @@ scenes.push(
  v298Scene('dialogue','내 기우인가… 너무 피곤해서 그런가.',{speaker:'주인공',clearPortrait:true,eveningLocation:'bongbong'}),
  v298Scene('dialogue','오늘은 이만 자야겠다.',{speaker:'주인공',clearPortrait:true,eveningLocation:'bongbong'}),
  v298Scene('transition','',{v298Intertitle:true,eveningLocation:'dark'}),
- v298Scene('narration','김봉봉의 공양이 선고되었다.',{clearPortrait:true,eveningLocation:'square',gongyangBell:'01',gongyangBellMs:6300}),
+ v298Scene('narration','김봉봉의 공양이 선고되었다.',{clearPortrait:true,eveningLocation:'square',gongyangBell:'01',gongyangBellMs:6350}),
  v298Scene('narration','뜻밖의 선고에 사제들마저 술렁였다.',{clearPortrait:true,eveningLocation:'square'}),
  v298Scene('narration','난 끌려가면서도 당당히 외쳤다.',{clearPortrait:true,eveningLocation:'square'}),
  v298Scene('dialogue','대체 누가, 어떠한 연유로 저를 고발한단 말입니까!',{speaker:'주인공',clearPortrait:true,eveningLocation:'square',boldAll:true,fontScale:1.4,screenShake:true}),
@@ -2685,7 +2685,7 @@ scenes.push(
  v298Scene('narration','그렇게 진실을 까발려 김봉봉을 막다른 길로 몰아넣었다.',{clearPortrait:true,eveningLocation:'dark',v299JilsiArt:true,v299JilsiArtLast:true,illustration:V298_JILSI_ENDING_ILLUSTRATION}),
  v298Scene('dialogue','거짓 죄명을 꾸며 냈다면, 대놓고 시기해 배척했다면.',{speaker:'주인공',clearPortrait:true,eveningLocation:'square'}),
  v298Scene('dialogue','차라리 그 수를 읽고 대처라도 했을 텐데.',{speaker:'주인공',clearPortrait:true,eveningLocation:'square'}),
- v298Scene('narration','찬은 길가의 캐모마일 한 송이를 소중히 손에 담았다.',{portrait:'chan/찬_바디1_미소',eveningLocation:'square',gongyangBell:'01',gongyangBellMs:6300}),
+ v298Scene('narration','찬은 길가의 캐모마일 한 송이를 소중히 손에 담았다.',{portrait:'chan/찬_바디1_미소',eveningLocation:'square',gongyangBell:'01',gongyangBellMs:6350}),
  v298Scene('dialogue','그 자리는 내 자리여야 했어.',{speaker:'찬',portrait:'chan/찬_바디1_눈웃음',boldAll:true,textColor:V298_JILSI_RED,fontScale:1.5,eveningLocation:'square'}),
  v298Scene('dialogue','신이시여, 이제 저를 봐주세요.',{speaker:'찬',portrait:'chan/찬_바디1_눈웃음',boldAll:true,textColor:V298_JILSI_RED,fontScale:1.5,eveningLocation:'square',v304FinalFadeAfter:true}),
  {kind:'ending',endingRoute:'jilsi-chan',v298Jilsi:true,text:''}
@@ -3454,7 +3454,7 @@ scenes.push(
  v316Scene('narration','김봉봉이 어젯밤 고발한 OO의 손을 꼭 잡은, 최승철이.','',{eveningLocation:'square',portrait:'seungcheol-body1-default',v335UseAccusationTarget:true,v335BoldTarget:true,v257BoldPhrases:['최승철']}),
  v316Scene('narration','승철이 이쪽을 노려본다.','',{eveningLocation:'square',portrait:'seungcheol-body1-default'}),
  v316Scene('narration','형형한 눈빛이 마치 ‘어림도 없다’라고 말하는 듯했다.','',{eveningLocation:'square',portrait:'seungcheol-body1-default',boldWord:'어림도 없다',portraitFadeOutAfter:true}),
- v316Scene('narration','뎅- 종소리가 울릴 때, 승철이 이를 악물고 중얼거린다.','',{eveningLocation:'square',illustration:'ending-gyeolsok-seungcheol',v335GyeolsokArt:true,clearPortrait:true,gongyangBell:'01',gongyangBellMs:6300}),
+ v316Scene('narration','뎅- 종소리가 울릴 때, 승철이 이를 악물고 중얼거린다.','',{eveningLocation:'square',illustration:'ending-gyeolsok-seungcheol',v335GyeolsokArt:true,clearPortrait:true,gongyangBell:'01',gongyangBellMs:6350}),
  v316Scene('dialogue','겁도 없는 새끼가 누굴 꼰질러.','승철',{eveningLocation:'square',illustration:'ending-gyeolsok-seungcheol',v335GyeolsokArt:true,clearPortrait:true,boldAll:true,fontScale:1.2}),
  v316Scene('narration','아직 충분한 신뢰가 쌓이지 않았다.','',{eveningLocation:'square',illustration:'ending-gyeolsok-seungcheol',v335GyeolsokArt:true,clearPortrait:true,v341GyeolsokFadeOnClick:true}),
  v316Scene('narration','결속이 약해졌을 때를 기다리자….','',{eveningLocation:'dark',clearPortrait:true,v335FadeToEnding:true,v336GyeolsokBlack:true}),
@@ -3544,7 +3544,7 @@ const v406OfferingLine=(kind,text,speaker,extra={})=>({
  backdrop:'bg-central-square.jpg',clearPortrait:true,...extra
 });
 scenes.push(
- v406OfferingLine('narration','오늘 공양은 유독 길었다.',null,{gongyangBell:'01',gongyangBellMs:6400,v406OfferingBellStart:true}),
+ v406OfferingLine('narration','오늘 공양은 유독 길었다.',null,{gongyangBell:'01',gongyangBellMs:6350,v406OfferingBellStart:true}),
  v406OfferingLine('narration','공양자가 결백을 주장하며 버틴 탓이었다.'),
  v406OfferingLine('narration','누군가 거짓 고발로 자신을 모함했다며,'),
  v406OfferingLine('narration','누구보다 이곳의 독실한 신도라고 호소했다.'),
@@ -6431,37 +6431,78 @@ function showEvidencePopup(scene){
 }
 function playExtraAudio(filename,volume=.7){const a=new Audio('story-audio/'+filename);a.volume=volume;a.play().catch(()=>{});return a}
 function bell(times){for(let i=0;i<times;i++)setTimeout(()=>playExtraAudio('oath-bell-05.mp3',.75),i*3600)}
-// v141: Both central-square bell cues use gongyang-bell-01.wav.
-// Each cue plays once for no more than 6 seconds, then stops automatically.
-let gongyangBellAudio=null,gongyangApplauseAudio=null,gongyangBellTimer=null,gongyangBellFadeTimer=null,leaderShoutAudio=null;
+// V570: All authored offering-bell cues use one independent audio controller.
+// Audio clock: 0–4.5s at authored volume, 4.5–6.35s fade to zero.
+const V570_BELL_URL='story-audio/gongyang-bell-01.wav';
+const V570_BELL_END=6.35,V570_BELL_FADE=4.5;
+let gongyangApplauseAudio=null,leaderShoutAudio=null;
+let v570BellRaw=null,v570BellRawPromise=null,v570BellCtx=null,v570BellBuffer=null,v570BellDecode=null;
+let v570BellFallback=null,v570BellDecodeFailed=false,v570BellScene=-1,v570BellSceneKeys=new Set();
+const v570BellVoices=new Set();
+function v570BellPreload(){
+ if(v570BellRaw)return Promise.resolve(v570BellRaw);
+ if(v570BellRawPromise)return v570BellRawPromise;
+ v570BellRawPromise=fetch(V570_BELL_URL,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Offering bell HTTP '+r.status);return r.arrayBuffer();}).then(raw=>{v570BellRaw=raw;return raw;}).catch(err=>{v570BellRawPromise=null;console.warn('[SHINDO V570] Bell preload failed',err);return null;});
+ return v570BellRawPromise;
+}
+function v570BellPrepare(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){v570BellPrepareFallback();return Promise.resolve(null);}
+ if(!v570BellCtx){try{v570BellCtx=new AC();v570BellCtx.addEventListener('statechange',v570BellFlush);}catch(_){v570BellPrepareFallback();return Promise.resolve(null);}}
+ if(v570BellCtx.state==='suspended'||v570BellCtx.state==='interrupted')v570BellCtx.resume().catch(()=>{});
+ if(v570BellBuffer)return Promise.resolve(v570BellBuffer);
+ if(v570BellDecodeFailed)return Promise.resolve(null);
+ if(!v570BellDecode){v570BellDecode=v570BellPreload().then(raw=>{if(!raw)throw Error('Offering bell unavailable');return v570BellCtx.decodeAudioData(raw.slice(0));}).then(buffer=>{v570BellBuffer=buffer;v570BellFlush();return buffer;}).catch(err=>{v570BellDecode=null;v570BellDecodeFailed=true;console.warn('[SHINDO V570] Bell decoding failed',err);v570BellPrepareFallback();v570BellFlush();return null;});}
+ return v570BellDecode;
+}
+function v570BellPrepareFallback(){if(!v570BellFallback){v570BellFallback=new Audio(V570_BELL_URL);v570BellFallback.preload='auto';v570BellFallback.load();}}
+function v570BellDispose(v){
+ if(!v570BellVoices.delete(v))return;
+ if(v.interval!==null)clearInterval(v.interval);
+ if(v.source){v.source.onended=null;try{v.source.stop();}catch(_){}try{v.source.disconnect();}catch(_){}}
+ if(v.gain)try{v.gain.disconnect();}catch(_){}
+ if(v.media){try{v.media.pause();v.media.currentTime=0;}catch(_){}}
+}
+function stopGongyangBell(){for(const v of [...v570BellVoices])v570BellDispose(v);v570BellSceneKeys.clear();v570BellScene=-1;v178BellStarted=false;}
+function v570BellVolumeAt(t,v){if(t>=V570_BELL_END)return 0;if(t>=V570_BELL_FADE)return v.volume*(V570_BELL_END-t)/(V570_BELL_END-V570_BELL_FADE);if(v.fadeIn&&t<v.fadeIn)return v.initial+(v.volume-v.initial)*t/v.fadeIn;return v.volume;}
+function v570BellMedia(v){
+ if(v.playing||v.pending||!v570BellVoices.has(v))return;
+ v570BellPrepareFallback();
+ const a=v.media||(v.media=v570BellFallback.cloneNode(true));a.preload='auto';a.loop=false;a.volume=v.initial;
+ if(!v.mediaBound){v.mediaBound=true;a.addEventListener('ended',()=>v570BellDispose(v),{once:true});a.addEventListener('error',()=>v570BellDispose(v),{once:true});}
+ v.pending=true;
+ const tick=()=>{if(!v570BellVoices.has(v))return;const t=a.currentTime;if(t>=V570_BELL_END){a.volume=0;v570BellDispose(v);return;}a.volume=v570BellVolumeAt(t,v);};
+ try{Promise.resolve(a.play()).then(()=>{if(!v570BellVoices.has(v)){a.pause();return;}v.pending=false;v.playing=true;v.interval=setInterval(tick,25);tick();}).catch(err=>{v.pending=false;if(!v570BellVoices.has(v))return;if(err?.name!=='NotAllowedError'){console.warn('[SHINDO V570] Bell playback failed',err);v570BellDispose(v);}});}catch(err){v.pending=false;console.warn('[SHINDO V570] Bell playback failed',err);v570BellDispose(v);}
+}
+function v570BellFlush(){
+ for(const v of [...v570BellVoices]){
+  if(v.playing||v.pending)continue;
+  if(v570BellBuffer&&v570BellCtx?.state==='running'){
+   try{const ctx=v570BellCtx,source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime;source.buffer=v570BellBuffer;v.source=source;v.gain=gain;
+    gain.gain.setValueAtTime(v.initial,now);if(v.fadeIn)gain.gain.linearRampToValueAtTime(v.volume,now+v.fadeIn);
+    gain.gain.setValueAtTime(v.volume,now+V570_BELL_FADE);gain.gain.linearRampToValueAtTime(0,now+V570_BELL_END);
+    source.connect(gain);gain.connect(ctx.destination);source.onended=()=>v570BellDispose(v);source.start(now,0,V570_BELL_END);v.playing=true;
+   }catch(err){console.warn('[SHINDO V570] Bell WebAudio failed',err);if(v.source){v.source.onended=null;try{v.source.disconnect();}catch(_){}v.source=null;}if(v.gain){try{v.gain.disconnect();}catch(_){}v.gain=null;}v570BellMedia(v);}
+  }else if(!(window.AudioContext||window.webkitAudioContext)||v570BellDecodeFailed||!v570BellCtx)v570BellMedia(v);
+ }
+}
+function v570BellGesture(){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending'))return;void v570BellPrepare();v570BellFlush();}
+function v570BellEnterScene(at){if(v570BellScene!==at){v570BellScene=at;v570BellSceneKeys.clear();}}
+function v570PlayBell(cue,volume=.9,fadeIn=0,initial=volume){
+ v570BellEnterScene(index);
+ if(v570BellSceneKeys.has(cue)||overlay.querySelector('.shindo-ending'))return;
+ v570BellSceneKeys.add(cue);v570BellVoices.add({volume,initial,fadeIn,playing:false,pending:false,interval:null,source:null,gain:null,media:null});
+ void v570BellPrepare();v570BellFlush();
+}
+function playGongyangBell(id,holdMs=6350,fadeWithinDuration=true){v570PlayBell('offering:'+id);}
 function stopLeaderShout(){if(leaderShoutAudio){leaderShoutAudio.pause();leaderShoutAudio.currentTime=0;leaderShoutAudio=null}}
 function playLeaderShout(){stopLeaderShout();const a=playExtraAudio('gongyang-leader-shout.mp3',.85);leaderShoutAudio=a;a.addEventListener('ended',()=>{if(leaderShoutAudio===a)leaderShoutAudio=null},{once:true})}
-function stopGongyangBell(){
- if(gongyangBellTimer!==null){clearTimeout(gongyangBellTimer);gongyangBellTimer=null}
- if(gongyangBellFadeTimer!==null){clearInterval(gongyangBellFadeTimer);gongyangBellFadeTimer=null}
- if(gongyangBellAudio){gongyangBellAudio.pause();gongyangBellAudio.currentTime=0;gongyangBellAudio=null}
-}
 function stopGongyangApplause(){if(gongyangApplauseAudio){gongyangApplauseAudio.pause();gongyangApplauseAudio.currentTime=0;gongyangApplauseAudio=null}}
-function playGongyangBell(id,holdMs=6000,fadeWithinDuration=false){
- stopGongyangBell();
- // V299: only authored 6.3-second cues begin their fade at 6.3s.
- const audio=playExtraAudio('gongyang-bell-01.wav',.9);
- gongyangBellAudio=audio;audio.loop=false;
- if(holdMs>6000){
-  const end=fadeWithinDuration?holdMs:holdMs+850;
-  const fadeStart=fadeWithinDuration?Math.max(0,holdMs-750):holdMs;
-  gongyangBellTimer=setTimeout(()=>{if(gongyangBellAudio===audio)stopGongyangBell()},end);
-  const start=performance.now();
-  gongyangBellFadeTimer=setInterval(()=>{
-   if(gongyangBellAudio!==audio)return;
-   const elapsed=performance.now()-start;
-   if(elapsed>=fadeStart)audio.volume=Math.max(0,.9*(end-elapsed)/(end-fadeStart));
-  },40);
- }else{
-  gongyangBellTimer=setTimeout(()=>{if(gongyangBellAudio===audio)stopGongyangBell()},6000);
- }
- audio.addEventListener('ended',()=>{if(gongyangBellAudio===audio)stopGongyangBell()},{once:true});
-}
+// Preload before the first offering; user input unlocks the dedicated context.
+void v570BellPreload();
+for(const type of ['pointerdown','click','keydown'])document.addEventListener(type,v570BellGesture,true);
+window.addEventListener('pagehide',stopGongyangBell);
+new MutationObserver(()=>{if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending')){if(v570BellVoices.size)stopGongyangBell();}}).observe(overlay,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
 function startGongyangApplause(){
  // Do not cut off the continuous bell when applause begins.
  stopGongyangApplause();
@@ -6910,7 +6951,7 @@ function skipCurrentArea(e){
  for(let i=from+1;i<target;i++)if(AREA_CHOICE_KINDS.has(scenes[i]?.kind)||scenes[i]?.kind==='ending')return;
  runSkippedSceneState(from,target);
  clearTimeout(timer);timer=null;clearConfessionQuestionTimers();stopVnTyping(false);
- stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();stopConfessionTick();stopSanctuaryTick();stopEndingBell();
+ stopLeaderShout();stopGongyangApplause();stopPencil();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();stopConfessionTick();stopSanctuaryTick();stopEndingBell();
  if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
  if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
  if(confessionDoorAudio){confessionDoorAudio.pause();confessionDoorAudio.currentTime=0;confessionDoorAudio=null}
@@ -6932,77 +6973,12 @@ function hadMorningConfessionalVisit(){
  // conversation branch with Wonwoo before the evening scene.
  return day2Morning==='고해소' && confMorningBranch>0;
 }
-// V185: mobile-safe Day 3 bell. Unlock the Web Audio context on the player's
-// actual [협력 거절] click and decode the SAME official Day 2 WAV ahead of time.
-// The bell itself begins only when the Day 3 blackout title is rendered.
-let v178BellAudio=null,v178BellGain=null,v178AudioTimers=[];
-let v178BellBuffer=null,v178BellBufferPromise=null,v178BellBufferContext=null;
-let v178BellSource=null,v178BellGainNode=null,v178BellWanted=false,v178BellStarted=false;
-let v178BellToken=0;
-function prepareV178BellFromGesture(){
- const ctx=audioContext(); // MUST be called synchronously inside a real click/keypress.
- if(!ctx)return null;
- if(ctx.state==='suspended')ctx.resume().catch(err=>console.warn('3일차 종소리 오디오 활성화 실패',err));
- if(v178BellBuffer&&v178BellBufferContext===ctx)return Promise.resolve(v178BellBuffer);
- if(v178BellBufferPromise&&v178BellBufferContext===ctx)return v178BellBufferPromise;
- v178BellBufferContext=ctx;
- v178BellBufferPromise=fetch('story-audio/gongyang-bell-01.wav',{cache:'force-cache'})
-  .then(response=>{if(!response.ok)throw new Error('gongyang-bell-01.wav HTTP '+response.status);return response.arrayBuffer()})
-  .then(buffer=>ctx.decodeAudioData(buffer))
-  .then(decoded=>{v178BellBuffer=decoded;return decoded})
-  .catch(err=>{v178BellBufferPromise=null;console.warn('3일차 종소리 준비 실패',err);return null});
- return v178BellBufferPromise;
-}
-function stopV178Bell(){
- v178BellToken++;v178BellWanted=false;v178BellStarted=false;
- if(v178BellGain){clearInterval(v178BellGain);v178BellGain=null}
- if(v178BellSource){try{v178BellSource.stop()}catch(_){}try{v178BellSource.disconnect()}catch(_){}v178BellSource=null}
- if(v178BellGainNode){try{v178BellGainNode.disconnect()}catch(_){}v178BellGainNode=null}
- if(v178BellAudio){v178BellAudio.pause();v178BellAudio=null}
-}
-function startV178Bell(){
- if(v178BellStarted||v178BellWanted)return;
- v178BellWanted=true;
- const token=++v178BellToken;
- const attempt=(buffer)=>{
-  if(token!==v178BellToken||!v178BellWanted||v178BellStarted)return;
-  const current=scenes[index];
-  if(!current?.v178||(current.kind!=='v178-day3-title'&&current.eveningLocation!=='square'))return;
-  const ctx=v178BellBufferContext||audioContext();
-  if(!ctx||!buffer){
-   // Fallback for browsers which don't support decoding this WAV.
-   const a=new Audio('story-audio/gongyang-bell-01.wav');
-   a.volume=.12;v178BellAudio=a;
-   a.play().then(()=>{
-    if(token!==v178BellToken)return;
-    v178BellStarted=true;
-    let n=0;v178BellGain=setInterval(()=>{n++;a.volume=Math.min(.9,.12+n*.078);if(n>=10){clearInterval(v178BellGain);v178BellGain=null}},330);
-    // V186: keep the entire original bell recording through the ending.
-    // Release the audio only after the natural end event.
-    a.addEventListener('ended',()=>{if(token===v178BellToken)stopV178Bell()},{once:true});
-   }).catch(err=>{console.warn('3일차 종소리 HTML Audio 재생 실패',err);if(v178BellAudio===a)v178BellAudio=null;v178BellWanted=false});
-   return;
-  }
-  try{
-   const source=ctx.createBufferSource();source.buffer=buffer;
-   const gain=ctx.createGain();
-   const now=ctx.currentTime;
-   gain.gain.setValueAtTime(.12,now);
-   gain.gain.linearRampToValueAtTime(.9,now+3.3);
-   source.connect(gain);gain.connect(ctx.destination);
-   v178BellSource=source;v178BellGainNode=gain;
-   v178BellStarted=true;
-   source.onended=()=>{if(token===v178BellToken)stopV178Bell()};
-   // V186: no artificial six-second cutoff; allow buffer to play to completion.
-   source.start(now);
-  }catch(err){console.warn('3일차 Web Audio 종소리 재생 실패',err);v178BellStarted=false;v178BellWanted=false}
- };
- if(v178BellBuffer){attempt(v178BellBuffer);return}
- // A previous player click has already unlocked the audio context.
- const pending=v178BellBufferPromise||prepareV178BellFromGesture();
- Promise.resolve(pending).then(attempt);
-}
-function v178Cue(cue){if(cue==='bell'&&!v178BellStarted&&!v178BellWanted)startV178Bell()}
+// V570: retain Day 3 cue timing and original fade-in; use common 6.35s bell.
+let v178BellStarted=false;
+function prepareV178BellFromGesture(){return v570BellPrepare();}
+function stopV178Bell(){v178BellStarted=false;} // reset route latch only; dialogue never stops the audio
+function startV178Bell(){if(v178BellStarted)return;v178BellStarted=true;v570PlayBell('day3-refusal',.9,3.3,.12);}
+function v178Cue(cue){if(cue==='bell'&&!v178BellStarted)startV178Bell();}
 const V178_PATROL_KEYS=['seungcheol-body1-default','jihoon-body1-default'];
 let v363PatrolSerial=0,v363PatrolBounds=null,v363PatrolReady=false;
 function v363IsPatrolActive(){return duoLayer.classList.contains('v178-patrol')&&duoLayer.classList.contains('is-active')}
@@ -7278,6 +7254,7 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ v570BellEnterScene(index);
  // V569: redirect older police-contact saves parked inside Day 9 note analysis before rendering.
  const v569Resume=v569BedRedirect(scenes[index]);
  if(v569Resume!==null){v471Move(v569Resume);return;}
@@ -7637,15 +7614,14 @@ applySceneBackdrop(index,scene);
  if(scene.prayerStart)startPrayerClock();
  if(scene.artHall){stopPrayerClock();stopPrayerAudio();stopPrayerBell();overlay.classList.remove('confession-blackout');setArtSceneArtwork(scene)}else{stopArtAudio();overlay.classList.remove('art-blackout')}
 
-// Central-square bells: two identical 6-second bell-01 cues.
-// Both stop on leaving the square/morning-activity sequence.
+// Central-square segment is still used for leader-shout cleanup; bell is independent.
 const squareBellStart=scenes.findIndex(x=>x.text==='그때였다.' && x.gongyangBell==='01');
 const squareBellExit=scenes.findIndex(x=>x.kind==='day2-morning-choice' && x.branch===1);
 const insideSquareStory=squareBellStart>=0 && squareBellExit>=0 && index>=squareBellStart && index<squareBellExit && selectedBranch===1;
 const v336GyeolsokBellSegment=index>=V335_PM_GYEOLSOK_DAYTITLE_START+11 && index<=V335_PM_GYEOLSOK_DAYTITLE_START+15;
 if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.v406Day4Offering && !scene.v469Day4Offering && !scene.v469Day6Offering && !scene.v484Day7Offering && !scene.v411Mingyu && !(scene.v513Seq>=18&&scene.v513Seq<=201)&& !(scene.v522Seq>=18&&scene.v522Seq<=29)){
  // V536: Rapture bell cues are managed by v528Sync and their own 6.35s timer.
- if(!scene.v528Seq&&!(scene.v554Seq>=606&&scene.v554Seq<=615))stopGongyangBell();
+ // V570: no dialogue/scene-based bell stop.
  stopLeaderShout();
 }
 if(v544LogicalIndex(index)>=DAY2_START){stopConfessionTick();stopSanctuaryTick()}
@@ -7684,7 +7660,7 @@ if(inDay2Square && !scene.portrait){
 }
 if(scene.prayerAudio)prayerAudioCue(scene.prayerAudio);
 if(scene.wakeFadeIn){overlay.classList.remove('confession-blackout');overlay.classList.remove('sleep-fadeout');overlay.classList.add('sleep-fadein');setTimeout(()=>overlay.classList.remove('sleep-fadein'),980)}
-// V218: independent 6.2-second gongyang bell, not stopped by dialogue clicks.
+// V570: independent 6.35-second offering bell.
 if(scene.v218BellStart){
  overlay.classList.remove('confession-blackout','sleep-fadein','sleep-fadeout');
  v218StartOfferingBell();
@@ -7921,6 +7897,7 @@ if(scene.square)overlay.classList.remove("confession-blackout");
 if(scene.wakeShake){sound('wake-rustle');overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),2000)}
 if(scene.screenShake){overlay.classList.add("day2-shake");setTimeout(()=>overlay.classList.remove("day2-shake"),800)}
 if(scene.gongyangBell)playGongyangBell(scene.gongyangBell,scene.gongyangBellMs,!!(scene.v335GyeolsokArt||scene.v406OfferingBellStart||scene.v411BellStart));
+if(scene.v514Seq===202&&!v570BellVoices.size)v570PlayBell('exorcism-offering');
 if(scene.v452Day5Offering){
  v452EnsureDay5Rain();
  if(scene.v452BellCue)v452PlayDay5Bell();
@@ -8149,7 +8126,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if(scene.kind==='dialogue'||scene.kind==='narration'||scene.kind==='line')beginVnTyping(v335TypingComplete,scene.v435PrinterFinal?v435PrinterTypingProgress:null);
  if(scene.follow){locked=true;timer=setTimeout(()=>{locked=false;next()},1600)}
  else locked=!!scene.delayedConfessionBlackout||!!scene.recall||!!scene.v299JilsiArt;
- if(scene.v270Bell){locked=true;timer=setTimeout(()=>{locked=false},7150);}
+ // V570: WIBAN bell is independent of dialogue progression.
 }
 function day2Ring(times,volume){for(let i=0;i<times;i++)setTimeout(()=>{if(overlay.classList.contains('active'))playExtraAudio('oath-bell-05.mp3',volume)},i*3300)}
 // V277: exact pre-Day-3 checkpoint for future replays. Capture before any
@@ -8167,7 +8144,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -8929,7 +8906,7 @@ function v206TransitionToJunhuiEnding(){
   });
  },1175);
 }
-function showV205BadEnding(){
+function showV205BadEnding(){stopGongyangBell();
  v207FadeEscapeMusic(1700); // Starts exactly when the 結裂 title appears.
  v205StopChoice();areaSkipButton.hidden=true;stopEveningTick();stopEveningWalk();stopVnTyping(false);stopV178Bell();
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
@@ -9008,24 +8985,9 @@ window.addEventListener('load',()=>{
 },{once:true});
 
 // Do not reuse the Day 2 bell player: it is stopped during every later scene.
-let v218BellAudio=null,v218BellTimer=null,v218BellSceneIndex=-1;
-function v218StopOfferingBell(){
- if(v218BellTimer!==null){clearTimeout(v218BellTimer);v218BellTimer=null}
- if(v218BellAudio){v218BellAudio.pause();v218BellAudio.currentTime=0;v218BellAudio=null}
-}
-function v218StartOfferingBell(){
- if(v218BellSceneIndex===index && v218BellAudio)return;
- v218StopOfferingBell();
- v218BellSceneIndex=index;
- const a=new Audio('story-audio/gongyang-bell-01.wav');
- a.volume=.9;a.loop=false;a.preload='auto';v218BellAudio=a;
- const scheduleStop=()=>{
-  if(v218BellAudio!==a)return;
-  v218BellTimer=setTimeout(()=>{if(v218BellAudio===a)v218StopOfferingBell()},6200);
- };
- a.play().then(scheduleStop).catch(err=>{console.warn('[SHINDO] 공양제 종소리 재생 실패',err)});
- a.addEventListener('ended',()=>{if(v218BellAudio===a)v218StopOfferingBell()},{once:true});
-}
+// V570: Day 3 normal offering uses the same independent bell.
+function v218StopOfferingBell(){stopGongyangBell();}
+function v218StartOfferingBell(){v570PlayBell('day3-offering');}
 function v218ShowEyeOpening(){
  locked=true;areaSkipButton.hidden=true;
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -9161,8 +9123,8 @@ function showV178Holding(type){
  el.innerHTML='<h2>'+(type==='day3-morning-await-script'?'3일차 아침':'2일차 저녁 스토리')+'</h2><p>'+(messages[type]||(type==='deny'?'승관에게 진실을 말하지 않은 이후의 이야기는 다음 업데이트에서 이어집니다.':'이후 이야기는 다음 업데이트에서 이어집니다.'))+'</p>';
  el.style.display='flex';
 }
-function showV178Dogodai(){v207StopEscapeMusic();
- areaSkipButton.hidden=true;/* V186: bell continues through this ending */stopEveningTick();stopEveningWalk();v178Patrol(null);clearTimeout(timer);stopVnTyping(false);
+function showV178Dogodai(){stopGongyangBell();v207StopEscapeMusic();
+ areaSkipButton.hidden=true;/* V570: offering bell stopped at ending entry */stopEveningTick();stopEveningWalk();v178Patrol(null);clearTimeout(timer);stopVnTyping(false);
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  applySceneBackdrop(index,scenes[index]);locked=true;
  const end=document.createElement('div');end.className='shindo-ending v178-dogodai';
@@ -9327,7 +9289,7 @@ function v411ShowChoice(){
 }
 function v411ShowDayTitle(){
  localStorage.setItem('shindo_current_story_day_v109',String(v411NextDay()));
- stopGongyangBell();overlay.classList.add('confession-blackout');
+ overlay.classList.add('confession-blackout');
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  const center=overlay.querySelector('.vn-center')||(()=>{const n=document.createElement('div');n.className='vn-center';overlay.appendChild(n);return n})();
  center.textContent=v411NextDay()+'일차';center.style.display='block';locked=true;
@@ -9790,7 +9752,7 @@ function returnToMorningActivities(){
  stopEveningTick();eveningBranch=0;localStorage.removeItem('shindo_evening_branch_day2_v173');
  seungkwanTruthBranch=0;localStorage.removeItem('shindo_seungkwan_truth_branch_v177');localStorage.removeItem('shindo_police_coop_v178');localStorage.removeItem('shindo_day2_police_met_seokmin_v241');
  duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall');
- clearTimeout(timer);timer=null;stopVnTyping(false);stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();stopGongyangBell();stopLeaderShout();stopGongyangApplause();
+ clearTimeout(timer);timer=null;stopVnTyping(false);stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();stopLeaderShout();stopGongyangApplause();
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;portrait.classList.remove('prayer-silhouette','art-silhouette','living-silhouette');
  prayerBranch=0;artBranch=0;livingBranch=0;mainBranch=0;artLocation='main';artImage='';
  localStorage.removeItem('shindo_prayer_branch_v99');localStorage.removeItem('shindo_art_branch_v105');localStorage.removeItem('shindo_living_branch_v156');
@@ -9927,7 +9889,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -9986,7 +9948,7 @@ function v344ShowHyungjeDayTitle(){
 }
 function v346ShowHyungjeHansolDayTitle(){
  const day=Math.max(1,v335AccusationDay()+1);
- stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
+ stopEveningTick();stopVnTyping(false);stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  try{localStorage.setItem('shindo_current_story_day_v109',String(day))}catch(_){ }
  storyBackdrop.classList.remove('v339-gyeolsok-hidden');storyBackdrop.style.opacity='0';
  storyUnderlay.classList.add('visible');storyUnderlay.style.opacity='1';
@@ -10123,72 +10085,10 @@ function v270StartMusic(target=.2){
  }
  v270FadeMusic(target,1800);
 }
-// V284: the WIBAN bell uses the original offering-bell file, loaded once as a
-// decoded buffer so its playback can start after the fade on mobile browsers.
-// Prime it from the player's direct click on the WIBAN entry button.
-let v284BellBuffer=null,v284BellBufferPromise=null,v284BellContext=null;
-let v284BellSource=null,v284BellGainNode=null,v284BellGeneration=0;
-function v284PrimeBell(){
- if(v284BellBuffer)return Promise.resolve(v284BellBuffer);
- if(v284BellBufferPromise)return v284BellBufferPromise;
- const ctx=audioContext();
- if(!ctx)return Promise.resolve(null);
- v284BellContext=ctx;
- v284BellBufferPromise=fetch('story-audio/gongyang-bell-01.wav')
-  .then(res=>{if(!res.ok)throw Error('gongyang-bell-01.wav HTTP '+res.status);return res.arrayBuffer()})
-  .then(raw=>ctx.decodeAudioData(raw))
-  .then(buffer=>{v284BellBuffer=buffer;return buffer})
-  .catch(err=>{v284BellBufferPromise=null;console.warn('[SHINDO V284] 위반 종소리 로드/디코딩 실패',err);return null});
- return v284BellBufferPromise;
-}
-function v270StopBell(){
- v284BellGeneration++;
- if(v270BellFade!==null)clearInterval(v270BellFade);v270BellFade=null;
- if(v284BellSource){try{v284BellSource.onended=null;v284BellSource.stop(0);v284BellSource.disconnect()}catch(_){}v284BellSource=null}
- if(v284BellGainNode){try{v284BellGainNode.disconnect()}catch(_){}v284BellGainNode=null}
- if(v270BellAudio){v270BellAudio.pause();v270BellAudio.currentTime=0;v270BellAudio=null}
-}
-function v284BellHtmlFallback(token){
- if(token!==v284BellGeneration)return;
- const bell=new Audio('story-audio/gongyang-bell-01.wav');
- bell.preload='auto';bell.volume=1;bell.loop=false;
- v270BellAudio=bell;
- bell.play().then(()=>{
-  if(token!==v284BellGeneration||v270BellAudio!==bell)return;
-  const started=performance.now();
-  v270BellFade=setInterval(()=>{
-   if(token!==v284BellGeneration||v270BellAudio!==bell)return;
-   const elapsed=performance.now()-started;
-   if(elapsed>=7150){v270StopBell();return}
-   if(elapsed>=6300)bell.volume=Math.max(0,(7150-elapsed)/850);
-  },40);
- }).catch(err=>console.warn('[SHINDO V284] 위반 종소리 HTMLAudio 재생 실패',err));
-}
-function v270PlayBell(){
- v270StopBell();
- const token=v284BellGeneration;
- v284PrimeBell().then(buffer=>{
-  if(token!==v284BellGeneration)return;
-  const ctx=v284BellContext;
-  if(!buffer||!ctx||ctx.state!=='running'){
-   v284BellHtmlFallback(token);return;
-  }
-  try{
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime;
-   source.buffer=buffer;
-   gain.gain.setValueAtTime(1,now);
-   gain.gain.setValueAtTime(1,now+6.3);
-   gain.gain.linearRampToValueAtTime(0,now+7.15);
-   source.connect(gain);gain.connect(ctx.destination);
-   v284BellSource=source;v284BellGainNode=gain;
-   source.onended=()=>{if(token===v284BellGeneration)v270StopBell()};
-   source.start(now,0,7.15);
-  }catch(err){
-   console.warn('[SHINDO V284] 위반 종소리 WebAudio 재생 실패',err);
-   if(token===v284BellGeneration)v284BellHtmlFallback(token);
-  }
- });
-}
+// V570: WIBAN shares the common bell, retaining its authored volume of 100%.
+function v284PrimeBell(){return v570BellPrepare();}
+function v270StopBell(){/* legacy scene cleanup; actual bell lifecycle is independent */}
+function v270PlayBell(){v570PlayBell('wiban',1);}
 
 function v270FadeToNext(){
  const cover=v270EnsureCurtain();locked=true;
@@ -10316,7 +10216,7 @@ function v281PlayFinalDialogue(){
   },V281_FINAL_READ_HOLD_MS);
  });
 }
-function v270ShowEnding(){
+function v270ShowEnding(){stopGongyangBell();
  v281ClearFinalArtwork();
  v273StopKnock();v279StopClock();
  v270StopMusic();v270StopBell();stopVnTyping(false);
@@ -10641,7 +10541,7 @@ function next(userAdvance=false){
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
  index=nextIndex;save();render();
 }
-overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();if(v178BellWanted&&!v178BellStarted){prepareV178BellFromGesture();if(v178BellBuffer)startV178Bell();}next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
+overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
 
 // V497-1: Developer feedback controls and standing comparison removed.
 
@@ -12072,30 +11972,12 @@ function v452FadeDay5Rain(ms=1750){
   if(fraction>=1)v452StopDay5Rain();
  },40);
 }
-let v452Day5BellAudio=null,v452Day5BellFadeId=null,v452Day5BellStopId=null;
-function v452StopDay5Bell(){
- if(v452Day5BellFadeId!==null){clearInterval(v452Day5BellFadeId);v452Day5BellFadeId=null}
- if(v452Day5BellStopId!==null){clearTimeout(v452Day5BellStopId);v452Day5BellStopId=null}
- const a=v452Day5BellAudio;v452Day5BellAudio=null;
- if(a){try{a.pause();a.currentTime=0}catch(_){}}
-}
-function v452PlayDay5Bell(){
- v452StopDay5Bell();
- const a=new Audio('story-audio/gongyang-bell-01.wav');
- v452Day5BellAudio=a;a.preload='auto';a.loop=false;a.volume=.9;
- a.play().catch(err=>console.warn('[SHINDO V452] Offering bell unavailable',err));
- const start=performance.now();
- v452Day5BellFadeId=setInterval(()=>{
-  if(v452Day5BellAudio!==a)return;
-  const elapsed=performance.now()-start;
-  if(elapsed>=2750)a.volume=.9*Math.max(0,(3550-elapsed)/800);
- },40);
- v452Day5BellStopId=setTimeout(()=>{if(v452Day5BellAudio===a)v452StopDay5Bell()},3550);
- a.addEventListener('ended',()=>{if(v452Day5BellAudio===a)v452StopDay5Bell()},{once:true});
-}
+// V570: Day 5 bell no longer stops when moving to the next activity.
+function v452StopDay5Bell(){/* legacy scene cleanup; independent bell continues */}
+function v452PlayDay5Bell(){v570PlayBell('day5-offering');}
 function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
 
-window.SHINDO_startStory=()=>{v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+window.SHINDO_startStory=()=>{stopGongyangBell();v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
@@ -16048,7 +15930,7 @@ function v4973Validate(record){
  if(record.type==='manual'&&(scenes[record.index].v454Explore||scenes[record.index].kind==='v316-target-select'))throw new Error('제한 구간의 직접저장은 복원할 수 없습니다.');
  return source;
 }
-window.SHINDO_v4973Restore=async(id)=>{
+window.SHINDO_v4973Restore=async(id)=>{stopGongyangBell();
  if(v4973Restoring)throw new Error('이미 복원 중입니다.');
  v4973Restoring=true;
  let prior,priorResume,priorCursor;
