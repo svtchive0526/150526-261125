@@ -6943,7 +6943,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7254,6 +7254,9 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ // V573: old Day-11 waiting checkpoints must resume the authored morning.
+ v573SyncDay11Transition(scenes[index]);
+ if(scenes[index]?.v568Day11Pending){v573EnterDay11();return;}
  v570BellEnterScene(index);
  // V569: redirect older police-contact saves parked inside Day 9 note analysis before rendering.
  const v569Resume=v569BedRedirect(scenes[index]);
@@ -8146,7 +8149,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){v573CancelDay11Transition();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -9891,7 +9894,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){v573CancelDay11Transition();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -10323,7 +10326,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -11979,7 +11982,7 @@ function v452StopDay5Bell(){/* legacy scene cleanup; independent bell continues 
 function v452PlayDay5Bell(){v570PlayBell('day5-offering');}
 function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
 
-window.SHINDO_startStory=()=>{stopGongyangBell();v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+window.SHINDO_startStory=()=>{v573CancelDay11Transition();stopGongyangBell();v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
@@ -15355,7 +15358,7 @@ const V568_DAY11_PENDING=scenes.length;
 scenes.push({kind:'v554-control',v568Day11Pending:true,v486Story:true,storyDay:11,activityType:'도입',backdrop:'',clearPortrait:true});
 function v568Explored(state=v554State()){return state.day10LeaderExplored===true||(state.day10LeaderExplored===undefined&&state.completed===true&&!state.otherActivity);}
 function v568Allowed(n,explored=v568Explored()){return n>=903&&n<=906?explored:n>=907&&n<=910?!explored:true;}
-function v568Next(n,explored=v568Explored()){for(let q=n+1;q<=914;q++)if(v568Allowed(q,explored))return V554_AT(q);return V568_DAY11_PENDING;}
+function v568Next(n,explored=v568Explored()){for(let q=n+1;q<=914;q++)if(v568Allowed(q,explored))return V554_AT(q);return V571_AT(1);}
 const V561_OPTIONS=['내 공조자를 알아내기 위해','기자를 처리하면 바깥의 의심을 살까 봐','신도 수가 모자라서'];
 function v561Allowed(n,choice,contact,dead){
  const all=!dead('준휘')&&!dead('명호')&&!dead('한솔');
@@ -15624,11 +15627,11 @@ function v554Hide(){locked=true;areaSkipButton.hidden=true;box.style.display='no
 function v554Control(scene){const n=scene.v554Seq;
  if(scene.v561LeaderFinished){v554Set({completed:true,day10LeaderExplored:true});localStorage.removeItem(V480_DAY6_PM_KEY);v471Move(V554_AT(901));return;}
  if(scene.v554Pending){if(scene.v560LeaderFinished&&v554State().opened&&!v554State().otherActivity){v471Move(V554_AT(825));return;}if(!scene.v560LeaderFinished&&v554State().opened&&!v554State().otherActivity){v471Move(v560Entry());return;}localStorage.removeItem(V480_DAY6_PM_KEY);v554Set({day10LeaderExplored:false});v471Move(V554_AT(901));return;}
- if(scene.v568Day11Pending){v471Move(V571_AT(1));return;}
+ if(scene.v568Day11Pending){v573EnterDay11();return;}
  if(n===901){localStorage.removeItem(V480_DAY6_PM_KEY);v471Move(V554_AT(902));return;}
  if(n===902){v554Hide();timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(v568Next(902));},690);return;}
  if(n===913){v554Hide();v471FadeJump(V554_AT(914),850);return;}
- if(n===914){v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='11일차';c.style.display='block';timer=setTimeout(()=>{if(scenes[index]!==scene)return;c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');v471Move(V571_AT(1));},2300);return;}
+ if(n===914){v573ShowDay11Title(scene);return;}
  if(n===561){localStorage.setItem(V480_DAY6_PM_KEY,'10');showV178Holding('deny');return;}
  if(n===567){v554ShowDoor();return;}
  if(n===568){v554Set({hintPending:false});v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{window.SHINDO_addPlayRecord?.('선택','교주실 도어락: '+(i?'모르겠다. 힌트가 필요하다.':'푸는 중이다.'),10);v471Move(V554_AT(i?570:569));});return;}
@@ -15656,6 +15659,42 @@ window.addEventListener('message',event=>{if(!v554Frame||scenes[index]?.v554Seq!
  if(msg.action==='success'){v554Set({opened:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().opened){v554RemoveDoor();v471Move(V554_AT(617));}},400);}
 });
 const v554Style=document.createElement('style');v554Style.textContent=`#shindo-vn .v554-ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;pointer-events:none;animation:vn-image-appear .8s ease both}#shindo-vn.v554-art-active .vn-box{background-color:rgba(0,0,0,.35)!important;z-index:5;position:relative}#shindo-vn.v554-art-active{background-color:#000!important}#shindo-vn .v554-door-layer{z-index:10020}`;document.head.append(v554Style);
+
+// V573: independent Day-10/11 handoff, unaffected by render() clearing the shared timer.
+let v573Day11Transition=null;
+function v573CancelDay11Transition(){
+ if(v573Day11Transition){clearTimeout(v573Day11Transition.id);v573Day11Transition=null;}
+}
+function v573SyncDay11Transition(scene){
+ if(v573Day11Transition&&v573Day11Transition.scene!==scene)v573CancelDay11Transition();
+}
+function v573ScheduleDay11(scene,ms,callback){
+ if(v573Day11Transition?.scene===scene)return;
+ v573CancelDay11Transition();
+ const task={scene,id:null};v573Day11Transition=task;
+ task.id=setTimeout(()=>{
+  if(v573Day11Transition!==task)return;
+  v573Day11Transition=null;
+  if(scenes[index]!==scene||v4973Restoring)return;
+  callback();
+ },ms);
+}
+function v573EnterDay11(){
+ v573CancelDay11Transition();clearTimeout(timer);timer=null;
+ v471RemoveFade();
+ const center=overlay.querySelector('.vn-center');if(center)center.style.display='none';
+ overlay.classList.remove('confession-blackout','v293-day4-title','sleep-fadeout');
+ localStorage.removeItem(V480_DAY6_PM_KEY);
+ localStorage.removeItem(V219_MODE_KEY);
+ localStorage.setItem('shindo_current_story_day_v109','11');
+ v471Move(V571_AT(1));
+}
+function v573ShowDay11Title(scene){
+ v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();
+ c.textContent='11일차';c.style.display='block';
+ v573ScheduleDay11(scene,2300,v573EnterDay11);
+}
 
 // V571: Day 11 intro, CSV 1–37. Append only, preserving every existing scene index.
 const V571_START=scenes.length;const V571_AT=n=>V571_START+n-1;
@@ -15708,7 +15747,12 @@ function v571Next(current,explored=v568Explored()){
 function v571Control(scene){
  const n=scene.v571Seq;
  const after=(ms,to)=>{v554Hide();timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(to);},ms);};
- if(n===1||n===8||n===18){after(690,V571_AT(n+1));return;}
+ if(n===1){
+  v554Hide();const c=overlay.querySelector('.vn-center');if(c)c.style.display='none';
+  overlay.classList.remove('confession-blackout','v293-day4-title','sleep-fadeout');
+  v573ScheduleDay11(scene,690,()=>v471Move(V571_AT(2)));return;
+ }
+ if(n===8||n===18){after(690,V571_AT(n+1));return;}
  if(n===7){v316ShowChoices('새벽기도에 참여할까?',['참여한다.','참여하지 않는다.'],i=>{
   const choice=i?'불참':'참석';window.SHINDO_applyAffinityEvent?.('prayer',choice,11);window.SHINDO_addPlayRecord?.('선택','11일차 새벽기도: '+choice,11);v471Move(V571_AT(i?14:8));});return;}
  if(n===13||n===17){v554Hide();void v570BellPreload();timer=setTimeout(()=>{if(scenes[index]===scene)v471FadeJump(V571_AT(18),690);},2000);return;}
