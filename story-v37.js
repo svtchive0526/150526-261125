@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -6890,7 +6890,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -7263,6 +7263,7 @@ function render(){
  v559TapeSync(scenes[index]);
  v564FootSync(scenes[index]);
  if(v554Prepare(scenes[index]))return;
+ if(scenes[index]?.v571Seq){localStorage.setItem('shindo_current_story_day_v109','11');localStorage.removeItem(V480_DAY6_PM_KEY);overlay.classList.remove('confession-blackout','v293-day4-title');}
  if(v550Prepare(scenes[index]))return;
  if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);if(scenes[index]?.v553Target)localStorage.setItem(V316_PM_DAY_KEY,'10');overlay.classList.remove('confession-blackout','v293-day4-title');}
  if(v528TryEnter(scenes[index]))return;
@@ -7315,7 +7316,7 @@ function render(){
  if(scenes[index]?.v510Target)localStorage.setItem(V316_PM_DAY_KEY,'7');
  if(scenes[index]?.v507Seq||scenes[index]?.v507Target||(scenes[index]?.v509Seq>=258&&scenes[index]?.v509Seq<=301))localStorage.setItem('shindo_current_story_day_v109','7');
  if(scenes[index]?.v507Target)localStorage.setItem(V316_PM_DAY_KEY,'7');
- if(scenes[index]?.v513Seq===18||scenes[index]?.v522Seq===18){v513OfferingPlan();if(v538BeforeOffering())return;}
+ if(scenes[index]?.v513Seq===18||scenes[index]?.v522Seq===18||scenes[index]?.v571Seq===18){v513OfferingPlan();if(v538BeforeOffering())return;}
  if(v538BeforeBed(scenes[index]))return;
  if(scenes[index]?.v513Seq){overlay.classList.remove('confession-blackout','v293-day4-title');}
  v4975dCurrentOccurrence=v4975dPrepareOccurrence();
@@ -7754,6 +7755,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v571-control'){v571Control(scene);return;}
  if(scene.kind==='v525-control'){v525Control(scene);return;}
  if(scene.kind==='v528-control'){v528Control(scene);return;}
  if(scene.kind==='v524-control'){v524Control(scene);return;}
@@ -8144,7 +8146,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -9889,7 +9891,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -13315,10 +13317,32 @@ function v513OfferingPlan(){const day=v513Day(),key='shindo_v513_offering_'+day;
  if(plan.name==='명호'){const eligible=['준휘','원우','한솔','승철','지훈'].filter(n=>!window.SHINDO_isCharacterDeceased?.(n));plan.witness=eligible.length?eligible[Math.floor(Math.random()*eligible.length)]:'';}
  localStorage.setItem(key,JSON.stringify(plan));v524ReserveIsolation(day,plan.name);return plan;
 }
-function v513Next(current){const n=scenes[current]?.v513Seq;if(!n)return null;if(n===11)return V513_AT(12);if(n===16)return V513_AT(17);if(n>=19&&n<=200){const lines=v513OfferingPlan().lines,i=lines.indexOf(n);return i>=0&&i+1<lines.length?V513_AT(lines[i+1]):v513Day()===9?V522_AT(28):V513_AT(201);}return null;}
+function v513Next(current){const n=scenes[current]?.v513Seq;if(!n)return null;if(n===11)return V513_AT(12);if(n===16)return V513_AT(17);if(n>=19&&n<=200){const lines=v513OfferingPlan().lines,i=lines.indexOf(n);return i>=0&&i+1<lines.length?V513_AT(lines[i+1]):v513Day()===9?V522_AT(28):v513Day()===11?V571_AT(37):V513_AT(201);}return null;}
+// V572: Only the day immediately preceding an offering can protect Joshua.
+// Persist the actual exploration choice, independent of whether the door opens.
+const V572_LEADER_DAYS_KEY='shindo_v572_leader_selected_days';
+function v572RecordLeaderSelection(day){
+ if(!Number.isInteger(day)||day<10||day>12)return;
+ const days=v513Read(V572_LEADER_DAYS_KEY,{});days[day]=true;
+ localStorage.setItem(V572_LEADER_DAYS_KEY,JSON.stringify(days));
+}
+function v572LeaderSelected(day){
+ if(!Number.isInteger(day)||day<10||day>12)return false;
+ if(v513Read(V572_LEADER_DAYS_KEY,{})[day]===true)return true;
+ // Compatibility with saves made before V572, and future day-specific choice records.
+ const history=v513Read('shindo_play_history_v107',[]);
+ if(Array.isArray(history)&&history.some(r=>Number(r?.day)===day&&r.type==='선택'&&r.label===day+'일차 야간순찰 자원: 교주실 탐색'))return true;
+ return day===10&&v568Explored();
+}
+function v572MarkJoshuaMissing(offeringDay){
+ if(v572LeaderSelected(offeringDay-1))return false;
+ const st=v513Read('shindo_character_status_v299',{});st['조슈아']='실종';
+ localStorage.setItem('shindo_character_status_v299',JSON.stringify(st));
+ document.dispatchEvent(new Event('shindo-inventory-change'));return true;
+}
 function v513FinishOffering(){const day=v513Day(),plan=v513OfferingPlan(),name=plan.name,key='shindo_v513_offering_done_'+day;
  if(localStorage.getItem(key)==='1')return;
- if(name==='조슈아'){const st=v513Read('shindo_character_status_v299',{});st[name]='실종';localStorage.setItem('shindo_character_status_v299',JSON.stringify(st));document.dispatchEvent(new Event('shindo-inventory-change'));}
+ if(name==='조슈아'){v572MarkJoshuaMissing(day);}
  else if(name){if(window.SHINDO_markCharacterDead?.(name)!==true)throw new Error('공양제 사망 판정 실패: '+name);}
  localStorage.setItem(key,'1');save();
 }
@@ -14580,7 +14604,7 @@ function v528Advance(){const to=v528Next(index);if(to!==null)v471Move(to)}
 function v528FinishOffering(){
  const state=v528State();if(!state||state.offeringDone)return;
  const name=state.target;
- if(name==='조슈아'){const st=v513Read('shindo_character_status_v299',{});st[name]='실종';localStorage.setItem('shindo_character_status_v299',JSON.stringify(st));document.dispatchEvent(new Event('shindo-inventory-change'));}
+ if(name==='조슈아'){v572MarkJoshuaMissing(Number(state.day)+1);}
  else if(name&&name!=='원우'&&name!=='한솔'&&!window.SHINDO_isCharacterDeceased?.(name)){if(window.SHINDO_markCharacterDead?.(name)!==true)throw new Error('휴거 공양 판정 실패: '+name);}
  state.offeringDone=true;localStorage.setItem(V528_KEY,JSON.stringify(state));save();
 }
@@ -15560,7 +15584,7 @@ function v561FadeLeaderBgm(){
 }
 function v558LeaderSync(scene){
  if((scene?.v554Seq>=892&&scene.v554Seq<=900)||scene?.v561LeaderFinished){v561FadeLeaderBgm();return;}
- if((scene?.v554Seq>=901&&scene.v554Seq<=914||scene?.v568Day11Pending)&&v558LeaderTrack?.stopping)return;
+ if((scene?.v554Seq>=901&&scene.v554Seq<=914||scene?.v568Day11Pending||scene?.v571Seq)&&v558LeaderTrack?.stopping)return;
  if(v558LeaderBgmAllowed(scene)){v558LeaderEnsure(true);return;}
  // Preload during the door approach, but never play before successful entry.
  if(!scene?.v558LeaderBgmStop&&scene?.v554Seq>=562&&scene?.v554Seq<=577){
@@ -15594,17 +15618,17 @@ function v554Prepare(scene){
  if(n>=903&&n<=910&&!v568Allowed(n)){v471Move(v568Next(n));return true;}
  return false;
 }
-function v554EnterLeader(){if(!v554AfternoonActive())return;v563LeaderUnlock();window.SHINDO_addPlayRecord?.('선택','10일차 야간순찰 자원: 교주실 탐색',10);window.SHINDO_applyAffinityEvent?.('afternoon','교주실 탐색',10);localStorage.removeItem(V554_KEY);v471Move(V554_AT(562));}
+function v554EnterLeader(){if(!v554AfternoonActive())return;v572RecordLeaderSelection(10);v563LeaderUnlock();window.SHINDO_addPlayRecord?.('선택','10일차 야간순찰 자원: 교주실 탐색',10);window.SHINDO_applyAffinityEvent?.('afternoon','교주실 탐색',10);localStorage.removeItem(V554_KEY);v471Move(V554_AT(562));}
 function v554EndActivity(reason){v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();localStorage.removeItem(V480_DAY6_PM_KEY);v554Set({otherActivity:reason,day10LeaderExplored:false});v471Move(V554_PENDING);}
 function v554Hide(){locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const m=overlay.querySelector('.shindo-choices');if(m)m.style.display='none';}
 function v554Control(scene){const n=scene.v554Seq;
  if(scene.v561LeaderFinished){v554Set({completed:true,day10LeaderExplored:true});localStorage.removeItem(V480_DAY6_PM_KEY);v471Move(V554_AT(901));return;}
  if(scene.v554Pending){if(scene.v560LeaderFinished&&v554State().opened&&!v554State().otherActivity){v471Move(V554_AT(825));return;}if(!scene.v560LeaderFinished&&v554State().opened&&!v554State().otherActivity){v471Move(v560Entry());return;}localStorage.removeItem(V480_DAY6_PM_KEY);v554Set({day10LeaderExplored:false});v471Move(V554_AT(901));return;}
- if(scene.v568Day11Pending){v554Hide();v292ShowPendingAfternoon(11);const m=overlay.querySelector('.shindo-choices');if(m){m.querySelector('h2').textContent='11일차';m.querySelector('p').textContent='이후 스크립트는 아직 등록되지 않았습니다.';}return;}
+ if(scene.v568Day11Pending){v471Move(V571_AT(1));return;}
  if(n===901){localStorage.removeItem(V480_DAY6_PM_KEY);v471Move(V554_AT(902));return;}
  if(n===902){v554Hide();timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(v568Next(902));},690);return;}
  if(n===913){v554Hide();v471FadeJump(V554_AT(914),850);return;}
- if(n===914){v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='11일차';c.style.display='block';timer=setTimeout(()=>{if(scenes[index]!==scene)return;c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');v471Move(V568_DAY11_PENDING);},2300);return;}
+ if(n===914){v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='11일차';c.style.display='block';timer=setTimeout(()=>{if(scenes[index]!==scene)return;c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');v471Move(V571_AT(1));},2300);return;}
  if(n===561){localStorage.setItem(V480_DAY6_PM_KEY,'10');showV178Holding('deny');return;}
  if(n===567){v554ShowDoor();return;}
  if(n===568){v554Set({hintPending:false});v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{window.SHINDO_addPlayRecord?.('선택','교주실 도어락: '+(i?'모르겠다. 힌트가 필요하다.':'푸는 중이다.'),10);v471Move(V554_AT(i?570:569));});return;}
@@ -15633,6 +15657,67 @@ window.addEventListener('message',event=>{if(!v554Frame||scenes[index]?.v554Seq!
 });
 const v554Style=document.createElement('style');v554Style.textContent=`#shindo-vn .v554-ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;pointer-events:none;animation:vn-image-appear .8s ease both}#shindo-vn.v554-art-active .vn-box{background-color:rgba(0,0,0,.35)!important;z-index:5;position:relative}#shindo-vn.v554-art-active{background-color:#000!important}#shindo-vn .v554-door-layer{z-index:10020}`;document.head.append(v554Style);
 
+// V571: Day 11 intro, CSV 1–37. Append only, preserving every existing scene index.
+const V571_START=scenes.length;const V571_AT=n=>V571_START+n-1;
+scenes.push(
+{"kind":"v571-control","text":"","v571Seq":1,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"1","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"아, 아침이 밝았네.","v571Seq":2,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"2","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"아, 아침이 밝았네.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"아침이라기엔 아직 새벽이지만.","v571Seq":3,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"3","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"아침이라기엔 아직 새벽이지만.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"매일 이 시간에 일어나는 것도…","v571Seq":4,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"4","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"매일 이 시간에 일어나는 것도…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"이젠 별로 힘들지 않군.","v571Seq":5,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"5","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이젠 별로 힘들지 않군.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그럼, 오늘도.","v571Seq":6,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"6","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그럼, 오늘도.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v571-control","text":"","v571Seq":7,"v486Story":true,"storyDay":11,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"7","일차":"11일차","활동구분":"도입","선택지구분":"","출력조건":"공통","캐릭터/그외":"선택지","출력대사":"","연출":"새벽기도 선택 분기","일러스트":""}},
+{"kind":"v571-control","text":"","v571Seq":8,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"8","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"대체 누가 동선을 설계했을까.","v571Seq":9,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"9","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"대체 누가 동선을 설계했을까.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"생활관과 정반대 위치라니…","v571Seq":10,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"10","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"생활관과 정반대 위치라니…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그렇게 말하면서도 이미 왔으니.","v571Seq":11,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"11","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그렇게 말하면서도 이미 왔으니.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"마음이 편안해지는 기분이다.","v571Seq":12,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"12","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"마음이 편안해지는 기분이다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v571-control","text":"","v571Seq":13,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v571Source":{"순번":"13","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 2초 유지","일러스트":""}},
+{"kind":"dialogue","text":"어차피 곧 나갈텐데.","v571Seq":14,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"14","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"어차피 곧 나갈텐데.","연출":"봉봉이방 배경 유지","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"굳이 기도하러 갈 시간 따위 없다.","v571Seq":15,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"15","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"굳이 기도하러 갈 시간 따위 없다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"체력 보충을 위해 잠이나 더 자자.","v571Seq":16,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"16","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"체력 보충을 위해 잠이나 더 자자.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v571-control","text":"","v571Seq":17,"v486Story":true,"storyDay":11,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v571Source":{"순번":"17","일차":"11일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 2초 유지","일러스트":""}},
+{"kind":"v571-control","text":"","v571Seq":18,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"18","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"중앙광장 배경 전환","일러스트":""}},
+{"kind":"v571-control","text":"","v571Seq":19,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"19","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"공양제 종소리 규칙에 맞춰 재생","일러스트":""}},
+{"kind":"narration","text":"이상하리만치 조용했다.","v571Seq":20,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"20","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"이상하리만치 조용했다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"공양자도 입을 굳게 다문 채 앞으로 끌려 나왔다.","v571Seq":21,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"21","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"공양자도 입을 굳게 다문 채 앞으로 끌려 나왔다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그는 저항하지 않았다.","v571Seq":22,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"22","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"그는 저항하지 않았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그렇다고 겁에 질린 기색도 아니었다.","v571Seq":23,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"23","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"그렇다고 겁에 질린 기색도 아니었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"오늘의 공양자는 이곳에서 오래 지낸 신실한 신도였다.","v571Seq":24,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"24","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"오늘의 공양자는 이곳에서 오래 지낸 신실한 신도였다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그에게 죄는 없었다.","v571Seq":25,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"25","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"그에게 죄는 없었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그는 자신이 공양에 자원했으며 죽음이 영광스럽다 외쳤다.","v571Seq":26,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"26","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"그는 자신이 공양에 자원했으며 죽음이 영광스럽다 외쳤다.","연출":"공양에 지원 볼드체","일러스트":""},"boldWord":"공양에 자원"},
+{"kind":"narration","text":"교주는 이처럼 거룩한 희생을 자청할 자가 있다면…","v571Seq":27,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"27","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"교주는 이처럼 거룩한 희생을 자청할 자가 있다면…","연출":"","일러스트":""}},
+{"kind":"narration","text":"언제든 말하라 했다.","v571Seq":28,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"28","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"언제든 말하라 했다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"(어제 그 광경을 보고 나니 더 끔찍하네.)","v571Seq":29,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"29","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시 + 10일차 오후활동 ‘교주실 탐색’ 선택 시","캐릭터/그외":"주인공","출력대사":"(어제 그 광경을 보고 나니 더 끔찍하네.)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"(그러니까, 저 교주는 가짜고….)","v571Seq":30,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"30","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시 + 10일차 오후활동 ‘교주실 탐색’ 선택 시","캐릭터/그외":"주인공","출력대사":"(그러니까, 저 교주는 가짜고….)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"(저 뒤에 조슈아가.)","v571Seq":31,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"31","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시 + 10일차 오후활동 ‘교주실 탐색’ 선택 시","캐릭터/그외":"주인공","출력대사":"(저 뒤에 조슈아가.)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"본받아라!’로 시작하는 만세 삼창이 이어졌다.","v571Seq":32,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"32","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"상황설명","출력대사":"본받아라!’로 시작하는 만세 삼창이 이어졌다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"(…여기 광신도들은 클라스가 다르구나.)","v571Seq":33,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"33","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"주인공","출력대사":"(…여기 광신도들은 클라스가 다르구나.)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"(지긋지긋하다.)","v571Seq":34,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"34","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"주인공","출력대사":"(지긋지긋하다.)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"(오전활동이나 하러 가야겠다.)","v571Seq":35,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"35","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발하지 않는다. 선택 시","캐릭터/그외":"주인공","출력대사":"(오전활동이나 하러 가야겠다.)","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v571-control","text":"","v571Seq":36,"v486Story":true,"storyDay":11,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"36","일차":"11일차","활동구분":"공양제","선택지구분":"","출력조건":"10일차 고발한다. 선택 시","캐릭터/그외":"","출력대사":"","연출":"고발 캐릭터에 해당하는 스크립트 출력","일러스트":""}},
+{"kind":"v571-control","text":"","v571Seq":37,"v486Story":true,"storyDay":11,"activityType":"오전활동","backdrop":"bg-central-square.jpg","clearPortrait":true,"v571Source":{"순번":"37","일차":"11일차","활동구분":"오전활동","선택지구분":"","출력조건":"","캐릭터/그외":"선택지","출력대사":"","연출":"11일차 오전활동 선택지","일러스트":""}}
+);
+function v571OfferingStart(name){return V571_AT(name?36:20);}
+function v571Next(current,explored=v568Explored()){
+ const n=scenes[current]?.v571Seq;if(!n)return null;
+ if(n===28)return V571_AT(explored?29:32);
+ if(n===35)return V571_AT(37);
+ return n<37?V571_AT(n+1):null;
+}
+function v571Control(scene){
+ const n=scene.v571Seq;
+ const after=(ms,to)=>{v554Hide();timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(to);},ms);};
+ if(n===1||n===8||n===18){after(690,V571_AT(n+1));return;}
+ if(n===7){v316ShowChoices('새벽기도에 참여할까?',['참여한다.','참여하지 않는다.'],i=>{
+  const choice=i?'불참':'참석';window.SHINDO_applyAffinityEvent?.('prayer',choice,11);window.SHINDO_addPlayRecord?.('선택','11일차 새벽기도: '+choice,11);v471Move(V571_AT(i?14:8));});return;}
+ if(n===13||n===17){v554Hide();void v570BellPreload();timer=setTimeout(()=>{if(scenes[index]===scene)v471FadeJump(V571_AT(18),690);},2000);return;}
+ if(n===19){playGongyangBell('01');after(690,v571OfferingStart(v513OfferingPlan().name));return;}
+ if(n===36){const plan=v513OfferingPlan();v471Move(plan.name?V513_AT(plan.lines[0]):V571_AT(20));return;}
+ // Reuse the existing offering finalizer, death/missing status and special-route priorities.
+ if(n===37){v513Control({v513Seq:201});return;}
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
   [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
@@ -15642,6 +15727,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V550_AT(378),'은재의 방',10],
   [V554_AT(561),'생활관 · 오후활동',10],[V554_AT(562),'본당',10],[V554_AT(566),'교주실 문 앞',10],[V554_AT(617),'교주실',10],
   [V554_AT(902),'생활관 개인실',10],[V554_AT(914),'도입',11],
+  [V571_AT(1),'생활관 개인실',11],[V571_AT(8),'기도관 · 새벽기도',11],[V571_AT(18),'공양제',11],
   ...[[518,'고해소 외부'],[523,'고해소'],[552,'고해소 외부'],[553,'생활관 외부'],[559,'생활관 외부']].map(([n,p])=>[V553_AT(n),p,10]),
   ...[[3,'공양제'],[13,'생활관 외부'],[15,'본당 도서실'],[21,'고해소 외부'],[27,'고해소'],[47,'고해소 외부'],[54,'생활관 외부'],[55,'생활관 · 오후활동'],[57,'생활관 개인실'],[65,'생활관 개인실'],[77,'생활관 복도'],[94,'은재의 방']].map(([n,p])=>[V524_AT(n),p,0]),
   [0,'도입',1],
@@ -15885,7 +15971,7 @@ function v4972ManualRestriction(scene){
  if(overlay.querySelector('.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask'))return '현재 연출 중에는 직접저장이 불가합니다.';
  const dialogue=['line','dialogue','narration'].includes(scene.kind)&&box.style.display!=='none'&&!locked;
  const choices=overlay.querySelector('.shindo-choices');
- const choice=!!choices&&choices.style.display==='flex'&&(/choice/.test(scene.kind)||scene.kind==='v178-hold'||([7,201].includes(scene.v513Seq)||scene.v514Seq===223||scene.v519Seq===388||scene.v520Seq===451||[7,29,40,48].includes(scene.v522Seq)||[40,55,56].includes(scene.v524Seq)||scene.v525Seq===137||scene.v550Seq===517||[535,539].includes(scene.v553Seq)||[561,665,827].includes(scene.v554Seq)));
+ const choice=!!choices&&choices.style.display==='flex'&&(/choice/.test(scene.kind)||scene.kind==='v178-hold'||([7,201].includes(scene.v513Seq)||scene.v514Seq===223||scene.v519Seq===388||scene.v520Seq===451||[7,29,40,48].includes(scene.v522Seq)||[40,55,56].includes(scene.v524Seq)||scene.v525Seq===137||[7,37].includes(scene.v571Seq)||scene.v550Seq===517||[535,539].includes(scene.v553Seq)||[561,665,827].includes(scene.v554Seq)));
  if(!dialogue&&!choice)return '현재 연출 중에는 직접저장이 불가합니다.';
  return '';
 }
