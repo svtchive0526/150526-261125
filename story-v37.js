@@ -7281,6 +7281,7 @@ function render(){
  v556SyncHansolIdentity();
  v558LeaderSync(scenes[index]);
  v559TapeSync(scenes[index]);
+ v564FootSync(scenes[index]);
  if(v554Prepare(scenes[index]))return;
  if(v550Prepare(scenes[index]))return;
  if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);if(scenes[index]?.v553Target)localStorage.setItem(V316_PM_DAY_KEY,'10');overlay.classList.remove('confession-blackout','v293-day4-title');}
@@ -8163,7 +8164,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v558LeaderStop();v559TapeReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -9923,7 +9924,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){v558LeaderStop();v559TapeReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){v558LeaderStop();v559TapeReset();v564FootReset();if(v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -15486,6 +15487,51 @@ function v559TapeSync(scene){
  }).catch(error=>console.warn('[V561 recorder SFX] playback failed:',error));
 }
 window.addEventListener('pagehide',v559TapeReset);
+
+// V564 — independent, unedited community footsteps excerpts with a one-second fade.
+const V564_FOOT_SRC='story-audio/community-footsteps.mp3';
+const V564_FOOT_CUES={627:5,888:4};
+let v564FootBufferPromise=null,v564FootPlayed=new Set(),v564FootPlayers=new Set(),v564FootGeneration=0;
+function v564FootBuffer(ctx){
+ if(!v564FootBufferPromise){
+  v564FootBufferPromise=fetch(V564_FOOT_SRC,{cache:'force-cache'}).then(response=>{
+   if(!response.ok)throw Error('HTTP '+response.status);return response.arrayBuffer();
+  }).then(raw=>ctx.decodeAudioData(raw)).catch(error=>{v564FootBufferPromise=null;throw error;});
+ }
+ return v564FootBufferPromise;
+}
+function v564FootReset(){
+ v564FootGeneration++;v564FootPlayed.clear();
+ for(const p of v564FootPlayers){try{p.source.stop();}catch(_){}try{p.source.disconnect();p.gain.disconnect();}catch(_){}}
+ v564FootPlayers.clear();
+}
+function v564FootSync(scene){
+ const n=scene?.v554Seq;
+ const inRoom=(Number.isInteger(n)&&n>=617&&n<=900)||!!scene?.v561LeaderFinished;
+ if(!inRoom){if(v564FootPlayed.size||v564FootPlayers.size)v564FootReset();return;}
+ if(n===617){const ctx=audioContext();if(ctx)v564FootBuffer(ctx).catch(()=>{});}
+ const duration=V564_FOOT_CUES[n];
+ if(!duration||v564FootPlayed.has(n))return;
+ const ctx=audioContext();if(!ctx)return;
+ v564FootPlayed.add(n);const generation=v564FootGeneration;
+ v564FootBuffer(ctx).then(async buffer=>{
+  if(generation!==v564FootGeneration)return;
+  if(ctx.state==='suspended')await ctx.resume();
+  if(generation!==v564FootGeneration)return;
+  if(buffer.duration<duration)throw Error('Footsteps asset shorter than cue');
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;source.loop=false;source.connect(gain);gain.connect(ctx.destination);
+  const p={source,gain};v564FootPlayers.add(p);
+  const clean=()=>{v564FootPlayers.delete(p);try{source.disconnect();gain.disconnect();}catch(_){}};
+  source.onended=clean;
+  const start=ctx.currentTime;
+  gain.gain.setValueAtTime(1,start);
+  gain.gain.setValueAtTime(1,start+duration-1);
+  gain.gain.linearRampToValueAtTime(0,start+duration);
+  try{source.start(start,0,duration);}catch(error){clean();throw error;}
+ }).catch(error=>{if(generation===v564FootGeneration)v564FootPlayed.delete(n);console.warn('[V564 footsteps SFX] playback failed:',error);});
+}
+window.addEventListener('pagehide',v564FootReset);
 
 // V558 — independent leader-room BGM. Start on CSV 617; no dialogue SFX ownership.
 // Two streaming media elements avoid decoding a ten-minute stereo file into RAM.
