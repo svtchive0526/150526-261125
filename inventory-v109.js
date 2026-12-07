@@ -38,7 +38,39 @@
   '한솔':'shindo_hansol_known_v99','석민':'shindo_seokmin_known_v99','찬':'shindo_chan_known_v99',
   '순영':'shindo_soonyoung_known_v105','명호':'shindo_minghao_known_v105'
  };
+ // V556: Hansol identity is separate from the hidden affinity score. Older
+ // saves can only promote a legacy unlock when a corresponding authored
+ // encounter route was actually selected; a team reward is never evidence.
+ const V556_HANSOL_MET='shindo_hansol_encounter_v556';
+ function v556LegacyHansolEncounter(){
+  const known=localStorage.getItem(LEGACY_KNOWN['한솔'])==='1'||(Array.isArray(load(MET,[]))&&load(MET,[]).includes('한솔'));
+  if(!known)return false;
+  const visits=load('shindo_morning_subactivity_visits_v422',{});
+  const history=load(HISTORY,[]);
+  const visited=(key,label)=> (Array.isArray(visits?.[key])&&visits[key].some(day=>Number.isInteger(day)&&day>=2&&day<=13))||
+   (Array.isArray(history)&&history.some(r=>r?.type==='선택'&&r.label===label&&Number(r.day)>=2&&Number(r.day)<=13));
+  const prayer=visited('prayer:1','기도관 활동: 단상 위 청소')||
+   (localStorage.getItem('shindo_day2_morning')==='기도관'&&localStorage.getItem('shindo_prayer_branch_v99')==='1');
+  const complete=Number(localStorage.getItem('shindo_minghao_special_complete_day_v427'));
+  const art=(Number.isInteger(complete)&&complete>=2&&complete<=13)||
+   (localStorage.getItem('shindo_art_branch_v105')==='4'&&visited('art:2','예술당 활동: 캔버스 옮기기'));
+  return prayer||art;
+ }
+ function v556IsHansolMet(){
+  const stored=localStorage.getItem(V556_HANSOL_MET);
+  if(stored==='1'||stored==='0')return stored==='1';
+  const known=v556LegacyHansolEncounter();
+  localStorage.setItem(V556_HANSOL_MET,known?'1':'0');
+  // Do not reset affinity, the event ledger, death status, or other identities.
+  if(!known){
+   localStorage.removeItem(LEGACY_KNOWN['한솔']);
+   const seen=load(MET,[]);if(Array.isArray(seen)&&seen.includes('한솔'))save(MET,seen.filter(n=>n!=='한솔'));
+  }
+  return known;
+ }
+ window.SHINDO_isHansolMetV556=v556IsHansolMet;
  function isMet(name){
+  if(name==='한솔')return v556IsHansolMet();
   if(load(MET,[]).includes(name))return true;
   if(LEGACY_KNOWN[name]&&localStorage.getItem(LEGACY_KNOWN[name])==='1')return true;
   // The initial encounter and name introductions are in the linear prologue.
@@ -51,7 +83,7 @@
   return false;
  }
  window.SHINDO_markCharacterMet=(name)=>{
-  if(!PEOPLE.some(p=>p[0]===name))return;
+  if(!PEOPLE.some(p=>p[0]===name)||(name==='한솔'&&!v556IsHansolMet()))return;
   const seen=load(MET,[]);if(!Array.isArray(seen)||seen.includes(name))return;
   seen.push(name);save(MET,seen);
   document.dispatchEvent(new Event('shindo-inventory-change'));
@@ -99,14 +131,14 @@
  };
  function getUnread(){
   const value=load(AFFINITY_UNREAD,[]);
-  return Array.isArray(value)?value.filter(name=>PEOPLE.some(p=>p[0]===name)):[];
+  return Array.isArray(value)?value.filter(name=>PEOPLE.some(p=>p[0]===name)&&(name!=='한솔'||isMet(name))):[];
  }
  function addUnread(names){
   if(!affinityNoticesReady || !names.length)return;
   const unread=new Set(getUnread());
   let changed=false;
   names.forEach(name=>{
-   if(!PEOPLE.some(p=>p[0]===name))return;
+   if(!PEOPLE.some(p=>p[0]===name)||(name==='한솔'&&!isMet(name)))return;
    unread.add(name);changed=true;
    const prior=affinityNoticeTimers.get(name);
    if(prior)clearTimeout(prior);
@@ -676,13 +708,7 @@
    reset.disabled=true;
    try{window.SHINDO_requestFullResetV498();}catch(error){reset.disabled=false;alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}
   });content.append(reset);
-  const rapture=make('button','inv-feedback inv-full-reset','[휴거엔딩 진입]');rapture.type='button';
-  rapture.addEventListener('click',()=>{
-   if(typeof window.SHINDO_testRaptureV545!=='function'){alert('현재 휴거 테스트를 실행할 수 없습니다.');return;}
-   if(!confirm('휴거 엔딩 테스트를 시작합니다. 현재 진행 위치, 한솔 친밀도(최소 80), 저장기록이 변경됩니다. 계속하시겠습니까?'))return;
-   try{window.SHINDO_testRaptureV545();drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');}
-   catch(error){alert(error.message||'휴거 테스트를 시작하지 못했습니다.');}
-  });content.append(rapture);
+
  }
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.

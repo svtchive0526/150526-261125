@@ -3856,6 +3856,7 @@ const V316_TARGETS=[
  ['찬','chan','지나치게 맹목적인 신도다. 그를 고발하자.']
 ];
 function v316Unlocked(name){
+ if(name==='한솔')return window.SHINDO_isHansolMetV556?.()===true;
  let met=[];try{met=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]')}catch(_){}
  if(Array.isArray(met)&&met.includes(name))return true;
  const legacy={정한:'shindo_jeonghan_known_v156',조슈아:'shindo_joshua_known_v160',준휘:'shindo_junhui_known_v167',순영:'shindo_soonyoung_known_v105',명호:'shindo_minghao_known_v105',민규:'shindo_mingyu_known_v156',석민:'shindo_seokmin_known_v99',승관:'shindo_seungkwan_known_v177',한솔:'shindo_hansol_known_v99',찬:'shindo_chan_known_v99'};
@@ -6833,20 +6834,33 @@ function updateAreaSkipButton(){
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
  areaSkipButton.dataset.skipTarget=String(target);
 }
+// V556: only a selected encounter branch may reveal Hansol. Keep numeric
+// affinity awards (prayer, room, team events) independent of the identity.
+function v556HansolEncounter(scene){
+ const prayer=scene?.revealHansol===true&&scene.prayerRoom===true&&scene.prayerBranch===1&&prayerBranch===1&&v422MorningVisitDays('prayer:1').includes(v422Day());
+ const art=scene?.specialMeetHansol===true&&scene.specialMinghao===true&&scene.artBranch===4&&artBranch===4&&v422MorningVisitDays('art:2').includes(v422Day());
+ if(!prayer&&!art)return false;
+ localStorage.setItem('shindo_hansol_encounter_v556','1');
+ localStorage.setItem('shindo_hansol_known_v99','1');
+ hansolRevealed=true;window.SHINDO_markCharacterMet?.('한솔');
+ return true;
+}
+function v556SyncHansolIdentity(){hansolRevealed=window.SHINDO_isHansolMetV556?.()===true;}
 function runSkippedSceneState(from,to){
  // Apply non-visual scene effects without running timers, sounds, or background transitions.
  for(let j=from;j<to;j++){
   const s=scenes[j];if(!s)continue;
   if(s.reveal){revealed=true;window.SHINDO_markCharacterMet?.('승철')}
   if(s.revealJihoon){jihoonRevealed=true;window.SHINDO_markCharacterMet?.('지훈')}
+  v556HansolEncounter(s);
   for(const [flag,name,key] of [
-   ['revealHansol','한솔','shindo_hansol_known_v99'],['revealSeokmin','석민','shindo_seokmin_known_v99'],
+   ['revealSeokmin','석민','shindo_seokmin_known_v99'],
    ['revealChan','찬','shindo_chan_known_v99'],['revealSoonyoung','순영','shindo_soonyoung_known_v105'],
    ['revealMinghao','명호','shindo_minghao_known_v105'],['revealJeonghan','정한','shindo_jeonghan_known_v156'],
    ['revealMingyu','민규','shindo_mingyu_known_v156'],['revealJoshua','조슈아','shindo_joshua_known_v160'],
    ['revealJunhui','준휘','shindo_junhui_known_v167'],['revealSeungkwan','승관','shindo_seungkwan_known_v177']
   ])if(s[flag]){localStorage.setItem(key,'1');window.SHINDO_markCharacterMet?.(name);
-   if(name==='한솔')hansolRevealed=true;if(name==='석민')seokminRevealed=true;if(name==='찬')chanRevealed=true;
+   if(name==='석민')seokminRevealed=true;if(name==='찬')chanRevealed=true;
    if(name==='순영')soonyoungRevealed=true;if(name==='명호')minghaoRevealed=true;if(name==='정한')jeonghanRevealed=true;
    if(name==='민규')mingyuRevealed=true;if(name==='조슈아')joshuaRevealed=true;if(name==='준휘')junhuiRevealed=true;
    if(name==='승관')seungkwanRevealed=true;
@@ -7243,6 +7257,7 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ v556SyncHansolIdentity();
  if(v554Prepare(scenes[index]))return;
  if(v550Prepare(scenes[index]))return;
  if(scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending){localStorage.setItem('shindo_current_story_day_v109','10');localStorage.removeItem(V480_DAY6_PM_KEY);if(scenes[index]?.v553Target)localStorage.setItem(V316_PM_DAY_KEY,'10');overlay.classList.remove('confession-blackout','v293-day4-title');}
@@ -7906,7 +7921,7 @@ if(scene.v289ForestCue)v289StartForestCue();
 if(!(scene.sound==='forest'&&index===22)&&!(scene.soundOnlyWithoutMorningConfessional&&hadMorningConfessionalVisit())&&!(scene.v291DoorSoundUnlessMorningConf&&v291Day3MorningConfVisited()))sound(scene.sound);
 if(scene.reveal)revealed=true;
 if(scene.revealJihoon)jihoonRevealed=true;
- if(scene.revealHansol){hansolRevealed=true;localStorage.setItem('shindo_hansol_known_v99','1')}
+ if(scene.revealHansol)v556HansolEncounter(scene);
  if(scene.revealSeokmin){seokminRevealed=true;localStorage.setItem('shindo_seokmin_known_v99','1')}
  if(scene.revealChan){chanRevealed=true;localStorage.setItem('shindo_chan_known_v99','1')}
  if(scene.revealSoonyoung){soonyoungRevealed=true;localStorage.setItem('shindo_soonyoung_known_v105','1')}
@@ -7920,7 +7935,7 @@ if(scene.revealJihoon)jihoonRevealed=true;
  if(scene.escapeMaskSpeaker)scene.maskSpeaker=!v205SkipSeen();
  if(scene.revealSeungkwan){seungkwanRevealed=true;localStorage.setItem('shindo_seungkwan_known_v177','1');window.SHINDO_markCharacterMet?.('승관')}
  // Character slots unlock only on an actual introduction/encounter.
- const metByReveal={reveal:'승철',revealJihoon:'지훈',revealHansol:'한솔',revealSeokmin:'석민',revealChan:'찬',revealSoonyoung:'순영',revealMinghao:'명호',revealSeungkwan:'승관'};
+ const metByReveal={reveal:'승철',revealJihoon:'지훈',revealSeokmin:'석민',revealChan:'찬',revealSoonyoung:'순영',revealMinghao:'명호',revealSeungkwan:'승관'};
  for(const [flag,name] of Object.entries(metByReveal)){if(scene[flag])window.SHINDO_markCharacterMet?.(name)}
 
 if(scene.enterSanctuary){overlay.classList.add('sanctuary');stopSanctuaryTick();bell(2)}
@@ -7968,12 +7983,7 @@ if(scene.specialMinghao){
  minghaoRevealed=true;
  localStorage.setItem('shindo_minghao_known_v105','1');
  window.SHINDO_markCharacterMet?.('명호');
- const hansolRevealIndex=scenes.findIndex(s=>s.specialMeetHansol===true);
- if(scene.specialMeetHansol || (hansolRevealIndex>=0 && index>hansolRevealIndex)){
-  hansolRevealed=true;
-  localStorage.setItem('shindo_hansol_known_v99','1');
-  window.SHINDO_markCharacterMet?.('한솔');
- }
+ if(scene.specialMeetHansol)v556HansolEncounter(scene);
 }
 if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering||scene.v471After||scene.v486Story||scene.v499Day4Memory||duoVisible)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
@@ -8289,7 +8299,7 @@ function v295SyncRuntimeFromStorage(){
   else if(name==='seungkwanRevealed')seungkwanRevealed=val;
   else if(name==='mingyuRevealed')mingyuRevealed=val;
   else if(name==='minghaoRevealed')minghaoRevealed=val;
-  else if(name==='hansolRevealed')hansolRevealed=val;
+  else if(name==='hansolRevealed')v556SyncHansolIdentity();
   else if(name==='seokminRevealed')seokminRevealed=val;
   else if(name==='chanRevealed')chanRevealed=val;
  }
@@ -12115,7 +12125,7 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
  render();if(v4973Resume){
   // Manual saves describe an already displayed scene. Replaying its rendering
   // reconstructs UI, then the exact displayed snapshot wins over replay writes.
-  if(v4973Resume.displayedState&&index===v4973Resume.index){v4973ReplaceState(v4973Resume.displayedState);document.dispatchEvent(new Event('shindo-inventory-change'));}
+  if(v4973Resume.displayedState&&index===v4973Resume.index){v4973ReplaceState(v4973Resume.displayedState);v556SyncHansolIdentity();document.dispatchEvent(new Event('shindo-inventory-change'));}
   sessionStorage.removeItem(V4973_RESUME);
  }};
 // V478: authored Day-6 dawn, shared offering and next morning choice.
@@ -14292,7 +14302,7 @@ function v4975bApplyRuntime(runtime){
  mingyuRevealed=runtime.mingyuRevealed;
  junhuiRevealed=runtime.junhuiRevealed;
  seungkwanRevealed=runtime.seungkwanRevealed;
- hansolRevealed=runtime.hansolRevealed;
+ v556SyncHansolIdentity();
  seokminRevealed=runtime.seokminRevealed;
  chanRevealed=runtime.chanRevealed;
  soonyoungRevealed=runtime.soonyoungRevealed;
@@ -14623,18 +14633,6 @@ function v545BeforeAdvance(scene){
  if(v545Burst)return true;v545Burst=true;locked=true;const at=index;const generation=v545Generation;
  pending.forEach((cue,i)=>v545Queue.push({cue,done:i===pending.length-1?()=>{if(generation!==v545Generation||index!==at||v4973Restoring)return;v545Burst=false;locked=false;v528Advance();}:null}));v545Drain();return true;
 }
-// Feedback-only test entry. Actual route eligibility remains untouched.
-window.SHINDO_testRaptureV545=()=>{
- if(!overlay.classList.contains('active')||locked||!['line','dialogue','narration'].includes(scenes[index]?.kind))throw new Error('일반 대화 화면에서 테스트를 시작해 주세요.');
- if(window.SHINDO_isCharacterDeceased?.('한솔'))throw new Error('한솔 사망 이전 저장기록에서 테스트해 주세요.');
- v524Clear();v471RemoveFade();v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();stopVnTyping(false);clearTimeout(timer);timer=null;
- localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
- window.SHINDO_setAffinity?.('한솔',Math.max(80,Number(v298GetAffinityMap()['한솔'])||0));
- localStorage.setItem(V528_KEY,JSON.stringify({day:7,target:'준휘',police:v441PoliceContact(),offeringDone:true}));
- hansolRevealed=true;localStorage.setItem('shindo_hansol_known_v99','1');
- overlay.classList.remove('sanctuary','day','confession-blackout','art-blackout','v293-day4-title');v4972SetCursor(null);v471Move(V528_AT(147));
-};
-
 function v528State(){return v513Read(V528_KEY,null)}
 function v528Eligible(day,target,affinity,dead,missing){
  return Number.isInteger(day)&&day>=7&&day<=11&&Number.isFinite(affinity)&&affinity>=80&&!dead('한솔')&&
