@@ -220,7 +220,7 @@
    changes=[...GROUPS['경찰'].map(name=>[name,-10]),
     ...GROUPS['사제'].map(name=>[name,10]),
     ...GROUPS['신도'].map(name=>[name,5])];
-  }else if(kind==='afternoon'&&['쓰레기장 수색','분리수거함 수색','소각로 청소','본당 도서실 수사','본당 사무실 수사','고해소 탐색','탈출 시도'].includes(label)){
+  }else if(kind==='afternoon'&&['쓰레기장 수색','분리수거함 수색','소각로 청소','본당 도서실 수사','본당 사무실 수사','고해소 탐색','교주실 탐색','탈출 시도'].includes(label)){
    // V511: one committed non-sleep activity award per actual story day.
    if(d<2||d>13)return false;
    eventId=d+'|저녁 활동|조사';
