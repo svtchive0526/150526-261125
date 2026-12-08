@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -3827,7 +3827,7 @@ function v316ShowAccuseChoice(){
   else if(which===1){
    storyBackdrop.style.filter='';
    const day=Number(localStorage.getItem(V316_PM_DAY_KEY));
-   if(day===4)v407EnterDay4Afternoon();
+   if(day===4)v580Enter();
    else if(day===5)v452EnterDay5Afternoon(true);
    else v316Go(V316_PM_S01_START);
   }
@@ -6901,7 +6901,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6954,7 +6954,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7267,6 +7267,7 @@ function render(){
  if(v4973Restoring)return;
  if(index===V215_DAY3_NORMAL_START+2){const p=localStorage.getItem(V577_PRAYER_KEYS[3]);v471Move(p==='참석'?V578_AT(205):p==='불참'?V578_AT(212):V215_DAY3_NORMAL_START+1);return;}
  if(index===V450_DAY4_SKIP_PRAYER_START||index===V450_DAY4_SKIP_PRAYER_START+1){v471Move(V578_AT(226));return;}
+ if(scenes[index]?.v580Seq===238)scenes[index].maskSpeaker=!v580MetCats();
  if(scenes[index]?.v578Seq){localStorage.setItem('shindo_current_story_day_v109',String(scenes[index].storyDay));overlay.classList.remove('confession-blackout','v293-day4-title');}
  if(scenes[index]?.v577Seq){const d=v577WarningDay();if(!v441PoliceContact()||!d){const day=d||Number(localStorage.getItem('shindo_current_story_day_v109'));v471Move(v577Offering(day));return;}localStorage.setItem('shindo_current_story_day_v109',String(d));}
  // V573: old Day-11 waiting checkpoints must resume the authored morning.
@@ -7781,6 +7782,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v580-control'){v580Control(scene);return;}
  if(scene.kind==='v578-control'){v578Control(scene);return;}
  if(scene.kind==='v577-control'){v577Control(scene);return;}
  if(scene.kind==='v576-control'){v576Control(scene);return;}
@@ -10353,7 +10355,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v580-control','v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -16091,8 +16093,73 @@ function v578Control(scene){
  }
 }
 
+
+// V580: Day 4 post-confession cats. CSV rows 233–269, original conditions retained.
+const V580_START=scenes.length,V580_AT=n=>V580_START+n-233;
+scenes.push(
+{"kind":"narration","text":"중앙광장을 가로지르는데 근처 수풀이 부스럭거렸다.","v580Seq":233,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"233","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"중앙광장을 가로지르는데 근처 수풀이 부스럭거렸다.","연출":"중앙광장 배경 전환","일러스트":""}},
+{"kind":"narration","text":"작은 그림자 한 쌍이 휙 스쳤다.","v580Seq":234,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"234","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"작은 그림자 한 쌍이 휙 스쳤다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"부스럭.","v580Seq":235,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"235","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"??","출력대사":"부스럭.","연출":"","일러스트":""},"speaker":"??"},
+{"kind":"dialogue","text":"부스럭부스럭.","v580Seq":236,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"236","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"??","출력대사":"부스럭부스럭.","연출":"","일러스트":"림보_냥(실루엣 90% 처리로 어둡게)"},"speaker":"??","portrait":"limbo/림보_냥","v486Shade":90},
+{"kind":"dialogue","text":"저 크기에 저 움직임이라면 이건 분명히…","v580Seq":237,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"237","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"저 크기에 저 움직임이라면 이건 분명히…","연출":"","일러스트":"림보_냥(실루엣 45% 처리로 어둡게)"},"speaker":"주인공","portrait":"limbo/림보_냥","v486Shade":45},
+{"kind":"dialogue","text":"냐옹-.","v580Seq":238,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"238","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"공통","캐릭터/그외":"림보","출력대사":"냐옹-.","연출":"림보+싸이코를 오전활동 > 공양실에서 만난 적 없다면 이름 ?? 표시","일러스트":"림보_기본"},"speaker":"림보","portrait":"limbo/림보_기본"},
+{"kind":"dialogue","text":"림보잖아! 너 옆에는~","v580Seq":239,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"239","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"림보잖아! 너 옆에는~","연출":"림보 볼드체","일러스트":"림보_기본"},"speaker":"주인공","portrait":"limbo/림보_기본","boldWord":"림보"},
+{"kind":"narration","text":"치즈냥이 옆으로 낯은 익은 새끼 고양이 한 마리가 뾱 튀어나왔다.","v580Seq":240,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"240","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"상황설명","출력대사":"치즈냥이 옆으로 낯은 익은 새끼 고양이 한 마리가 뾱 튀어나왔다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"림보는 내가 이름을 알고…","v580Seq":241,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"241","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"림보는 내가 이름을 알고…","연출":"","일러스트":"림보_냥+싸이코_기본"},"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"너는, 어디 보자.","v580Seq":242,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"242","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"너는, 어디 보자.","연출":"","일러스트":"림보_냥+싸이코_기본"},"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_기본"]},
+{"kind":"narration","text":"자세히 보니 둘 다 목에 작은 이름표가 달랑거렸다.","v580Seq":243,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"243","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"상황설명","출력대사":"자세히 보니 둘 다 목에 작은 이름표가 달랑거렸다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"새까만 고양이의 이름은…","v580Seq":244,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"244","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"새까만 고양이의 이름은…","연출":"","일러스트":"림보_기본+싸이코_기본"},"speaker":"주인공","duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"…싸이코?","v580Seq":245,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"245","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"…싸이코?","연출":"싸이코 볼드체","일러스트":"림보_기본+싸이코_냥"},"speaker":"주인공","duo":["limbo/림보_기본","psycho/싸이코_냥"],"boldWord":"싸이코"},
+{"kind":"dialogue","text":"대체 누가 고양이 이름을 림보와 싸이코라고 지어?","v580Seq":246,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"246","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"대체 누가 고양이 이름을 림보와 싸이코라고 지어?","연출":"","일러스트":"림보_냥+싸이코_냥"},"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+{"kind":"narration","text":"근처 강아지풀로 원없이 놀아줬다.","v580Seq":247,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"247","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"상황설명","출력대사":"근처 강아지풀로 원없이 놀아줬다.","연출":"","일러스트":"림보_냥+싸이코_냥(대화창 넘어가며 페이드아웃)"},"duo":["limbo/림보_냥","psycho/싸이코_냥"],"v499DuoFadeAfter":true},
+{"kind":"narration","text":"고된 잠입 생활에 내리쬐는 한 줄기 빛 같았다.","v580Seq":248,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"248","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"상황설명","출력대사":"고된 잠입 생활에 내리쬐는 한 줄기 빛 같았다.","연출":"","일러스트":""}},
+{"kind":"v580-control","text":"","v580Seq":249,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"249","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"선택지","출력대사":"","연출":"4일차 오후활동 선택지","일러스트":""}},
+{"kind":"dialogue","text":"어머 안녕♡","v580Seq":250,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"250","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 없을 시","캐릭터/그외":"주인공","출력대사":"어머 안녕♡","연출":"중앙광장 배경 전환","일러스트":"림보_기본"},"speaker":"주인공","portrait":"limbo/림보_기본"},
+{"kind":"narration","text":"애교 많은 고양이 두 마리가 뾱 튀어나왔다.","v580Seq":251,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"251","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"상황설명","출력대사":"애교 많은 고양이 두 마리가 뾱 튀어나왔다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"하나는 치즈냥이고, 다른 하나는 장모길냥이인가?","v580Seq":252,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"252","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"하나는 치즈냥이고, 다른 하나는 장모길냥이인가?","연출":"","일러스트":"림보_기본+싸이코_기본"},"speaker":"주인공","duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"세상에 이런 서프라이즈가.","v580Seq":253,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"253","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"주인공","출력대사":"세상에 이런 서프라이즈가.","연출":"","일러스트":"림보_냥+싸이코_기본"},"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"냐하-.","v580Seq":254,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"254","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"싸이코","출력대사":"냐하-.","연출":"이름 미해금 표시","일러스트":"림보_냥+싸이코_냥"},"speaker":"싸이코","duo":["limbo/림보_냥","psycho/싸이코_냥"],"maskSpeaker":true},
+{"kind":"v580-control","text":"쓰다듬을까? 쓰다듬는다., 이걸 어떻게 참아?","v580Seq":255,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"255","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시","캐릭터/그외":"선택지","출력대사":"쓰다듬을까? 쓰다듬는다., 이걸 어떻게 참아?","연출":"","일러스트":""}},
+{"kind":"narration","text":"종아리에 뺨을 부비는 녀석 앞에 무릎을 굽혔다.","v580Seq":256,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"256","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"종아리에 뺨을 부비는 녀석 앞에 무릎을 굽혔다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"narration","text":"보드라운 머리를 쓰다듬자 냐- 하고 울었다.","v580Seq":257,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"257","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"보드라운 머리를 쓰다듬자 냐- 하고 울었다.","연출":"","일러스트":"림보_냥+싸이코_냥"},"duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+{"kind":"narration","text":"잘 관리된 듯 털에는 윤기가 흘렀고,","v580Seq":258,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"258","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"잘 관리된 듯 털에는 윤기가 흘렀고,","연출":"","일러스트":"림보_냥+싸이코_냥"},"duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+{"kind":"narration","text":"사람을 겁내는 기색도 없다.","v580Seq":259,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"259","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"사람을 겁내는 기색도 없다.","연출":"","일러스트":"림보_냥+싸이코_냥"},"duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+{"kind":"narration","text":"자세히 보니 둘 다 목에 작은 이름표가 달랑거렸다.","v580Seq":260,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"260","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"자세히 보니 둘 다 목에 작은 이름표가 달랑거렸다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"너희 근데 이름이 뭐니?","v580Seq":261,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"261","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"주인공","출력대사":"너희 근데 이름이 뭐니?","연출":"","일러스트":"림보_기본+싸이코_기본(대화창 넘어가며 페이드아웃)"},"speaker":"주인공","duo":["limbo/림보_기본","psycho/싸이코_기본"],"v499DuoFadeAfter":true},
+{"kind":"narration","text":"이름표를 읽으려고 다가가자,","v580Seq":262,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"262","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"이름표를 읽으려고 다가가자,","연출":"","일러스트":""}},
+{"kind":"narration","text":"둘은 한데 짜기라도 한 듯 도망쳐버렸다.","v580Seq":263,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"263","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"둘은 한데 짜기라도 한 듯 도망쳐버렸다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"순식간에 허망해졌다.","v580Seq":264,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"264","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"순식간에 허망해졌다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"아, 아니 난 그냥 통성명이라도 할까 했는데….","v580Seq":265,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"265","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"주인공","출력대사":"아, 아니 난 그냥 통성명이라도 할까 했는데….","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"잘못 본 게 아니라면…","v580Seq":266,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"266","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"잘못 본 게 아니라면…","연출":"","일러스트":""}},
+{"kind":"narration","text":"방금 그 고양이 두 마리는 공양실 쪽으로 달아났다.","v580Seq":267,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"267","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"방금 그 고양이 두 마리는 공양실 쪽으로 달아났다.","연출":"공양실 쪽 볼드체","일러스트":""},"boldWord":"공양실 쪽"},
+{"kind":"dialogue","text":"공양실의 누군가가 돌봐주는 아이들일까?","v580Seq":268,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"268","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"주인공","출력대사":"공양실의 누군가가 돌봐주는 아이들일까?","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true},
+{"kind":"narration","text":"터덜터덜 생활관으로 돌아갔다…","v580Seq":269,"v486Story":true,"storyDay":4,"activityType":"고해소 직후","backdrop":"bg-central-square.jpg","clearPortrait":true,"v580Source":{"순번":"269","일차":"4일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"림보+싸이코를 오전활동 > 공양실에서 만난 적 있을 시 + 선택지 상관없이 출력","캐릭터/그외":"상황설명","출력대사":"터덜터덜 생활관으로 돌아갔다…","연출":"","일러스트":""}}
+);
+const V580_FINISH=scenes.length;
+scenes.push({kind:"v580-control",v580Seq:270,v486Story:true,storyDay:4,activityType:"오후활동",backdrop:"bg-living-quarters-exterior.png",clearPortrait:true});
+
+function v580MetCats(){return v290MorningGongyangDays().filter(day=>day<=4).length>=3;}
+function v580Enter(){v316Go(V580_AT(233));}
+function v580Next(current,met=v580MetCats()){
+ const n=scenes[current]?.v580Seq;
+ if(n===238)return V580_AT(met?239:250);
+ if(n===269)return V580_FINISH;
+ return n>=233&&n<249||n>=250&&n<269?V580_AT(n+1):null;
+}
+function v580Control(scene){
+ const n=scene.v580Seq;
+ if(n===249||n===270){v407EnterDay4Afternoon();return;}
+ if(n===255){
+  v316ShowChoices('쓰다듬을까?',['쓰다듬는다.','이걸 어떻게 참아?'],i=>{
+   window.SHINDO_addPlayRecord?.('선택','고양이: '+(i?'이걸 어떻게 참아?':'쓰다듬는다.'),4);
+   v471Move(V580_AT(256));
+  });
+ }
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   [V580_AT(233),'중앙광장',4,true],
   [V578_AT(205),'기도관 · 새벽기도',3,true],[V578_AT(212),'생활관 개인실 · 새벽기도',3,true],
   [V578_AT(219),'기도관 · 새벽기도',4,true],[V578_AT(226),'생활관 개인실 · 새벽기도',4,true],
   [V577_AT(186),'기도관 · 새벽기도',0,true],
