@@ -103,7 +103,8 @@
   'believer-register':{name:'신도관리명부',description:'신도 명부와 절대 복종을 강요하는 불공정 서약서다.',image:'believer-register'},
   'accounting-ledger':{name:'회계장부',description:'회계 및 송금 내역에 실종자(공양 희생자)들의 인적 사항이 있다.',image:'accounting-ledger'},
   'escape-package':{name:'탈출패키지',description:'누군가가 탈출하려고 꾸려둔 패키지다. 손전등, 장갑, 단 간식거리, 포켓나이프, 나침반이 들어있다.',image:'escape-package'},
-  'burner-phone':{name:'공기계',description:"내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.",image:'burner-phone'}
+  'burner-phone':{name:'공기계',description:"내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.",image:'burner-phone'},
+  'leader-room-recording':{name:'교주실 대화 녹음 기록',description:"교주실에 잠입했다가 녹음한 사제들과 조슈아의 대화 녹음 기록.\n조슈아가 교주라는 사실과 그들이 이 곳을 떠날 것이라는 증거가 담겨 있다.",image:'leader-room-recording'}
  };
  const subInfo={'old-notebook':{name:'누군가의 낡은 수첩',description:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도."}};
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
@@ -581,7 +582,11 @@
   const description=make('div','inv-evidence-detail-desc');
   if(id==='burner-phone')description.classList.add('inv-burner-phone-detail');
   if(id==='old-notebook')description.classList.add('inv-old-notebook-detail');
-  v449RenderEvidenceDetail(description,EVIDENCE_DETAILS[id]||info.description);
+  if(id==='leader-room-recording'){
+   description.classList.add('inv-burner-phone-detail');
+   const lines=load('shindo_v583_leader_recording',[]);
+   description.textContent=Array.isArray(lines)&&lines.length?lines.map(line=>'['+line.speaker+'] '+line.text).join('\n\n'):'저장된 녹음 대화 기록이 없습니다.';
+  }else v449RenderEvidenceDetail(description,EVIDENCE_DETAILS[id]||info.description);
   const close=make('button','inv-evidence-detail-close','닫기');close.type='button';
   const titleId='shindo-inventory-evidence-detail-title';title.id=titleId;
   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby',titleId);
@@ -621,7 +626,7 @@
    }
    const body=make('div','inv-evidence-main');
    body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
-   if(id==='torn-note-1'||id==='complete-note')body.lastElementChild.style.whiteSpace='pre-line';
+   if(id==='torn-note-1'||id==='complete-note'||id==='leader-room-recording')body.lastElementChild.style.whiteSpace='pre-line';
    card.append(body);content.append(card);
    card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id)});
    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id)}});
