@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -4078,6 +4078,7 @@ function v292ContinueAfterMorning(){
   }
   // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
   if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return true;}
+  if(day===12){v584Exit();return true;}
   if(day===9){v522StartConfession();return true;}
   if(day===10){if(v298ShouldOfferJilsi(day))v451StartMorningConfessionBridge(day);else v553StartConfession();return true;}
   if(day===8&&!v441PoliceContact()){v471Move(V516_AT(310));return true;}
@@ -4118,7 +4119,7 @@ function v298GetAffinityMap(){
 // V299: Require each eligible priest to meet 80 individually; Joshua is excluded.
 function v298ShouldOfferJilsi(day){
  const d=Math.max(1,Math.floor(Number(day)||0));
- if(d<3||d>13)return false;
+ if(d<3||d>10)return false;
  const active=v299ActivePriests();if(active.length===0 || !active.every(name=>Number(v298GetAffinityMap()[name])>=80))return false;
  return !localStorage.getItem(V298_JILSI_RESULT_KEY) && !localStorage.getItem(V298_JILSI_DAY_KEY);
 }
@@ -6902,7 +6903,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6955,7 +6956,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7269,6 +7270,11 @@ function render(){
  if(index===V215_DAY3_NORMAL_START+2){const p=localStorage.getItem(V577_PRAYER_KEYS[3]);v471Move(p==='참석'?V578_AT(205):p==='불참'?V578_AT(212):V215_DAY3_NORMAL_START+1);return;}
  if(index===V450_DAY4_SKIP_PRAYER_START||index===V450_DAY4_SKIP_PRAYER_START+1){v471Move(V578_AT(226));return;}
  if(scenes[index]?.v580Seq===238)scenes[index].maskSpeaker=!v580MetCats();
+ if(scenes[index]?.v584Seq){
+  localStorage.setItem('shindo_current_story_day_v109','12');localStorage.setItem(V219_MODE_KEY,'1');
+  overlay.classList.remove('confession-blackout','v293-day4-title');
+  if(scenes[index].v584Seq===86)scenes[index].text=scenes[index].v584Source['출력대사'].replace('O개',v582EndingCount()+'개');
+ }
  if(scenes[index]?.v582Seq){
   const scene=scenes[index];localStorage.setItem('shindo_current_story_day_v109',String(scene.storyDay));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
   if(scene.v582Seq!==11)overlay.classList.remove('confession-blackout','v293-day4-title');
@@ -7788,6 +7794,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v584-control'){v584Control(scene);return;}
  if(scene.kind==='v583-control'){v583Control(scene);return;}
  if(scene.kind==='v582-control'){v582Control(scene);return;}
  if(scene.kind==='v580-control'){v580Control(scene);return;}
@@ -8586,6 +8593,7 @@ function v219StartLocation(room, selectedDay){
   const currentMorningDay=v421ValidDay(selectedDay)||v421MorningDay();
   // V421: blocked location never records a new visit or awards affinity.
   if(!v514RoomAvailable(room,currentMorningDay))return;
+   if(currentMorningDay===12){v584Start(room);return;}
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
   const v289ConfDay=room==='고해소'?currentMorningDay:0;
  const v289VisitDay=room==='고해소'&&v289ConfDay>=3&&v289ConfDay<=13?v289ConfDay:3;
@@ -8635,6 +8643,7 @@ function v219ShowDay3MorningMenu(){
  };
 }
 function v219ShowMainChoice(){
+ if(v421MorningDay()===12&&v219IsDay3Activity()){v584Start('본당');return;}
  // V434: main-hall subactivities advance by their OWN distinct visit count,
  // never the absolute calendar day.  Keep all available choices visible;
  // a second library visit must not hide the office option.
@@ -9513,6 +9522,7 @@ function v411ShowMorningContinuation(){
 }
 
 function showLivingChoice(){
+ if(v421MorningDay()===12&&v219IsDay3Activity()){v584Start('생활관');return;}
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
@@ -9605,7 +9615,7 @@ function showLivingChoice(){
      localStorage.setItem(laterKey,'1');
     }
    }
-   if((Number(localStorage.getItem(countKey))||0)>=3){
+   if((Number(localStorage.getItem(countKey))||0)>=3&&!v514Unavailable('지훈')){
     v270EnterEnding();return;
    }
    if(v422Previous>=1){
@@ -9738,6 +9748,7 @@ function showLivingEnd(){
 
 }
 function showPrayerChoice(){
+ if(v421MorningDay()===12&&v219IsDay3Activity()){v584Start('기도관');return;}
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid');el.classList.add('shindo-prayer-grid');
@@ -9824,6 +9835,7 @@ function startMinghaoSpecial(){
  index=first;locked=false;save();render();
 }
 function showArtChoice(){
+ if(v421MorningDay()===12&&v219IsDay3Activity()){v584Start('예술당');return;}
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  el.classList.remove('shindo-morning-grid','shindo-prayer-grid');el.classList.add('shindo-art-grid');
@@ -10363,7 +10375,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v583-control','v582-control','v580-control','v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v584-control','v583-control','v582-control','v580-control','v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -13401,6 +13413,7 @@ function v514PersonAvailable(room,branch){
  return (!name||!v514Unavailable(name))&&!(room==='기도관'&&branch===3&&localStorage.getItem('shindo_v514_seokmin_failed')==='1');
 }
 function v514RoomAvailable(room,day){
+ if(day===12)return v584RoomAvailable(room);
  const ok=i=>v514PersonAvailable(room,i);
  switch(room){
   case '기도관':return [1,2,3,4].some(ok);
@@ -16305,8 +16318,218 @@ function v583FinalizeRecording(){
 function v583Next(current){return current===V583_PICKUP?V583_ROOM_RETURN:null;}
 function v583Control(scene){v554Hide();v573ScheduleDay11(scene,900,()=>v471Move(V554_AT(899)));}
 
+
+// V584: Day 12 morning CSV 48–148; append only. User-corrected tiger conditions
+// override the CSV condition column in v584Condition without changing the original text.
+const V584_START=scenes.length,V584_AT=n=>V584_START+n-48;
+scenes.push(
+{"kind":"v584-control","text":"","v584Seq":48,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"48","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"이젠 정이 든 것 같은 모습의 기도관이다.","v584Seq":49,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"49","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"이젠 정이 든 것 같은 모습의 기도관이다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"하염없이 울리는 초침소리도 이젠 안녕.","v584Seq":50,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"50","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"하염없이 울리는 초침소리도 이젠 안녕.","연출":"","일러스트":""}},
+{"kind":"v584-control","text":"","v584Seq":51,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"51","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"기도관 오전활동 세부 선택지","일러스트":""}},
+{"kind":"narration","text":"내가 청소를 맡았던 이 단상.","v584Seq":52,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"52","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 단상 위 청소","출력조건":"12일차만 출력 + 한솔 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"내가 청소를 맡았던 이 단상.","연출":"기도관 내부 배경 유지","일러스트":""}},
+{"kind":"narration","text":"내 다음 차례는 누가 될까.","v584Seq":53,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"53","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 단상 위 청소","출력조건":"12일차만 출력 + 한솔 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"내 다음 차례는 누가 될까.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"뭐, 이젠 내가 신경 쓸 일이 아니지.","v584Seq":54,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"54","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 단상 위 청소","출력조건":"12일차만 출력 + 한솔 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"뭐, 이젠 내가 신경 쓸 일이 아니지.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"오늘은 승철이 없는 모양이다.","v584Seq":55,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"55","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 자는 사람 깨우기","출력조건":"12일차만 출력 + 승철 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"오늘은 승철이 없는 모양이다.","연출":"기도관 내부 배경 유지","일러스트":""}},
+{"kind":"dialogue","text":"어디 간 거지? 대화라도 하고 싶었는데.","v584Seq":56,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"56","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 자는 사람 깨우기","출력조건":"12일차만 출력 + 승철 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"어디 간 거지? 대화라도 하고 싶었는데.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"훗날 기회가 된다면 만날 수 있기를.","v584Seq":57,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"57","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 자는 사람 깨우기","출력조건":"12일차만 출력 + 승철 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"훗날 기회가 된다면 만날 수 있기를.","연출":"","일러스트":""}},
+{"kind":"narration","text":"여기가 아닌 카밀레교 밖에서.","v584Seq":58,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"58","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 자는 사람 깨우기","출력조건":"12일차만 출력 + 승철 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"여기가 아닌 카밀레교 밖에서.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"모두가 조용히 성경을 낭독하고 있다.","v584Seq":59,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"59","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 책 한 장 넘기기","출력조건":"12일차만 출력 + 석민 사망처리 아닐 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"모두가 조용히 성경을 낭독하고 있다.","연출":"기도관 내부 배경 유지","일러스트":""}},
+{"kind":"narration","text":"아무리 사이비라지만, 이런 모습은 정말 교회같다.","v584Seq":60,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"60","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 책 한 장 넘기기","출력조건":"12일차만 출력 + 석민 사망처리 아닐 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"아무리 사이비라지만, 이런 모습은 정말 교회같다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"조용히 뒤를 돌아 밖으로 나왔다.","v584Seq":61,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"61","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 책 한 장 넘기기","출력조건":"12일차만 출력 + 석민 사망처리 아닐 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"조용히 뒤를 돌아 밖으로 나왔다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"찬은 언제나 열심히 청소하고 있다.","v584Seq":62,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"62","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"찬은 언제나 열심히 청소하고 있다.","연출":"기도관 내부 배경 유지","일러스트":""}},
+{"kind":"narration","text":"도와주려 했으나… 그냥 말았다.","v584Seq":63,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"63","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"도와주려 했으나… 그냥 말았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"저렇게 열정적인 모습을 눈에 담고 있자니.","v584Seq":64,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"64","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시 + 찬 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"저렇게 열정적인 모습을 눈에 담고 있자니.","연출":"","일러스트":""}},
+{"kind":"narration","text":"카밀레교를 어떻게든 해체시켜야 겠다는 생각이 들었다.","v584Seq":65,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"65","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시 + 찬 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"카밀레교를 어떻게든 해체시켜야 겠다는 생각이 들었다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"저 열정은 여기서 썩힐 게 아니지.","v584Seq":66,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"66","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시 + 찬 친밀도 잠금 아닐 시","캐릭터/그외":"주인공","출력대사":"저 열정은 여기서 썩힐 게 아니지.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"찬은 그 날 이후로 나를 대하는 태도가 달라졌기에.","v584Seq":67,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"67","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시 + 찬 친밀도 잠금일 시","캐릭터/그외":"상황설명","출력대사":"찬은 그 날 이후로 나를 대하는 태도가 달라졌기에.","연출":"","일러스트":""}},
+{"kind":"narration","text":"더 이상 가까워질 수 없었다.","v584Seq":68,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"68","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 기도관 > 청소 돕기","출력조건":"12일차만 출력 + 찬 사망처리 아닐 시 + 찬 친밀도 잠금일 시","캐릭터/그외":"상황설명","출력대사":"더 이상 가까워질 수 없었다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"v584-control","text":"","v584Seq":69,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"69","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"예술당 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"언제나 예술당에서 맡을 수 있는 이 냄새.","v584Seq":70,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"70","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"언제나 예술당에서 맡을 수 있는 이 냄새.","연출":"","일러스트":""}},
+{"kind":"narration","text":"원목의 향기와 캐모마일 꽃의 조화도 이젠 끝이다.","v584Seq":71,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"71","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"원목의 향기와 캐모마일 꽃의 조화도 이젠 끝이다.","연출":"","일러스트":""}},
+{"kind":"v584-control","text":"","v584Seq":72,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"72","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"예술당 오전활동 세부 선택지","일러스트":""}},
+{"kind":"dialogue","text":"햄… 아니 호랑이 그림이 그새 더 늘었네.","v584Seq":73,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"73","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 호랑이 그림 보기","출력조건":"12일차만 출력 + 순영 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"햄… 아니 호랑이 그림이 그새 더 늘었네.","연출":"예술당 내부 배경 유지","일러스트":""},"v584Condition":"12일차만 출력 + 순영 사망처리 아닐 시","speaker":"주인공"},
+{"kind":"dialogue","text":"아니, 잠입하러 온 거야. 그림을 그리러 온 거야?","v584Seq":74,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"74","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 호랑이 그림 보기","출력조건":"12일차만 출력 + 순영 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"주인공","출력대사":"아니, 잠입하러 온 거야. 그림을 그리러 온 거야?","연출":"","일러스트":""},"v584Condition":"12일차만 출력 + 순영 사망처리 아닐 시 + 경찰과 접선했을 경우","speaker":"주인공"},
+{"kind":"dialogue","text":"대체 뭐하는 사람이길래 이렇게까지..","v584Seq":75,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"75","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 호랑이 그림 보기","출력조건":"12일차만 출력 + 순영 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"주인공","출력대사":"대체 뭐하는 사람이길래 이렇게까지..","연출":"","일러스트":""},"v584Condition":"12일차만 출력 + 순영 사망처리 아닐 시 + 경찰과 접선하지 않았을 경우","speaker":"주인공"},
+{"kind":"dialogue","text":"진지하게 호랑이 전시회를 열어도 될 것 같다.","v584Seq":76,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"76","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 호랑이 그림 보기","출력조건":"12일차만 출력 + 순영 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"주인공","출력대사":"진지하게 호랑이 전시회를 열어도 될 것 같다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"v584Condition":"12일차만 출력 + 순영 사망처리 아닐 시","speaker":"주인공"},
+{"kind":"narration","text":"예술당 어디를 둘러봐도 명호가 보이지 않았다.","v584Seq":77,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"77","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 캔버스 옮기기","출력조건":"12일차만 출력 + 명호 사망 아닐 시","캐릭터/그외":"상황설명","출력대사":"예술당 어디를 둘러봐도 명호가 보이지 않았다.","연출":"예술당 내부 배경 유지","일러스트":""}},
+{"kind":"narration","text":"혼자서라도 캔버스를 옮기는 중이다.","v584Seq":78,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"78","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 캔버스 옮기기","출력조건":"12일차만 출력 + 명호 사망 아닐 시","캐릭터/그외":"상황설명","출력대사":"혼자서라도 캔버스를 옮기는 중이다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"…아쉽게 됐군.","v584Seq":79,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"79","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 캔버스 옮기기","출력조건":"12일차만 출력 + 명호 사망 아닐 시","캐릭터/그외":"주인공","출력대사":"…아쉽게 됐군.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"명호 사제 그림을 한 번 더 감상하고 싶었는데.","v584Seq":80,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-art-hall-interior.jpg","clearPortrait":true,"v584Source":{"순번":"80","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 예술당 > 캔버스 옮기기","출력조건":"12일차만 출력 + 명호 사망 아닐 시","캐릭터/그외":"주인공","출력대사":"명호 사제 그림을 한 번 더 감상하고 싶었는데.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"v584-control","text":"","v584Seq":81,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v584Source":{"순번":"81","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"생활관 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"이젠 정이 든 것 같은 내 집… 아니 사이비 숙소.","v584Seq":82,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v584Source":{"순번":"82","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"이젠 정이 든 것 같은 내 집… 아니 사이비 숙소.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그래도 시설 하나는 좋았던 것 같다.","v584Seq":83,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v584Source":{"순번":"83","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"그래도 시설 하나는 좋았던 것 같다.","연출":"","일러스트":""}},
+{"kind":"v584-control","text":"","v584Seq":84,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v584Source":{"순번":"84","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"생활관 오전활동 세부 선택지","일러스트":""}},
+{"kind":"dialogue","text":"자료 정리가 가장 중요한 시점이니까.","v584Seq":85,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"85","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"자료 정리가 가장 중요한 시점이니까.","연출":"봉봉이방 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"쓸 만한 증거가… O개네.","v584Seq":86,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"86","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"쓸 만한 증거가… O개네.","연출":"O > 획득한 엔딩아이템 개수 출력","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"이 정도면 확실하게 다 모았어.","v584Seq":87,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"87","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 엔딩아이템 10개 모두 수집 시","캐릭터/그외":"주인공","출력대사":"이 정도면 확실하게 다 모았어.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"한 끗 차이로 조금 부족한 것 같은데.","v584Seq":88,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"88","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 엔딩아이템 6~9개 수집 시","캐릭터/그외":"주인공","출력대사":"한 끗 차이로 조금 부족한 것 같은데.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"거의 2주동안 난 여기서 뭘 한걸까?","v584Seq":89,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"89","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 엔딩아이템 6개 미만 수집 시","캐릭터/그외":"주인공","출력대사":"거의 2주동안 난 여기서 뭘 한걸까?","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"모아둔 자료를 하나둘씩 정리했다.","v584Seq":90,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v584Source":{"순번":"90","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 방에서 자료 정리","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"모아둔 자료를 하나둘씩 정리했다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"은재의 방엔 아무도 없었다.","v584Seq":91,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"91","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 은재의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"상황설명","출력대사":"은재의 방엔 아무도 없었다.","연출":"은재의 방 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"아무래도 다들 바쁠 시점이긴 하지.","v584Seq":92,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"92","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 은재의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"주인공","출력대사":"아무래도 다들 바쁠 시점이긴 하지.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그래도 든든한 내 편이 있어 좋았어.","v584Seq":93,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"93","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 은재의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"주인공","출력대사":"그래도 든든한 내 편이 있어 좋았어.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"방에 널리 퍼져있는 자료들을 하나 둘 둘러보았다.","v584Seq":94,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"94","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 은재의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선했을 경우","캐릭터/그외":"상황설명","출력대사":"방에 널리 퍼져있는 자료들을 하나 둘 둘러보았다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"혹시나 하는 마음에 빈 방 앞으로 왔다.","v584Seq":95,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"95","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > ??의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선하지 않았을 경우 + 정한 친밀도 잠금 여부 상관없이","캐릭터/그외":"상황설명","출력대사":"혹시나 하는 마음에 빈 방 앞으로 왔다.","연출":"은재의 방 배경 전환","일러스트":""}},
+{"kind":"narration","text":"노크를 해봐도 방에선 아무 대답도 없었다.","v584Seq":96,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"96","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > ??의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선하지 않았을 경우 + 정한 친밀도 잠금 여부 상관없이","캐릭터/그외":"상황설명","출력대사":"노크를 해봐도 방에선 아무 대답도 없었다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"대체 여긴 뭘까…?","v584Seq":97,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v584Source":{"순번":"97","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > ??의 방에서 대화","출력조건":"12일차만 출력 + 정한 사망처리 아닐 시 + 경찰과 접선하지 않았을 경우 + 정한 친밀도 잠금 여부 상관없이","캐릭터/그외":"주인공","출력대사":"대체 여긴 뭘까…?","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"어, 오늘은 없네.","v584Seq":98,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v584Source":{"순번":"98","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 말 걸기","출력조건":"12일차만 출력 + 지훈 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"어, 오늘은 없네.","연출":"생활관 복도 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"항상 이 시간대 복도에 있던 지훈이 보이지 않았다.","v584Seq":99,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v584Source":{"순번":"99","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 말 걸기","출력조건":"12일차만 출력 + 지훈 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"항상 이 시간대 복도에 있던 지훈이 보이지 않았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"이야기라도 하고 싶었는데.","v584Seq":100,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v584Source":{"순번":"100","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 말 걸기","출력조건":"12일차만 출력 + 지훈 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"이야기라도 하고 싶었는데.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"아쉽지만 더 기다릴 순 없다.","v584Seq":101,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v584Source":{"순번":"101","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 말 걸기","출력조건":"12일차만 출력 + 지훈 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"아쉽지만 더 기다릴 순 없다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"빨래를 모아 세탁실로 내려갔다.","v584Seq":102,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"102","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"빨래를 모아 세탁실로 내려갔다.","연출":"생활관 세탁실 배경 전환","일러스트":""}},
+{"kind":"narration","text":"항상 있던 민규가 자리를 비운 듯 하다.","v584Seq":103,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"103","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"항상 있던 민규가 자리를 비운 듯 하다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"뭐야, 이럴 때는 꼭 없더라.","v584Seq":104,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"104","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금 아닐 시","캐릭터/그외":"주인공","출력대사":"뭐야, 이럴 때는 꼭 없더라.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"할 수 없이 가져간 빨래만 하고 나왔다.","v584Seq":105,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"105","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"할 수 없이 가져간 빨래만 하고 나왔다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"빨래를 모아 세탁실로 내려갔다.","v584Seq":106,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"106","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금일 시","캐릭터/그외":"상황설명","출력대사":"빨래를 모아 세탁실로 내려갔다.","연출":"생활관 세탁실 배경 전환","일러스트":""}},
+{"kind":"narration","text":"민규는 여전히 날 피하는 듯 하다.","v584Seq":107,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"107","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금일 시","캐릭터/그외":"상황설명","출력대사":"민규는 여전히 날 피하는 듯 하다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"이젠 내가 오는 시간을 아는지… 보이지도 않는다.","v584Seq":108,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"108","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리) 아닐 시 + 민규 친밀도 잠금일 시","캐릭터/그외":"상황설명","출력대사":"이젠 내가 오는 시간을 아는지… 보이지도 않는다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"아무도 없는 세탁실로 내려왔다.","v584Seq":109,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"109","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리)일 시","캐릭터/그외":"상황설명","출력대사":"아무도 없는 세탁실로 내려왔다.","연출":"생활관 세탁실 배경 전환","일러스트":""}},
+{"kind":"narration","text":"여전히 아무도 없다. 고요하다.","v584Seq":110,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"110","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리)일 시","캐릭터/그외":"상황설명","출력대사":"여전히 아무도 없다. 고요하다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"그랬으면 안됐는데.","v584Seq":111,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"111","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리)일 시","캐릭터/그외":"주인공","출력대사":"그랬으면 안됐는데.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"세탁기 소리만 들리는 이 곳이 유독 더 공허하게 느껴졌다.","v584Seq":112,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-living-laundry.jpg","clearPortrait":true,"v584Source":{"순번":"112","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 생활관 > 빨래 수거","출력조건":"12일차만 출력 + 민규 사망처리(실종처리)일 시","캐릭터/그외":"상황설명","출력대사":"세탁기 소리만 들리는 이 곳이 유독 더 공허하게 느껴졌다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"v584-control","text":"","v584Seq":113,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v584Source":{"순번":"113","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"본당 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"언제 봐도 그 크기에 압도되는 본당이다.","v584Seq":114,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v584Source":{"순번":"114","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"언제 봐도 그 크기에 압도되는 본당이다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"처음 왔을 때 들은 종소리가 잊혀지지 않는군.","v584Seq":115,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v584Source":{"순번":"115","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"처음 왔을 때 들은 종소리가 잊혀지지 않는군.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"아마 앞으로도 잊을 수 없겠지…","v584Seq":116,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v584Source":{"순번":"116","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"아마 앞으로도 잊을 수 없겠지…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v584-control","text":"","v584Seq":117,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v584Source":{"순번":"117","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"","출력대사":"","연출":"본당 오전활동 세부 선택지","일러스트":""}},
+{"kind":"narration","text":"언제나 햇볕이 잘 드는 도서관이다.","v584Seq":118,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-library.jpg","clearPortrait":true,"v584Source":{"순번":"118","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 도서실","출력조건":"12일차만 출력 + 승관 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"언제나 햇볕이 잘 드는 도서관이다.","연출":"도서실 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"여기만큼 마음이 평화로운 곳이 없지.","v584Seq":119,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-library.jpg","clearPortrait":true,"v584Source":{"순번":"119","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 도서실","출력조건":"12일차만 출력 + 승관 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"여기만큼 마음이 평화로운 곳이 없지.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"온갖 불안함이 판치는 이곳에서…","v584Seq":120,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-library.jpg","clearPortrait":true,"v584Source":{"순번":"120","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 도서실","출력조건":"12일차만 출력 + 승관 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"온갖 불안함이 판치는 이곳에서…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"승관을 찾아보려 했으나 보이지 않았다.","v584Seq":121,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-library.jpg","clearPortrait":true,"v584Source":{"순번":"121","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 도서실","출력조건":"12일차만 출력 + 승관 사망처리 아닐 시","캐릭터/그외":"상황설명","출력대사":"승관을 찾아보려 했으나 보이지 않았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"오늘 점심 닭꼬치던데, 아직 먹고 있나?","v584Seq":122,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-library.jpg","clearPortrait":true,"v584Source":{"순번":"122","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 도서실","출력조건":"12일차만 출력 + 승관 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"오늘 점심 닭꼬치던데, 아직 먹고 있나?","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"사무실은 언제나 프린터가 바쁘게 움직이고 있다.","v584Seq":123,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"123","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"사무실은 언제나 프린터가 바쁘게 움직이고 있다.","연출":"본당 사무실 배경 전환","일러스트":""}},
+{"kind":"narration","text":"이제는 안다.","v584Seq":124,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"124","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"이제는 안다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"여기가 일반 사제가 아닌…","v584Seq":125,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"125","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 있을 시","캐릭터/그외":"주인공","출력대사":"여기가 일반 사제가 아닌…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"교주 조슈아의 사무실이란 것을.","v584Seq":126,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"126","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 있을 시","캐릭터/그외":"주인공","출력대사":"교주 조슈아의 사무실이란 것을.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"그러나 조슈아는 보이지 않았다.","v584Seq":127,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"127","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"그러나 조슈아는 보이지 않았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"조슈아와 이야기라도 더 해보고 싶었지만,","v584Seq":128,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"128","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시","캐릭터/그외":"상황설명","출력대사":"조슈아와 이야기라도 더 해보고 싶었지만,","연출":"","일러스트":""}},
+{"kind":"narration","text":"다른 일을 하고 있는지 보이지 않았다.","v584Seq":129,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"129","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시","캐릭터/그외":"상황설명","출력대사":"다른 일을 하고 있는지 보이지 않았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"참 좋은 사제 같았는데.","v584Seq":130,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"130","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시","캐릭터/그외":"주인공","출력대사":"참 좋은 사제 같았는데.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"사무실은 언제나 프린터가 바쁘게 움직이고 있다.","v584Seq":131,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"131","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시 + 조슈아 실종처리일 시","캐릭터/그외":"상황설명","출력대사":"사무실은 언제나 프린터가 바쁘게 움직이고 있다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"사무실의 주인이 없는데도 계속 일처리가 되네?","v584Seq":132,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"132","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시 + 조슈아 실종처리일 시","캐릭터/그외":"주인공","출력대사":"사무실의 주인이 없는데도 계속 일처리가 되네?","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"벌써 후임자를 찾은 건가.","v584Seq":133,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"133","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시 + 조슈아 실종처리일 시","캐릭터/그외":"주인공","출력대사":"벌써 후임자를 찾은 건가.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"여러모로 할 일이 많은 카밀레교 같다.","v584Seq":134,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-sanctuary-office.jpg","clearPortrait":true,"v584Source":{"순번":"134","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 본당 > 사무실","출력조건":"12일차만 출력 + 교주실 탐색 선택했던 기록 없을 시 + 조슈아 실종처리일 시","캐릭터/그외":"상황설명","출력대사":"여러모로 할 일이 많은 카밀레교 같다.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"어차피 나중에 갈 테지만, 그래도 고해소로 향했다.","v584Seq":135,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-confession-outside.png","clearPortrait":true,"v584Source":{"순번":"135","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 고해소","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"어차피 나중에 갈 테지만, 그래도 고해소로 향했다.","연출":"고해소 외부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"어? 오늘은 왜 닫혀 있지.","v584Seq":136,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-confession-outside.png","clearPortrait":true,"v584Source":{"순번":"136","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 고해소","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"어? 오늘은 왜 닫혀 있지.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"이 교회에 잠입한 이후로 처음 보는 광경이다.","v584Seq":137,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-confession-outside.png","clearPortrait":true,"v584Source":{"순번":"137","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 고해소","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"이 교회에 잠입한 이후로 처음 보는 광경이다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그만큼 바쁜 일이 있는 걸까?","v584Seq":138,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-confession-outside.png","clearPortrait":true,"v584Source":{"순번":"138","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 고해소","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"그만큼 바쁜 일이 있는 걸까?","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""}},
+{"kind":"narration","text":"산책이라도 할 겸 공양실 부근으로 향했다.","v584Seq":139,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"139","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"산책이라도 할 겸 공양실 부근으로 향했다.","연출":"공양장 외부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"림보와 싸이코가 반갑게 날 반겨주었다.","v584Seq":140,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"140","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"림보와 싸이코가 반갑게 날 반겨주었다.","연출":"","일러스트":"림보_기본+싸이코_기본"},"duo":["limbo/림보_기본","psycho/싸이코_기본"]},
+{"kind":"dialogue","text":"이 기회를 놓칠 순 없지.","v584Seq":141,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"141","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"주인공","출력대사":"이 기회를 놓칠 순 없지.","연출":"","일러스트":"림보_냥+싸이코_냥"},"speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_냥"]},
+{"kind":"narration","text":"다신 오지 않을 기회라고 생각하고 열심히 만졌다.","v584Seq":142,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"142","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 공통","캐릭터/그외":"상황설명","출력대사":"다신 오지 않을 기회라고 생각하고 열심히 만졌다.","연출":"","일러스트":"림보_냥+싸이코_냥(대화창 넘어가며 페이드아웃)"},"duo":["limbo/림보_냥","psycho/싸이코_냥"],"v499DuoFadeAfter":true},
+{"kind":"dialogue","text":"그러고보니… 얘네 주인은 준휘 사제잖아.","v584Seq":143,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"143","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리일 시","캐릭터/그외":"주인공","출력대사":"그러고보니… 얘네 주인은 준휘 사제잖아.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"지금은 누가 키우고 있는거지?","v584Seq":144,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"144","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리일 시","캐릭터/그외":"주인공","출력대사":"지금은 누가 키우고 있는거지?","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그러고보니… 얘네 주인은 준휘 사제잖아.","v584Seq":145,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"145","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리 아닐 시","캐릭터/그외":"주인공","출력대사":"그러고보니… 얘네 주인은 준휘 사제잖아.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"이제 그만 가야겠다. 마주칠지도 몰라.","v584Seq":146,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"146","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리 아닐 시 + 준휘 친밀도 잠금일 시","캐릭터/그외":"주인공","출력대사":"이제 그만 가야겠다. 마주칠지도 몰라.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그러고보니… 얘네 주인은 준휘 사제잖아.","v584Seq":147,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"147","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리 아닐 시 + 준휘 친밀도 잠금 아닐 시","캐릭터/그외":"주인공","출력대사":"그러고보니… 얘네 주인은 준휘 사제잖아.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"항상 곁에 있던 것 같은데, 오늘은 안 보이네.","v584Seq":148,"v486Story":true,"storyDay":12,"activityType":"오전활동","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v584Source":{"순번":"148","일차":"12일차","활동구분":"오전활동","선택지구분":"오전활동 > 공양실","출력조건":"12일차만 출력 + 준휘 사망처리 아닐 시 + 준휘 친밀도 잠금 아닐 시","캐릭터/그외":"주인공","출력대사":"항상 곁에 있던 것 같은데, 오늘은 안 보이네.","연출":"대화창 넘어가면서 12일차 고해소 전 스크립트로","일러스트":""},"speaker":"주인공"}
+);
+function v584Locked(name){
+ return window.SHINDO_isAffinityLocked?.(name)===true||v513Read('shindo_affinity_locks_v222',{})[name]===true||(name==='준휘'&&v223JunhuiIsLocked());
+}
+function v584Options(room){
+ const alive=name=>!v514Unavailable(name),lock=v584Locked,contact=v441PoliceContact();
+ const out=[];
+ const add=(ok,label,n,key,investigate='')=>{if(ok)out.push({label,n,key,investigate});};
+ if(room==='기도관'){
+  add(alive('한솔'),'단상 위 청소',52,'prayer:1');
+  add(alive('승철'),'자는 사람 깨우기',55,'prayer:2');
+  add(alive('석민')&&!lock('석민'),'책 한 장 넘기기',59,'prayer:3');
+  add(alive('찬'),'청소 돕기',62,'prayer:4');
+ }else if(room==='예술당'){
+  add(alive('순영'),'호랑이 그림 보기',73,'art:1');
+  add(alive('명호'),'캔버스 옮기기',77,'art:2');
+  add(!hasEvidenceItem('destroyed-document-3'),'예술당 조사하기',0,'art:3','art');
+ }else if(room==='생활관'){
+  add(true,'방에서 자료 정리',85,'living:1');
+  add(alive('정한'),contact?'은재의 방에서 대화':'??의 방에서 대화',contact?91:95,'living:2');
+  add(alive('지훈'),'말 걸기',98,'living:3');
+  add(true,'빨래 수거',v538LaundryStatus()?109:lock('민규')?106:102,'living:4');
+ }else if(room==='본당'){
+  const explored=v572LeaderSelected(10)||v572LeaderSelected(11);
+  add(true,'사무실',!explored&&v514Unavailable('조슈아')?131:123,'main:office');
+  add(alive('승관'),'도서실',118,'main:library');
+  add(!hasEvidenceItem('destroyed-document-2'),'도서실 조사',0,'main:investigate','main');
+ }
+ return out;
+}
+const V584_ROOMS={'기도관':48,'예술당':69,'생활관':81,'본당':113,'고해소':135,'공양실':139};
+function v584RoomAvailable(room){
+ return Object.prototype.hasOwnProperty.call(V584_ROOMS,room)&&(['고해소','공양실'].includes(room)||v584Options(room).length>0);
+}
+function v584Start(room){
+ if(!v584RoomAvailable(room))return;
+ localStorage.setItem(V219_MODE_KEY,'1');
+ localStorage.setItem('shindo_current_story_day_v109','12');
+ day2Morning=room;artLocation='main';artImage='';
+ prayerBranch=artBranch=livingBranch=mainBranch=confMorningBranch=0;
+ currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+ if(room==='고해소')v289RecordMorningVisit(12);
+ if(room==='공양실')v290RecordGongyangMorning(12);
+ // No room/person affinity award on Day 12.
+ v471Move(V584_AT(V584_ROOMS[room]));
+}
+function v584Exit(){v471Move(V576_AT(114));}
+function v584ResearchViolation(){
+ const countKey='shindo_jihoon_bad_conditions_v156',creditKey='shindo_jihoon_bad_day12_counted_v270';
+ // The choice has already been added to the distinct-day visit ledger.
+ // Do not manufacture a Day-2 strike for a first visit on Day 12.
+ const count=Math.min(3,v422MorningVisitDays('living:1').filter(d=>d<=12).length);
+ localStorage.setItem(countKey,String(count));localStorage.setItem(creditKey,'1');
+ return !v514Unavailable('지훈')&&count>=3;
+}
+function v584Choose(room,option){
+ // Re-evaluate availability to prevent stale item buttons.
+ const o=v584Options(room).find(x=>x.key===option.key);
+ if(!o){v584Menu(room);return;}
+ v422RecordMorningVisit(o.key);
+ window.SHINDO_addPlayRecord?.('선택',room==='본당'?'12일차 본당: '+o.label:room+' 활동: '+o.label,12);
+ if(o.key==='living:1'&&v584ResearchViolation()){v270EnterEnding();return;}
+ if(o.investigate==='art'){
+  artBranch=3;artLocation='main';artImage='';stopArtAudio();
+  localStorage.setItem('shindo_day3_art_branch_v219','3');
+  const dest=scenes.findIndex((x,i)=>i>ART_SCENE_START&&x.artBranch===3);
+  if(dest>=0)v471Move(dest);return;
+ }
+ if(o.investigate==='main'){
+  mainBranch=2;localStorage.setItem(V219_MAIN_KEY,'2');
+  const dest=scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===2);
+  if(dest>=0)v471Move(dest);return;
+ }
+ v471Move(V584_AT(o.n));
+}
+function v584Menu(room){
+ const options=v584Options(room);
+ if(!options.length){v513ShowMorning();return;}
+ const titles={'기도관':'뭐부터 해볼까?','예술당':'눈길이 가는 곳이 많다. 뭐부터 해볼까?','생활관':'뭐부터 해볼까?','본당':'어디부터 살펴볼까?'};
+ v316ShowChoices(titles[room],options.map(x=>x.label),i=>{if(options[i])v584Choose(room,options[i]);});
+}
+function v584Next(current){
+ const n=scenes[current]?.v584Seq;
+ if(!n)return null;
+ const end=()=>V576_AT(114);
+ if([54,58,61,66,68,76,80,90,94,97,101,105,108,112,122,127,130,134,138,144,146,148].includes(n))return end();
+ if(n===63)return V584_AT(v584Locked('찬')?67:64);
+ if(n===73)return V584_AT(v441PoliceContact()?74:75);
+ if(n===74||n===75)return V584_AT(76);
+ if(n===86){const count=v582EndingCount();return V584_AT(count===10?87:count>=6?88:89);}
+ if(n>=87&&n<=89)return V584_AT(90);
+ if(n===123)return V584_AT(v572LeaderSelected(10)||v572LeaderSelected(11)?124:v514Unavailable('조슈아')?132:128);
+ if(n===142)return V584_AT(v514Unavailable('준휘')?143:v584Locked('준휘')?145:147);
+ return n<148&&scenes[current].kind!=='v584-control'?V584_AT(n+1):null;
+}
+function v584Control(scene){
+ const n=scene.v584Seq,room={51:'기도관',72:'예술당',84:'생활관',117:'본당'}[n];
+ if(room){v584Menu(room);return;}
+ if([48,69,81,113].includes(n)){
+  v554Hide();v573ScheduleDay11(scene,690,()=>v471Move(V584_AT(n+1)));
+ }
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   ...[[48,'기도관 내부'],[69,'예술당 내부'],[81,'생활관 내부'],[85,'생활관 개인실'],[91,'은재의 방'],[95,'은재의 방'],[98,'생활관 복도'],[102,'생활관 세탁실'],[106,'생활관 세탁실'],[109,'생활관 세탁실'],[113,'본당 내부'],[118,'본당 도서실'],[123,'본당 사무실'],[131,'본당 사무실'],[135,'고해소 외부'],[139,'공양실 외부']].map(([n,p])=>[V584_AT(n),p,12]),
    [V582_AT(2),'생활관 개인실',11],[V582_AT(11),'도입',12],[V582_AT(12),'생활관 개인실',12],[V582_AT(19),'기도관 · 새벽기도',12],[V582_AT(26),'생활관 개인실 · 새벽기도',12],[V582_AT(36),'공양제',12],
    [V580_AT(233),'중앙광장',4,true],
   [V578_AT(205),'기도관 · 새벽기도',3,true],[V578_AT(212),'생활관 개인실 · 새벽기도',3,true],
