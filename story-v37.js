@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -6903,7 +6903,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v585Seq||scenes[index]?.v585Pending||scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6956,7 +6956,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v585Seq||scenes[index]?.v585Pending||scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7267,6 +7267,9 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ const v585Scene=scenes[index];v585Sync(v585Scene);
+ if(v585Scene?.v585Seq||v585Scene?.v585Pending){localStorage.setItem('shindo_current_story_day_v109',String(v585Scene.storyDay));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);if(v585Scene.v585Seq!==158&&v585Scene.v585Seq!==215&&v585Scene.v585Seq!==258)overlay.classList.remove('confession-blackout','v293-day4-title');if(v585Scene.v585Seq===153)v585Scene.text=v585Scene.v585Source['출력대사'].replace('O개',v582EndingCount()+'개');}
+
  if(index===V215_DAY3_NORMAL_START+2){const p=localStorage.getItem(V577_PRAYER_KEYS[3]);v471Move(p==='참석'?V578_AT(205):p==='불참'?V578_AT(212):V215_DAY3_NORMAL_START+1);return;}
  if(index===V450_DAY4_SKIP_PRAYER_START||index===V450_DAY4_SKIP_PRAYER_START+1){v471Move(V578_AT(226));return;}
  if(scenes[index]?.v580Seq===238)scenes[index].maskSpeaker=!v580MetCats();
@@ -7794,6 +7797,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v585-control'){v585Control(scene);return;}
  if(scene.kind==='v584-control'){v584Control(scene);return;}
  if(scene.kind==='v583-control'){v583Control(scene);return;}
  if(scene.kind==='v582-control'){v582Control(scene);return;}
@@ -8193,7 +8197,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -9943,7 +9947,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -10300,7 +10304,7 @@ function v270ShowEnding(){stopGongyangBell();
  },7000);
 }
 
-function finish(){
+function finish(){v585Reset();
  v334StopTongkwaeBgm();
  v344StopAftermathBgm();
  v354StopHyungjeSfx();
@@ -10375,7 +10379,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v584-control','v583-control','v582-control','v580-control','v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v585-control','v584-control','v583-control','v582-control','v580-control','v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -10385,6 +10389,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(v585BeforeAdvance(scenes[index]))return;
  if(v554BeforeAdvance(scenes[index]))return;
  if(v545BeforeAdvance(scenes[index]))return;
  if(v538Advance(scenes[index]))return;
@@ -12032,7 +12037,7 @@ function v452StopDay5Bell(){/* legacy scene cleanup; independent bell continues 
 function v452PlayDay5Bell(){v570PlayBell('day5-offering');}
 function v452ResetDay5Media(){v452ClearDay5Curtain();v452StopDay5Rain();v452StopDay5Bell()}
 
-window.SHINDO_startStory=()=>{v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
+window.SHINDO_startStory=()=>{v585Reset();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v541ReapplyResumeState();v452ResetDay5Media();v450ResetDay4Curtain();v435StopPrinterSound();v432StopWashingSound();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();v322StopTimerIng();v320StopTimerDone();v316StopTick();overlay.querySelector('.shindo-v316-targets')?.remove();
  v304StopChanBgm();
  v281ClearFinalArtwork();
  v273StopKnock();v270StopMusic();v270StopBell();
@@ -16026,7 +16031,7 @@ function v576Control(scene){
  });return;}
  if(n===89||n===144){const labels=n===89?['도전한다. 슬슬 전원우에게서도 정보를 얻어낼 때가 됐다.','믿을 수 없다. 함구하자.']:['사제님은 여길 나가고 싶지 않으세요?','침묵한다. 그에게 더 해줄 말이 없다.'];v316ShowChoices('어떻게 반응할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',scene.storyDay+'일차 고해소: '+labels[i],scene.storyDay);v316Go(V576_AT(n===89?(i===0?90:105):(i===0?145:167)));});return;}
  if(n===113){localStorage.setItem(V480_DAY6_PM_KEY,'11');save();showV178Holding('deny');return;}
- if(n===166||n===185){v576Pending('12일차 최종 선택지','최종 선택지 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(n===166||n===185){v471Move(V585_AT(149));return;}
 }
 // Door audio uses the existing standalone effect player, once per scene occurrence.
 let v576DoorScene=null;
@@ -16527,8 +16532,328 @@ function v584Control(scene){
  }
 }
 
+
+// V585: Day 12 final decision and Day 13 escape (CSV 149–281). Append only.
+const V585_START=scenes.length,V585_AT=n=>V585_START+n-149;
+scenes.push(
+{"kind":"v585-control","text":"","v585Seq":149,"v486Story":true,"storyDay":12,"activityType":"고해소","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"149","일차":"12일차","활동구분":"고해소","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"(12일차 오후 고해소)","일러스트":""}},
+{"kind":"v585-control","text":"","v585Seq":150,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"150","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"이제 결정할 시간이다.","v585Seq":151,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"151","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이제 결정할 시간이다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"지금까지 내가 모은 증거들이…","v585Seq":152,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"152","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"지금까지 내가 모은 증거들이…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"총 O개네.","v585Seq":153,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"153","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"총 O개네.","연출":"O > 획득한 엔딩아이템 개수 출력","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"좋아. 바로 탈출해도 되겠어.","v585Seq":154,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"154","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"획득한 엔딩아이템 10개일 시","캐릭터/그외":"주인공","출력대사":"좋아. 바로 탈출해도 되겠어.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"조금 애매한데. 증거들을 더 찾아볼까?","v585Seq":155,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"155","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"획득한 엔딩아이템 6~9개일 시","캐릭터/그외":"주인공","출력대사":"조금 애매한데. 증거들을 더 찾아볼까?","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"아직 한참 부족한 것 같은데…","v585Seq":156,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"156","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"획득한 엔딩아이팀 6개 미만일 시","캐릭터/그외":"주인공","출력대사":"아직 한참 부족한 것 같은데…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v585-control","text":"어떻게 할까? 지금 바로 탈출한다., 아니다. 하루 더 머물러야겠다.","v585Seq":157,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"157","일차":"12일차","활동구분":"저녁시간","선택지구분":"","출력조건":"공통","캐릭터/그외":"선택지","출력대사":"어떻게 할까? 지금 바로 탈출한다., 아니다. 하루 더 머물러야겠다.","연출":"","일러스트":""}},
+{"kind":"v585-control","text":"","v585Seq":158,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"158","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"13일차 안내 화면 > 배경으로 페이드 인","일러스트":""}},
+{"kind":"narration","text":"저녁이 깊어지더니 마침내 칠흑 같은 어둠이 내려앉았다.","v585Seq":159,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"159","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"저녁이 깊어지더니 마침내 칠흑 같은 어둠이 내려앉았다.","연출":"봉봉이방 배경 유지","일러스트":""}},
+{"kind":"narration","text":"기다리던 때가 왔다.","v585Seq":160,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"160","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"기다리던 때가 왔다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그동안 모은 증거품을 가방에 싹 다 때려 넣었다.","v585Seq":161,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"161","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그동안 모은 증거품을 가방에 싹 다 때려 넣었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"두고 가는 게 하나라도 없는지 꼼꼼하게 확인했다.","v585Seq":162,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"162","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"두고 가는 게 하나라도 없는지 꼼꼼하게 확인했다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"방을 나서기 전, 좁은 1인실을 마지막으로 눈에 담았다.","v585Seq":163,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"163","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"방을 나서기 전, 좁은 1인실을 마지막으로 눈에 담았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"…그래도 고마웠어.","v585Seq":164,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v585Source":{"순번":"164","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"…그래도 고마웠어.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"누구에게 건네는지 모를 인사를 중얼거리고 방을 나섰다.","v585Seq":165,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v585Source":{"순번":"165","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"누구에게 건네는지 모를 인사를 중얼거리고 방을 나섰다.","연출":"생활관 복도 배경 전환","일러스트":""}},
+{"kind":"narration","text":"복도는 사람 하나 없이 고요했다.","v585Seq":166,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v585Source":{"순번":"166","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"복도는 사람 하나 없이 고요했다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"혹시 모를 인기척을 살피며 조심스럽게 1층으로 내려왔다.","v585Seq":167,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v585Source":{"순번":"167","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"혹시 모를 인기척을 살피며 조심스럽게 1층으로 내려왔다.","연출":"생활관 내부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"그간 몰래 야간순찰 루트와 탈출로를 파악해 뒀지.","v585Seq":168,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-interior.png","clearPortrait":true,"v585Source":{"순번":"168","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그간 몰래 야간순찰 루트와 탈출로를 파악해 뒀지.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"이젠 움직일 차례다.","v585Seq":169,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"169","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이젠 움직일 차례다.","연출":"생활관 외부 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"자, 탈출로는.","v585Seq":170,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"170","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"자, 탈출로는.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v585-control","text":"탈출로는? > 본당에 있다., 생활관 뒤에 있다., 쓰레기장에 있다.","v585Seq":171,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"171","일차":"13일차","활동구분":"탈출","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"준휘 사망처리 아닐 시","캐릭터/그외":"선택지","출력대사":"탈출로는? > 본당에 있다., 생활관 뒤에 있다., 쓰레기장에 있다.","연출":"준휘 사망처리일 시 선택지 출력 없이 바로 순번 259번 스크립트부터 출력","일러스트":""}},
+{"kind":"dialogue","text":"본당…이었던가? 그래도 일단 가보자.","v585Seq":172,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-village-front.png","clearPortrait":true,"v585Source":{"순번":"172","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"본당…이었던가? 그래도 일단 가보자.","연출":"마을길 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"생활관을 빠져나와 본당으로 향했다.","v585Seq":173,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"173","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"생활관을 빠져나와 본당으로 향했다.","연출":"본당 외부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"걸을수록 이유 모를 불안이 번졌다.","v585Seq":174,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"174","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"걸을수록 이유 모를 불안이 번졌다.","연출":"soundtrack_horror_music.mp3 재생 시작(음량 15%, 대화창 넘어가도 사운드 유지, 게임 다시 시작하기 버튼 화면에서 5초간 페이드아웃되며 자연스럽게 종료)","일러스트":""}},
+{"kind":"dialogue","text":"이상하다. 몸이 왜 이렇게 안 좋지?","v585Seq":175,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"175","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이상하다. 몸이 왜 이렇게 안 좋지?","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"뭔가 나쁜 일이 일어날 것만 같이…","v585Seq":176,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"176","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"뭔가 나쁜 일이 일어날 것만 같이…","연출":"","일러스트":"준휘_즉결처형_눈웃음(실루엣 95% 처리로 어둡게)"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음","v486Shade":95},
+{"kind":"dialogue","text":"…?","v585Seq":177,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"177","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"??","출력대사":"…?","연출":"이름 ??으로 표시","일러스트":"준휘_즉결처형_눈웃음(실루엣 45% 처리로 어둡게)"},"speaker":"??","maskSpeaker":true,"portrait":"junhui/준휘_즉결처형_눈웃음","v486Shade":45},
+{"kind":"dialogue","text":"왜 이 달밤에 나와 있어.","v585Seq":178,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"178","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"왜 이 달밤에 나와 있어.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_눈웃음","revealJunhui":true},
+{"kind":"dialogue","text":"!!!","v585Seq":179,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"179","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"!!!","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"문준휘다.","v585Seq":180,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"180","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"문준휘다.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"젠장. 젠장젠장.","v585Seq":181,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"181","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"젠장. 젠장젠장.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"순찰복,","v585Seq":182,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"182","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"순찰복,","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_미소"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_미소"},
+{"kind":"dialogue","text":"도 없고.","v585Seq":183,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"183","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도 없고.","연출":"","일러스트":"준휘_즉결처형_씁슬"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_씁슬"},
+{"kind":"dialogue","text":"순찰일지,","v585Seq":184,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"184","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"순찰일지,","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_미소"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_미소"},
+{"kind":"dialogue","text":"도 없고.","v585Seq":185,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"185","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도 없고.","연출":"","일러스트":"준휘_즉결처형_씁슬"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_씁슬"},
+{"kind":"dialogue","text":"어깨에 그건 웬 가방일까.","v585Seq":186,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"186","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"어깨에 그건 웬 가방일까.","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"너 지금,","v585Seq":187,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"187","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"너 지금,","연출":"","일러스트":"준휘_즉결처형_과자먹음이"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_과자먹음이"},
+{"kind":"dialogue","text":"도망가려는 거구나?","v585Seq":188,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"188","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도망가려는 거구나?","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_즉결처형"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_즉결처형"},
+{"kind":"narration","text":"준휘가 망치를 들고 성큼성큼 뛰어온다.","v585Seq":189,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"189","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"준휘가 망치를 들고 성큼성큼 뛰어온다.","연출":"","일러스트":"준휘_즉결처형_즉결처형(대화창 넘어가며 페이드아웃)"},"portrait":"junhui/준휘_즉결처형_즉결처형","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"안돼.","v585Seq":190,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"190","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"안돼.","연출":"화면 뛰는것처럼 흔들림(전력질주) / 1일차 숲길 뛰는 효과음 반복재생(대화창 넘어가도 사운드유지, ‘입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.’ 씬에서 반복재생 종료)","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"죽기 싫어!!","v585Seq":191,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"191","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"죽기 싫어!!","연출":"화면 뛰는것처럼 흔들림(전력질주)","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"미친 듯이 달렸다.","v585Seq":192,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"192","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"미친 듯이 달렸다.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"narration","text":"달리던 도중 가방이 어깨에서 떨어진 것도 같았으나.","v585Seq":193,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"193","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"달리던 도중 가방이 어깨에서 떨어진 것도 같았으나.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"narration","text":"뒤돌아볼 수도, 다시 주우러 갈 수도 없었다.","v585Seq":194,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"194","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"뒤돌아볼 수도, 다시 주우러 갈 수도 없었다.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"dialogue","text":"진짜 계속 뛸 거야?","v585Seq":195,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"195","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"진짜 계속 뛸 거야?","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""},"speaker":"준휘"},
+{"kind":"dialogue","text":"내가 봤을 때 너 도망에 별로 소질 없는 거 같은데!","v585Seq":196,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"196","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"내가 봤을 때 너 도망에 별로 소질 없는 거 같은데!","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""},"speaker":"준휘"},
+{"kind":"narration","text":"목이, 심장이, 터질 것만 같다.","v585Seq":197,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"197","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"목이, 심장이, 터질 것만 같다.","연출":"볼드체+#E32C2C / 화면 뛰는것처럼 흔들림(전력질주)","일러스트":""},"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"dialogue","text":"조금이라도 멀리…","v585Seq":198,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"198","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"조금이라도 멀리…","연출":"화면 뛰는것처럼 흔들리다가 조금씩 천천히 흔들림(가볍게뛰기)","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"헉헉, 헉…","v585Seq":199,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"199","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"헉헉, 헉…","연출":"화면 원래대로 멈춤","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"그러나 담을 따라 반 바퀴째 돌고 깨달았다.","v585Seq":200,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"200","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그러나 담을 따라 반 바퀴째 돌고 깨달았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"나는 여길 살아서 나갈 수 없다.","v585Seq":201,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"201","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"나는 여길 살아서 나갈 수 없다.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"내가 올바른 탈출로를 기억해내지 못해서 일어난 일이다.","v585Seq":202,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"202","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"내가 올바른 탈출로를 기억해내지 못해서 일어난 일이다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.","v585Seq":203,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"203","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.","연출":"","일러스트":"준휘_즉결처형_즉결처형(실루엣 50% 처리로 어둡게)"},"portrait":"junhui/준휘_즉결처형_즉결처형","v486Shade":50},
+{"kind":"dialogue","text":"악!","v585Seq":204,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"204","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"악!","연출":"","일러스트":"준휘_즉결처형_즉결처형"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_즉결처형"},
+{"kind":"dialogue","text":"우당탕!","v585Seq":205,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","v585Source":{"순번":"205","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"우당탕!","연출":"falling-in-dirt 효과음 1번 재생(음량 70%, 대화창 넘어가도 사운드유지)","일러스트":"준휘_즉결처형_즉결처형(대화창 넘어가면서 페이드아웃)"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_즉결처형","portraitFadeOutAfter":true},
+{"kind":"narration","text":"결국 다리 힘이 완전히 풀리며 발목이 꺾였다.","v585Seq":206,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"206","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"결국 다리 힘이 완전히 풀리며 발목이 꺾였다.","연출":"대화창 넘어가면서 대화창 페이드아웃","일러스트":""}},
+{"kind":"v585-control","text":"","v585Seq":207,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"207","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트 전환","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"넘어지면서 시야가 뒤집혔다.","v585Seq":208,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"208","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"넘어지면서 시야가 뒤집혔다.","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"마지막으로 본 건 긴 사제복과 발목,","v585Seq":209,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"209","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"마지막으로 본 건 긴 사제복과 발목,","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"새까만 신발.","v585Seq":210,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"210","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"새까만 신발.","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"그리고-","v585Seq":211,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"211","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그리고-","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"달빛 아래 번뜩이는 망치.","v585Seq":212,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"212","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"달빛 아래 번뜩이는 망치.","연출":"볼드체+#E32C2C / hammer-smash.mp3 재생(음량 95%, 사운드 대화창 넘어가도 유지)","일러스트":""},"boldAll":true,"textColor":"#E32C2C","v554Art":"junhui"},
+{"kind":"v585-control","text":"","v585Seq":213,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"213","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트만 2.5초 유지","일러스트":""},"v554Art":"junhui"},
+{"kind":"v585-control","text":"","v585Seq":214,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"214","일차":"13일차","활동구분":"탈출","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트 > 엔딩 전환","일러스트":""},"v554Art":"junhui"},
+{"kind":"v585-control","text":"[오판], 설명: 탈출로 위치를 헷갈리면 어떡하니 봉봉아…, 신도神道","v585Seq":215,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"215","일차":"13일차","활동구분":"엔딩","선택지구분":"본당에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"엔딩","출력대사":"[오판], 설명: 탈출로 위치를 헷갈리면 어떡하니 봉봉아…, 신도神道","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"맞아. 생활관 뒤에 있었던 것만 같다!","v585Seq":216,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"216","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"맞아. 생활관 뒤에 있었던 것만 같다!","연출":"생활관 외부 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"생활관을 왼편에 끼고 뒤편 담 쪽으로 걸음을 틀었다.","v585Seq":217,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"217","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"생활관을 왼편에 끼고 뒤편 담 쪽으로 걸음을 틀었다.","연출":"soundtrack_horror_music.mp3 재생 시작(음량 15%, 대화창 넘어가도 사운드 유지, 게임 다시 시작하기 버튼 화면에서 5초간 페이드아웃되며 자연스럽게 종료)","일러스트":""}},
+{"kind":"dialogue","text":"어라, 그런데 이쪽으로 가면…","v585Seq":218,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"218","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"어라, 그런데 이쪽으로 가면…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"공양실과 가깝잖아.","v585Seq":219,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"219","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"공양실과 가깝잖아.","연출":"공양장 외부 배경 전환","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"…?","v585Seq":220,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"220","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"??","출력대사":"…?","연출":"이름 ??으로 표시","일러스트":"준휘_즉결처형_눈웃음(실루엣 45% 처리로 어둡게)"},"speaker":"??","maskSpeaker":true,"portrait":"junhui/준휘_즉결처형_눈웃음","v486Shade":45},
+{"kind":"dialogue","text":"왜 이 달밤에 나와 있어.","v585Seq":221,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"221","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"왜 이 달밤에 나와 있어.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_눈웃음","revealJunhui":true},
+{"kind":"dialogue","text":"!!!","v585Seq":222,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"222","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"!!!","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"문준휘다.","v585Seq":223,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"223","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"문준휘다.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"젠장. 젠장젠장.","v585Seq":224,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"224","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"젠장. 젠장젠장.","연출":"","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"순찰복,","v585Seq":225,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"225","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"순찰복,","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_미소"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_미소"},
+{"kind":"dialogue","text":"도 없고.","v585Seq":226,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"226","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도 없고.","연출":"","일러스트":"준휘_즉결처형_씁슬"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_씁슬"},
+{"kind":"dialogue","text":"순찰일지,","v585Seq":227,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"227","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"순찰일지,","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_미소"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_미소"},
+{"kind":"dialogue","text":"도 없고.","v585Seq":228,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"228","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도 없고.","연출":"","일러스트":"준휘_즉결처형_씁슬"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_씁슬"},
+{"kind":"dialogue","text":"어깨에 그건 웬 가방일까.","v585Seq":229,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"229","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"어깨에 그건 웬 가방일까.","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_눈웃음"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_눈웃음"},
+{"kind":"dialogue","text":"너 지금,","v585Seq":230,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"230","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"너 지금,","연출":"","일러스트":"준휘_즉결처형_과자먹음이"},"speaker":"준휘","portrait":"junhui/준휘_즉결처형_과자먹음이"},
+{"kind":"dialogue","text":"도망가려는 거구나?","v585Seq":231,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"231","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"도망가려는 거구나?","연출":"볼드체+#E32C2C","일러스트":"준휘_즉결처형_즉결처형"},"speaker":"준휘","boldAll":true,"textColor":"#E32C2C","portrait":"junhui/준휘_즉결처형_즉결처형"},
+{"kind":"narration","text":"준휘가 망치를 들고 성큼성큼 뛰어온다.","v585Seq":232,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"232","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"준휘가 망치를 들고 성큼성큼 뛰어온다.","연출":"","일러스트":"준휘_즉결처형_즉결처형(대화창 넘어가며 페이드아웃)"},"portrait":"junhui/준휘_즉결처형_즉결처형","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"안돼.","v585Seq":233,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"233","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"안돼.","연출":"화면 뛰는것처럼 흔들림(전력질주) / 1일차 숲길 뛰는 효과음 반복재생(대화창 넘어가도 사운드유지, ‘입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.’ 씬에서 반복재생 종료)","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"죽기 싫어!!","v585Seq":234,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"234","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"죽기 싫어!!","연출":"화면 뛰는것처럼 흔들림(전력질주)","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"미친 듯이 달렸다.","v585Seq":235,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"235","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"미친 듯이 달렸다.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"narration","text":"달리던 도중 가방이 어깨에서 떨어진 것도 같았으나.","v585Seq":236,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"236","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"달리던 도중 가방이 어깨에서 떨어진 것도 같았으나.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"narration","text":"뒤돌아볼 수도, 다시 주우러 갈 수도 없었다.","v585Seq":237,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"237","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"뒤돌아볼 수도, 다시 주우러 갈 수도 없었다.","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""}},
+{"kind":"dialogue","text":"진짜 계속 뛸 거야?","v585Seq":238,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"238","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"진짜 계속 뛸 거야?","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""},"speaker":"준휘"},
+{"kind":"dialogue","text":"내가 봤을 때 너 도망에 별로 소질 없는 거 같은데!","v585Seq":239,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"239","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"준휘","출력대사":"내가 봤을 때 너 도망에 별로 소질 없는 거 같은데!","연출":"화면 뛰는것처럼 흔들림(필사적인도주)","일러스트":""},"speaker":"준휘"},
+{"kind":"narration","text":"목이, 심장이, 터질 것만 같다.","v585Seq":240,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"240","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"목이, 심장이, 터질 것만 같다.","연출":"볼드체+#E32C2C / 화면 뛰는것처럼 흔들림(전력질주)","일러스트":""},"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"dialogue","text":"조금이라도 멀리…","v585Seq":241,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"241","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"조금이라도 멀리…","연출":"화면 뛰는것처럼 흔들리다가 조금씩 천천히 흔들림(가볍게뛰기)","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"헉헉, 헉…","v585Seq":242,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"242","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"헉헉, 헉…","연출":"화면 원래대로 멈춤","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"그러나 담을 따라 반 바퀴째 돌고 깨달았다.","v585Seq":243,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"243","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그러나 담을 따라 반 바퀴째 돌고 깨달았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"나는 여길 살아서 나갈 수 없다.","v585Seq":244,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"244","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"나는 여길 살아서 나갈 수 없다.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"내가 올바른 탈출로를 기억해내지 못해서 일어난 일이다.","v585Seq":245,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"245","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"내가 올바른 탈출로를 기억해내지 못해서 일어난 일이다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.","v585Seq":246,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"246","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"입안 가득 피 향이 차오르고 다리에 힘이 점점 풀린다.","연출":"","일러스트":"준휘_즉결처형_즉결처형(실루엣 50% 처리로 어둡게)"},"portrait":"junhui/준휘_즉결처형_즉결처형","v486Shade":50},
+{"kind":"dialogue","text":"악!","v585Seq":247,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"247","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"악!","연출":"","일러스트":"준휘_즉결처형_즉결처형"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_즉결처형"},
+{"kind":"dialogue","text":"우당탕!","v585Seq":248,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","v585Source":{"순번":"248","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"우당탕!","연출":"falling-in-dirt 효과음 1번 재생(음량 70%, 대화창 넘어가도 사운드유지)","일러스트":"준휘_즉결처형_즉결처형(대화창 넘어가면서 페이드아웃)"},"speaker":"주인공","portrait":"junhui/준휘_즉결처형_즉결처형","portraitFadeOutAfter":true},
+{"kind":"narration","text":"결국 다리 힘이 완전히 풀리며 발목이 꺾였다.","v585Seq":249,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-gongyang-outside.jpg","clearPortrait":true,"v585Source":{"순번":"249","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"결국 다리 힘이 완전히 풀리며 발목이 꺾였다.","연출":"대화창 넘어가면서 대화창 페이드아웃","일러스트":""}},
+{"kind":"v585-control","text":"","v585Seq":250,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"250","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트 전환","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"넘어지면서 시야가 뒤집혔다.","v585Seq":251,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"251","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"넘어지면서 시야가 뒤집혔다.","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"마지막으로 본 건 긴 사제복과 발목,","v585Seq":252,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"252","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"마지막으로 본 건 긴 사제복과 발목,","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"새까만 신발.","v585Seq":253,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"253","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"새까만 신발.","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"그리고-","v585Seq":254,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"254","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"그리고-","연출":"","일러스트":""},"v554Art":"junhui"},
+{"kind":"narration","text":"달빛 아래 번뜩이는 망치.","v585Seq":255,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"255","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"상황설명","출력대사":"달빛 아래 번뜩이는 망치.","연출":"볼드체+#E32C2C / hammer-smash.mp3 재생(음량 95%, 사운드 대화창 넘어가도 유지)","일러스트":""},"boldAll":true,"textColor":"#E32C2C","v554Art":"junhui"},
+{"kind":"v585-control","text":"","v585Seq":256,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"256","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트만 2.5초 유지","일러스트":""},"v554Art":"junhui"},
+{"kind":"v585-control","text":"","v585Seq":257,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"257","일차":"13일차","활동구분":"탈출","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"준휘_엔딩 일러스트 > 엔딩 전환","일러스트":""},"v554Art":"junhui"},
+{"kind":"v585-control","text":"[오판], 설명: 탈출로 위치를 헷갈리면 어떡하니 봉봉아…, 신도神道","v585Seq":258,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"bg-junhui-ending.png","clearPortrait":true,"v585Source":{"순번":"258","일차":"13일차","활동구분":"엔딩","선택지구분":"생활관 뒤에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"엔딩","출력대사":"[오판], 설명: 탈출로 위치를 헷갈리면 어떡하니 봉봉아…, 신도神道","연출":"","일러스트":""}},
+{"kind":"narration","text":"탈출로는 쓰레기장에 숨겨져 있다.","v585Seq":259,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"259","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"탈출로는 쓰레기장에 숨겨져 있다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그러나 발길이 쉽게 떨어지지 않았다.","v585Seq":260,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"260","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"그러나 발길이 쉽게 떨어지지 않았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"내가 이 모든 걸 캐내기 위해 얼마나 많은 노력을 했는데.","v585Seq":261,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"261","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"내가 이 모든 걸 캐내기 위해 얼마나 많은 노력을 했는데.","연출":"","일러스트":""}},
+{"kind":"narration","text":"교주실 딱 한 번만 가서 유종의 미를 거두면 안 될까.","v585Seq":262,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"262","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"교주실 딱 한 번만 가서 유종의 미를 거두면 안 될까.","연출":"","일러스트":""}},
+{"kind":"narration","text":"무모한 짓이다. 안다.","v585Seq":263,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"263","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"무모한 짓이다. 안다.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"하지만 비밀번호 루틴까지 알아낸 판에…","v585Seq":264,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"264","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"하지만 비밀번호 루틴까지 알아낸 판에…","연출":"","일러스트":""}},
+{"kind":"narration","text":"교주실을 제대로 못 뒤지고 나오면…","v585Seq":265,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"265","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"교주실을 제대로 못 뒤지고 나오면…","연출":"","일러스트":""}},
+{"kind":"narration","text":"그거야말로 천추의 한으로 남을 것 같다고!","v585Seq":266,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"266","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"그거야말로 천추의 한으로 남을 것 같다고!","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"왜냐하면, 지난번에는 일단 장소를 떠나기에만 급급했었다.","v585Seq":267,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"267","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"교주실 탐색 선택한 기록이 있을 시","캐릭터/그외":"","출력대사":"왜냐하면, 지난번에는 일단 장소를 떠나기에만 급급했었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"예상치 못한 진실을 알게 되어 너무 정신이 없었고…","v585Seq":268,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"268","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"교주실 탐색 선택한 기록이 있을 시","캐릭터/그외":"","출력대사":"예상치 못한 진실을 알게 되어 너무 정신이 없었고…","연출":"","일러스트":""}},
+{"kind":"narration","text":"또 교주실을 떠난 이들이 언제 돌아올지 몰랐으니까.","v585Seq":269,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"269","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"교주실 탐색 선택한 기록이 있을 시","캐릭터/그외":"","출력대사":"또 교주실을 떠난 이들이 언제 돌아올지 몰랐으니까.","연출":"","일러스트":""}},
+{"kind":"narration","text":"변명인거안다다안다.","v585Seq":270,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"270","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"교주실 탐색 선택한 기록이 있을 시","캐릭터/그외":"","출력대사":"변명인거안다다안다.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"…….","v585Seq":271,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"271","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"…….","연출":"","일러스트":""}},
+{"kind":"narration","text":"…진짜 가보고 싶다.","v585Seq":272,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"272","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"…진짜 가보고 싶다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"…진짜 김봉봉 니는 단명할 거다.","v585Seq":273,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v585Source":{"순번":"273","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"…진짜 김봉봉 니는 단명할 거다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"예언이 되지 않길 빌며 본당으로 걸음을 옮겼다.","v585Seq":274,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-village-front.png","clearPortrait":true,"v585Source":{"순번":"274","일차":"13일차","활동구분":"탈출","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"예언이 되지 않길 빌며 본당으로 걸음을 옮겼다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"앞으로의 계획을 생각하며 본당 앞에 도달했다.","v585Seq":275,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-front.png","clearPortrait":true,"v585Source":{"순번":"275","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"앞으로의 계획을 생각하며 본당 앞에 도달했다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"문손잡이를 붙잡고 천천히, 조용히 문을 밀어 열었다.","v585Seq":276,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v585Source":{"순번":"276","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"문손잡이를 붙잡고 천천히, 조용히 문을 밀어 열었다.","연출":"1일차 본당 문 열리는 배경음 음량 5%로 1번 재생(대화창 넘어가도 사운드유지)","일러스트":""}},
+{"kind":"narration","text":"늘 보던 복도임에도 오늘따라 유달리 불길한 기운을 풍겼다.","v585Seq":277,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v585Source":{"순번":"277","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"늘 보던 복도임에도 오늘따라 유달리 불길한 기운을 풍겼다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"기분 탓이겠지.","v585Seq":278,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v585Source":{"순번":"278","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"기분 탓이겠지.","연출":"","일러스트":""}},
+{"kind":"narration","text":"찐막이다.","v585Seq":279,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v585Source":{"순번":"279","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"찐막이다.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"narration","text":"교주실을 털자.","v585Seq":280,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v585Source":{"순번":"280","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"교주실을 털자.","연출":"볼드체","일러스트":""},"boldAll":true},
+{"kind":"v585-control","text":"","v585Seq":281,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v585Source":{"순번":"281","일차":"13일차","활동구분":"본당","선택지구분":"쓰레기장에 있다. 선택 시","출력조건":"공통","캐릭터/그외":"도어락","출력대사":"","연출":"교주실 문 도어락 실행","일러스트":""}}
+);
+const V585_STAY=scenes.length;scenes.push({kind:'v585-control',v585Pending:'stay',v486Story:true,storyDay:12,activityType:'저녁시간',backdrop:'bg-bongbong-room.jpg',clearPortrait:true});
+const V585_DOOR_RESULT='shindo_v585_door_state',V585_TEST='svter_v585_test_backup';
+function v585EvidenceLine(count=v582EndingCount()){return count===10?154:count>=6?155:156}
+function v585Explored(){return v572LeaderSelected(10)||v572LeaderSelected(11)}
+function v585Next(current){
+ const n=scenes[current]?.v585Seq;if(!n)return null;
+ if(n===153)return V585_AT(v585EvidenceLine());
+ if(n>=154&&n<=156)return V585_AT(157);
+ if(n===170)return V585_AT(v554Dead('준휘')?259:171);
+ if(n===266&&!v585Explored())return V585_AT(271);
+ return scenes[current].kind!=='v585-control'&&n<281?V585_AT(n+1):null;
+}
+function v585Chase(n){return n>=174&&n<=215?1:n>=217&&n<=258?2:0}
+function v585Run(n){const k=n>=233&&n<=246?n-43:n;return k>=190&&k<=203&&k!==203}
+function v585Motion(n){const k=n>=233&&n<=242?n-43:n;return k>=190&&k<=191||k===197?'run':k>=192&&k<=196?'panic':k===198?'slow':''}
+let v585Music=null,v585Feet=null,v585MusicFade=null,v585AudioRoute=0,v585AudioScene=null,v585Effects=new Set(),v585ShakeFrame=0,v585ShakeMode='',v585ShakeStart=0,v585EndingScene=null,v585DoorLayer=null;
+function v585Clip(file,volume,loop=false,rate=1){
+ const a=new Audio('story-audio/'+file);a.preload='auto';a.volume=volume;a.loop=loop;a.playbackRate=rate;
+ a.play().catch(()=>{});return a;
+}
+function v585ResumeAudio(){
+ if(!scenes[index]?.v585Seq||!overlay.classList.contains('active'))return;
+ for(const a of [v585MusicFade===null?v585Music:null,v585Feet,...v585Effects]){
+  if(a&&a.paused&&!a.ended)a.play().catch(()=>{});
+ }
+}
+overlay.addEventListener('pointerdown',v585ResumeAudio);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')v585ResumeAudio();});
+function v585OneShot(file,volume){const a=v585Clip(file,volume);v585Effects.add(a);a.addEventListener('ended',()=>v585Effects.delete(a),{once:true});a.addEventListener('error',()=>v585Effects.delete(a),{once:true});}
+function v585StopShake(){
+ if(!v585ShakeFrame&&!v585ShakeMode)return;
+ if(v585ShakeFrame)cancelAnimationFrame(v585ShakeFrame);v585ShakeFrame=0;v585ShakeMode='';
+ for(const el of [storyBackdrop,storyUnderlay]){el.style.removeProperty('translate');el.style.removeProperty('rotate');el.style.removeProperty('scale');}
+}
+function v585SetShake(mode){
+ if(mode===v585ShakeMode)return;
+ v585StopShake();if(!mode||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
+ v585ShakeMode=mode;v585ShakeStart=performance.now();
+ const tick=now=>{
+  if(!v585ShakeMode)return;
+  const t=(now-v585ShakeStart)/1000;
+  const slow=mode==='slow'?Math.max(0,1-t/1.2):0;
+  const f=mode==='panic'?4.4:mode==='slow'?2.5+slow:3.5;
+  const a=mode==='panic'?1.55:mode==='slow'?.42+.58*slow:1;
+  const w=storyBackdrop.clientWidth||innerWidth,h=storyBackdrop.clientHeight||innerHeight,p=t*f*Math.PI*2;
+  for(const el of [storyBackdrop,storyUnderlay]){
+   el.style.translate=`${Math.sin(p/2)*w*.015*a}px ${Math.cos(p)*h*.021*a}px`;
+   el.style.rotate=`${(Math.sin(p/2)*1.05+(mode==='panic'?Math.sin(t*17)*.3:0))*a}deg`;
+   el.style.scale=String(1.08+.012*a*Math.sin(p));
+  }
+  v585ShakeFrame=requestAnimationFrame(tick);
+ };v585ShakeFrame=requestAnimationFrame(tick);
+}
+function v585StopFeet(){if(v585Feet){v585Feet.pause();v585Feet=null}}
+function v585StopAudio(){
+ if(v585MusicFade!==null)clearInterval(v585MusicFade);v585MusicFade=null;
+ if(v585Music){v585Music.pause();v585Music=null}
+ v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
+}
+function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
+function v585Reset(){v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585FadeMusic(){
+ const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
+ v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
+}
+function v585Sync(scene){
+ const n=scene?.v585Seq,route=v585Chase(n);
+ if(!n){if(v585AudioRoute||v585Effects.size||v585ShakeMode)v585Reset();else v585RemoveDoor();return;}
+ if(n!==281)v585RemoveDoor();
+ if(route!==v585AudioRoute){v585StopAudio();v585AudioRoute=route;if(route)v585Music=v585Clip('soundtrack_horror_music.mp3',.15);}
+ if(v585Run(n)){if(!v585Feet)v585Feet=v585Clip('01-4.mp3',.7,true,2);}
+ else v585StopFeet();
+ v585SetShake(v585Motion(n));
+ if(v585AudioScene!==scene){
+  v585AudioScene=scene;
+  if(n===205||n===248)v585OneShot('falling-in-dirt.mp3',.7);
+  if(n===212||n===255)v585OneShot('hammer-smash.mp3',.95);
+  if(n===276)v585OneShot('church_wood_open.wav',.05);
+ }
+}
+function v585BeforeAdvance(scene){
+ if(![206,249].includes(scene?.v585Seq))return false;
+ locked=true;box.style.transition='opacity .65s ease';box.style.opacity='0';
+ v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471FadeJump(V585_AT(scene.v585Seq+1),690);});return true;
+}
+function v585ShowEnding(scene){
+ if(v585EndingScene===scene&&overlay.querySelector('.v585-opan'))return;
+ v585EndingScene=scene;v585StopFeet();v585StopShake();stopGongyangBell();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v585-opan';
+ end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">오판</h1><p>탈출로 위치를 헷갈리면 어떡하니 봉봉아…</p></div>';overlay.append(end);
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;
+  const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';
+  if(v585Testing())b.dataset.v4973Bound='1';
+  b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};
+  end.append(b);v585FadeMusic();
+ },4000));
+}
+function v585DoorState(){return v513Read(V585_DOOR_RESULT,{})||{}}
+function v585DoorSet(p){localStorage.setItem(V585_DOOR_RESULT,JSON.stringify({...v585DoorState(),...p}));}
+function v585DoorPending(state){
+ v585RemoveDoor();v576Pending('13일차 교주실 탐색',state.opened?'도어락 해제 완료. 이후 스크립트는 아직 등록되지 않았습니다.':'도어락 오답 3회. 이후 스크립트는 아직 등록되지 않았습니다.');
+}
+function v585ShowDoor(){
+ v554Hide();if(v585DoorLayer)return;const st=v585DoorState();
+ if(st.opened||st.failures>=3){v585DoorPending(st);return;}
+ if(!st.startedAt)v585DoorSet({startedAt:Date.now(),failures:0,hintShown:false});
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=557';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);
+ frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v585DoorState()},'*');});
+}
+function v585DoorHint(){
+ v585RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{
+  if(i===0){v585ShowDoor();return;}
+  // Reuse the existing keypad hint without entering the Day-10 story.
+  v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v585ShowDoor());
+ });
+}
+window.addEventListener('message',event=>{
+ if(scenes[index]?.v585Seq!==281||!v585DoorLayer||event.source!==v585DoorLayer.querySelector('iframe')?.contentWindow||event.data?.type!=='shindo-v554-door')return;
+ const action=event.data.action,st=v585DoorState();
+ if(action==='wrong'){const failures=Math.min(3,(Number(st.failures)||0)+1);v585DoorSet({failures});
+  if(failures===3){setTimeout(()=>{if(scenes[index]?.v585Seq===281)v585DoorPending(v585DoorState());},280);}
+  else if(failures===2&&!st.hintShown){v585DoorSet({hintShown:true});v585DoorHint();}
+ }else if(action==='hint'&&!st.hintShown){v585DoorSet({hintShown:true});v585DoorHint();}
+ else if(action==='success'){v585DoorSet({opened:true});setTimeout(()=>{if(scenes[index]?.v585Seq===281)v585DoorPending(v585DoorState());},400);}
+});
+function v585Control(scene){
+ const n=scene.v585Seq,after=(ms,to)=>{v554Hide();v573ScheduleDay11(scene,ms,()=>v471Move(to));};
+ if(scene.v585Pending==='stay'){v576Pending('12일차 최종 선택','하루 더 머무르는 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(n===149){v471Move(V585_AT(150));return;}
+ if(n===150){after(690,V585_AT(151));return;}
+ if(n===157){const labels=['지금 바로 탈출한다.','아니다. 하루 더 머물러야겠다.'];v316ShowChoices('어떻게 할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],12);v471Move(i?V585_STAY:V585_AT(158));});return;}
+ if(n===158){v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='13일차';c.style.display='block';v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');v471FadeJump(V585_AT(159),690);});return;}
+ if(n===171){if(v554Dead('준휘')){v471Move(V585_AT(259));return;}const labels=['본당에 있다.','생활관 뒤에 있다.','쓰레기장에 있다.'];v316ShowChoices('탈출로는?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(V585_AT([172,216,259][i]));});return;}
+ if(n===207||n===250){after(690,V585_AT(n+1));return;}
+ if(n===213||n===256){after(2500,V585_AT(n+1));return;}
+ if(n===214||n===257){v554Hide();v471FadeJump(V585_AT(n+1),690);return;}
+ if(n===215||n===258){v585ShowEnding(scene);return;}
+ if(n===281){v585ShowDoor();return;}
+}
+// Feedback test runs use a reversible local state snapshot and never add to the normal save archive.
+function v585Testing(){return !!localStorage.getItem(V585_TEST)}
+function v585ExitTest(){
+ const backup=v585ReadTest();if(!backup)return;v585Reset();v4973ReplaceState(backup.state);
+ for(const [k,val] of Object.entries(backup.session)){if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
+ localStorage.removeItem(V585_TEST);location.reload();
+}
+function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
+function v585StartTest(count,dead,missing){
+ count=Math.max(1,Math.min(10,Number(count)||1));
+ try{if(!v585Testing()){
+  const session={};for(const k of [V4973_RESUME,'svter_v4972_cursor'])session[k]=sessionStorage.getItem(k);
+  localStorage.setItem(V585_TEST,JSON.stringify({state:v4973RawState(),session}));
+ }}catch(_){alert('테스트 상태를 백업하지 못했습니다.');return;}
+ const items=v513Read('shindo_evidence_items_v105',[]).filter(x=>!V582_ENDING_ITEMS.includes(x));
+ localStorage.setItem('shindo_evidence_items_v105',JSON.stringify([...items,...V582_ENDING_ITEMS.slice(0,count)]));
+ const status=v513Read('shindo_character_status_v299',{});if(dead)status['준휘']='사망';else delete status['준휘'];if(missing)status['민규']='실종';else delete status['민규'];
+ localStorage.setItem('shindo_character_status_v299',JSON.stringify(status));
+ localStorage.removeItem(V585_DOOR_RESULT);localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
+ localStorage.removeItem(V280_WIBAN_ACTIVE_KEY);localStorage.removeItem(V280_WIBAN_RESUME_KEY);localStorage.removeItem(V454_DEADLINE_KEY);
+ sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');
+ localStorage.setItem('shindo_current_story_day_v109','12');localStorage.setItem('shindo_scene_index_migrated_v176','1');
+ localStorage.setItem(KEY,String(V585_AT(149)));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');
+ v585Reset();document.dispatchEvent(new Event('shindo-inventory-change'));
+ const feedback=document.getElementById('shindo-feedback');feedback?.classList.remove('sf-open');document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';
+ overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;
+ v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
+}
+function v585InstallFeedback(){
+ const panel=document.getElementById('shindo-feedback');if(!panel||panel.querySelector('#v585-test-panel'))return;
+ const section=document.createElement('section');section.id='v585-test-panel';
+ section.style.cssText='width:min(100%,540px);margin:30px auto 0;padding:18px;border:1px solid #819e85;border-radius:10px;background:white;display:grid;gap:12px;color:#222';
+ section.innerHTML='<strong>12일차 탈출 테스트 (149번)</strong><label>엔딩아이템 개수 <select id="v585-count">'+Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}개</option>`).join('')+'</select></label><label><input type="checkbox" id="v585-dead"> 준휘 사망 판정</label><label><input type="checkbox" id="v585-missing"> 민규 실종 처리</label><button type="button" id="v585-launch">149번부터 테스트</button><button type="button" id="v585-exit">테스트 종료 · 기존 진행 복원</button><small>테스트는 일반 저장 목록과 분리됩니다.</small>';
+ panel.querySelector('.sf-bottom')?.after(section);
+ section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked);
+ section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
+ const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();};
+ new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   ...[[150,'생활관 개인실',12],[158,'도입',13],[165,'생활관 복도',13],[167,'생활관 내부',13],[169,'생활관 외부',13],[172,'마을길',13],[173,'본당 외부',13],[216,'생활관 외부',13],[219,'공양실 외부',13],[274,'마을길',13],[275,'본당 외부',13],[276,'본당 내부',13],[281,'교주실 문 앞',13]].map(([n,p,d])=>[V585_AT(n),p,d]),
    ...[[48,'기도관 내부'],[69,'예술당 내부'],[81,'생활관 내부'],[85,'생활관 개인실'],[91,'은재의 방'],[95,'은재의 방'],[98,'생활관 복도'],[102,'생활관 세탁실'],[106,'생활관 세탁실'],[109,'생활관 세탁실'],[113,'본당 내부'],[118,'본당 도서실'],[123,'본당 사무실'],[131,'본당 사무실'],[135,'고해소 외부'],[139,'공양실 외부']].map(([n,p])=>[V584_AT(n),p,12]),
    [V582_AT(2),'생활관 개인실',11],[V582_AT(11),'도입',12],[V582_AT(12),'생활관 개인실',12],[V582_AT(19),'기도관 · 새벽기도',12],[V582_AT(26),'생활관 개인실 · 새벽기도',12],[V582_AT(36),'공양제',12],
    [V580_AT(233),'중앙광장',4,true],
@@ -16747,6 +17072,7 @@ function v4975cAutoFailure(error){
  document.dispatchEvent(new CustomEvent('shindo-v4972-save-error',{detail:'자동저장에 실패했습니다. 기존 저장기록은 유지됩니다.'}));
 }
 function v4972EntryHook(scene){
+ if(v585Testing())return;
  try{
   if(!scene||!overlay.classList.contains('active')||v4973Restoring)return;
   // V497-5e: render() skips unselected branch lines; do not register them as visits.
@@ -16780,6 +17106,8 @@ function v4972EntryHook(scene){
  }catch(error){v4975cAutoFailure(error)}
 }
 function v4972ManualRestriction(scene){
+ if(v585Testing())return '테스트 중에는 일반 저장을 할 수 없습니다.';
+ if(scene?.v585Seq===281)return '도어락 조작 중에는 직접저장이 불가합니다.';
  if(scene?.v554Seq>=567&&scene.v554Seq<=577)return '도어락 조작 중에는 직접저장이 불가합니다.';
  if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'||localStorage.getItem(V454_DEADLINE_KEY))return '고해소 탐색은 직접저장이 불가합니다.';
  if(scene?.kind==='v316-target-select'||localStorage.getItem('shindo_v316_selection_deadline'))return '고발 선택 중에는 직접저장이 불가합니다.';
@@ -16833,7 +17161,7 @@ function v4973Validate(record){
  if(record.type==='manual'&&(scenes[record.index].v454Explore||scenes[record.index].kind==='v316-target-select'))throw new Error('제한 구간의 직접저장은 복원할 수 없습니다.');
  return source;
 }
-window.SHINDO_v4973Restore=async(id)=>{stopGongyangBell();
+window.SHINDO_v4973Restore=async(id)=>{if(v585Testing())throw new Error('테스트를 종료한 후 저장을 불러와 주세요.');stopGongyangBell();
  if(v4973Restoring)throw new Error('이미 복원 중입니다.');
  v4973Restoring=true;
  let prior,priorResume,priorCursor;
@@ -16870,6 +17198,7 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 @media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
 `;document.head.append(v4973EndingStyle);
 new MutationObserver(v4973AttachEndingButtons).observe(overlay,{childList:true,subtree:true});
+v585InstallFeedback();
 
 })();
 
