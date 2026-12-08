@@ -2965,7 +2965,7 @@ function v450FadeDay4Dawn({attend}){
   });
  }else startFade();
 }
-function v450BeginDay4PrayerFade(){v450FadeDay4Dawn({attend:true});}
+function v450BeginDay4PrayerFade(){if(v577TryWarning(4))return;v450FadeDay4Dawn({attend:true});}
 // V406: Existing Day-4 morning menu, now shown after the offering story.
 function v312StopBeforeOffering(){
  // Day 4 morning begins only after the Day 4 dawn prayer outcome is recorded.
@@ -6892,7 +6892,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6945,7 +6945,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7256,6 +7256,7 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ if(scenes[index]?.v577Seq){const d=v577WarningDay();if(!v441PoliceContact()||!d){const day=d||Number(localStorage.getItem('shindo_current_story_day_v109'));v471Move(v577Offering(day));return;}localStorage.setItem('shindo_current_story_day_v109',String(d));}
  // V573: old Day-11 waiting checkpoints must resume the authored morning.
  v573SyncDay11Transition(scenes[index]);
  v576DoorSync(scenes[index]);
@@ -7768,6 +7769,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v577-control'){v577Control(scene);return;}
  if(scene.kind==='v576-control'){v576Control(scene);return;}
  if(scene.kind==='v574-control'){v574Control(scene);return;}
  if(scene.kind==='v571-control'){v571Control(scene);return;}
@@ -7841,7 +7843,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v293-day4-pending'){locked=false;index=V312_DAY4_ROUTE_START;save();render();return;}
  if(scene.kind==='v312-day4-route'){locked=false;index=v312OfficePatrolDay3()?V312_DAY4_JOSHUA_START:V312_DAY4_NORMAL_START;save();render();return;}
  if(scene.kind==='v312-day4-prayer-choice'){v312ShowPrayerChoice();return;}
- if(scene.kind==='v312-day4-joshua-end'){v312ApplyDay4Prayer(true);locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();return;}
+ if(scene.kind==='v312-day4-joshua-end'){v312ApplyDay4Prayer(true);if(v577TryWarning(4))return;locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();return;}
  if(scene.kind==='v312-day4-before-offering'){
   // Preserve the completed dawn/prayer choice and enter the newly authored ceremony.
   localStorage.setItem('shindo_current_story_day_v109','4');
@@ -9906,7 +9908,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -10338,7 +10340,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -11855,6 +11857,7 @@ function v452FadeDay5ToOffering(){
  }));
 }
 function v452HoldDay5PrayerHall(){
+ if(v577TryWarning(5))return;
  applySceneBackdrop(index,scenes[index]);
  const token=++v452Day5FadeToken;
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -12117,6 +12120,7 @@ function v478ShowDay6PrayerChoice(){
  };
 }
 function v478ShowDay6PrayerHold(){
+ if(index===V478_DAY6_ATTEND_START+3&&v577TryWarning(6))return;
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
@@ -15986,8 +15990,50 @@ function v576Control(scene){
 let v576DoorScene=null;
 function v576DoorSync(scene){if(scene===v576DoorScene)return;v576DoorScene=scene;if(scene?.v576Door)sound('confessionDoor');}
 
+// V577: police dawn-prayer warning, CSV 186–204. Append-only.
+const V577_WARNING_KEY='shindo_v577_prayer_warning_day';
+const V577_PRAYER_KEYS={3:'shindo_day3_prayer_result_v215',4:V312_DAY4_PRAYER_KEY,5:V452_DAY5_PRAYER_KEY,6:V478_DAY6_PRAYER_KEY};
+const V577_START=scenes.length,V577_AT=n=>V577_START+n-186;
+scenes.push(
+{"kind":"v577-control","text":"","v577Seq":186,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"186","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"","출력대사":"","연출":"새벽기도 참여 2회차 새벽기도 직후 / 기도관 배경 유지","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"꼭두새벽부터 신실한 사람이 이렇게나 많다니.","v577Seq":187,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"187","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"꼭두새벽부터 신실한 사람이 이렇게나 많다니.","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"narration","text":"하품을 애써 참아가며…","v577Seq":188,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"188","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"하품을 애써 참아가며…","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"신도들 틈에 섞이려고 할 때였다.","v577Seq":189,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"189","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"신도들 틈에 섞이려고 할 때였다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"어?","v577Seq":190,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"190","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"순영","출력대사":"어?","연출":"","일러스트":"순영_바디1_눈뜬의아"},"speaker":"순영","portrait":"soonyoung/순영_바디1_눈뜬의아"},
+{"kind":"narration","text":"익숙한 얼굴이 옆에 와서 앉는다.","v577Seq":191,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"191","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"익숙한 얼굴이 옆에 와서 앉는다.","연출":"","일러스트":"순영_바디1_의아"},"portrait":"soonyoung/순영_바디1_의아"},
+{"kind":"dialogue","text":"(여기서 인사를 하기엔 어색하지 않나?)","v577Seq":192,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"192","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"(여기서 인사를 하기엔 어색하지 않나?)","연출":"","일러스트":"순영_바디1_기본"},"speaker":"주인공","portrait":"soonyoung/순영_바디1_기본"},
+{"kind":"narration","text":"아니나 다를까.","v577Seq":193,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"193","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"아니나 다를까.","연출":"","일러스트":"순영_바디1_기본"},"portrait":"soonyoung/순영_바디1_기본"},
+{"kind":"narration","text":"순영의 눈빛이 평소와 달리 차가웠다.","v577Seq":194,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"194","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"순영의 눈빛이 평소와 달리 차가웠다.","연출":"","일러스트":"순영_바디2_기본"},"portrait":"soonyoung/순영_바디2_기본"},
+{"kind":"dialogue","text":"새벽기도는 자주 오나?","v577Seq":195,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"195","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"순영","출력대사":"새벽기도는 자주 오나?","연출":"","일러스트":"순영_바디2_질색"},"speaker":"순영","portrait":"soonyoung/순영_바디2_질색"},
+{"kind":"dialogue","text":"아 뭐…","v577Seq":196,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"196","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"아 뭐…","연출":"","일러스트":"순영_바디2_질색"},"speaker":"주인공","portrait":"soonyoung/순영_바디2_질색"},
+{"kind":"dialogue","text":"신도들과 가까워지기 위해 가끔 오죠.","v577Seq":197,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"197","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"신도들과 가까워지기 위해 가끔 오죠.","연출":"","일러스트":"순영_바디1_기본"},"speaker":"주인공","portrait":"soonyoung/순영_바디1_기본"},
+{"kind":"dialogue","text":"너무 자주 오지는 마.","v577Seq":198,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"198","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"순영","출력대사":"너무 자주 오지는 마.","연출":"볼드체","일러스트":"순영_바디2_고민"},"speaker":"순영","portrait":"soonyoung/순영_바디2_고민","boldAll":true},
+{"kind":"dialogue","text":"그러다 동화되어버리면 큰일 난다.","v577Seq":199,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"199","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"순영","출력대사":"그러다 동화되어버리면 큰일 난다.","연출":"볼드체","일러스트":"순영_바디2_고민"},"speaker":"순영","portrait":"soonyoung/순영_바디2_고민","boldAll":true},
+{"kind":"narration","text":"그러고는 다시 기도에 집중하는 척했다.","v577Seq":200,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"200","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"그러고는 다시 기도에 집중하는 척했다.","연출":"","일러스트":"순영_바디1_기본(대화창 넘어가며 페이드아웃)"},"portrait":"soonyoung/순영_바디1_기본","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"(방금 이건 경고였을까?)","v577Seq":201,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"201","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"(방금 이건 경고였을까?)","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"dialogue","text":"(새벽기도에 오면 의심을 받게 된다는 뜻일까.)","v577Seq":202,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"202","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"주인공","출력대사":"(새벽기도에 오면 의심을 받게 된다는 뜻일까.)","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"narration","text":"경찰들과 계속 손발을 맞추려면 새벽기도는 거르는 게 좋겠다.","v577Seq":203,"v486Story":true,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"203","일차":"3일차~6일차","활동구분":"새벽기도","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"경찰들과 계속 손발을 맞추려면 새벽기도는 거르는 게 좋겠다.","연출":"볼드체","일러스트":""},"clearPortrait":true,"boldAll":true},
+{"kind":"v577-control","text":"","v577Seq":204,"v486Story":true,"activityType":"공양제","backdrop":"bg-prayer-hall-interior.jpg","v577Source":{"순번":"204","일차":"3일차~6일차","활동구분":"공양제","선택지구분":"","출력조건":"경찰과 접선한 경우 + 새벽기도에 2회 이상 참여한 경우 최초 1회 출력","캐릭터/그외":"상황설명","출력대사":"","연출":"해당 일차 공양제 씬 연결","일러스트":""},"clearPortrait":true}
+);
+function v577AttendanceDays(day){return [3,4,5,6].filter(d=>d<=day&&localStorage.getItem(V577_PRAYER_KEYS[d])==='참석');}
+function v577WarningDay(){const d=Number(localStorage.getItem(V577_WARNING_KEY));return [4,5,6].includes(d)?d:0;}
+function v577CanWarn(day){return [4,5,6].includes(day)&&v441PoliceContact()&&!v577WarningDay()&&localStorage.getItem(V577_PRAYER_KEYS[day])==='참석'&&v577AttendanceDays(day).length===2;}
+function v577TryWarning(day){
+ if(!v577CanWarn(day))return false;
+ localStorage.setItem(V577_WARNING_KEY,String(day));
+ localStorage.setItem('shindo_current_story_day_v109',String(day));
+ v471Move(V577_AT(186));return true;
+}
+function v577Offering(day){return day===5?V452_DAY5_OFFERING_START:day===6?V469_DAY6_OFFERING_START:V469_DAY4_OFFERING_START;}
+function v577Control(scene){
+ if(scene.v577Seq===186){v471Move(V577_AT(187));return;}
+ if(scene.v577Seq===204){v554Hide();void v570BellPreload();v471FadeJump(v577Offering(v577WarningDay()),690);}
+}
+function v577ResetPrayerWarning(){localStorage.removeItem(V577_WARNING_KEY);for(const k of Object.values(V577_PRAYER_KEYS))localStorage.removeItem(k);}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+  [V577_AT(186),'기도관 · 새벽기도',0,true],
   [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
   ...[[147,'고해소 외부'],[156,'생활관 개인실'],[164,'생활관 개인실'],[169,'기도관 · 새벽기도'],[175,'공양제'],[190,'생활관 개인실'],[225,'생활관 개인실'],[251,'생활관 복도'],[254,'생활관 내부'],[255,'중앙광장'],[256,'쓰레기장'],[264,'마을길']].map(([n,p])=>[V528_AT(n),p,0]),
   [V525_AT(132),'도입',10],
