@@ -5865,11 +5865,19 @@ function v360BoundsFor(key,path){
  if(staticBounds)return Promise.resolve(v365FaceDuoBounds(relative,staticBounds));
  return Promise.all([v360AnalyzeUnknownDuo(path),v365DetectFaceOnPath(path)]).then(([bounds,face])=>v365FaceDuoBounds(relative,bounds,face));
 }
+// V579: Limbo/Psycho only. Preserve the existing scale and alpha-offset correction.
+function v579IsCatDuo(){
+ const left=String(duoLeft.dataset.portraitKey||'').replace(/^duo-/,'');
+ const right=String(duoRight.dataset.portraitKey||'').replace(/^duo-/,'');
+ return (left.startsWith('limbo/')&&right.startsWith('psycho/'))||
+        (left.startsWith('psycho/')&&right.startsWith('limbo/'));
+}
 function v360ApplyDuoPositions(bounds){
  if(!v360IsMobileDuo())return;
  // V394: mobile duo uses exactly the solo canvas scale and bottom baseline.
  // Never scale an individual sprite to make its head reach a fixed top.
- const bottomAnchor=v392MingyuVisibleBottom();
+ const catDuo=v579IsCatDuo();
+ const bottomAnchor=catDuo?window.innerHeight*(1-0.68765):v392MingyuVisibleBottom();
  const baseCanvasHeight=v394MobileCanvasHeight();
  [duoLeft,duoRight].forEach((img,i)=>{
   const [alphaTop,alphaBottom,centerOffset]=bounds[i];
@@ -5880,7 +5888,7 @@ function v360ApplyDuoPositions(bounds){
   const blankBottom=(1-alphaBottom)*cssHeight;
   const bottom=bottomAnchor-blankBottom;
   const offset=centerOffset*cssHeight;
-  const anchor=i===0?27.5:72.5;
+  const anchor=catDuo?(i===0?32:68):(i===0?27.5:72.5);
   img.style.height=cssHeight.toFixed(2)+'px';
   img.style.width='auto';img.style.maxWidth='none';
   img.style.bottom=bottom.toFixed(2)+'px';
@@ -5990,6 +5998,7 @@ function v361AlignPcDuo(bounds){
  });
  if(fitHeights.some(fitH=>!Number.isFinite(fitH)))return false;
  const targetVisibleBottom=v392MingyuVisibleBottom();
+ const catDuo=v579IsCatDuo();
  images.forEach((img,i)=>{
   // The 3rd V360 bound is (PNG center - visible alpha center) / PNG height.
   // fitH is the actual image content height after object-fit:contain, so
@@ -5997,7 +6006,7 @@ function v361AlignPcDuo(bounds){
   // This preserves the V381 36.5%/63.5% anchor, height and width on PC.
   const fitH=fitHeights[i];
   const dx=(Number(bounds[i][2])||0)*fitH;
-  const anchor=i===0?36.5:63.5;
+  const anchor=catDuo?(i===0?39.2:60.8):(i===0?36.5:63.5);
   const rounded=Math.round(Math.abs(dx)*100)/100;
   img.style.left=rounded>=0.01?`calc(${anchor}% ${dx<0?'-':'+'} ${rounded}px)`:anchor+'%';
   img.style.bottom=(targetVisibleBottom-(1-bounds[i][1])*fitH).toFixed(2)+'px';
