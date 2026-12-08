@@ -2260,7 +2260,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -2895,8 +2895,8 @@ function v312ShowPrayerChoice(){
   e.stopPropagation();
   if(!v312ApplyDay4Prayer(button.dataset.v312Prayer==='1'))return;
   menu.style.display='none';
-  if(button.dataset.v312Prayer==='1')v450BeginDay4PrayerFade();
-  else{locked=false;index=V450_DAY4_SKIP_PRAYER_START;save();render();}
+  if(localStorage.getItem(V312_DAY4_PRAYER_KEY)==='참석')v450BeginDay4PrayerFade();
+  else v471Move(V578_AT(226));
  };
 }
 // V450: Day-4 dawn transition. Existing prayer reward and offering remain unchanged.
@@ -2965,7 +2965,7 @@ function v450FadeDay4Dawn({attend}){
   });
  }else startFade();
 }
-function v450BeginDay4PrayerFade(){if(v577TryWarning(4))return;v450FadeDay4Dawn({attend:true});}
+function v450BeginDay4PrayerFade(){v471Move(V578_AT(219));}
 // V406: Existing Day-4 morning menu, now shown after the offering story.
 function v312StopBeforeOffering(){
  // Day 4 morning begins only after the Day 4 dawn prayer outcome is recorded.
@@ -6892,7 +6892,7 @@ function findCurrentAreaSkipTarget(){
  return -1;
 }
 function updateAreaSkipButton(){
- if(scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
+ if(scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq){areaSkipButton.hidden=true;return;}
  if(scenes[index]?.v411Mingyu||scenes[index]?.v538Seq||scenes[index]?.v538MissingLaundry||scenes[index]?.v432LaundryAccepted){areaSkipButton.hidden=true;return;}
  const target=findCurrentAreaSkipTarget();
  areaSkipButton.hidden=target<=v544LogicalIndex(index);
@@ -6945,7 +6945,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
- if(scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
+ if(scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
  if(scenes[target]?.kind==='v178-day3-title')prepareV178BellFromGesture();
@@ -7256,6 +7256,9 @@ function v354StopHyungjeSfx(){
 
 function render(){
  if(v4973Restoring)return;
+ if(index===V215_DAY3_NORMAL_START+2){const p=localStorage.getItem(V577_PRAYER_KEYS[3]);v471Move(p==='참석'?V578_AT(205):p==='불참'?V578_AT(212):V215_DAY3_NORMAL_START+1);return;}
+ if(index===V450_DAY4_SKIP_PRAYER_START||index===V450_DAY4_SKIP_PRAYER_START+1){v471Move(V578_AT(226));return;}
+ if(scenes[index]?.v578Seq){localStorage.setItem('shindo_current_story_day_v109',String(scenes[index].storyDay));overlay.classList.remove('confession-blackout','v293-day4-title');}
  if(scenes[index]?.v577Seq){const d=v577WarningDay();if(!v441PoliceContact()||!d){const day=d||Number(localStorage.getItem('shindo_current_story_day_v109'));v471Move(v577Offering(day));return;}localStorage.setItem('shindo_current_story_day_v109',String(d));}
  // V573: old Day-11 waiting checkpoints must resume the authored morning.
  v573SyncDay11Transition(scenes[index]);
@@ -7769,6 +7772,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v550-control'){v550Control(scene);return;}
  if(scene.kind==='v554-control'){v554Control(scene);return;}
  if(scene.kind==='v553-control'){v553Control(scene);return;}
+ if(scene.kind==='v578-control'){v578Control(scene);return;}
  if(scene.kind==='v577-control'){v577Control(scene);return;}
  if(scene.kind==='v576-control'){v576Control(scene);return;}
  if(scene.kind==='v574-control'){v574Control(scene);return;}
@@ -8986,8 +8990,8 @@ function showV215Day3PrayerChoice(){
  el.style.display='flex';
  for(const b of el.querySelectorAll('[data-v215-prayer]')){
   b.onclick=e=>{
-   e.stopPropagation();v215ApplyDay3Prayer(b.dataset.v215Prayer==='1');
-   el.style.display='none';locked=false;index++;save();render();
+   e.stopPropagation();const attend=b.dataset.v215Prayer==='1';if(!v215ApplyDay3Prayer(attend))return;
+   el.style.display='none';v471Move(V578_AT(localStorage.getItem(V577_PRAYER_KEYS[3])==='참석'?205:212));
   };
  }
 }
@@ -10340,7 +10344,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
  if(scenes[index]?.kind==='v335-gyeolsok-day-title'||scenes[index]?.kind==='v344-hyungje-day-title'||scenes[index]?.kind==='v346-hyungje-hansol-day-title')return;
- if(['v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
+ if(['v578-control','v577-control','v576-control','v574-control','v571-control','v554-control','v550-control','v528-control','v525-control','v524-control','v522-control','v521-control','v521-day9-pending','v520-control','v520-choice','v519-control','v519-choice','v519-afternoon-end','v316-target-select'].includes(scenes[index]?.kind))return;
  if(scenes[index]?.kind==='v513-control'||scenes[index]?.kind==='v514-control'||scenes[index]?.kind==='v515-control'||scenes[index]?.kind==='v516-control')return;
  if(scenes[index]?.kind==='v510-control'||scenes[index]?.kind==='v510-special-end'||scenes[index]?.v510Target)return;
  if(scenes[index]?.v528Auto||scenes[index]?.v524Auto||scenes[index]?.v281WibanFinal||scenes[index]?.v505FallLine||scenes[index]?.kind==='v507-choice'||scenes[index]?.kind==='v507-pending'||scenes[index]?.v507Target)return;
@@ -16031,8 +16035,57 @@ function v577Control(scene){
 }
 function v577ResetPrayerWarning(){localStorage.removeItem(V577_WARNING_KEY);for(const k of Object.values(V577_PRAYER_KEYS))localStorage.removeItem(k);}
 
+// V578: Day 3/4 ordinary dawn prayer, CSV 205–232. Append only.
+const V578_START=scenes.length,V578_AT=n=>V578_START+n-205;
+scenes.push(
+{"kind":"v578-control","text":"","v578Seq":205,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"205","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"여기는 그래도 좋은 곳 같다.","v578Seq":206,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"206","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"여기는 그래도 좋은 곳 같다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"누구를 속이지 않아도 되는 곳.","v578Seq":207,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"207","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"누구를 속이지 않아도 되는 곳.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"이런 평화로움이 조금은 이질적인 곳.","v578Seq":208,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"208","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"이런 평화로움이 조금은 이질적인 곳.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"그래서 오히려 숨이 트인다.","v578Seq":209,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"209","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그래서 오히려 숨이 트인다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v578-control","text":"","v578Seq":210,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"210","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 2초 유지","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":211,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"211","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"3일차 공양제 씬 연결","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":212,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"212","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 유지","일러스트":""}},
+{"kind":"dialogue","text":"그 정도의 정성을 들이고 싶지 않다.","v578Seq":213,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"213","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"그 정도의 정성을 들이고 싶지 않다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"잠이나 더 자는게 중요하다.","v578Seq":214,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"214","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"잠이나 더 자는게 중요하다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"피곤함을 이겨내는게 더 좋아.","v578Seq":215,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"215","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"피곤함을 이겨내는게 더 좋아.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"조금만 더 자야지…","v578Seq":216,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"216","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"조금만 더 자야지…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v578-control","text":"","v578Seq":217,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"217","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 2초 유지","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":218,"v486Story":true,"storyDay":3,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"218","일차":"3일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"3일차 공양제 씬 연결","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":219,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"219","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 전환","일러스트":""}},
+{"kind":"dialogue","text":"꼭두새벽이지만 마음은 편안하다.","v578Seq":220,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"220","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"꼭두새벽이지만 마음은 편안하다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"정신을 맑게 해 주는 것 같다.","v578Seq":221,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"221","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"정신을 맑게 해 주는 것 같다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"카밀레교의 모든 곳이…","v578Seq":222,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"222","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"카밀레교의 모든 곳이…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"새벽기도 분위기면 좋을텐데 말이지.","v578Seq":223,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"223","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"새벽기도 분위기면 좋을텐데 말이지.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v578-control","text":"","v578Seq":224,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"224","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"기도관 내부 배경 2초 유지","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":225,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v578Source":{"순번":"225","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여한다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"3일차 공양제 씬 연결","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":226,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"226","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 유지","일러스트":""}},
+{"kind":"dialogue","text":"기도는 신실한 사람이나 가는거다.","v578Seq":227,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"227","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"기도는 신실한 사람이나 가는거다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"난 잠입 취재 목적으로 온 거지,","v578Seq":228,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"228","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"난 잠입 취재 목적으로 온 거지,","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"신앙심을 키우려고 온 게 아니다.","v578Seq":229,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"229","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"신앙심을 키우려고 온 게 아니다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"잠이나 더 자야겠다…","v578Seq":230,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"230","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"주인공","출력대사":"잠이나 더 자야겠다…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v578-control","text":"","v578Seq":231,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"231","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"봉봉이방 배경 2초 유지","일러스트":""}},
+{"kind":"v578-control","text":"","v578Seq":232,"v486Story":true,"storyDay":4,"activityType":"새벽기도","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v578Source":{"순번":"232","일차":"4일차","활동구분":"새벽기도","선택지구분":"참여하지 않는다. 선택 시","출력조건":"공통","캐릭터/그외":"","출력대사":"","연출":"3일차 공양제 씬 연결","일러스트":""}}
+);
+function v578Next(current){
+ const n=scenes[current]?.v578Seq;
+ return (n>=206&&n<=209||n>=213&&n<=216||n>=220&&n<=223||n>=227&&n<=230)?V578_AT(n+1):null;
+}
+function v578Offering(day){return day===3?V218_GONGYANG_START_BY_DAY[3]:V312_DAY4_BEFORE_OFFERING;}
+function v578Control(scene){
+ const n=scene.v578Seq;
+ if([205,212,219,226].includes(n)){v554Hide();v573ScheduleDay11(scene,690,()=>v471Move(V578_AT(n+1)));return;}
+ if([210,217,224,231].includes(n)){v554Hide();void v570BellPreload();v573ScheduleDay11(scene,2000,()=>v471Move(V578_AT(n+1)));return;}
+ if([211,218,225,232].includes(n)){
+  if(n===225&&v577TryWarning(4))return;
+  v554Hide();void v570BellPreload();v471FadeJump(v578Offering(scene.storyDay),690);
+ }
+}
+
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+  [V578_AT(205),'기도관 · 새벽기도',3,true],[V578_AT(212),'생활관 개인실 · 새벽기도',3,true],
+  [V578_AT(219),'기도관 · 새벽기도',4,true],[V578_AT(226),'생활관 개인실 · 새벽기도',4,true],
   [V577_AT(186),'기도관 · 새벽기도',0,true],
   [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
   ...[[147,'고해소 외부'],[156,'생활관 개인실'],[164,'생활관 개인실'],[169,'기도관 · 새벽기도'],[175,'공양제'],[190,'생활관 개인실'],[225,'생활관 개인실'],[251,'생활관 복도'],[254,'생활관 내부'],[255,'중앙광장'],[256,'쓰레기장'],[264,'마을길']].map(([n,p])=>[V528_AT(n),p,0]),
