@@ -9099,7 +9099,7 @@ function showV178Holding(type){
    visible.map(x=>'<button type="button" data-v201-patrol="'+x.value+'">'+x.name+'</button>').join('')+
    (lateDay?'<button type="button" data-v453-confession="1"'+
     (v455CanEnterConfessionalExplore()?'':' disabled aria-disabled="true" style="opacity:.4;cursor:not-allowed;pointer-events:none;background:rgba(32,32,32,.45);"')+
-    '>고해소 탐색</button>':'')+((v576AfternoonActive()||v554AfternoonActive())?'<button type="button" data-v554-leader="1">교주실 탐색</button>':'')+'</div>'+
+    '>고해소 탐색</button>':'')+(v581LeaderAvailable()?'<button type="button" data-v554-leader="1">교주실 탐색</button>':'')+'</div>'+
    (lateDay?'<button type="button" data-v453-back="1" style="margin-top:10px;border-color:#555;font-size:13px;padding:10px 12px">← 오후활동으로 돌아가기</button>':'');
   el.style.display='flex';
   el.querySelectorAll('[data-v201-patrol]').forEach(button=>button.onclick=e=>{
@@ -15981,8 +15981,12 @@ function v576EndActivity(reason='normal'){
  v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
  localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.setItem('shindo_v576_day11_finish_reason',reason);v471Move(V576_DAY11_PENDING);
 }
+// V581: Day 11 may explore the leader's room only if Day 10 did not select it.
+function v581LeaderAvailable(){
+ return v576AfternoonActive()?!v572LeaderSelected(10):v554AfternoonActive();
+}
 function v576SelectLeader(){
- if(!v576AfternoonActive())return;
+ if(!v576AfternoonActive()||!v581LeaderAvailable())return;
  v572RecordLeaderSelection(11);window.SHINDO_addPlayRecord?.('선택','11일차 야간순찰 자원: 교주실 탐색',11);window.SHINDO_applyAffinityEvent?.('afternoon','교주실 탐색',11);
  localStorage.removeItem(V480_DAY6_PM_KEY);v471Move(V576_LEADER_PENDING);
 }
