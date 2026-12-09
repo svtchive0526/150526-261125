@@ -17355,7 +17355,7 @@ scenes.push(
 );
 const V600_EPILOGUE={};
 for(const name of ["구원","탈출","미정"]){V600_EPILOGUE[name]=scenes.length;scenes.push({kind:"v587-control",v587Pending:"epilogue-"+name,storyDay:13,v486Story:true,activityType:"에필로그",backdrop:"",clearPortrait:true});}
-const V603_START=scenes.length,V603_AT=n=>V603_START+n-697;
+const V603_START=scenes.length,V603_AT=n=>n===820?V605_BLACKOUT:n>=821?V603_START+n-698:V603_START+n-697;
 scenes.push(
 {"kind":"narration","text":"카밀레교에서 탈출한 지도 어느덧 보름이 지났다.","v587Seq":697,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-street.jpg","v603Source":{"순번":"697","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"상황설명","출력대사":"카밀레교에서 탈출한 지도 어느덧 보름이 지났다.","연출":"길거리 배경 전환","일러스트":""},"clearPortrait":true},
 {"kind":"narration","text":"어떻게 그런 무모한 짓을 했는지…","v587Seq":698,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-street.jpg","v603Source":{"순번":"698","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"상황설명","출력대사":"어떻게 그런 무모한 짓을 했는지…","연출":"","일러스트":""},"clearPortrait":true},
@@ -17478,12 +17478,13 @@ scenes.push(
 {"kind":"dialogue","text":"신도. 새로운 길이 된다.","v587Seq":815,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"815","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"주인공","출력대사":"신도. 새로운 길이 된다.","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true,"clearPortrait":true},
 {"kind":"dialogue","text":"사람은 살아가며 수많은 새로운 길을 걷는다.","v587Seq":816,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"816","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"주인공","출력대사":"사람은 살아가며 수많은 새로운 길을 걷는다.","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
 {"kind":"dialogue","text":"부디 다들, 어디서든 잘 지내길.","v587Seq":817,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"817","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"주인공","출력대사":"부디 다들, 어디서든 잘 지내길.","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true,"clearPortrait":true},
-{"kind":"dialogue","text":"나 역시 그럴 거니까.","v587Seq":818,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"818","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"주인공","출력대사":"나 역시 그럴 거니까.","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true,"clearPortrait":true},
-{"kind":"v587-control","text":"","v587Seq":819,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"819","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 페이드 아웃","일러스트":""},"clearPortrait":true},
-{"kind":"v587-control","text":"[신도新道], 설명: 부디 다들, 어디서든 잘 지내길.","v587Seq":820,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"820","일차":"","활동구분":"","선택지구분":"","출력조건":"","캐릭터/그외":"진엔딩","출력대사":"[신도新道], 설명: 부디 다들, 어디서든 잘 지내길.","연출":"엔딩 화면 3초 유지 후 821번으로 (스킵불가)","일러스트":""},"clearPortrait":true},
-{"kind":"v587-control","text":"The End. / 감사합니다., [플레이 다시 하기] 버튼","v587Seq":821,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"821","일차":"","활동구분":"","선택지구분":"","출력조건":"","캐릭터/그외":"진엔딩","출력대사":"The End. / 감사합니다., [플레이 다시 하기] 버튼","연출":"/ 기준으로 줄바꿈, [플레이 다시 하기] 버튼 클릭 시 완전 초기화, LifeInMotion 배경음 재생 종료(자연스럽게 소리 줄어들며 끝나도록)","일러스트":""},"clearPortrait":true}
+{"kind":"dialogue","text":"나 역시 그럴 거니까.","v587Seq":818,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"818","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"주인공","출력대사":"나 역시 그럴 거니까.","연출":"볼드체 / 대화창 넘어가면서 대화창 페이드아웃","일러스트":""},"speaker":"주인공","boldAll":true,"clearPortrait":true},
+{"kind":"v587-control","text":"","v587Seq":819,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"bg-epilogue-bongbong-article.jpg","v603Source":{"순번":"819","일차":"","활동구분":"","선택지구분":"","출력조건":"","캐릭터/그외":"","출력대사":"","연출":"굿엔딩_림보싸이코 일러스트 전환 > 3초 유지(스킵 불가)","일러스트":""},"clearPortrait":true},
+{"kind":"v587-control","text":"[신도新道], 설명: 부디 다들, 어디서든 잘 지내길.","v587Seq":821,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"821","일차":"","활동구분":"","선택지구분":"","출력조건":"","캐릭터/그외":"진엔딩","출력대사":"[신도新道], 설명: 부디 다들, 어디서든 잘 지내길.","연출":"엔딩 화면 3초 유지 후 821번으로 (스킵불가)","일러스트":""},"clearPortrait":true},
+{"kind":"v587-control","text":"The End. / 감사합니다., [플레이 다시 하기] 버튼","v587Seq":822,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"822","일차":"","활동구분":"","선택지구분":"","출력조건":"","캐릭터/그외":"진엔딩","출력대사":"The End. / 감사합니다., [플레이 다시 하기] 버튼","연출":"/ 기준으로 줄바꿈, [플레이 다시 하기] 버튼 클릭 시 완전 초기화, LifeInMotion 배경음 재생 종료(자연스럽게 소리 줄어들며 끝나도록)","일러스트":""},"clearPortrait":true}
 );
 const V603_ESCAPE_REST=scenes.length;scenes.push({kind:"v587-control",v587Pending:"epilogue-탈출-후속",storyDay:13,v486Story:true,activityType:"에필로그",backdrop:"",clearPortrait:true});
+const V605_BLACKOUT=scenes.length;scenes.push({"kind":"v587-control","text":"","v587Seq":820,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"820","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 페이드 아웃","일러스트":""},"clearPortrait":true});
 const V587_SEARCH=[['책상 서랍을 뒤진다.',328],['벽에 걸린 삐뚤어진 그림을 본다.',334],['책상 위 전화기를 집어 든다.',339],['책상 위 컴퓨터를 킨다.',345]];
 function v587DoorEntry(state,dead){return state.opened?321:dead?298:282;}
 function v587Visited(){return [...new Set((Array.isArray(v585DoorState().searchVisited)?v585DoorState().searchVisited:[]).filter(n=>V587_SEARCH.some(x=>x[1]===n)))];}
@@ -17691,10 +17692,10 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n===671)v587Play('body-fall-in-grass-close.mp3',.5);
  if(n===679||n===680){if(![...v587Voices].some(v=>v.v600ForestFeet)){const v=v587Play('01-4.mp3',.3,{loop:true});v.v600ForestFeet=true;}}
  if(n>=681&&n<=696){for(const v of [...v587Voices])if(v.v600ForestFeet&&!v.v600Fading){v.v600Fading=true;v587BgmVolume(0,.65,v);setTimeout(()=>v587StopVoice(v),700);}}
- if((n>=684&&n<=820||scene.v587Pending?.startsWith('epilogue-'))&&![...v587Voices].some(v=>v.file==='LifeInMotion.mp3')){const v=v587Play('LifeInMotion.mp3',0,{loop:true});v587BgmVolume(.25,2,v);}
+ if((n>=684&&n<=821||scene.v587Pending?.startsWith('epilogue-'))&&![...v587Voices].some(v=>v.file==='LifeInMotion.mp3')){const v=v587Play('LifeInMotion.mp3',0,{loop:true});v587BgmVolume(.25,2,v);}
  if(n===307)void v570BellPreload();
 }
-function v587BeforeAdvance(scene){if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
+function v587BeforeAdvance(scene){if(scene?.v587Seq===818){locked=true;areaSkipButton.hidden=true;box.style.transition='opacity .65s ease';box.style.opacity='0';v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V603_AT(819));});return true;}if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
  locked=true;box.style.transition='opacity .65s ease';box.style.opacity='0';
  v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V587_AT(scene.v587Seq+1));});return true;
 }
@@ -17706,8 +17707,9 @@ function v587Control(scene){const n=scene.v587Seq;
  if(scene.v587Pending==='final-exit'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='office'&&st.finalExit==='exit'){v471Move(V600_AT(635));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):st.stairsExit!=='office'?V594_AT(512):V597_AT(598));return;}
  if(scene.v587Pending==='epilogue-구원'){v585DoorSet({v603Ending:'구원'});v471Move(V603_AT(697));return;}
  if(scene.v587Pending==='epilogue-탈출'){v585DoorSet({v603Ending:'탈출'});if(v538LaundryStatus()==='missing'){v471Move(V603_AT(745));return;}v471Move(V603_ESCAPE_REST);return;}
- if(n===819){v554Hide();v471FadeJump(V603_AT(820),690);return;}
- if(n===820||n===821){v603TrueEnding(scene);return;}
+ if(n===819){v605GoodEndingArt(scene);return;}
+ if(n===820){v554Hide();overlay.classList.add('confession-blackout');storyBackdrop.style.opacity='0';v573ScheduleDay11(scene,690,()=>v471Move(V603_AT(821)));return;}
+ if(n===821||n===822){v603TrueEnding(scene);return;}
  if(scene.v587Pending?.startsWith('epilogue-')){v576Pending(scene.v587Pending==='epilogue-미정'?'탈출 분기 미정':scene.v587Pending.slice(9)+' 에필로그','후속 스크립트는 아직 등록되지 않았습니다.');return;}
  if(n===694){v554Hide();v471FadeJump(v601EscapeEndingTarget(),690);return;}
  if(n===695||n===696){if(n===695&&v601EscapeEndingTarget()!==V600_AT(695)){v471Move(v601EscapeEndingTarget());return;}v600SuccessEnding(scene);return;}
@@ -17747,13 +17749,23 @@ function v600SuccessEnding(scene){
  v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V600_EPILOGUE[name]);});
 }
 function v603Survivors(dead=v554Dead){return [['승철','승철이 형'],['지훈','지훈이 형'],['찬','찬이']].filter(([n])=>!dead(n)).map(([,label])=>label);}
+// V605: final illustration, then blackout, then the original title and wordmark.
+function v605GoodEndingArt(scene){
+ if(v587Ending===scene&&overlay.querySelector('.v605-good-art'))return;
+ v587Ending=scene;v554Hide();stopVnTyping(false);
+ const layer=document.createElement('div');layer.className='shindo-ending v605-good-art';layer.style.cssText='position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease';
+ const img=document.createElement('img');img.alt='';img.style.cssText='display:block;width:100%;height:100%;object-fit:contain';layer.append(img);overlay.append(layer);
+ let started=false;const begin=()=>{if(started||scenes[index]!==scene||!layer.isConnected)return;started=true;requestAnimationFrame(()=>{if(layer.isConnected)layer.style.opacity='1';});v573ScheduleDay11(scene,3650,()=>{layer.style.opacity='0';v573ScheduleDay11(scene,690,()=>{layer.remove();v471Move(V603_AT(820));});});};
+ img.onload=begin;img.onerror=begin;img.src='story-illustrations/ending-good-limbo-psycho.png?v=605';if(img.complete)begin();
+ setTimeout(begin,10000);
+}
 function v603TrueEnding(scene){
  if(v587Ending===scene&&overlay.querySelector('.v603-finale'))return;
  v587Ending=scene;v554Hide();stopVnTyping(false);v585StopShake();v587StopRoll();overlay.classList.add('confession-blackout');
  const end=document.createElement('div');end.className='shindo-ending v205-ending v603-finale';end.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;text-align:center;z-index:100';
- if(scene.v587Seq===820){
+ if(scene.v587Seq===821){
   end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title" style="font-size:clamp(48px,10vw,110px);color:#c00000;letter-spacing:-.04em;margin:0 0 18px">신도<span style="font-size:.65em;margin-left:.08em">新道</span></h1><p>부디 다들, 어디서든 잘 지내길.</p></div>';end.firstElementChild.style.animation="none";overlay.append(end);
-  v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V603_AT(821));});return;
+  v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V603_AT(822));});return;
  }
  end.innerHTML='<div class="shindo-ending-copy v604-the-end-copy"><img class="v604-the-end-wordmark" src="story-ui/the-end-wordmark.png" alt="THE END"><p>감사합니다.</p></div>';
  const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(typeof window.SHINDO_requestFullResetV498==='function')window.SHINDO_requestFullResetV498();else restartFromDay1();};end.append(b);overlay.append(end);
