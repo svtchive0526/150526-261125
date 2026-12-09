@@ -17069,35 +17069,83 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
 const V587_AUDIO=['delosound-suspense.mp3','body-fall-heavy.wav','tapping-on-desk.mp3','papers-tossed-into-air-falling.wav','run-along-the-corridor.mp3','pistol-gunshot.wav','window-break.mp3','lock-beeping.mp3','01-4.mp3','hammer-smash.mp3'];
 const v587Raw=new Map(),v587Buffers=new Map(),v587Voices=new Set();
 let v587Last=null,v587Bgm=null,v587Feet=null,v587RollFrame=0,v587Rolling=false,v587Lids=null,v587Ending=null;
+// V588: dedicated context, gesture unlock before cue entry, and a media-element fallback.
+let v588Ctx=null;
+function v588Context(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+ try{if(!v588Ctx||v588Ctx.state==='closed'){v588Ctx=new AC();v588Ctx.addEventListener('statechange',()=>{if(v588Ctx.state==='running')v588Flush();});}return v588Ctx;}
+ catch(e){return null;}
+}
 function v587Fetch(file){if(!v587Raw.has(file)){const p=fetch('story-audio/'+file,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{v587Raw.delete(file);throw e;});v587Raw.set(file,p);}return v587Raw.get(file);}
-function v587Preload(){for(const file of V587_AUDIO)v587Fetch(file).catch(()=>{});}
 function v587Buffer(file,ctx){if(!v587Buffers.has(file)){const p=v587Fetch(file).then(raw=>ctx.decodeAudioData(raw.slice(0))).catch(e=>{v587Buffers.delete(file);throw e;});v587Buffers.set(file,p);}return v587Buffers.get(file);}
-function v587StopVoice(v){if(!v||!v587Voices.delete(v))return;try{v.source?.stop();}catch(_){}try{v.source?.disconnect();v.gain?.disconnect();}catch(_){}if(v===v587Bgm)v587Bgm=null;if(v===v587Feet)v587Feet=null;}
-function v587Play(file,volume,opts={}){
- const v={file,volume,opts,source:null,gain:null,ctx:null};v587Voices.add(v);
- const ctx=audioContext();if(!ctx){v587StopVoice(v);return v;}
- v587Buffer(file,ctx).then(buf=>{
-  if(!v587Voices.has(v))return;const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime;
+function v587Preload(){const ctx=v588Context();for(const file of V587_AUDIO){if(ctx)v587Buffer(file,ctx).catch(()=>{});else v587Fetch(file).catch(()=>{});}if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});}
+function v587StopVoice(v){if(!v||!v587Voices.delete(v))return;
+ if(v.interval!=null)clearInterval(v.interval);if(v.fadeTimer!=null)clearInterval(v.fadeTimer);
+ if(v.source){v.source.onended=null;try{v.source.stop();}catch(_){}try{v.source.disconnect();}catch(_){}}
+ try{v.gain?.disconnect();}catch(_){}if(v.media){v.media.pause();v.media.removeAttribute('src');v.media.load();}
+ if(v===v587Bgm)v587Bgm=null;if(v===v587Feet)v587Feet=null;
+}
+function v588MediaFade(v,target,seconds){
+ if(v.fadeTimer!=null)clearInterval(v.fadeTimer);v.fadeTimer=null;
+ const a=v.media;if(!a)return;const initial=a.volume;
+ if(!seconds){a.volume=target;return;}const started=performance.now();
+ v.fadeTimer=setInterval(()=>{if(!v587Voices.has(v)){clearInterval(v.fadeTimer);v.fadeTimer=null;return;}const p=Math.min(1,(performance.now()-started)/(seconds*1000));a.volume=initial+(target-initial)*p;if(p===1){clearInterval(v.fadeTimer);v.fadeTimer=null;}},20);
+}
+function v588Media(v){
+ if(!v587Voices.has(v)||v.source||v.mediaPending||v.playing)return;
+ let a=v.media;
+ if(!a){
+  a=v.media=new Audio('story-audio/'+v.file);a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;v.remaining=v.opts.repeats||1;
+  const seek=()=>{if(v.mediaPrimed||!v587Voices.has(v))return;try{a.currentTime=Math.min(v.opts.start||0,Math.max(0,a.duration-.001));v.mediaPrimed=true;}catch(_){} };
+  a.addEventListener('loadedmetadata',seek);if(a.readyState>=1)seek();
+  const segment=()=>{if(!v587Voices.has(v)||!v.playing||a.seeking)return;const end=Math.min(v.opts.end??a.duration,a.duration);if(!Number.isFinite(end)||(!a.ended&&a.currentTime<end))return;
+   if(v.opts.loop||v.remaining>1){if(!v.opts.loop)v.remaining--;try{a.currentTime=v.opts.start||0;}catch(_){}if(a.paused){v.playing=false;v588Media(v);}}
+   else v587StopVoice(v);
+  };
+  a.addEventListener('ended',segment);a.addEventListener('timeupdate',segment);
+  a.addEventListener('error',()=>{if(!v587Voices.has(v))return;console.warn('[SHINDO V588] media failed:',v.file,a.error);v587StopVoice(v);});
+  v.interval=setInterval(segment,15);
+ }
+ v.mediaPending=true;
+ try{Promise.resolve(a.play()).then(()=>{if(!v587Voices.has(v)){a.pause();return;}v.mediaPending=false;v.playing=true;if(v.fadeTo!==undefined){v588MediaFade(v,v.fadeTo,v.fadeSeconds);delete v.fadeTo;}}).catch(e=>{v.mediaPending=false;if(!v587Voices.has(v))return;if(e?.name!=='NotAllowedError'&&e?.name!=='AbortError'){console.warn('[SHINDO V588] playback failed:',v.file,e);v587StopVoice(v);}});}catch(e){v.mediaPending=false;console.warn('[SHINDO V588] playback failed:',v.file,e);}
+}
+function v588StartBuffer(v){
+ if(!v587Voices.has(v)||v.source||v.media||!v.buffer)return;
+ const ctx=v588Context();if(!ctx||ctx.state!=='running'){v588Media(v);return;}
+ try{const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime,buf=v.buffer,opts=v.opts;
   const a=Math.min(opts.start||0,Math.max(0,buf.duration-.001)),b=Math.min(opts.end??buf.duration,buf.duration),length=Math.max(.001,b-a),rate=opts.rate||1;
   v.source=source;v.gain=gain;v.ctx=ctx;source.buffer=buf;source.playbackRate.value=rate;gain.gain.value=v.volume;
   source.connect(gain);gain.connect(ctx.destination);source.onended=()=>v587StopVoice(v);
   if(opts.loop||opts.repeats>1){source.loop=true;source.loopStart=a;source.loopEnd=b;source.start(now,a);if(opts.repeats>1)source.stop(now+length*opts.repeats/rate);}
   else source.start(now,a,length);
-  if(v.fadeTo!==undefined){gain.gain.setValueAtTime(v.volume,now);gain.gain.linearRampToValueAtTime(v.fadeTo,now+v.fadeSeconds);}
- }).catch(e=>{console.warn('[SHINDO V587] audio failed:',file,e);v587StopVoice(v);});return v;
+  v.playing=true;if(v.fadeTo!==undefined){gain.gain.setValueAtTime(v.volume,now);gain.gain.linearRampToValueAtTime(v.fadeTo,now+v.fadeSeconds);delete v.fadeTo;}
+ }catch(e){console.warn('[SHINDO V588] WebAudio fallback:',v.file,e);if(v.source){v.source.onended=null;try{v.source.stop();}catch(_){}try{v.source.disconnect();}catch(_){}}try{v.gain?.disconnect();}catch(_){}v.source=null;v.gain=null;v.playing=false;v588Media(v);}
+}
+function v588Flush(){for(const v of [...v587Voices]){if(v.media&&!v.playing)v588Media(v);else if(v.buffer&&!v.source&&!v.media)v588StartBuffer(v);}}
+function v587Play(file,volume,opts={}){
+ const v={file,volume,opts,source:null,gain:null,ctx:null,media:null,playing:false,mediaPending:false,interval:null,fadeTimer:null};v587Voices.add(v);
+ const ctx=v588Context();
+ if(!ctx){v588Media(v);return v;}
+ if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ // Even if a decode or network request stalls, a direct media request can play.
+ const fallback=setTimeout(()=>{if(v587Voices.has(v)&&!v.source&&!v.media)v588Media(v);},900);
+ v587Buffer(file,ctx).then(buf=>{clearTimeout(fallback);if(!v587Voices.has(v))return;v.buffer=buf;if(!v.media)v588StartBuffer(v);}).catch(e=>{clearTimeout(fallback);if(!v587Voices.has(v))return;console.warn('[SHINDO V588] decode fallback:',file,e);v588Media(v);});return v;
 }
 function v587BgmVolume(value,seconds=0){const v=v587Bgm;if(!v)return;
  if(v.gain&&v.ctx){const g=v.gain.gain,now=v.ctx.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);if(seconds)g.linearRampToValueAtTime(value,now+seconds);else g.setValueAtTime(value,now);v.volume=value;delete v.fadeTo;}
+ else if(v.media){if(seconds&&!v.playing){v.fadeTo=value;v.fadeSeconds=seconds;}else{v588MediaFade(v,value,seconds);v.volume=value;delete v.fadeTo;}}
  else if(seconds){v.fadeTo=value;v.fadeSeconds=seconds;}else{v.volume=value;delete v.fadeTo;}
 }
-function v587Unlock(){if(v587Voices.size){const ctx=audioContext();ctx?.resume?.().catch(()=>{});}}
-window.addEventListener('pointerdown',v587Unlock,true);window.addEventListener('keydown',v587Unlock,true);
+function v587Unlock(){const scene=scenes[index];if(!v587Voices.size&&scene?.v585Seq!==281&&!scene?.v587Seq&&!scene?.v587Pending)return;const ctx=v588Context();if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});v588Flush();}
+for(const type of ['pointerdown','click','keydown','touchend'])document.addEventListener(type,v587Unlock,true);
 function v587StopRoll(){if(v587RollFrame)cancelAnimationFrame(v587RollFrame);v587RollFrame=0;if(v587Rolling){for(const el of [storyBackdrop,storyUnderlay]){el.style.removeProperty('translate');el.style.removeProperty('rotate');el.style.removeProperty('scale');}v587Rolling=false;}}
+// V588: one sideways fall, not a full roll. Keep the dialogue layer untouched.
 function v587Roll(){v587StopRoll();v585StopShake();if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
- v587Rolling=true;const start=performance.now();const tick=now=>{if(!v587Rolling)return;const t=(now-start)/1000,p=Math.min(1,t/1.35),e=p*p*(3-2*p),bounce=t>1.35?Math.sin((t-1.35)*23)*Math.exp(-(t-1.35)*8):0;
+ v587Rolling=true;const start=performance.now();const tick=now=>{if(!v587Rolling)return;const t=(now-start)/1000;
+  const p=Math.min(1,t/.82),e=p*p*(3-2*p),bounce=t>.82?Math.sin((t-.82)*25)*Math.exp(-(t-.82)*8):0;
   const w=storyBackdrop.clientWidth||innerWidth,h=storyBackdrop.clientHeight||innerHeight;
-  for(const el of [storyBackdrop,storyUnderlay]){el.style.translate=`${Math.sin(e*Math.PI*2)*w*.08}px ${-Math.sin(e*Math.PI)*h*.14+bounce*h*.035}px`;el.style.rotate=`${360*e+bounce*8}deg`;el.style.scale=String(1+Math.sin(e*Math.PI)*.68+Math.abs(bounce)*.12);}
-  if(t<1.85)v587RollFrame=requestAnimationFrame(tick);else v587StopRoll();
+  for(const el of [storyBackdrop,storyUnderlay]){el.style.translate=`${e*w*.08+bounce*w*.025}px ${-e*h*.12+bounce*h*.035}px`;el.style.rotate=`${81*e+bounce*5}deg`;el.style.scale=String(1+e*.85+Math.abs(bounce)*.08);}
+  if(t<1.35)v587RollFrame=requestAnimationFrame(tick);else v587RollFrame=0;
  };v587RollFrame=requestAnimationFrame(tick);
 }
 function v587RemoveLids(){v587Lids?.remove();v587Lids=null;}
@@ -17113,10 +17161,10 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n!==306)overlay.classList.remove('confession-blackout','v293-day4-title');
  if(n!==452)v585SetShake(v587Motion(n));else v587Roll();
  if(n>=429&&n<=470||scene.v587Pending){
-  if(!v587Bgm)v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:.5,{loop:true});
-  if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(.5,1.2);
+  if(!v587Bgm||!v587Voices.has(v587Bgm))v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:.5,{loop:true});
+  if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(.5,1.2);else if(n>=453&&v587Bgm?.volume===0&&v587Bgm.fadeTo===undefined&&!v587Bgm.fadeTimer)v587BgmVolume(.5,1.2);
  }else if(v587Bgm)v587StopVoice(v587Bgm);
- if(v587Running(n)){if(!v587Feet)v587Feet=v587Play('run-along-the-corridor.mp3',.8,{start:2,end:7,loop:true});}else if(v587Feet)v587StopVoice(v587Feet);
+ if(v587Running(n)){if(!v587Feet||!v587Voices.has(v587Feet))v587Feet=v587Play('run-along-the-corridor.mp3',.8,{start:2,end:7,loop:true});}else if(v587Feet)v587StopVoice(v587Feet);
  if(n===282||n===298)v587Play('lock-beeping.mp3',1,{start:7.5,repeats:4});
  if(n===285||n===301)v587Play('01-4.mp3',.7,{rate:2});
  if(n===291)v587Play('hammer-smash.mp3',.95);
