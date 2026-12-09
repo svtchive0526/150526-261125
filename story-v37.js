@@ -16679,6 +16679,7 @@ scenes.push(
 );
 const V585_STAY=scenes.length;scenes.push({kind:'v585-control',v585Pending:'stay',v486Story:true,storyDay:12,activityType:'저녁시간',backdrop:'bg-bongbong-room.jpg',clearPortrait:true});
 const V585_DOOR_RESULT='shindo_v585_door_state',V585_TEST='svter_v585_test_backup';
+const V589_TEST_RESTORED='svter_v589_test_restored';
 function v585EvidenceLine(count=v582EndingCount()){return count===10?154:count>=6?155:156}
 function v585Explored(){return v572LeaderSelected(10)||v572LeaderSelected(11)}
 function v585Next(current){
@@ -16820,11 +16821,43 @@ function v585Control(scene){
  if(n===281){v585ShowDoor();return;}
 }
 // Feedback test runs use a reversible local state snapshot and never add to the normal save archive.
-function v585Testing(){return !!localStorage.getItem(V585_TEST)}
-function v585ExitTest(){
- const backup=v585ReadTest();if(!backup)return;v585Reset();v4973ReplaceState(backup.state);
- for(const [k,val] of Object.entries(backup.session)){if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
- localStorage.removeItem(V585_TEST);location.reload();
+function v585Testing(){return !!localStorage.getItem(V585_TEST)&&localStorage.getItem(V589_TEST_RESTORED)!=='1'}
+// V589: protect the original test snapshot until the restored document boots.
+async function v585ExitTest(){
+ if(v4973Restoring)return;
+ const backup=v585ReadTest();
+ if(!backup||!backup.state||typeof backup.state!=='object'||Array.isArray(backup.state)||!backup.session||typeof backup.session!=='object'||Array.isArray(backup.session)||!Object.entries(backup.state).every(([k,v])=>v4973StateKey(k)&&typeof v==='string')){alert('기존 진행 백업을 확인할 수 없습니다. 테스트 기록을 삭제하지 않았습니다.');return;}
+ const sessionKeys=[V4973_RESUME,'svter_v4972_cursor'];
+ if(!sessionKeys.every(k=>Object.prototype.hasOwnProperty.call(backup.session,k)&&(backup.session[k]===null||typeof backup.session[k]==='string'))){alert('기존 진행 백업의 실행 상태가 올바르지 않습니다.');return;}
+ v4973Restoring=true;locked=true;
+ let previous=null,previousSession=null;
+ try{
+  previous=v4973RawState();previousSession=Object.fromEntries(sessionKeys.map(k=>[k,sessionStorage.getItem(k)]));
+  // Stop input, scene callbacks and sound before replacing any persistent state.
+  clearTimeout(timer);timer=null;v573CancelDay11Transition();v471RemoveFade();stopVnTyping(false);
+  endingTimers.forEach(clearTimeout);endingTimers.length=0;
+  v545ClearPopups();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585Reset();
+  const release=v589ReleaseEscapeAudio();
+  v4973ReplaceState(backup.state);
+  for(const k of sessionKeys){const val=backup.session[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
+  // Only set this marker after both persistent and session state were restored.
+  localStorage.setItem(V589_TEST_RESTORED,'1');
+  overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay,.v554-ending-art').forEach(el=>el.remove());
+  overlay.classList.remove('active');storyBackdrop.style.backgroundImage='none';storyUnderlay.style.backgroundImage='none';
+  OFFICIAL_PRELOAD_CACHE.clear();
+  // Give the renderer a chance to release the decoded audio and large scene layers.
+  await Promise.race([release,new Promise(resolve=>setTimeout(resolve,500))]);
+  location.reload();
+ }catch(e){
+  console.error('[SHINDO V589] test restore failed:',e);
+  try{localStorage.removeItem(V589_TEST_RESTORED);if(previous)v4973ReplaceState(previous);if(previousSession)for(const k of sessionKeys){const val=previousSession[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}}catch(err){console.error('[SHINDO V589] rollback failed:',err);}
+  v4973Restoring=false;locked=false;alert('기존 진행 복원에 실패했습니다. 원본 백업은 보존되어 있습니다.');
+ }
+}
+function v589CompleteTestRestore(){
+ if(localStorage.getItem(V589_TEST_RESTORED)!=='1')return;
+ // The new document has initialized. Keep the backup if cleanup itself fails.
+ try{localStorage.removeItem(V585_TEST);localStorage.removeItem(V589_TEST_RESTORED);}catch(e){console.warn('[SHINDO V589] restore cleanup:',e);}
 }
 function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
 function v585StartTest(count,dead,missing){
@@ -17066,19 +17099,45 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
  return scenes[current].kind!=='v587-control'&&n<470?V587_AT(n+1):null;
 }
 // WebAudio segment playback is driven by the audio clock, not dialogue timers.
+const V589_SUSPENSE_VOLUME=.25;
 const V587_AUDIO=['delosound-suspense.mp3','body-fall-heavy.wav','tapping-on-desk.mp3','papers-tossed-into-air-falling.wav','run-along-the-corridor.mp3','pistol-gunshot.wav','window-break.mp3','lock-beeping.mp3','01-4.mp3','hammer-smash.mp3'];
 const v587Raw=new Map(),v587Buffers=new Map(),v587Voices=new Set();
 let v587Last=null,v587Bgm=null,v587Feet=null,v587RollFrame=0,v587Rolling=false,v587Lids=null,v587Ending=null;
 // V588: dedicated context, gesture unlock before cue entry, and a media-element fallback.
 let v588Ctx=null;
+let v589AudioGeneration=0,v589PreloadTask=null;
+const v589FetchControllers=new Set();
 function v588Context(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
- try{if(!v588Ctx||v588Ctx.state==='closed'){v588Ctx=new AC();v588Ctx.addEventListener('statechange',()=>{if(v588Ctx.state==='running')v588Flush();});}return v588Ctx;}
+ try{if(v4973Restoring)return null;if(!v588Ctx||v588Ctx.state==='closed'){const ctx=v588Ctx=new AC();ctx.addEventListener('statechange',()=>{if(v588Ctx===ctx&&ctx.state==='running')v588Flush();});}return v588Ctx;}
  catch(e){return null;}
 }
-function v587Fetch(file){if(!v587Raw.has(file)){const p=fetch('story-audio/'+file,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{v587Raw.delete(file);throw e;});v587Raw.set(file,p);}return v587Raw.get(file);}
-function v587Buffer(file,ctx){if(!v587Buffers.has(file)){const p=v587Fetch(file).then(raw=>ctx.decodeAudioData(raw.slice(0))).catch(e=>{v587Buffers.delete(file);throw e;});v587Buffers.set(file,p);}return v587Buffers.get(file);}
-function v587Preload(){const ctx=v588Context();for(const file of V587_AUDIO){if(ctx)v587Buffer(file,ctx).catch(()=>{});else v587Fetch(file).catch(()=>{});}if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});}
+function v587Fetch(file){if(!v587Raw.has(file)){
+ const controller=new AbortController();v589FetchControllers.add(controller);
+ const p=fetch('story-audio/'+file,{cache:'force-cache',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{if(v587Raw.get(file)===p)v587Raw.delete(file);throw e;}).finally(()=>v589FetchControllers.delete(controller));v587Raw.set(file,p);
+ }return v587Raw.get(file);}
+function v587Buffer(file,ctx){if(!v587Buffers.has(file)){
+ const generation=v589AudioGeneration;
+ const p=v587Fetch(file).then(raw=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx||ctx.state==='closed')throw Error('Audio load cancelled');return ctx.decodeAudioData(raw.slice(0));}).catch(e=>{if(v587Buffers.get(file)===p)v587Buffers.delete(file);throw e;});
+ v587Buffers.set(file,p);
+ // The playing source retains its own buffer. Limit the inactive decoded cache.
+ while(v587Buffers.size>3)v587Buffers.delete(v587Buffers.keys().next().value);
+ }return v587Buffers.get(file);}
+function v587Preload(){
+ if(v4973Restoring)return;const ctx=v588Context();if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});
+ if(v589PreloadTask)return;
+ // Warm compressed files sequentially, rather than decoding all ten at once.
+ const generation=v589AudioGeneration;
+ const task=(async()=>{for(const file of V587_AUDIO){if(generation!==v589AudioGeneration||v4973Restoring)break;await v587Fetch(file).catch(()=>{});}})();
+ v589PreloadTask=task;void task.finally(()=>{if(v589PreloadTask===task)v589PreloadTask=null;});
+}
+function v589ReleaseEscapeAudio(){
+ v587Reset();v589AudioGeneration++;v589PreloadTask=null;
+ for(const controller of v589FetchControllers)controller.abort();v589FetchControllers.clear();
+ v587Raw.clear();v587Buffers.clear();const ctx=v588Ctx;v588Ctx=null;
+ if(ctx&&ctx.state!=='closed')try{return Promise.resolve(ctx.close()).catch(()=>{});}catch(_){}
+ return Promise.resolve();
+}
 function v587StopVoice(v){if(!v||!v587Voices.delete(v))return;
  if(v.interval!=null)clearInterval(v.interval);if(v.fadeTimer!=null)clearInterval(v.fadeTimer);
  if(v.source){v.source.onended=null;try{v.source.stop();}catch(_){}try{v.source.disconnect();}catch(_){}}
@@ -17136,7 +17195,7 @@ function v587BgmVolume(value,seconds=0){const v=v587Bgm;if(!v)return;
  else if(v.media){if(seconds&&!v.playing){v.fadeTo=value;v.fadeSeconds=seconds;}else{v588MediaFade(v,value,seconds);v.volume=value;delete v.fadeTo;}}
  else if(seconds){v.fadeTo=value;v.fadeSeconds=seconds;}else{v.volume=value;delete v.fadeTo;}
 }
-function v587Unlock(){const scene=scenes[index];if(!v587Voices.size&&scene?.v585Seq!==281&&!scene?.v587Seq&&!scene?.v587Pending)return;const ctx=v588Context();if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});v588Flush();}
+function v587Unlock(){if(v4973Restoring)return;const scene=scenes[index];if(!v587Voices.size&&scene?.v585Seq!==281&&!scene?.v587Seq&&!scene?.v587Pending)return;const ctx=v588Context();if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});v588Flush();}
 for(const type of ['pointerdown','click','keydown','touchend'])document.addEventListener(type,v587Unlock,true);
 function v587StopRoll(){if(v587RollFrame)cancelAnimationFrame(v587RollFrame);v587RollFrame=0;if(v587Rolling){for(const el of [storyBackdrop,storyUnderlay]){el.style.removeProperty('translate');el.style.removeProperty('rotate');el.style.removeProperty('scale');}v587Rolling=false;}}
 // V588: one sideways fall, not a full roll. Keep the dialogue layer untouched.
@@ -17161,8 +17220,8 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n!==306)overlay.classList.remove('confession-blackout','v293-day4-title');
  if(n!==452)v585SetShake(v587Motion(n));else v587Roll();
  if(n>=429&&n<=470||scene.v587Pending){
-  if(!v587Bgm||!v587Voices.has(v587Bgm))v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:.5,{loop:true});
-  if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(.5,1.2);else if(n>=453&&v587Bgm?.volume===0&&v587Bgm.fadeTo===undefined&&!v587Bgm.fadeTimer)v587BgmVolume(.5,1.2);
+  if(!v587Bgm||!v587Voices.has(v587Bgm))v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:V589_SUSPENSE_VOLUME,{loop:true});
+  if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);else if(n>=453&&v587Bgm?.volume===0&&v587Bgm.fadeTo===undefined&&!v587Bgm.fadeTimer)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);
  }else if(v587Bgm)v587StopVoice(v587Bgm);
  if(v587Running(n)){if(!v587Feet||!v587Voices.has(v587Feet))v587Feet=v587Play('run-along-the-corridor.mp3',.8,{start:2,end:7,loop:true});}else if(v587Feet)v587StopVoice(v587Feet);
  if(n===282||n===298)v587Play('lock-beeping.mp3',1,{start:7.5,repeats:4});
@@ -17546,6 +17605,7 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 @media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
 `;document.head.append(v4973EndingStyle);
 new MutationObserver(v4973AttachEndingButtons).observe(overlay,{childList:true,subtree:true});
+v589CompleteTestRestore();
 v585InstallFeedback();
 
 })();
