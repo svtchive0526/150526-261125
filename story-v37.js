@@ -16868,13 +16868,16 @@ function v589CompleteTestRestore(){
  // excludes it from test mode; a new test intentionally replaces it only after backing up current progress.
 }
 function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
-function v585StartTest(count,dead,missing){
+function v585StartTest(count,dead,missing,joshuaAffinity=100){
  count=Math.max(1,Math.min(10,Number(count)||1));
  try{if(!v585Testing()){
   const session={};for(const k of [V4973_RESUME,'svter_v4972_cursor'])session[k]=sessionStorage.getItem(k);
   localStorage.setItem(V585_TEST,JSON.stringify({state:v4973RawState(),session}));
   localStorage.removeItem(V589_TEST_RESTORED);
  }}catch(_){alert('테스트 상태를 백업하지 못했습니다.');return;}
+ // V602: apply the selected test affinity only after the original state is backed up.
+ const testAffinity=v298GetAffinityMap();testAffinity['조슈아']=Math.max(0,Math.min(100,Math.round(Number(joshuaAffinity)||0)));
+ localStorage.setItem('shindo_affinity_v107',JSON.stringify(testAffinity));
  const items=v513Read('shindo_evidence_items_v105',[]).filter(x=>!V582_ENDING_ITEMS.includes(x));
  localStorage.setItem('shindo_evidence_items_v105',JSON.stringify([...items,...V582_ENDING_ITEMS.slice(0,count)]));
  const status=v513Read('shindo_character_status_v299',{});if(dead)status['준휘']='사망';else delete status['준휘'];if(missing)status['민규']='실종';else delete status['민규'];
@@ -16893,9 +16896,9 @@ function v585InstallFeedback(){
  const panel=document.getElementById('shindo-feedback');if(!panel||panel.querySelector('#v585-test-panel'))return;
  const section=document.createElement('section');section.id='v585-test-panel';
  section.style.cssText='width:min(100%,540px);margin:30px auto 0;padding:18px;border:1px solid #819e85;border-radius:10px;background:white;display:grid;gap:12px;color:#222';
- section.innerHTML='<strong>12일차 탈출 테스트 (149번)</strong><label>엔딩아이템 개수 <select id="v585-count">'+Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}개</option>`).join('')+'</select></label><label><input type="checkbox" id="v585-dead"> 준휘 사망 판정</label><label><input type="checkbox" id="v585-missing"> 민규 실종 처리</label><button type="button" id="v585-launch">149번부터 테스트</button><button type="button" id="v585-exit">테스트 종료 · 기존 진행 복원</button><small>테스트는 일반 저장 목록과 분리됩니다.</small>';
+ section.innerHTML='<strong>12일차 탈출 테스트 (149번)</strong><label>엔딩아이템 개수 <select id="v585-count">'+Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}개</option>`).join('')+'</select></label><label>조슈아 친밀도 <select id="v602-joshua-affinity">'+Array.from({length:101},(_,i)=>`<option value="${i}"${i===100?' selected':''}>${i}</option>`).join('')+'</select></label><label><input type="checkbox" id="v585-dead"> 준휘 사망 판정</label><label><input type="checkbox" id="v585-missing"> 민규 실종 처리</label><button type="button" id="v585-launch">149번부터 테스트</button><button type="button" id="v585-exit">테스트 종료 · 기존 진행 복원</button><small>테스트는 일반 저장 목록과 분리됩니다.</small>';
  panel.querySelector('.sf-bottom')?.after(section);
- section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked);
+ section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
  const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
