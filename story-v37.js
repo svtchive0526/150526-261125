@@ -5658,7 +5658,9 @@ async function resolveOfficialPortrait(key){
  if(!relative)return [];
  if(OFFICIAL_PATH_CACHE.has(relative))return [OFFICIAL_PATH_CACHE.get(relative)];
  if(relative==="joshua/조슈아_즉결처형_미소.png")return getOfficialCandidatePaths(relative).map(path=>encodeOfficialSegments(path)+"?v=600");
- if(relative.startsWith("mingyu/민규_외출성공"))return getOfficialCandidatePaths(relative).map(path=>encodeOfficialSegments(path)+"?v=603");
+ // V606: bundled ASCII paths first; preserve original Korean filenames as fallback.
+ const v606MingyuPaths={"mingyu/민규_외출성공1_놀람.png":"story-portraits/official/mingyu/mingyu-escape-1-surprised.png","mingyu/민규_외출성공2_기본.png":"story-portraits/official/mingyu/mingyu-escape-2-default.png","mingyu/민규_외출성공2_놀람.png":"story-portraits/official/mingyu/mingyu-escape-2-surprised.png","mingyu/민규_외출성공2_눈웃음.png":"story-portraits/official/mingyu/mingyu-escape-2-smile.png","mingyu/민규_외출성공2_부탁.png":"story-portraits/official/mingyu/mingyu-escape-2-pleading.png","mingyu/민규_외출성공2_삐짐.png":"story-portraits/official/mingyu/mingyu-escape-2-pouting.png","mingyu/민규_외출성공_기본.png":"story-portraits/official/mingyu/mingyu-escape-1-default.png","mingyu/민규_외출성공_눈웃음.png":"story-portraits/official/mingyu/mingyu-escape-1-smile.png","mingyu/민규_외출성공_부탁.png":"story-portraits/official/mingyu/mingyu-escape-1-pleading.png","mingyu/민규_외출성공_삐짐.png":"story-portraits/official/mingyu/mingyu-escape-1-pouting.png"};
+ if(v606MingyuPaths[relative])return [v606MingyuPaths[relative]+"?v=606",...getOfficialCandidatePaths(relative).map(path=>encodeOfficialSegments(path)+"?v=606")];
  // V593: bundled side-room portraits have known repository paths.
  if(["joshua/조슈아_바디1(교주)_한심(교주).png","joshua/조슈아_즉결처형_한심.png"].includes(relative))return getOfficialCandidatePaths(relative).map(path=>encodeOfficialSegments(path)+'?v=593');
  const candidates=[];
@@ -5759,6 +5761,7 @@ function assignOfficialPortrait(img,key){
    delete img.dataset.officialPendingRequest;
   }
   img.hidden=false;
+  if(relative.startsWith('mingyu/민규_외출성공'))img.style.opacity='1';
   if(img===portrait)v359ApplySoloProfile(String(key).replace(/^solo-/,''),v359SoloMetricsForKey(key));
   revealLivingJihoonOnBackgroundFade(img);
   return true;
