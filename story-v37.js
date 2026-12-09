@@ -17143,6 +17143,27 @@ scenes.push(
 );
 const V594_WINDOW=scenes.length;scenes.push({kind:"v587-control",v587Pending:"stairs-window",storyDay:13,v486Story:true,activityType:"본당",backdrop:"bg-sanctuary-inside.png",clearPortrait:true});
 const V594_OFFICE=scenes.length;scenes.push({kind:"v587-control",v587Pending:"stairs-office",storyDay:13,v486Story:true,activityType:"본당",backdrop:"bg-sanctuary-inside.png",clearPortrait:true});
+// V595: window escape, append-only CSV 513–529.
+const V595_START=scenes.length,V595_AT=n=>V595_START+n-513;
+scenes.push(
+{"kind":"dialogue","text":"그래, 이게 바로 Fight다!","v587Seq":513,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"513","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"주인공","출력대사":"그래, 이게 바로 Fight다!","연출":"Fight 볼드체","일러스트":""},"speaker":"주인공","boldWord":"Fight"},
+{"kind":"dialogue","text":"나는 지금 제임스 본드다, 존윅이다, 캡틴 아메리카다!","v587Seq":514,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"514","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"주인공","출력대사":"나는 지금 제임스 본드다, 존윅이다, 캡틴 아메리카다!","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"눈을 질끈 감고 신발을 벗어들어…","v587Seq":515,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"515","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"눈을 질끈 감고 신발을 벗어들어…","연출":"","일러스트":""}},
+{"kind":"narration","text":"본당의 유리창에 내려찍었다.","v587Seq":516,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"516","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"본당의 유리창에 내려찍었다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"…어?","v587Seq":517,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"517","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"주인공","출력대사":"…어?","연출":"glass-balcony-window-thump 1회 재생(음량 50%, 대화창 넘어가도 사운드 유지)","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"몇 번을 내려쳐도 유리창은 깨지지 않았다.","v587Seq":518,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"518","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"몇 번을 내려쳐도 유리창은 깨지지 않았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그저 텅, 텅 하고 둔탁한 소리만 날 뿐.","v587Seq":519,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"519","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"그저 텅, 텅 하고 둔탁한 소리만 날 뿐.","연출":"","일러스트":""}},
+{"kind":"narration","text":"그때 뒤에서 날카로운 총성이 울렸다.","v587Seq":520,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"520","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"그때 뒤에서 날카로운 총성이 울렸다.","연출":"pistol-gunshot 효과음 1회 재생(음량 90%, 대화창 넘어가도 사운드유지)","일러스트":""}},
+{"kind":"narration","text":"놀란 마음에 머리를 부여잡고 웅크렸다.","v587Seq":521,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"521","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"놀란 마음에 머리를 부여잡고 웅크렸다.","연출":"Delosound-suspense 배경음 재생 종료(음량 25%에서 0%로 자연스럽게 소리 줄어듬) / footsteps-on-tiles- 효과음 1회 재생(음량 60%, 3.5초까지 재생 후 자연스럽게 소리 페이드아웃, 대화창 넘어가도 사운드유지)","일러스트":""}},
+{"kind":"narration","text":"고요해진 본당에 구두 소리가 울려 퍼졌다.","v587Seq":522,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"522","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"고요해진 본당에 구두 소리가 울려 퍼졌다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"사실 마지막까지 의심했는데,","v587Seq":523,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"523","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"조슈아","출력대사":"사실 마지막까지 의심했는데,","연출":"","일러스트":""},"speaker":"조슈아"},
+{"kind":"dialogue","text":"진짜 뒷배도 뭣도 없이 혼자 들어왔구나?","v587Seq":524,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"524","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"조슈아","출력대사":"진짜 뒷배도 뭣도 없이 혼자 들어왔구나?","연출":"볼드체","일러스트":""},"speaker":"조슈아","boldAll":true},
+{"kind":"dialogue","text":"좋아. 그 깡은 인정할게.","v587Seq":525,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"525","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"조슈아","출력대사":"좋아. 그 깡은 인정할게.","연출":"","일러스트":""},"speaker":"조슈아"},
+{"kind":"narration","text":"총구는 이미 나를 향해 있다.","v587Seq":526,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"526","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"총구는 이미 나를 향해 있다.","연출":"studio-gun-reload 효과음 1회 재생(음량 75%, 대화창 넘어가도 사운드 유지)","일러스트":""}},
+{"kind":"dialogue","text":"…난 제임스 본드도 존윅도, 캡틴 아메리카도 아니었다.","v587Seq":527,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v595Source":{"순번":"527","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"주인공","출력대사":"…난 제임스 본드도 존윅도, 캡틴 아메리카도 아니었다.","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"v587-control","text":"","v587Seq":528,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"","clearPortrait":true,"v595Source":{"순번":"528","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"","출력대사":"","연출":"pistol-gunshot 효과음 1회 재생(음량 90%, 대화창 넘어가도 사운드유지) / 암전 화면 2초 유지 > 엔딩 연출 전환","일러스트":""}},
+{"kind":"v587-control","text":"[총살], 설명: 잘 도망쳤어야지., 신도神道","v587Seq":529,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"","clearPortrait":true,"v595Source":{"순번":"529","일차":"13일차","활동구분":"본당","선택지구분":"유리창을 깨고 나간다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"엔딩","출력대사":"[총살], 설명: 잘 도망쳤어야지., 신도神道","연출":"","일러스트":""}}
+);
 const V587_SEARCH=[['책상 서랍을 뒤진다.',328],['벽에 걸린 삐뚤어진 그림을 본다.',334],['책상 위 전화기를 집어 든다.',339],['책상 위 컴퓨터를 킨다.',345]];
 function v587DoorEntry(state,dead){return state.opened?321:dead?298:282;}
 function v587Visited(){return [...new Set((Array.isArray(v585DoorState().searchVisited)?v585DoorState().searchVisited:[]).filter(n=>V587_SEARCH.some(x=>x[1]===n)))];}
@@ -17152,6 +17173,7 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
  if(n===392&&!v585Explored())return V587_AT(396);
  if(n>=471&&n<490)return V592_AT(n+1);
  if(n>=492&&n<512)return V594_AT(n+1);
+ if(n>=513&&n<528)return V595_AT(n+1);
  return scenes[current].kind!=='v587-control'&&n<470?V587_AT(n+1):null;
 }
 // WebAudio segment playback is driven by the audio clock, not dialogue timers.
@@ -17163,13 +17185,13 @@ const v587Raw=new Map(),v587Buffers=new Map(),v587Voices=new Set();
 let v587Last=null,v587Bgm=null,v587Feet=null,v587RollFrame=0,v587Rolling=false,v587Lids=null,v587Ending=null;
 // V588: dedicated context, gesture unlock before cue entry, and a media-element fallback.
 let v588Ctx=null;
-const V591_EFFECT_CUES={"lock-beeping.mp3":[0.0,0.87698413],"01-4.mp3":[0.92698413,6.92698413],"hammer-smash.mp3":[6.97698413,9.09290249],"tapping-on-desk.mp3":[9.14290249,12.19922902],"papers-tossed-into-air-falling.wav":[12.24922902,15.69857143],"run-along-the-corridor.mp3":[15.74857143,20.74857143],"pistol-gunshot.wav":[20.79857143,21.93852608],"window-break.mp3":[21.98852608,23.19015873],"body-fall-heavy.wav":[23.24015873,25.24015873],"lock-the-door.wav":[25.34015873015873,25.91204081632653],"rattlinglockeddoor.mp3":[25.96204081632653,30.47324263038549]}
+const V591_EFFECT_CUES={"lock-beeping.mp3":[0.0,0.87698413],"01-4.mp3":[0.92698413,6.92698413],"hammer-smash.mp3":[6.97698413,9.09290249],"tapping-on-desk.mp3":[9.14290249,12.19922902],"papers-tossed-into-air-falling.wav":[12.24922902,15.69857143],"run-along-the-corridor.mp3":[15.74857143,20.74857143],"pistol-gunshot.wav":[20.79857143,21.93852608],"window-break.mp3":[21.98852608,23.19015873],"body-fall-heavy.wav":[23.24015873,25.24015873],"lock-the-door.wav":[25.34015873015873,25.91204081632653],"rattlinglockeddoor.mp3":[25.96204081632653,30.47324263038549],"glass-balcony-window-thump.mp3":[30.523242630385486,37.33925170068027],"footsteps-on-tiles-.flac":[37.38925170068027,42.38925170068027],"studio-gun-reload.mp3":[42.43925170068027,43.95126984126984]}
 let v591SpriteTask=null,v591SpriteBuffer=null;
 function v591Sprite(ctx){
  if(v591SpriteBuffer)return Promise.resolve(v591SpriteBuffer);
  if(v591SpriteTask)return v591SpriteTask;
  const generation=v589AudioGeneration,controller=new AbortController();v589FetchControllers.add(controller);
- const p=fetch('story-audio/escape-effects-v592.wav?v=592',{cache:'force-cache',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).then(raw=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx||ctx.state==='closed')throw Error('Cancelled');return ctx.decodeAudioData(raw);}).then(buf=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx)throw Error('Cancelled');v591SpriteBuffer=buf;return buf;}).finally(()=>{v589FetchControllers.delete(controller);if(v591SpriteTask===p)v591SpriteTask=null;});
+ const p=fetch('story-audio/escape-effects-v595.wav?v=595',{cache:'force-cache',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).then(raw=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx||ctx.state==='closed')throw Error('Cancelled');return ctx.decodeAudioData(raw);}).then(buf=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx)throw Error('Cancelled');v591SpriteBuffer=buf;return buf;}).finally(()=>{v589FetchControllers.delete(controller);if(v591SpriteTask===p)v591SpriteTask=null;});
  v591SpriteTask=p;return p;
 }
 let v589AudioGeneration=0,v589PreloadTask=null;
@@ -17296,10 +17318,10 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  v587Last=scene;v587RemoveLids();v587StopRoll();if(n>=321&&n<355||n>=420&&n<429)v587Preload();
  if(n!==306)overlay.classList.remove('confession-blackout','v293-day4-title');
  if(n!==452)v585SetShake(v587Motion(n));else v587Roll();
- if(n>=429&&n<=486||n>=492&&n<=512||scene.v587Pending){
+ if(n>=429&&n<=486||n>=492&&n<=520||scene.v587Pending){
   if(!v587Bgm||!v587Voices.has(v587Bgm))v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:V589_SUSPENSE_VOLUME,{loop:true});
   if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);else if(n>=453&&v587Bgm?.volume===0&&v587Bgm.fadeTo===undefined&&!v587Bgm.fadeTimer)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);
- }else if(n>=487&&n<=490){if(n===487&&v587Bgm){const voice=v587Bgm;v587BgmVolume(0,2);setTimeout(()=>{if(v587Voices.has(voice))v587StopVoice(voice);},2050);}}else if(v587Bgm)v587StopVoice(v587Bgm);
+ }else if(n>=487&&n<=490||n>=521&&n<=528){if((n===487||n===521)&&v587Bgm){const voice=v587Bgm;v587BgmVolume(0,2);setTimeout(()=>{if(v587Voices.has(voice))v587StopVoice(voice);},2050);}}else if(v587Bgm)v587StopVoice(v587Bgm);
  if(v587Running(n)){if(!v587Feet||!v587Voices.has(v587Feet))v587Feet=v587Play('run-along-the-corridor.mp3',.8,{start:2,end:7,loop:true});}else if(v587Feet)v587StopVoice(v587Feet);
  if(n===282||n===298)v587Play('lock-beeping.mp3',1,{start:7.5,repeats:4});
  if(n===285||n===301)v587Play('01-4.mp3',.7,{rate:2});
@@ -17313,6 +17335,10 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n===475)v587Play('rattlinglockeddoor.mp3',.6);
  if(n===490||n===494)v587Play('pistol-gunshot.wav',.9);
  if(n===503||n===506)v587Play('lock-the-door.wav',.5,{repeats:n===503?2:3});
+ if(n===517)v587Play('glass-balcony-window-thump.mp3',.5);
+ if(n===520||n===528)v587Play('pistol-gunshot.wav',.9);
+ if(n===521)v587Play('footsteps-on-tiles-.flac',.6,{end:5});
+ if(n===526)v587Play('studio-gun-reload.mp3',.75);
  if(n===307)void v570BellPreload();
 }
 function v587BeforeAdvance(scene){if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
@@ -17321,14 +17347,16 @@ function v587BeforeAdvance(scene){if(scene?.v587Seq===489){v471FadeJump(V592_AT(
 }
 function v587Control(scene){const n=scene.v587Seq;
  if(scene.v587Pending==='stairs'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V594_AT(492));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
- if(scene.v587Pending==='stairs-window'||scene.v587Pending==='stairs-office'){v576Pending('13일차 탈출',scene.v587Pending==='stairs-window'?'유리창을 깨고 나간다. 이후 스크립트는 아직 등록되지 않았습니다.':'사무실에 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(scene.v587Pending==='stairs-window'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='window'){v471Move(V595_AT(513));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):V594_AT(512));return;}
+ if(scene.v587Pending==='stairs-office'){v576Pending('13일차 탈출',scene.v587Pending==='stairs-window'?'유리창을 깨고 나간다. 이후 스크립트는 아직 등록되지 않았습니다.':'사무실에 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.');return;}
  if(scene.v587Pending==='room'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V592_AT(471));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
  if(scene.v587Pending){v576Pending('13일차 탈출',scene.v587Pending==='stairs'?'계단으로 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.':'옆방에 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.');return;}
  if(n===327){const options=v587SearchAvailable();if(!options.length){v471Move(V587_AT(355));return;}v316ShowChoices('시간이 얼마 없다. 어디를 볼까?',options.map(x=>x[0]),i=>{const x=options[i];if(scenes[index]!==scene||!x||v587Visited().includes(x[1]))return;v585DoorSet({searchVisited:[...v587Visited(),x[1]]});window.SHINDO_addPlayRecord?.('선택','13일차 교주실: '+x[0],13);v471Move(V587_AT(x[1]));});return;}
  if(n===470){const labels=['계단으로 숨는다.','옆방에 숨는다.'];v316ShowChoices('어디로 가야 하지…',labels,i=>{if(scenes[index]!==scene)return;v585DoorSet({escapeHide:i?'room':'stairs'});window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(i?V587_ROOM:V587_STAIRS);});return;}
  if(n===512){const labels=['유리창을 깨고 나간다.','사무실에 숨는다.'];v316ShowChoices('어떻게 하지?',labels,i=>{if(scenes[index]!==scene||!labels[i])return;v585DoorSet({stairsExit:i?'office':'window'});window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(i?V594_OFFICE:V594_WINDOW);});return;}
  if(n===490){v554Hide();overlay.classList.add('confession-blackout');v573ScheduleDay11(scene,2000,()=>v471Move(V592_AT(491)));return;}
- if(n===491){v592ShowEnding(scene);return;}
+ if(n===491||n===529){v592ShowEnding(scene);return;}
+ if(n===528){v554Hide();overlay.classList.add('confession-blackout');v573ScheduleDay11(scene,2000,()=>v471Move(V595_AT(529)));return;}
  if(n===297||n===320){if(v587Ending===scene&&overlay.querySelector('.shindo-ending'))return;v587Ending=scene;for(const v of [...v587Voices])v587StopVoice(v);v585StopShake();v587StopRoll();stopGongyangBell();if(n===297)showV205BadEnding();else showDoksilEnding();return;}
  v554Hide();
  if(n===288||n===311){v573ScheduleDay11(scene,690,()=>v471Move(V587_AT(n+1)));return;}
