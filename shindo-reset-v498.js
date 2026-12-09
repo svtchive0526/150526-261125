@@ -78,6 +78,9 @@
   navigate(true);
  };
  try{
+  // V590: diagnostic/safe entry must not trigger a historical forced reset.
+  // Explicitly requested resets still run through the existing reset workflow.
+  if(window.SHINDO_SAFE_ENTRY===true&&!localStorage.getItem(PENDING))return;
   if(needsReset()){
    navigate(!!localStorage.getItem(PENDING)||keys(localStorage).length>0||keys(sessionStorage).length>0,true);return;
   }

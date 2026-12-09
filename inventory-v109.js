@@ -763,12 +763,12 @@
  document.addEventListener('shindo-v4974-transcript-error',()=>{v4974LogError=true});
  document.addEventListener('shindo-v4972-save-change' ,()=>{if(active==='saves'&&!v4972Busy&&!v4974LogOpen)render()});
  document.addEventListener('shindo-v4972-save-error',event=>{v4972Notice=event.detail;if(active==='saves')render()});
- function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();content.replaceChildren();({evidence,sub:subItems,people,history,saves,feedback})[active]()}
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();if(!drawer.classList.contains('is-open')){++v4972UiToken;if(content.childElementCount)content.replaceChildren();return;}content.replaceChildren();({evidence,sub:subItems,people,history,saves,feedback})[active]()}
  panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;v4974LogOpen=false;render()}));
  document.addEventListener('shindo-inventory-change',()=>{if(active==='saves'&&v4974LogOpen)return;render()});
  document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});
  document.getElementById('shindo-phone-putaway')?.addEventListener('click',()=>closeEvidenceDetail(false));
  // Story transitions can close the drawer without going through the putaway button.
- new MutationObserver(()=>{if(!drawer.classList.contains('is-open'))closeEvidenceDetail(false)}).observe(drawer,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(!drawer.classList.contains('is-open')){closeEvidenceDetail(false);++v4972UiToken;if(content.childElementCount)content.replaceChildren();}}).observe(drawer,{attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',render);render();
 })();

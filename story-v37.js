@@ -16738,7 +16738,7 @@ function v585StopAudio(){
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
 function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
-function v585Reset(){v587Reset();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585Reset(){void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
  v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
@@ -16836,7 +16836,7 @@ async function v585ExitTest(){
   // Stop input, scene callbacks and sound before replacing any persistent state.
   clearTimeout(timer);timer=null;v573CancelDay11Transition();v471RemoveFade();stopVnTyping(false);
   endingTimers.forEach(clearTimeout);endingTimers.length=0;
-  v545ClearPopups();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585Reset();
+  v545ClearPopups();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;
   const release=v589ReleaseEscapeAudio();
   v4973ReplaceState(backup.state);
   for(const k of sessionKeys){const val=backup.session[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
@@ -16855,9 +16855,8 @@ async function v585ExitTest(){
  }
 }
 function v589CompleteTestRestore(){
- if(localStorage.getItem(V589_TEST_RESTORED)!=='1')return;
- // The new document has initialized. Keep the backup if cleanup itself fails.
- try{localStorage.removeItem(V585_TEST);localStorage.removeItem(V589_TEST_RESTORED);}catch(e){console.warn('[SHINDO V589] restore cleanup:',e);}
+ // V590: retain the pre-test snapshot after a committed restore. The marker already
+ // excludes it from test mode; a new test intentionally replaces it only after backing up current progress.
 }
 function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
 function v585StartTest(count,dead,missing){
@@ -16865,6 +16864,7 @@ function v585StartTest(count,dead,missing){
  try{if(!v585Testing()){
   const session={};for(const k of [V4973_RESUME,'svter_v4972_cursor'])session[k]=sessionStorage.getItem(k);
   localStorage.setItem(V585_TEST,JSON.stringify({state:v4973RawState(),session}));
+  localStorage.removeItem(V589_TEST_RESTORED);
  }}catch(_){alert('테스트 상태를 백업하지 못했습니다.');return;}
  const items=v513Read('shindo_evidence_items_v105',[]).filter(x=>!V582_ENDING_ITEMS.includes(x));
  localStorage.setItem('shindo_evidence_items_v105',JSON.stringify([...items,...V582_ENDING_ITEMS.slice(0,count)]));
@@ -17100,6 +17100,8 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
 }
 // WebAudio segment playback is driven by the audio clock, not dialogue timers.
 const V589_SUSPENSE_VOLUME=.25;
+// V590: keep late escape audio streamed on mobile; do not allocate decoded PCM during normal boot.
+function v590UseMedia(){return !!(window.SHINDO_SAFE_ENTRY||window.matchMedia?.('(max-width: 750px), (pointer: coarse)')?.matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));}
 const V587_AUDIO=['delosound-suspense.mp3','body-fall-heavy.wav','tapping-on-desk.mp3','papers-tossed-into-air-falling.wav','run-along-the-corridor.mp3','pistol-gunshot.wav','window-break.mp3','lock-beeping.mp3','01-4.mp3','hammer-smash.mp3'];
 const v587Raw=new Map(),v587Buffers=new Map(),v587Voices=new Set();
 let v587Last=null,v587Bgm=null,v587Feet=null,v587RollFrame=0,v587Rolling=false,v587Lids=null,v587Ending=null;
@@ -17109,26 +17111,28 @@ let v589AudioGeneration=0,v589PreloadTask=null;
 const v589FetchControllers=new Set();
 function v588Context(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
- try{if(v4973Restoring)return null;if(!v588Ctx||v588Ctx.state==='closed'){const ctx=v588Ctx=new AC();ctx.addEventListener('statechange',()=>{if(v588Ctx===ctx&&ctx.state==='running')v588Flush();});}return v588Ctx;}
+ try{if(v4973Restoring||v590UseMedia())return null;if(!v588Ctx||v588Ctx.state==='closed'){const ctx=v588Ctx=new AC();ctx.addEventListener('statechange',()=>{if(v588Ctx===ctx&&ctx.state==='running')v588Flush();});}return v588Ctx;}
  catch(e){return null;}
 }
 function v587Fetch(file){if(!v587Raw.has(file)){
  const controller=new AbortController();v589FetchControllers.add(controller);
  const p=fetch('story-audio/'+file,{cache:'force-cache',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{if(v587Raw.get(file)===p)v587Raw.delete(file);throw e;}).finally(()=>v589FetchControllers.delete(controller));v587Raw.set(file,p);
+ // At most two compressed files are retained for upcoming cues.
+ while(v587Raw.size>2)v587Raw.delete(v587Raw.keys().next().value);
  }return v587Raw.get(file);}
 function v587Buffer(file,ctx){if(!v587Buffers.has(file)){
  const generation=v589AudioGeneration;
- const p=v587Fetch(file).then(raw=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx||ctx.state==='closed')throw Error('Audio load cancelled');return ctx.decodeAudioData(raw.slice(0));}).catch(e=>{if(v587Buffers.get(file)===p)v587Buffers.delete(file);throw e;});
+ const p=v587Fetch(file).then(raw=>{if(generation!==v589AudioGeneration||ctx!==v588Ctx||ctx.state==='closed')throw Error('Audio load cancelled');v587Raw.delete(file);return ctx.decodeAudioData(raw);}).catch(e=>{if(v587Buffers.get(file)===p)v587Buffers.delete(file);throw e;});
  v587Buffers.set(file,p);
  // The playing source retains its own buffer. Limit the inactive decoded cache.
- while(v587Buffers.size>3)v587Buffers.delete(v587Buffers.keys().next().value);
+ while(v587Buffers.size>2)v587Buffers.delete(v587Buffers.keys().next().value);
  }return v587Buffers.get(file);}
 function v587Preload(){
- if(v4973Restoring)return;const ctx=v588Context();if(ctx?.state!=='running')ctx?.resume?.().catch(()=>{});
+ if(v4973Restoring||v590UseMedia())return;
  if(v589PreloadTask)return;
- // Warm compressed files sequentially, rather than decoding all ten at once.
+ // Only the two immediate possible door outcomes need warming. All later cues are loaded on demand.
  const generation=v589AudioGeneration;
- const task=(async()=>{for(const file of V587_AUDIO){if(generation!==v589AudioGeneration||v4973Restoring)break;await v587Fetch(file).catch(()=>{});}})();
+ const task=(async()=>{for(const file of ['lock-beeping.mp3','tapping-on-desk.mp3']){if(generation!==v589AudioGeneration||v4973Restoring)break;await v587Fetch(file).catch(()=>{});}})();
  v589PreloadTask=task;void task.finally(()=>{if(v589PreloadTask===task)v589PreloadTask=null;});
 }
 function v589ReleaseEscapeAudio(){
@@ -17154,7 +17158,7 @@ function v588Media(v){
  if(!v587Voices.has(v)||v.source||v.mediaPending||v.playing)return;
  let a=v.media;
  if(!a){
-  a=v.media=new Audio('story-audio/'+v.file);a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;v.remaining=v.opts.repeats||1;
+  a=v.media=new Audio('story-audio/'+v.file);a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
   const seek=()=>{if(v.mediaPrimed||!v587Voices.has(v))return;try{a.currentTime=Math.min(v.opts.start||0,Math.max(0,a.duration-.001));v.mediaPrimed=true;}catch(_){} };
   a.addEventListener('loadedmetadata',seek);if(a.readyState>=1)seek();
   const segment=()=>{if(!v587Voices.has(v)||!v.playing||a.seeking)return;const end=Math.min(v.opts.end??a.duration,a.duration);if(!Number.isFinite(end)||(!a.ended&&a.currentTime<end))return;
@@ -17209,11 +17213,11 @@ function v587Roll(){v587StopRoll();v585StopShake();if(window.matchMedia?.('(pref
 }
 function v587RemoveLids(){v587Lids?.remove();v587Lids=null;}
 function v587Reset(){for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
-window.addEventListener('pagehide',v587Reset);
+window.addEventListener('pagehide',()=>{void v589ReleaseEscapeAudio();});
 function v587Motion(n){return n>=447&&n<=450||n>=459&&n<=467?'run':n===451||n===458||n===468||n===469?'slow':'';}
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
 function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending);
- if(!active){if(v587Last||v587Voices.size)v587Reset();return;}
+ if(!active){if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
  localStorage.setItem('shindo_current_story_day_v109','13');localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
  if(v587Last===scene)return;
  v587Last=scene;v587RemoveLids();v587StopRoll();
