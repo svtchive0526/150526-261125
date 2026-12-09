@@ -17757,7 +17757,7 @@ function v605GoodEndingArt(scene){
  if(v587Ending===scene&&overlay.querySelector('.v605-good-art'))return;
  v587Ending=scene;v554Hide();stopVnTyping(false);
  const layer=document.createElement('div');layer.className='shindo-ending v605-good-art';layer.style.cssText='position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease';
- const img=document.createElement('img');img.alt='';img.style.cssText='display:block;width:100%;height:100%;object-fit:contain';layer.append(img);overlay.append(layer);
+ const img=document.createElement('img');img.alt='';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center';layer.append(img);overlay.append(layer);
  let started=false;const begin=()=>{if(started||scenes[index]!==scene||!layer.isConnected)return;started=true;requestAnimationFrame(()=>{if(layer.isConnected)layer.style.opacity='1';});v573ScheduleDay11(scene,3650,()=>{layer.style.opacity='0';v573ScheduleDay11(scene,690,()=>{layer.remove();v471Move(V603_AT(820));});});};
  img.onload=begin;img.onerror=begin;img.src='story-illustrations/ending-good-limbo-psycho.png?v=605';if(img.complete)begin();
  setTimeout(begin,10000);
