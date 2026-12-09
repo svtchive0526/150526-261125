@@ -1,7 +1,7 @@
 /* SHINDO V498 — isolated full reset. Never clear another game's storage. */
 (()=>{
  'use strict';
- const FORCE_EPOCH='2026-12-05-v512-2'; // Set a new nonempty value only for an intentional global reset.
+ const FORCE_EPOCH='2026-12-10-v591-1'; // Set a new nonempty value only for an intentional global reset.
  const EPOCH='__shindo_reset_epoch', PENDING='__shindo_reset_pending', GENERATION='__shindo_reset_generation', SESSION='__shindo_reset_session_generation';
  const BOOT='shindo_v417_boot_target', DB='shindo_save_archive_v497';
  const gameKey=/^(?:shindo[_-]|svter[_-]|kamille[_-]|sh[_-]browser[_-])/i; // Original V417 game scope.
@@ -80,7 +80,8 @@
  try{
   // V590: diagnostic/safe entry must not trigger a historical forced reset.
   // Explicitly requested resets still run through the existing reset workflow.
-  if(window.SHINDO_SAFE_ENTRY===true&&!localStorage.getItem(PENDING))return;
+  // V591: the newly requested one-time reset also applies to safe entry.
+  if(window.SHINDO_SAFE_ENTRY===true&&!needsReset())return;
   if(needsReset()){
    navigate(!!localStorage.getItem(PENDING)||keys(localStorage).length>0||keys(sessionStorage).length>0,true);return;
   }
