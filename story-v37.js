@@ -17563,8 +17563,8 @@ function v587Control(scene){const n=scene.v587Seq;
  if(scene.v587Pending==='final-gate'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='office'&&st.finalExit==='gate'){v471Move(V598_AT(599));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):st.stairsExit!=='office'?V594_AT(512):V597_AT(598));return;}
  if(scene.v587Pending==='final-exit'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='office'&&st.finalExit==='exit'){v471Move(V600_AT(635));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):st.stairsExit!=='office'?V594_AT(512):V597_AT(598));return;}
  if(scene.v587Pending?.startsWith('epilogue-')){v576Pending(scene.v587Pending==='epilogue-미정'?'탈출 분기 미정':scene.v587Pending.slice(9)+' 에필로그','후속 스크립트는 아직 등록되지 않았습니다.');return;}
- if(n===694){v554Hide();const count=v582EndingCount();v471FadeJump(count===10?V600_AT(695):count>=6?V600_AT(696):V600_EPILOGUE['미정'],690);return;}
- if(n===695||n===696){v600SuccessEnding(scene);return;}
+ if(n===694){v554Hide();v471FadeJump(v601EscapeEndingTarget(),690);return;}
+ if(n===695||n===696){if(n===695&&v601EscapeEndingTarget()!==V600_AT(695)){v471Move(v601EscapeEndingTarget());return;}v600SuccessEnding(scene);return;}
  if(n===548||n===558||n===560){v471Move(V597_AT(n+1));return;}
  if(n===598){const labels=['정문을 넘는다.','탈출로를 뚫는다.'];v316ShowChoices('마지막 고민이다. 어디로 갈까?',labels,i=>{if(scenes[index]!==scene||!labels[i])return;v585DoorSet({finalExit:i?'exit':'gate'});window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(i?V597_EXIT:V597_GATE);});return;}
  if(scene.v587Pending==='room'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V592_AT(471));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
@@ -17587,6 +17587,10 @@ function v587Control(scene){const n=scene.v587Seq;
   if(v587Lids)return;
   v573ScheduleDay11(scene,900,()=>{const el=document.createElement('div');el.className='v587-eyelids';el.innerHTML='<i></i><i></i>';overlay.append(el);v587Lids=el;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(v587Lids===el)el.classList.add('closed');}));v573ScheduleDay11(scene,900,()=>{v471Move(V587_AT(308));});});return;
  }
+}
+// V601: salvation requires all 10 evidence items AND Joshua affinity >= 90.
+function v601EscapeEndingTarget(count=v582EndingCount(),affinity=Number(v298GetAffinityMap()['조슈아'])||0){
+ return count===10&&affinity>=90?V600_AT(695):count>=6?V600_AT(696):V600_EPILOGUE['미정'];
 }
 function v600SuccessEnding(scene){
  if(v587Ending===scene&&overlay.querySelector('.v600-success'))return;
