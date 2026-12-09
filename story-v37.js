@@ -17116,6 +17116,33 @@ scenes.push(
 {"kind":"v587-control","text":"","v587Seq":490,"v486Story":true,"storyDay":13,"activityType":"본당의 어느 방","backdrop":"","v592Source":{"순번":"490","일차":"13일차","활동구분":"본당의 어느 방","선택지구분":"옆방에 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"","출력대사":"","연출":"pistol-gunshot 효과음 1회 재생(음량 90%, 대화창 넘어가도 사운드유지) / 암전 화면 2초 유지 > 엔딩 연출 전환","일러스트":""},"clearPortrait":true},
 {"kind":"v587-control","text":"[총살], 설명: 잘 도망쳤어야지., 신도神道","v587Seq":491,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"","v592Source":{"순번":"491","일차":"13일차","활동구분":"엔딩","선택지구분":"옆방에 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"엔딩","출력대사":"[총살], 설명: 잘 도망쳤어야지., 신도神道","연출":"","일러스트":""},"clearPortrait":true}
 );
+// V594: stair escape, append-only CSV 492–512.
+const V594_START=scenes.length,V594_AT=n=>V594_START+n-492;
+scenes.push(
+{"kind":"dialogue","text":"달리자. 일단 계단으로 내려가자.","v587Seq":492,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"492","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"달리자. 일단 계단으로 내려가자.","연출":"본당 계단 배경 전환","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"dialogue","text":"밖으로 나가면 사람들 사이에라도 숨을 수 있겠지!","v587Seq":493,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"493","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"밖으로 나가면 사람들 사이에라도 숨을 수 있겠지!","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"narration","text":"계단을 향해 몸을 돌리자마자 총성이 들렸다.","v587Seq":494,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"494","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"계단을 향해 몸을 돌리자마자 총성이 들렸다.","연출":"pistol-gunshot 효과음 1회 재생(음량 90%, 대화창 넘어가도 사운드유지)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"난간에 총알이 맞아 팅- 하며 금속 구르는 소리가 들렸다.","v587Seq":495,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"495","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"난간에 총알이 맞아 팅- 하며 금속 구르는 소리가 들렸다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"이런, 씨…","v587Seq":496,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"496","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"이런, 씨…","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"dialogue","text":"내 머리 바로 위를 스쳐 지나간 것 같은데.","v587Seq":497,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"497","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"내 머리 바로 위를 스쳐 지나간 것 같은데.","연출":"","일러스트":"조슈아_바디1(교주)_미소(교주)(실루엣 60% 처리로 어둡게)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_미소(교주)","v486Shade":60},
+{"kind":"dialogue","text":"저, 저 미친 교주가 지금 사람 머리를 노린 거야!?","v587Seq":498,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"498","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"저, 저 미친 교주가 지금 사람 머리를 노린 거야!?","연출":"볼드체","일러스트":"조슈아_바디1(교주)_미소(교주)(실루엣 60% 처리로 어둡게)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_미소(교주)","v486Shade":60,"boldAll":true},
+{"kind":"narration","text":"조슈아는 여전히 여유로운 태도로 걸어 내려온다.","v587Seq":499,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"499","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"조슈아는 여전히 여유로운 태도로 걸어 내려온다.","연출":"","일러스트":"조슈아_바디1(교주)_미소(교주)(실루엣 60% 처리로 어둡게)(대화창 넘어가며 페이드아웃)"},"portrait":"joshua/조슈아_바디1(교주)_미소(교주)","v486Shade":60,"portraitFadeOutAfter":true},
+{"kind":"narration","text":"마치 언제든 날 죽일 수 있다는 걸 과시하듯이.","v587Seq":500,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"500","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"마치 언제든 날 죽일 수 있다는 걸 과시하듯이.","연출":"화면 달리는 효과 연출(전력질주) / 볼드체+#E32C2C","일러스트":""},"clearPortrait":true,"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"narration","text":"턱 끝까지 차오르는 숨을 삼키며 계단을 뛰어 내려갔다.","v587Seq":501,"v486Story":true,"storyDay":13,"activityType":"본당 계단","backdrop":"bg-sanctuary-stairs.jpg","v594Source":{"순번":"501","일차":"13일차","활동구분":"본당 계단","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"턱 끝까지 차오르는 숨을 삼키며 계단을 뛰어 내려갔다.","연출":"화면 달리는 효과 연출(전력질주)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"1층으로 내려와 본당의 문손잡이를 붙잡았다.","v587Seq":502,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"502","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"1층으로 내려와 본당의 문손잡이를 붙잡았다.","연출":"본당 내부 배경 전환 / 화면 달리는 효과 연출(가볍게뛰기)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"덜컹.","v587Seq":503,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"503","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"덜컹.","연출":"lock-the-door 2회 연속 재생(대화창 넘어가도 사운드 유지, 음량 50%)","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"뭐, 뭐야? 왜 안 열려?","v587Seq":504,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"504","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"뭐, 뭐야? 왜 안 열려?","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"narration","text":"덜컹","v587Seq":505,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"505","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"덜컹","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"덜컹덜컹덜컹덜컹","v587Seq":506,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"506","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"덜컹덜컹덜컹덜컹","연출":"lock-the-door 3회 연속 재생(대화창 넘어가도 사운드 유지, 음량 50%)","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"언제나 활짝 열려 있던 본당 문인데…","v587Seq":507,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"507","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"언제나 활짝 열려 있던 본당 문인데…","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"dialogue","text":"하필 오늘 굳게 잠겨있다고?","v587Seq":508,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"508","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"주인공","출력대사":"하필 오늘 굳게 잠겨있다고?","연출":"","일러스트":""},"speaker":"주인공","clearPortrait":true},
+{"kind":"narration","text":"아직 조슈아는 계단을 다 내려오지 않았다.","v587Seq":509,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"509","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"아직 조슈아는 계단을 다 내려오지 않았다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"내가 뭘 하는지, 어디로 가는지 안 보일 거다.","v587Seq":510,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"510","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"내가 뭘 하는지, 어디로 가는지 안 보일 거다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"주변을 둘러보니 유리창과 사무실이 보인다.","v587Seq":511,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"511","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"상황설명","출력대사":"주변을 둘러보니 유리창과 사무실이 보인다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"v587-control","text":"어떻게 하지? > 유리창을 깨고 나간다., 사무실에 숨는다.","v587Seq":512,"v486Story":true,"storyDay":13,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","v594Source":{"순번":"512","일차":"13일차","활동구분":"본당","선택지구분":"계단으로 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시","캐릭터/그외":"선택지","출력대사":"어떻게 하지? > 유리창을 깨고 나간다., 사무실에 숨는다.","연출":"","일러스트":""},"clearPortrait":true}
+);
+const V594_WINDOW=scenes.length;scenes.push({kind:"v587-control",v587Pending:"stairs-window",storyDay:13,v486Story:true,activityType:"본당",backdrop:"bg-sanctuary-inside.png",clearPortrait:true});
+const V594_OFFICE=scenes.length;scenes.push({kind:"v587-control",v587Pending:"stairs-office",storyDay:13,v486Story:true,activityType:"본당",backdrop:"bg-sanctuary-inside.png",clearPortrait:true});
 const V587_SEARCH=[['책상 서랍을 뒤진다.',328],['벽에 걸린 삐뚤어진 그림을 본다.',334],['책상 위 전화기를 집어 든다.',339],['책상 위 컴퓨터를 킨다.',345]];
 function v587DoorEntry(state,dead){return state.opened?321:dead?298:282;}
 function v587Visited(){return [...new Set((Array.isArray(v585DoorState().searchVisited)?v585DoorState().searchVisited:[]).filter(n=>V587_SEARCH.some(x=>x[1]===n)))];}
@@ -17124,6 +17151,7 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
  if([333,338,344,354].includes(n))return V587_AT(v587SearchAvailable().length?327:355);
  if(n===392&&!v585Explored())return V587_AT(396);
  if(n>=471&&n<490)return V592_AT(n+1);
+ if(n>=492&&n<512)return V594_AT(n+1);
  return scenes[current].kind!=='v587-control'&&n<470?V587_AT(n+1):null;
 }
 // WebAudio segment playback is driven by the audio clock, not dialogue timers.
@@ -17259,7 +17287,7 @@ function v587Roll(){v587StopRoll();v585StopShake();if(window.matchMedia?.('(pref
 function v587RemoveLids(){v587Lids?.remove();v587Lids=null;}
 function v587Reset(){for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
 window.addEventListener('pagehide',()=>{void v589ReleaseEscapeAudio();});
-function v587Motion(n){return n>=447&&n<=450||n>=459&&n<=467?'run':n===451||n===458||n===468||n===469?'slow':'';}
+function v587Motion(n){return n>=447&&n<=450||n>=459&&n<=467||n===500||n===501?'run':n===451||n===458||n===468||n===469||n===502?'slow':'';}
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
 function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending);
  if(!active){if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
@@ -17268,7 +17296,7 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  v587Last=scene;v587RemoveLids();v587StopRoll();if(n>=321&&n<355||n>=420&&n<429)v587Preload();
  if(n!==306)overlay.classList.remove('confession-blackout','v293-day4-title');
  if(n!==452)v585SetShake(v587Motion(n));else v587Roll();
- if(n>=429&&n<=486||scene.v587Pending){
+ if(n>=429&&n<=486||n>=492&&n<=512||scene.v587Pending){
   if(!v587Bgm||!v587Voices.has(v587Bgm))v587Bgm=v587Play('delosound-suspense.mp3',n>=449&&n<=452?0:V589_SUSPENSE_VOLUME,{loop:true});
   if(n>=449&&n<=451)v587BgmVolume(0);else if(n===452)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);else if(n>=453&&v587Bgm?.volume===0&&v587Bgm.fadeTo===undefined&&!v587Bgm.fadeTimer)v587BgmVolume(V589_SUSPENSE_VOLUME,1.2);
  }else if(n>=487&&n<=490){if(n===487&&v587Bgm){const voice=v587Bgm;v587BgmVolume(0,2);setTimeout(()=>{if(v587Voices.has(voice))v587StopVoice(voice);},2050);}}else if(v587Bgm)v587StopVoice(v587Bgm);
@@ -17283,7 +17311,8 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n===452)v587Play('body-fall-heavy.wav',1,{start:0,end:2});
  if(n===473||n===480)v587Play('lock-the-door.wav',.5);
  if(n===475)v587Play('rattlinglockeddoor.mp3',.6);
- if(n===490)v587Play('pistol-gunshot.wav',.9);
+ if(n===490||n===494)v587Play('pistol-gunshot.wav',.9);
+ if(n===503||n===506)v587Play('lock-the-door.wav',.5,{repeats:n===503?2:3});
  if(n===307)void v570BellPreload();
 }
 function v587BeforeAdvance(scene){if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
@@ -17291,10 +17320,13 @@ function v587BeforeAdvance(scene){if(scene?.v587Seq===489){v471FadeJump(V592_AT(
  v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V587_AT(scene.v587Seq+1));});return true;
 }
 function v587Control(scene){const n=scene.v587Seq;
+ if(scene.v587Pending==='stairs'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V594_AT(492));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
+ if(scene.v587Pending==='stairs-window'||scene.v587Pending==='stairs-office'){v576Pending('13일차 탈출',scene.v587Pending==='stairs-window'?'유리창을 깨고 나간다. 이후 스크립트는 아직 등록되지 않았습니다.':'사무실에 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.');return;}
  if(scene.v587Pending==='room'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V592_AT(471));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
  if(scene.v587Pending){v576Pending('13일차 탈출',scene.v587Pending==='stairs'?'계단으로 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.':'옆방에 숨는다. 이후 스크립트는 아직 등록되지 않았습니다.');return;}
  if(n===327){const options=v587SearchAvailable();if(!options.length){v471Move(V587_AT(355));return;}v316ShowChoices('시간이 얼마 없다. 어디를 볼까?',options.map(x=>x[0]),i=>{const x=options[i];if(scenes[index]!==scene||!x||v587Visited().includes(x[1]))return;v585DoorSet({searchVisited:[...v587Visited(),x[1]]});window.SHINDO_addPlayRecord?.('선택','13일차 교주실: '+x[0],13);v471Move(V587_AT(x[1]));});return;}
  if(n===470){const labels=['계단으로 숨는다.','옆방에 숨는다.'];v316ShowChoices('어디로 가야 하지…',labels,i=>{if(scenes[index]!==scene)return;v585DoorSet({escapeHide:i?'room':'stairs'});window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(i?V587_ROOM:V587_STAIRS);});return;}
+ if(n===512){const labels=['유리창을 깨고 나간다.','사무실에 숨는다.'];v316ShowChoices('어떻게 하지?',labels,i=>{if(scenes[index]!==scene||!labels[i])return;v585DoorSet({stairsExit:i?'office':'window'});window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(i?V594_OFFICE:V594_WINDOW);});return;}
  if(n===490){v554Hide();overlay.classList.add('confession-blackout');v573ScheduleDay11(scene,2000,()=>v471Move(V592_AT(491)));return;}
  if(n===491){v592ShowEnding(scene);return;}
  if(n===297||n===320){if(v587Ending===scene&&overlay.querySelector('.shindo-ending'))return;v587Ending=scene;for(const v of [...v587Voices])v587StopVoice(v);v585StopShake();v587StopRoll();stopGongyangBell();if(n===297)showV205BadEnding();else showDoksilEnding();return;}
@@ -17321,6 +17353,7 @@ const v587Style=document.createElement('style');v587Style.textContent=`#shindo-s
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   [V594_AT(492),'본당 계단',13],[V594_AT(502),'본당 내부',13],
    [V592_AT(471),'본당의 어느 방',13],
    ...[[283,'본당 내부'],[285,'마을길'],[299,'본당 내부'],[301,'마을길'],[321,'교주실'],[449,'본당 사무실'],[452,'본당 내부']].map(([n,p])=>[V587_AT(n),p,13]),
    ...[[150,'생활관 개인실',12],[158,'도입',13],[165,'생활관 복도',13],[167,'생활관 내부',13],[169,'생활관 외부',13],[172,'마을길',13],[173,'본당 외부',13],[216,'생활관 외부',13],[219,'공양실 외부',13],[274,'마을길',13],[275,'본당 외부',13],[276,'본당 내부',13],[281,'교주실 문 앞',13]].map(([n,p,d])=>[V585_AT(n),p,d]),
