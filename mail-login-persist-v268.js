@@ -12,6 +12,7 @@
   // Recover only a session that the existing valid-credentials login form saved.
   function restoreRememberedMail() {
     if (!isRemembered()) return;
+    if (document.querySelector('#shindo-vn.active') || document.documentElement.classList.contains('shindo-story-resuming')) return;
     const login = $('login-page');
     const mail = $('mail-page');
     if (!login || !mail) return;
@@ -34,6 +35,8 @@
     $('app')?.classList.add('ready');
     login.style.display = 'none';
     mail.style.display = 'block';
+    // V619: a visible shell is not sufficient when the inbox has not rendered.
+    try { window.SHINDO_restoreEmptyMail?.(); } catch (error) { console.error('[SHINDO V619] mailbox recovery', error); }
   }
 
   function install() {
