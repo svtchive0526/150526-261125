@@ -4984,7 +4984,7 @@ const style=document.createElement('style');style.textContent=`
 }
 @media(max-width:750px){
  #shindo-vn:not(.v489-original-dialogue) .vn-box .shindo-area-skip{
-  right:max(0px,calc(100vw - 415px));bottom:235px;
+  right:calc(16px + max(0px,calc(100vw - 415px)));bottom:235px;
  }
 }
 
