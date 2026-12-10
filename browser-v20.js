@@ -198,8 +198,8 @@ function closeTab(id){
  else if(tabs.length)select(active);
  else openNew();
 }
-function openNew(){previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility');requestBrowserGuide('new')}
-function openTabs(){previous=active;mode='tabs';scrollTopNow();byId('sh-view-title').textContent='현재 열려 있는 탭';byId('sh-view-description').textContent='열려 있는 페이지를 선택하거나 탭을 닫을 수 있어요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='열려 있는 페이지 · '+tabs.length+'개';const list=byId('sh-list');list.replaceChildren();tabs.forEach(t=>list.append(tile(t,false)));shAddNewTabRow();sync();revealStripTab('utility');requestBrowserGuide('tabs')}
+function openNew(){previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility')}
+function openTabs(){previous=active;mode='tabs';scrollTopNow();byId('sh-view-title').textContent='현재 열려 있는 탭';byId('sh-view-description').textContent='열려 있는 페이지를 선택하거나 탭을 닫을 수 있어요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='열려 있는 페이지 · '+tabs.length+'개';const list=byId('sh-list');list.replaceChildren();tabs.forEach(t=>list.append(tile(t,false)));shAddNewTabRow();sync();revealStripTab('utility')}
 // Closing the temporary utility tab or clicking the underlying real tab returns
 // to the original page. The underlying tab's X still closes that real tab.
 function returnToRealTab(){if(tabs.length)select(tabs.some(t=>t.id===previous)?previous:(tabs.some(t=>t.id===active)?active:tabs[0].id));else openNew();}
@@ -222,14 +222,10 @@ window.addEventListener('load',()=>scrollTopNow());
 const resetOnNavigation=e=>{if(e.target.closest('#sh-browserbar,#sh-browserview'))return;const hit=e.target.closest('button,a,.folder,.mail-row,.tab-item');if(hit){setTimeout(()=>{if(!mode)scrollTopNow()},70)}};
 document.addEventListener('click',resetOnNavigation);
 const panel=byId('mail-panel');if(panel){const navObserver=new MutationObserver(()=>{if(!mode)scrollTopNow()});navObserver.observe(panel,{attributes:true,attributeFilter:['class','style']});}
-// V252 — Three independent first-visit browser guides. The overlay positions
-// itself over the actual V251 chrome / C-style list; it never replaces them.
-// Each guide is completed once in this browser, regardless of which page tab is open.
-const SH_GUIDE_KEYS={intro:'shindo_browser_guide_intro_v252',tabs:'shindo_browser_guide_tabs_v252',new:'shindo_browser_guide_new_v252'};
+// V617 — Single first-visit browser bar guide; preserve the original intro seen key.
+const SH_GUIDE_KEYS={intro:'shindo_browser_guide_intro_v252'};
 const SH_GUIDE_COPY={
  intro:{title:'브라우저 바 안내',copy:'이곳은 브라우저 바예요. 열어둔 페이지를 위쪽 탭에서 바로 이동하고, + 버튼으로 새로운 페이지를 열 수 있어요.',mobile:'이곳은 브라우저 바예요. 화면 아래쪽에서 숫자 버튼으로 열린 페이지 목록을 확인하고, 새 탭을 열 수 있어요.'},
- tabs:{title:'현재 열려 있는 탭',copy:'지금 열린 페이지를 한눈에 확인할 수 있어요. 원하는 항목을 눌러 이동하거나, 오른쪽 × 버튼으로 탭을 닫아보세요.'},
- new:{title:'새 탭 열기',copy:'이곳에서 새로운 페이지를 열 수 있어요. 기존 페이지는 닫히지 않으니 자유롭게 탐색해보세요.'}
 };
 let shGuideActive='',shGuideLayer=null,shGuidePriorOverflow=null;
 const shGuideSessionSeen=new Set();
@@ -246,37 +242,38 @@ function shGuideEligible(){
 function shGuideBuild(){
  if(shGuideLayer)return shGuideLayer;
  shGuideLayer=document.createElement('div');shGuideLayer.id='sh-browser-guide';shGuideLayer.hidden=true;
- shGuideLayer.innerHTML=`<div class="sh-guide-glass sh-guide-glass-top"></div><div class="sh-guide-glass sh-guide-glass-left"></div><div class="sh-guide-glass sh-guide-glass-right"></div><div class="sh-guide-glass sh-guide-glass-bottom"></div><div class="sh-guide-focus" aria-hidden="true"></div><div class="sh-guide-connector" aria-hidden="true"></div><section class="sh-guide-card" role="dialog" aria-modal="true" aria-labelledby="sh-guide-title" aria-describedby="sh-guide-copy"><h2 id="sh-guide-title"></h2><p id="sh-guide-copy"></p><div class="sh-guide-footer"><div class="sh-guide-dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="sh-guide-actions"><button type="button" class="sh-guide-dismiss">닫기</button><button type="button" class="sh-guide-confirm">확인</button></div></div></section>`;
+ shGuideLayer.innerHTML=`<div class="sh-guide-glass sh-guide-glass-top"></div><div class="sh-guide-glass sh-guide-glass-left"></div><div class="sh-guide-glass sh-guide-glass-right"></div><div class="sh-guide-glass sh-guide-glass-bottom"></div><div class="sh-guide-focus" aria-hidden="true"></div><div class="sh-guide-connector" aria-hidden="true"></div><section class="sh-guide-card" role="dialog" aria-modal="true" aria-labelledby="sh-guide-title" aria-describedby="sh-guide-copy"><h2 id="sh-guide-title"></h2><p id="sh-guide-copy"></p><div class="sh-guide-footer"><div class="sh-guide-actions"><button type="button" class="sh-guide-dismiss">닫기</button><button type="button" class="sh-guide-confirm">확인</button></div></div></section>`;
  document.body.append(shGuideLayer);
+ // Keep every spotlight rectangle in the same measured overlay coordinate space.
+ shGuideLayer.style.setProperty('position','fixed','important');
+ shGuideLayer.style.setProperty('inset','0','important');
+ for(const child of shGuideLayer.children){child.style.setProperty('position','absolute','important');child.style.setProperty('box-sizing','border-box','important');}
+ shGuideLayer.querySelector('.sh-guide-footer').style.justifyContent='flex-end';
  shGuideLayer.querySelectorAll('.sh-guide-dismiss,.sh-guide-confirm').forEach(btn=>btn.addEventListener('click',()=>shGuideFinish(true)));
  // A spotlight is instructional, not a live click-through window.
  shGuideLayer.addEventListener('click',e=>{if(!e.target.closest('.sh-guide-card')){e.stopPropagation();e.preventDefault()}},true);
  return shGuideLayer;
 }
-function shGuideTarget(k){
- if(k==='intro')return bar;
- if(k==='tabs'&&mode==='tabs')return byId('sh-list');
- if(k==='new'&&mode==='new')return byId('sh-list');
- return null;
-}
+function shGuideTarget(k){return k==='intro'?bar:null;}
 function shGuidePosition(){
  if(!shGuideActive||!shGuideLayer||shGuideLayer.hidden)return;
  const target=shGuideTarget(shGuideActive);if(!target)return;
- const rect=target.getBoundingClientRect();
- const W=document.documentElement.clientWidth||window.innerWidth,H=window.innerHeight;
- const pad=shGuideActive==='intro'?4:7;
- // For very tall tab lists, illuminate their visible first portion so the
- // explanation card never has to obscure the entire list.
- const left=Math.max(4,Math.floor(rect.left-pad));
- const top=Math.max(4,Math.floor(rect.top-pad));
- const right=Math.min(W-4,Math.ceil(rect.right+pad));
- const maxListHeight=Math.max(105,Math.floor(H*.44));
- const bottom=Math.min(H-4,shGuideActive==='intro'?Math.ceil(rect.bottom+pad):Math.ceil(Math.min(rect.bottom+pad,top+maxListHeight)));
+ // Use the actual overlay bounds, not innerHeight (which can differ on mobile).
+ const layerRect=shGuideLayer.getBoundingClientRect();
+ const W=layerRect.width,H=layerRect.height;if(W<12||H<12)return;
+ // The visible toolbar may extend beyond the nominal wrapper. Include its controls.
+ const rects=[target,...target.querySelectorAll('.sh-toolbar,.sh-tab-strip,#sh-address,#sh-count,#sh-menu,#sh-plus')].filter(el=>getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+ if(!rects.length)return;
+ const pad=4;
+ const left=Math.max(4,Math.floor(Math.min(...rects.map(r=>r.left))-layerRect.left-pad));
+ const top=Math.max(4,Math.floor(Math.min(...rects.map(r=>r.top))-layerRect.top-pad));
+ const right=Math.min(W-4,Math.ceil(Math.max(...rects.map(r=>r.right))-layerRect.left+pad));
+ const bottom=Math.min(H-4,Math.ceil(Math.max(...rects.map(r=>r.bottom))-layerRect.top+pad));
  const x=Math.min(left,W-12),y=Math.min(top,H-12),w=Math.max(8,right-x),h=Math.max(8,bottom-y);
  const boxes={top:{left:0,top:0,width:W,height:y},left:{left:0,top:y,width:x,height:h},right:{left:x+w,top:y,width:Math.max(0,W-x-w),height:h},bottom:{left:0,top:y+h,width:W,height:Math.max(0,H-y-h)}};
  for(const [type,box] of Object.entries(boxes)){const el=shGuideLayer.querySelector('.sh-guide-glass-'+type);Object.assign(el.style,Object.fromEntries(Object.entries(box).map(([k,v])=>[k,v+'px'])))}
  const focus=shGuideLayer.querySelector('.sh-guide-focus');
- Object.assign(focus.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:(shGuideActive==='intro'?'9px':'12px')});
+ Object.assign(focus.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:'9px'});
  const card=shGuideLayer.querySelector('.sh-guide-card');
  const cW=Math.min(window.innerWidth<=750?338:410,W-24);
  card.style.width=cW+'px';card.style.left='12px';card.style.top='12px';
@@ -299,15 +296,14 @@ function shGuidePosition(){
  }
 }
 function shGuideShow(k){
- if(shGuideActive||!shGuideEligible()||shGuideSeen(k))return;
+ if(k!=='intro'||shGuideActive||!shGuideEligible()||shGuideSeen(k))return;
  const target=shGuideTarget(k);
  if(!target||getComputedStyle(target).display==='none')return;
  shGuideActive=k;
  const layer=shGuideBuild(),copy=SH_GUIDE_COPY[k];
  layer.querySelector('#sh-guide-title').textContent=copy.title;
  layer.querySelector('#sh-guide-copy').textContent=(k==='intro'&&mobileChrome.matches)?copy.mobile||copy.copy:copy.copy;
- layer.querySelectorAll('.sh-guide-dots i').forEach((dot,i)=>dot.classList.toggle('on',i==={intro:0,tabs:1,new:2}[k]));
- layer.querySelector('.sh-guide-confirm').textContent=k==='intro'?'시작하기':'확인';
+ layer.querySelector('.sh-guide-confirm').textContent='확인';
  shGuidePriorOverflow=document.documentElement.style.overflow;
  document.documentElement.style.overflow='hidden';
  layer.hidden=false;
@@ -321,11 +317,6 @@ function shGuideFinish(completed){
  document.documentElement.style.overflow=shGuidePriorOverflow??'';
  shGuidePriorOverflow=null;
  if(completed){shGuideSessionSeen.add(k);try{localStorage.setItem(SH_GUIDE_KEYS[k],'1')}catch(e){}}
-}
-function requestBrowserGuide(k){
- if(!shGuideEligible()||shGuideSeen(k)||shGuideActive)return;
- // Utility list re-renders synchronously; wait one frame for CSS/layout.
- requestAnimationFrame(()=>{if((k==='tabs'&&mode==='tabs')||(k==='new'&&mode==='new'))shGuideShow(k)});
 }
 function shGuideMaybeIntro(){
  if(!shGuideEligible()||shGuideSeen('intro')||shGuideActive||mode)return;
@@ -345,6 +336,8 @@ if(shIntroLogin)shIntroObserver.observe(shIntroLogin,{attributes:true,attributeF
 window.addEventListener('pageshow',shGuideMaybeIntro);
 window.addEventListener('resize',()=>{if(shGuideActive){const k=shGuideActive;if(k==='intro')shGuideLayer.querySelector('#sh-guide-copy').textContent=mobileChrome.matches?SH_GUIDE_COPY.intro.mobile:SH_GUIDE_COPY.intro.copy;requestAnimationFrame(shGuidePosition)}});
 window.addEventListener('scroll',()=>{if(shGuideActive)requestAnimationFrame(shGuidePosition)},true);
+if(window.visualViewport){for(const event of ['resize','scroll'])window.visualViewport.addEventListener(event,()=>{if(shGuideActive)requestAnimationFrame(shGuidePosition)});}
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(shGuideActive)requestAnimationFrame(shGuidePosition)}).observe(bar);
 document.addEventListener('keydown',e=>{
  if(!shGuideActive)return;
  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();shGuideFinish(true);return}
@@ -355,7 +348,7 @@ document.addEventListener('keydown',e=>{
  }else if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&!e.target.closest('.sh-guide-card'))e.preventDefault();
 },true);
 // Useful for manual QA without changing any normal player-facing controls.
-window.SHINDO_browserGuide={replay:k=>{if(!SH_GUIDE_COPY[k])return;shGuideFinish(false);shGuideSessionSeen.delete(k);try{localStorage.removeItem(SH_GUIDE_KEYS[k])}catch(e){}if(k==='intro')shGuideMaybeIntro();else if(k==='tabs'?mode==='tabs':mode==='new')shGuideShow(k)},isActive:()=>shGuideActive};
+window.SHINDO_browserGuide={replay:k=>{if(!SH_GUIDE_COPY[k])return;shGuideFinish(false);shGuideSessionSeen.delete(k);try{localStorage.removeItem(SH_GUIDE_KEYS[k])}catch(e){}shGuideMaybeIntro()},isActive:()=>shGuideActive};
 persist();if(!tabs.length)openNew();else sync();scrollTopNow();window.SHINDO_browser={openNew,openTabs,openAttachment:()=>create('document'),openChurch:()=>create('church'),selectMail:()=>{const mail=tabs.find(t=>t.type==='mail');if(mail)select(mail.id);else create('mail')}};
 // V523: consume the remembered-session inbox request once, after the tab API exists.
 if(window.__shindoV523ResumeInbox){delete window.__shindoV523ResumeInbox;window.SHINDO_browser.selectMail();}

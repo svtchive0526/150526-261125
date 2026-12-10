@@ -13,7 +13,7 @@ const done=()=>read(PROGRESS)==='complete';
 // Older saves sometimes contain dialogue progress without the separate start flag.
 if(!safeEntry&&hasProgress()&&read(START)!=='1'){write(START,'1');write(GATE,'0');}
 const style=document.createElement('style');style.textContent=`
-#shindo-sleep-button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20000;padding:14px 30px;border:1px solid #888;border-radius:13px;background:#17191d;color:white;font:700 17px Pretendard,system-ui,sans-serif;box-shadow:0 5px 22px #0004;cursor:pointer;white-space:nowrap}
+#shindo-sleep-button{position:fixed;top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);z-index:20000;padding:14px 30px;border:1px solid #888;border-radius:13px;background:#17191d;color:white;font:700 17px Pretendard,system-ui,sans-serif;box-shadow:0 5px 22px #0004;cursor:pointer;white-space:nowrap}
 #shindo-sleep-button[hidden]{display:none!important}
 #shindo-vn.active~#shindo-sleep-button{display:none!important}
 `;document.head.appendChild(style);
