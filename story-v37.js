@@ -2862,9 +2862,30 @@ scenes.push({kind:'v312-day4-before-offering',v312Day4:true,backdrop:'bg-prayer-
 function v312HasHistory(day,label){
  try{return JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]').some(x=>Number(x?.day)===day&&x?.label===label)}catch(_){return false}
 }
-function v312OfficePatrolDay3(){
- return localStorage.getItem(V312_DAY4_OFFICE_KEY)==='1'||v312HasHistory(3,'3일차 야간순찰 자원: 본당 사무실');
+// V610: only the first recorded afternoon office selection schedules dawn.
+function v610FirstOfficeDay(){
+ const days=[];
+ const recorded=Number(localStorage.getItem('shindo_v610_first_office_day'));
+ if(Number.isInteger(recorded)&&recorded>=2&&recorded<=11)days.push(recorded);
+ try{const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(history))for(const r of history){const d=Number(r?.day);if(Number.isInteger(d)&&d>=2&&d<=11&&r.type==='선택'&&r.label===d+'일차 야간순찰 자원: 본당 사무실')days.push(d);}
+ }catch(_){}
+ if(localStorage.getItem(V312_DAY4_OFFICE_KEY)==='1')days.push(3);
+ return days.length?Math.min(...days):0;
 }
+function v610RememberOffice(day){
+ const first=v610FirstOfficeDay();if(Number.isInteger(day)&&day>=2&&day<=11)localStorage.setItem('shindo_v610_first_office_day',String(first?Math.min(first,day):day));
+}
+function v610ShownDay(){
+ const shown=Number(localStorage.getItem('shindo_v610_joshua_dawn_day'));
+ if(Number.isInteger(shown)&&shown>=3&&shown<=12)return shown;
+ // V215 wrote this flag only when its special branch actually began.
+ const intro=localStorage.getItem('shindo_day3_joshua_intro_needed_v215');return intro==='0'||intro==='1'?3:0;
+}
+function v610Due(day){return day>=3&&day<=12&&v610FirstOfficeDay()===day-1&&!v610ShownDay()&&!v514Unavailable('조슈아');}
+function v610MarkShown(day){if(!v610ShownDay())localStorage.setItem('shindo_v610_joshua_dawn_day',String(day));}
+function v312OfficePatrolDay3(){return v610Due(4);}
+
 function v312BothNightsSleep(){
  const two=localStorage.getItem(V312_DAY2_SLEEP_KEY)==='1'||v312HasHistory(2,'2일차 저녁 활동: 그냥 자자');
  const three=localStorage.getItem(V312_DAY3_SLEEP_KEY)==='1'||v312HasHistory(3,'3일차 저녁 활동: 그냥 자자');
@@ -6935,7 +6956,7 @@ function v608JoshuaNamedEncounter(scene){
  if(scene.revealJoshua===true)return true;
  if(scene.kind!=='dialogue'||scene.speaker!=='조슈아'||scene.maskSpeaker||scene.recall||scene.inner)return false;
  // Keep the original dawn introduction masked until the actual name is given.
- if((scene.day3Morning||scene.v312Day4)&&(/^(일어났어요\?|처음 보죠\?)$/.test(scene.text)||scene.v215JoshuaIntroOnly||scene.v312JoshuaIntroOnly))return false;
+ if((scene.day3Morning||scene.v312Day4||scene.v610DawnDay)&&(/^(일어났어요\?|처음 보죠\?)$/.test(scene.text)||scene.v215JoshuaIntroOnly||scene.v312JoshuaIntroOnly||scene.v610IntroOnly))return false;
  return true;
 }
 function v608RecoverJoshua(scene=null,notify=false){
@@ -7411,6 +7432,7 @@ function render(){
  if(scenes[index]?.v513Seq===18||scenes[index]?.v522Seq===18||scenes[index]?.v571Seq===18||scenes[index]?.v582Seq===36){v513OfferingPlan();if(v538BeforeOffering())return;}
  if(v538BeforeBed(scenes[index]))return;
  if(scenes[index]?.v513Seq){overlay.classList.remove('confession-blackout','v293-day4-title');}
+ if(v610RouteDawn(scenes[index]))return;
  v4975dCurrentOccurrence=v4975dPrepareOccurrence();
  v4973BeforeRender=v4973CaptureBeforeRender();
  if(scenes[index]?.kind!=='v411-art-hold'&&v418MingyuMeltCanvas)v418StopMingyuMelt();
@@ -7576,7 +7598,7 @@ function render(){
  if(scene.v219Truth){const told=localStorage.getItem('shindo_seungkwan_truth_branch_v177')==='1';if((scene.v219Truth==='told')!==told){index++;save();render();return;}}
  // Only show self-introduction if Joshua was unknown at morning entry.
  if(scene.v312BothSleepOnly&&!v312BothNightsSleep()){index++;save();render();return;}
- if(scene.v312JoshuaIntroOnly&&joshuaRevealed){index++;save();render();return;}
+ if((scene.v312JoshuaIntroOnly||scene.v610IntroOnly)&&joshuaRevealed){index++;save();render();return;}
  if(scene.v215JoshuaIntroOnly && localStorage.getItem('shindo_day3_joshua_intro_needed_v215')!=='1'){
   index++;save();render();return;
  }
@@ -7586,7 +7608,7 @@ function render(){
  if(scene.v215PrayerAuto)v215ApplyDay3Prayer(true);
  if((scene.v218GongyangDay===3 || scene.v219Morning===true ||
      (v219IsDay3Activity() && !scene.eveningDay2)) &&
-    hasEvidenceItem('accounting-ledger'))v215ApplyDay3Prayer(true);
+    v610ShownDay()===3)v215ApplyDay3Prayer(true);
  // Keep an already-closed eye transition fully black when resuming from a save.
  if(scene.v218EyesDark||scene.kind==='v218-eyes-open')overlay.classList.add('v218-eye-cover','v218-eyes-closed');
  if(scene.v178){
@@ -7595,8 +7617,8 @@ function render(){
   if(scene.kind==='v178-coop-choice'){areaSkipButton.hidden=true;stopV178Bell();v178Patrol(null);currentPortrait='';applySceneBackdrop(index,scene);showV178CoopChoice();return}
   if(scene.kind==='v178-ending'){areaSkipButton.hidden=true;showV178Dogodai();return}
   if(scene.kind==='v215-day3-branch'){
-   const officeEvidence=hasEvidenceItem('accounting-ledger');
-   if(officeEvidence)localStorage.setItem('shindo_day3_joshua_intro_needed_v215',joshuaRevealed?'0':'1');
+   const officeEvidence=v610Due(3);
+   if(officeEvidence){v610MarkShown(3);localStorage.setItem('shindo_day3_joshua_intro_needed_v215',joshuaRevealed?'0':'1');}
    index=officeEvidence?V215_DAY3_JOSHUA_START:V215_DAY3_NORMAL_START;
    save();render();return;
   }
@@ -7842,6 +7864,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v480-day6-afternoon-choice'){v480ShowDay6Afternoon();return;}
  if(scene.kind==='v480-day6-activity-end'){v480ShowDay6End();return;}
  if(scene.kind==='v482-day7-title'){v482ShowDay7Title();return;}
+ if(scene.kind==='v610-dawn-end'){v610FinishDawn(scene);return;}
  if(scene.kind==='v484-day7-prayer-choice'){v484ShowPrayerChoice();return;}
  if(scene.kind==='v484-day7-prayer-hold'){v484ShowPrayerHold();return;}
  if(scene.kind==='v484-day7-morning-choice'){v484ShowMorning();return;}
@@ -7930,7 +7953,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v344-hyungje-day-title'){v344ShowHyungjeDayTitle();return;}
  if(scene.kind==='v346-hyungje-hansol-day-title'){v346ShowHyungjeHansolDayTitle();return;}
  if(scene.kind==='v293-day4-pending'){locked=false;index=V312_DAY4_ROUTE_START;save();render();return;}
- if(scene.kind==='v312-day4-route'){locked=false;index=v312OfficePatrolDay3()?V312_DAY4_JOSHUA_START:V312_DAY4_NORMAL_START;save();render();return;}
+ if(scene.kind==='v312-day4-route'){const special=v312OfficePatrolDay3();if(special)v610MarkShown(4);locked=false;index=special?V312_DAY4_JOSHUA_START:V312_DAY4_NORMAL_START;save();render();return;}
  if(scene.kind==='v312-day4-prayer-choice'){v312ShowPrayerChoice();return;}
  if(scene.kind==='v312-day4-joshua-end'){v312ApplyDay4Prayer(true);if(v577TryWarning(4))return;locked=false;index=V312_DAY4_BEFORE_OFFERING;save();render();return;}
  if(scene.kind==='v312-day4-before-offering'){
@@ -9089,7 +9112,7 @@ function showV215Day3PrayerChoice(){
 window.addEventListener('load',()=>{
  const n=Number(localStorage.getItem(KEY));
  const savedScene=Number.isInteger(n)?scenes[n]:null;
- if(!savedScene||!hasEvidenceItem('accounting-ledger'))return;
+ if(!savedScene||v610ShownDay()!==3)return;
  if(savedScene.v215PrayerAuto || savedScene.v178Hold==='day3-morning-joshua-complete' ||
     savedScene.v218GongyangDay===3 || savedScene.v219Morning===true ||
     (v219IsDay3Activity()&&!savedScene.eveningDay2))v215ApplyDay3Prayer(true);
@@ -9185,6 +9208,7 @@ function showV178Holding(type){
    if(target<0)return;
    if(v293Active()&&!v407Day4Active()&&!v453Day5Active()&&!v480Day6Active()&&value===2)localStorage.setItem(V312_DAY4_OFFICE_KEY,'1');
    const activityDay=v480Day6Active()?v510ReuseDay():v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;
+   if(value===2)v610RememberOffice(activityDay);
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 야간순찰 자원: '+options[value-1],activityDay);
    window.SHINDO_applyAffinityEvent?.('afternoon',value===1?'본당 도서실 수사':'본당 사무실 수사',activityDay);
    el.style.display='none';locked=false;index=target;save();render();
@@ -17541,6 +17565,54 @@ const V587_SEARCH=[['책상 서랍을 뒤진다.',328],['벽에 걸린 삐뚤어
 function v587DoorEntry(state,dead){return state.opened?321:dead?298:282;}
 function v587Visited(){return [...new Set((Array.isArray(v585DoorState().searchVisited)?v585DoorState().searchVisited:[]).filter(n=>V587_SEARCH.some(x=>x[1]===n)))];}
 function v587SearchAvailable(visited=v587Visited()){return V587_SEARCH.filter(x=>!visited.includes(x[1]));}
+// V610: append exact copies of the original dawn dialogue for later ordinary mornings.
+const V610_DAWN_START={};
+for(let day=5;day<=12;day++){
+ V610_DAWN_START[day]=scenes.length;
+ for(const original of scenes.slice(V312_DAY4_JOSHUA_START,V312_DAY4_JOSHUA_END)){
+  const line={...original,v610DawnDay:day,v486Story:true,storyDay:day,activityType:'새벽기도'};
+  delete line.v178;delete line.day3Morning;delete line.v312Day4;
+  if(line.v312JoshuaIntroOnly){delete line.v312JoshuaIntroOnly;line.v610IntroOnly=true;}
+  scenes.push(line);
+ }
+ scenes.push({kind:'v610-dawn-end',v610DawnDay:day,v486Story:true,storyDay:day,activityType:'새벽기도',backdrop:'bg-prayer-hall-interior.jpg',clearPortrait:true});
+}
+function v610DawnChoiceDay(scene){
+ if(!scene)return 0;
+ if(scene.kind==='v452-day5-prayer-choice')return 5;
+ if(scene.kind==='v478-day6-prayer-choice')return 6;
+ if(scene.kind==='v484-day7-prayer-choice')return 7;
+ if(scene.v513Seq===7)return v513Day();
+ if(scene.v522Seq===7)return 9;
+ if(scene.v525Seq===137)return 10;
+ if(scene.v571Seq===7)return 11;
+ if(scene.v582Seq===18)return 12;
+ return 0;
+}
+function v610RouteDawn(scene){
+ // Restored old saves in an already-started branch remain playable.
+ if(index>=V215_DAY3_JOSHUA_START&&index<V215_DAY3_NORMAL_START)v610MarkShown(3);
+ if(index>=V312_DAY4_JOSHUA_START&&index<=V312_DAY4_JOSHUA_END)v610MarkShown(4);
+ if(scene?.v610DawnDay){localStorage.setItem('shindo_current_story_day_v109',String(scene.v610DawnDay));v610MarkShown(scene.v610DawnDay);return false;}
+ const day=v610DawnChoiceDay(scene);
+ if(!day||!V610_DAWN_START[day]||!v610Due(day))return false;
+ v610MarkShown(day);v471Move(V610_DAWN_START[day]);return true;
+}
+function v610FinishDawn(scene){
+ const day=scene.v610DawnDay;
+ if(day===5){v452ApplyDay5Prayer(true);v471Move(V452_DAY5_PRAYER_ATTEND_START+2);return;}
+ if(day===6){v478ApplyDay6Prayer(true);v471Move(V478_DAY6_ATTEND_START+3);return;}
+ if(day===7){v484ChoosePrayer(true);v471Move(V484_DAY7_ATTEND_START+3);return;}
+ // The shared affinity ledger already deduplicates by day. Record once.
+ const label=day+'일차 새벽기도: 참석';
+ window.SHINDO_applyAffinityEvent?.('prayer','참석',day);
+ if(!v312HasHistory(day,label))window.SHINDO_addPlayRecord?.('선택',label,day);
+ if(day===8){v471Move(V513_AT(12));return;}
+ if(day===9){v471Move(V522_AT(12));return;}
+ if(day===10){v554Hide();v513EnterOffering(10);return;}
+ if(day===11){v471Move(V571_AT(13));return;}
+ if(day===12){v471Move(V582_AT(24));return;}
+}
 function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
  if([333,338,344,354].includes(n))return V587_AT(v587SearchAvailable().length?327:355);
  if(n===392&&!v585Explored())return V587_AT(396);
@@ -17837,6 +17909,7 @@ const v587Style=document.createElement('style');v587Style.textContent=`#shindo-s
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   ...Object.entries(V610_DAWN_START).flatMap(([d,start])=>scenes.slice(start,start+V312_DAY4_JOSHUA_END-V312_DAY4_JOSHUA_START).flatMap((x,i,a)=>i===0||x.backdrop!==a[i-1].backdrop?[[start+i,({'bg-bongbong-room.jpg':'생활관 개인실','bg-living-corridor.jpg':'생활관 복도','bg-village-front.png':'마을길','bg-prayer-hall-exterior.jpg':'기도관 외부','bg-prayer-hall-interior.jpg':'기도관 · 새벽기도'})[x.backdrop]||'새벽기도',Number(d)]]:[])),
    ...[[635,'중앙광장'],[637,'마을길'],[645,'쓰레기장'],[653,'숲 속'],[681,'산 속 도로']].map(([n,p])=>[V600_AT(n),p,13]),
    [V598_AT(599),'중앙광장',13],[V598_AT(613),'마을길',13],
    [V597_AT(534),'본당 사무실',13],[V597_AT(582),'본당 내부',13],[V597_AT(585),'본당 외부',13],
