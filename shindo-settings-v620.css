@@ -34,3 +34,9 @@
 /* Do not obstruct timed choices, lock minigames or the exploration HUD. */
 #shindo-vn.active:has(.shindo-v316-targets[style*="display: flex"],.v454-countdown,.v454-lock-layer) + #shindo-ingame-settings{display:none}
 @media(max-width:750px){#shindo-ingame-settings{top:calc(15px + env(safe-area-inset-top,0px));right:calc(15px + env(safe-area-inset-right,0px));width:36px;height:36px;padding:4px}}
+
+/* V632: same outline gear as in-game, without shadow; escape countdown. */
+#sh-browserbar #sh-menu .sh-settings-gear{color:#484848;filter:none!important;text-shadow:none!important;box-shadow:none!important;transform:none;width:19px;height:19px;flex:0 0 19px}
+#sh-browserbar #sh-menu .sh-settings-gear svg{display:block;width:100%;height:100%;filter:none!important;box-shadow:none!important}
+#shindo-vn .shindo-choices .v632-escape-timer{color:#C32D2D;font-size:clamp(16px,2.4vw,23px);font-weight:750;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+#shindo-vn.active.v632-escape-timed + #shindo-ingame-settings{display:none!important}
