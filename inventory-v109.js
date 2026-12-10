@@ -529,7 +529,7 @@
  `;
  style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거품</button><button class="inv-tab" data-tab="sub" role="tab">서브</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -578,7 +578,7 @@
   closeEvidenceDetail(false);
   const overlay=make('div','inv-evidence-detail-overlay');
   const card=make('div','inv-evidence-detail-card');
-  const kicker=make('div','inv-evidence-detail-kicker',subItem?'서브아이템 상세':'증거품 상세');
+  const kicker=make('div','inv-evidence-detail-kicker',subItem?'아이템 상세':'증거품 상세');
   const popupName=({'wonwoo-chat':'전원우의 공기계 카톡 내역','conversation-recording':'대화녹음'})[id]||info.name;
   const title=make('div','inv-evidence-detail-title',popupName);
   const description=make('div','inv-evidence-detail-desc');
@@ -613,9 +613,17 @@
   overlay.addEventListener('click',event=>{if(event.target===overlay){event.stopPropagation();closeEvidenceDetail()}});
   close.focus({preventScroll:true});
  }
- function evidence(){const items=load(EVIDENCE,[]);if(!Array.isArray(items)||!items.length){empty('아직 획득한 증거품이 없습니다.');return}
+ // V622: use the exact V582 ending IDs for display only; never migrate acquisition keys.
+ const V622_ENDING_IDS=new Set(['missing-bracelet','destroyed-document-1','destroyed-document-2','destroyed-document-3','destroyed-document-4','believer-register','accounting-ledger','burner-phone','leader-room-recording','escape-route']);
+ function v622AcquiredItems(){
+  const evidence=load(EVIDENCE,[]),sub=load(SUB_ITEMS,[]);
+  return [...new Set([...(Array.isArray(evidence)?evidence:[]),...(Array.isArray(sub)?sub:[])])].filter(id=>typeof id==='string'&&id!=='yellow-key');
+ }
+ function evidence(){renderAcquiredItems(v622AcquiredItems().filter(id=>V622_ENDING_IDS.has(id)),false)}
+ function subItems(){renderAcquiredItems(v622AcquiredItems().filter(id=>!V622_ENDING_IDS.has(id)),true)}
+ function renderAcquiredItems(items,subItem){if(!items.length){empty(subItem?'아직 획득한 아이템이 없습니다.':'아직 획득한 증거품이 없습니다.');return}
   items.forEach(id=>{
-   const info=evidenceInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
+   const info=evidenceInfo[id]||subInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
    const card=make('div','inv-card inv-evidence');
    card.setAttribute('role','button');card.setAttribute('tabindex','0');
    card.setAttribute('aria-label',info.name+' 상세 정보 보기');
@@ -628,29 +636,11 @@
    }
    const body=make('div','inv-evidence-main');
    body.append(make('div','inv-item-name',info.name),make('div','inv-muted',info.description));
-   if(id==='torn-note-1'||id==='complete-note'||id==='leader-room-recording')body.lastElementChild.style.whiteSpace='pre-line';
+   if(id==='torn-note-1'||id==='complete-note'||id==='leader-room-recording'||id==='old-notebook')body.lastElementChild.style.whiteSpace='pre-line';
    card.append(body);content.append(card);
-   card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id)});
-   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id)}});
+   card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id,subItem)});
+   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id,subItem)}});
   })
- }
- function subItems(){
-  const items=load(SUB_ITEMS,[]);
-  if(!Array.isArray(items)||!items.length){empty('아직 획득한 서브아이템이 없습니다.');return}
-  items.forEach(id=>{
-   const info=subInfo[id]||{name:id,description:'아이템 상세 정보가 등록되지 않았습니다.'};
-   const card=make('div','inv-card inv-evidence');
-   card.setAttribute('role','button');card.setAttribute('tabindex','0');
-   card.setAttribute('aria-label',info.name+' 상세 정보 보기');
-   // Illustration intentionally absent until provided by the author.
-   const body=make('div','inv-evidence-main');
-   const subDescription=make('div','inv-muted',info.description);
-   if(id==='old-notebook')subDescription.style.whiteSpace='pre-line';
-   body.append(make('div','inv-item-name',info.name),subDescription);
-   card.append(body);content.append(card);
-   card.addEventListener('click',event=>{event.stopPropagation();showEvidenceDetail(info,card,id,true)});
-   card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id,true)}});
-  });
  }
  function people(){const values=getAffinity();const unread=new Set(getUnread());PEOPLE.forEach(([name,portrait])=>{
   const known=isMet(name);
