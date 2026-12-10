@@ -7397,7 +7397,7 @@ function render(){
  if(v524AfternoonActive())localStorage.setItem('shindo_current_story_day_v109',String(v524Day()));
  v524SyncMusic(v524Scene);
  const v522Scene=scenes[index];
- if(v522Scene?.v522Seq||v522Scene?.v522Target||v522Scene?.v522Pending){localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.setItem('shindo_current_story_day_v109',String(v522Scene.storyDay||9));if(v522Scene.v522Target)localStorage.setItem(V316_PM_DAY_KEY,'9');if(![61,62,164].includes(v522Scene.v522Seq)&&!v522Scene.v522Pending)overlay.classList.remove('confession-blackout','v293-day4-title');}
+ if(v522Scene?.v522Seq||v522Scene?.v522Target||v522Scene?.v522Pending){localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.setItem('shindo_current_story_day_v109',String(v522Scene.storyDay||9));if(v522Scene.v522Target)localStorage.setItem(V316_PM_DAY_KEY,'9');if(![61,62,143].includes(v522Scene.v522Seq)&&!v522Scene.v522Pending)overlay.classList.remove('confession-blackout','v293-day4-title');}
  const v521Scene=scenes[index];
  if(v521Scene?.v521Seq||v521Scene?.kind==='v521-day9-pending')localStorage.setItem('shindo_current_story_day_v109',v521Scene.v521Seq===461||v521Scene.kind==='v521-day9-pending'?'9':'8');
  const v520Scene=scenes[index];
@@ -13977,56 +13977,56 @@ scenes.push(
 {"kind":"narration","text":"찢어진 면을 맞대자 완벽하게 이어졌다.","v522Seq":112,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
 {"kind":"narration","text":"속으로 쾌재를 부르며 쓰인 내용을 다시 읽었다.","v522Seq":113,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
 {"kind":"narration","text":"마침내 하나가 된 쪽지를 매만지며 골똘히 생각했다.","v522Seq":114,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"총 일곱 줄인 걸 보면 요일별 당직자 명단인 듯했다.","v522Seq":115,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","boldPhrase":"요일별 당직자 명단","illustration":"complete-note"},
+{"kind":"narration","text":"총 일곱으로 줄인 걸 보면 요일별 당직자 명단인 듯했다.","v522Seq":115,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note","boldPhrase":"요일별 당직자 명단"},
 {"kind":"dialogue","text":"그런데 당직 순번을 굳이 왜 알파벳으로 적었지?","v522Seq":116,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
 {"kind":"dialogue","text":"이름 석 자 적어두면 되는 걸 번거롭게.","v522Seq":117,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
 {"kind":"narration","text":"번뜩 스친 생각에 나도 모르게 침대에서 벌떡 일어났다.","v522Seq":118,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"dialogue","text":"이거, 무슨 암호 아냐?","v522Seq":119,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"illustration":"complete-note"},
-{"kind":"narration","text":"아직 가설일 뿐이다.","v522Seq":120,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"하지만 다시 한번 기자의 감이 시그널을 울린다.","v522Seq":121,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"이거 제법 파고들만 할지도 모른다고.","v522Seq":122,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"쪽지를 더 자세히 관찰해봤다.","v522Seq":123,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"dialogue","text":"흠, 뒷면엔 뭐라 쓰여 있으려나.","v522Seq":124,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note-back"},
-{"kind":"dialogue","text":"※ 참고하여 비밀번호 매일 변경…?","v522Seq":125,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note-back"},
-{"kind":"narration","text":"다시 앞으로 돌렸다.","v522Seq":126,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"역시나 JWW가 가장 먼저 눈에 들어온다.","v522Seq":127,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"narration","text":"아무래도 특이한 이니셜이긴 했다.","v522Seq":128,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"dialogue","text":"JWW는 전원우.","v522Seq":129,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"illustration":"complete-note"},
-{"kind":"narration","text":"다음으로 들어온 건 SMH이다.","v522Seq":130,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"dialogue","text":"S로 시작하는 성 씨는 많지 않아.","v522Seq":131,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
-{"kind":"dialogue","text":"송, 신, 손, 심…","v522Seq":132,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
-{"kind":"dialogue","text":"…서.","v522Seq":133,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
-{"kind":"dialogue","text":"서명호.","v522Seq":134,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"illustration":"complete-note"},
-{"kind":"dialogue","text":"전원우와 서명호의 공통점. 둘 다 사제다.","v522Seq":135,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note"},
-{"kind":"dialogue","text":"그렇다면 MJH는 문준휘, CHS은 최한솔이다.","v522Seq":136,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"illustration":"complete-note"},
-{"kind":"narration","text":"CSC와 LJH는 같이 생각하다보니 금세 풀렸다.","v522Seq":137,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
-{"kind":"dialogue","text":"최승철과 이지훈.","v522Seq":138,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"illustration":"complete-note"},
-{"kind":"narration","text":"JSA는 아직 잘 모르겠다. 일단 제쳐두자.","v522Seq":139,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"dialogue","text":"문준휘, 최승철, 전원우, 서명호, 이지훈, 최한솔…","v522Seq":140,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"비밀번호 매일 변경….","v522Seq":141,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true},
-{"kind":"narration","text":"이들의 공통점이 뭘까 생각하자 곧장 답이 나왔다.","v522Seq":142,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"narration","text":"다들 카밀레교에 헌신하는 중책이다.","v522Seq":143,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","boldAll":true},
-{"kind":"narration","text":"그 말인즉슨 교단이 일을 믿고 맡기는 핵심 인물들이란 뜻이다.","v522Seq":144,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","boldPhrase":"핵심 인물들"},
-{"kind":"dialogue","text":"그런 사람들이 요일별로 당직을 선다고?","v522Seq":145,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"대체 어디서?","v522Seq":146,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"narration","text":"뻔한, 어쩌면 너무 뻔해서 되레 외면했던 장소가 떠올랐다.","v522Seq":147,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"dialogue","text":"교주실.","v522Seq":148,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"fontScale":1.2},
-{"kind":"dialogue","text":"…교주실 잠금은 도어락이다.","v522Seq":149,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldPhrase":"도어락"},
-{"kind":"dialogue","text":"설마 도어락 비밀번호?","v522Seq":150,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"fontScale":1.2},
-{"kind":"narration","text":"쪽지의 마지막 줄이 유독 거슬렸다.","v522Seq":151,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"narration","text":"이니셜을 ‘참고’하여 비밀번호를 매일 변경하라는 게.","v522Seq":152,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"dialogue","text":"그날 당직자의 이니셜이 곧.","v522Seq":153,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"그날 비밀번호의 재료가 된다는 걸지도.","v522Seq":154,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"그렇다면 이 쪽지가 교주실로 가는 열쇠다. …미친.","v522Seq":155,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldPhrase":"교주실로 가는 열쇠"},
-{"kind":"narration","text":"남은 건 이니셜을 번호로 바꾸는 방법이다.","v522Seq":156,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"dialogue","text":"와 근데…","v522Seq":157,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"진짜 너무 졸리다.","v522Seq":158,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"narration","text":"고개가 꾸벅 꺾였다가 퍼뜩 돌아온다.","v522Seq":159,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"narration","text":"도파민에 절여진 뇌도 피곤은 이기지 못하는 모양이다.","v522Seq":160,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"dialogue","text":"오늘은 이만 자고…","v522Seq":161,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"dialogue","text":"내일 좀 더 또렷한 머리로 다시 생각해보자….","v522Seq":162,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
-{"kind":"v522-control","text":"","v522Seq":163,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
-{"kind":"v522-control","text":"","v522Seq":164,"v486Story":true,"backdrop":"","clearPortrait":true,"storyDay":10,"activityType":"도입"}
+{"kind":"dialogue","text":"이거, 무슨 암호 아냐?","v522Seq":119,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note","boldAll":true},
+{"kind":"narration","text":"다시 한번 기자의 감이 시그널을 울린다.","v522Seq":120,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
+{"kind":"narration","text":"이거 제법 파고들만 할지도 모른다고.","v522Seq":121,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
+{"kind":"narration","text":"쪽지를 더 자세히 관찰해봤다.","v522Seq":122,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
+{"kind":"dialogue","text":"흠, 뒷면엔 뭐라 쓰여 있으려나.","v522Seq":123,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note-back"},
+{"kind":"dialogue","text":"※ 참고하여 비밀번호 매일 변경…?","v522Seq":124,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","illustration":"complete-note-back"},
+{"kind":"narration","text":"다시 앞으로 돌렸다.","v522Seq":125,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","illustration":"complete-note"},
+{"kind":"dialogue","text":"비밀번호 매일 변경….","v522Seq":126,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true},
+{"kind":"narration","text":"이들의 공통점이 뭘까 생각하자 곧장 답이 나왔다.","v522Seq":127,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"narration","text":"교단이 일을 믿고 맡기는 핵심 인물들이란 것.","v522Seq":128,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","boldPhrase":"핵심 인물들"},
+{"kind":"dialogue","text":"그런 사람들이 요일별로 당직을 선다고?","v522Seq":129,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"dialogue","text":"대체 어디서?","v522Seq":130,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"dialogue","text":"…!","v522Seq":131,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"dialogue","text":"교주실.","v522Seq":132,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공","boldAll":true,"fontScale":1.2},
+{"kind":"narration","text":"이니셜을 ‘참고’하여 비밀번호를 매일 변경하라는 게.","v522Seq":133,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"dialogue","text":"그날 비밀번호의 재료가 된다는 건가?","v522Seq":134,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"narration","text":"그렇다면 남은 건 이니셜을 비밀번호로 바꾸는 방법이다.","v522Seq":135,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"dialogue","text":"와 근데…","v522Seq":136,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"dialogue","text":"진짜 너무 졸리다.","v522Seq":137,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"narration","text":"고개가 꾸벅 꺾였다가 퍼뜩 돌아온다.","v522Seq":138,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"narration","text":"도파민에 절여진 뇌도 피곤은 이기지 못하는 모양이다.","v522Seq":139,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"dialogue","text":"오늘은 이만 자고…","v522Seq":140,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"dialogue","text":"내일 좀 더 또렷한 머리로 다시 생각해보자….","v522Seq":141,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방","speaker":"주인공"},
+{"kind":"v522-control","text":"","v522Seq":142,"v486Story":true,"backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"storyDay":9,"activityType":"봉봉이방"},
+{"kind":"v522-control","text":"","v522Seq":143,"v486Story":true,"backdrop":"","clearPortrait":true,"storyDay":10,"activityType":"도입"},
+{"kind":"v522-control","text":"","v522Seq":144,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":145,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":146,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":147,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":148,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":149,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":150,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":151,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":152,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":153,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":154,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":155,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":156,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":157,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":158,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":159,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":160,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":161,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":162,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":163,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true},
+{"kind":"v522-control","text":"","v522Seq":164,"v486Story":true,"storyDay":9,"v615Reserved":true,"clearPortrait":true}
 );
 const V522_TARGET=scenes.length;scenes.push({kind:'v316-target-select',v522Target:true,v486Story:true,backdrop:'bg-confession-inside.png',clearPortrait:true,storyDay:9,activityType:'고해소'});
 const V522_DAY10_PENDING=scenes.length;scenes.push({kind:'v522-control',v522Pending:true,v486Story:true,storyDay:10,backdrop:'',clearPortrait:true});
@@ -14052,19 +14052,20 @@ function v522Control(scene){
   window.SHINDO_addPlayRecord?.('선택','오후 고해소: '+labels[i],9);v316Go(i===0?V522_TARGET:i===1?V522_AT(42):V326_PM_S03_START);});return;}
  if(n===48){const labels=['네. 있어요. 왜 자꾸 같은 질문만 하시는거죠?','믿을 수 없다. 함구하자.'];v316ShowChoices('어떻게 반응할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택','9일차 고해소: '+labels[i],9);v316Go(V522_AT(i===0?49:63));});return;}
  if(n===90||n===95){v471Move(V522_AT(n+1));return;} // existing pickup renderer performs the blackout and reveal
- if(n===60||n===163){v471FadeJump(V522_AT(n+1),880);return;}
- if(n===61||n===164){hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent='10일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(n===61?V522_AT(62):V522_DAY10_PENDING)},2300);return;}
+ if(n===60||n===142){v471FadeJump(V522_AT(n+1),880);return;}
+ if(n===61||n===143){hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent='10일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(n===61?V522_AT(62):V522_DAY10_PENDING)},2300);return;}
 }
 scenes[V522_AT(26)].v279NextIndex=V522_AT(29);
 
-// V569: police-contact Day 9 bedtime omits the note analysis (111–156).
+// V615: police-contact Day 9 bedtime omits the revised note analysis (111–135).
 // Keep original rows and saved scene indices for the non-contact route.
 function v569BedRedirect(scene){
  const n=scene?.v522Seq;
- return n>=111&&n<=156&&v441PoliceContact()?V522_AT(157):null;
+ if(n>=144&&n<=164)return V522_AT(n>=157?n-21:136);
+ return n>=111&&n<=135&&v441PoliceContact()?V522_AT(136):null;
 }
 function v569BedNext(current){
- return scenes[current]?.v522Seq===110&&v441PoliceContact()?V522_AT(157):null;
+ return scenes[current]?.v522Seq===110&&v441PoliceContact()?V522_AT(136):null;
 }
 
 // V524: original Isolation CSV rows (1-based data rows; CSV only labels first row).
@@ -14839,7 +14840,7 @@ function v538ExcludeAccusation(name,day){const r=v538State();return name==='민�
 function v538BeforeBed(scene){
  const r=v538State();if(!r||r.bedStarted||r.day!==v4972Day())return false;
  // 9일차 has fixed office investigation rather than generic free afternoon activity.
- if(!((r.day===7&&scene?.v510Seq===110)||(r.day===8&&scene?.v521Seq===453)||(r.day===9&&scene?.v522Seq===157)))return false;
+ if(!((r.day===7&&scene?.v510Seq===110)||(r.day===8&&scene?.v521Seq===453)||(r.day===9&&scene?.v522Seq===136)))return false;
  r.bedStarted=true;r.bedReturn=index;v538Write(r);v471Move(V538_AT(336));return true;
 }
 function v538BeforeOffering(){
