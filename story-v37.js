@@ -5590,6 +5590,9 @@ function v359MakeSoloGhost(img){
  v359PreviousSoloGhost=ghost;
  return ghost;
 }
+// V633: compare canonical artwork folders rather than dialogue speaker labels.
+function v633SameCharacter(a,b){return !!a&&!!b&&a.includes('/')&&b.includes('/')&&a.split('/')[0]===b.split('/')[0];}
+function v633ContinuousPortrait(img,relative){return !img.hidden&&!!img.getAttribute('src')&&v633SameCharacter(img.dataset.officialDisplayedKey,relative);}
 function v359FinishSoloSwap(img,name,relative,path,metrics){
  const oldSrc=img.getAttribute('src');
  const oldRelative=img.dataset.officialDisplayedKey;
@@ -5597,13 +5600,16 @@ function v359FinishSoloSwap(img,name,relative,path,metrics){
  const entrance=!!scenes[index]?.livingJihoonEntrance;
  // Keep the old decoded image on-screen while a different one loads.
  // Clone the *actual old position* before applying the new expression layout.
- const ghost=changed&&!entrance?v359MakeSoloGhost(img):null;
+ const continuous=changed&&!entrance&&v633ContinuousPortrait(img,relative);
+ const ghost=changed&&!entrance&&!continuous?v359MakeSoloGhost(img):null;
+ if(continuous)v359RemoveSoloGhost();
  img.classList.toggle('special-solo',img.dataset.pendingSpecialSolo==='1');
  v359ApplySoloProfile(name,metrics);
  if(img.getAttribute('src')!==path)img.src=path;
  img.dataset.officialDisplayedKey=relative;
  img.dataset.officialValid='1';
  img.hidden=false;
+ if(continuous){img.style.transition='none';img.style.opacity='1';return;}
  if(entrance){
   if(ghost){ghost.remove();if(v359PreviousSoloGhost===ghost)v359PreviousSoloGhost=null;}
   // The corridor entrance has its own deliberately timed 1.05s reveal.
@@ -5634,7 +5640,7 @@ function v359FinishSoloSwap(img,name,relative,path,metrics){
  }));
 }
 window.addEventListener('resize',()=>{
- if(currentPortrait&&!portrait.hidden){
+ if(currentPortrait&&!portrait.hidden&&!portrait.dataset.officialPendingKey){
   const metrics=v359SoloMetricsForKey(currentPortrait);
   if(metrics)v359ApplySoloProfile(currentPortrait,metrics);
  }
@@ -5742,6 +5748,7 @@ async function resolveOfficialPortrait(key){
 // V140: Resolve and decode offscreen. Keep the already-rendered picture visible
 // until the replacement has loaded; identical expressions never re-request assets.
 const OFFICIAL_PRELOAD_CACHE=new Map();
+const v633DecodedDimensions=new Map();
 const OFFICIAL_PRELOAD_LIMIT=55;
 function preloadOfficialPortrait(key){
  const relative=officialKeyToFilename(key);
@@ -5760,6 +5767,7 @@ function preloadOfficialPortrait(key){
      image.src=path;
     });
     if(typeof image.decode==='function'){try{await image.decode()}catch(_){/* already loaded */}}
+    v633DecodedDimensions.set(path,[image.naturalWidth,image.naturalHeight]);
     OFFICIAL_PATH_CACHE.set(relative,path);
     return path;
    }catch(error){lastError=error;}
@@ -5794,7 +5802,7 @@ function assignOfficialPortrait(img,key){
  if(!relative){console.error('[SHINDO V140] Unmapped official portrait:',key);return false;}
  const requestedShow=img.dataset.officialShouldShow!=='0';
  // V286: do not show the previous smiling portrait while the new neutral asset loads.
- if(key==='mingyu-body1-neutral'&&img.dataset.officialDisplayedKey!==relative){
+ if(key==='mingyu-body1-neutral'&&img.dataset.officialDisplayedKey!==relative&&!v633ContinuousPortrait(img,relative)){
   img.hidden=true;img.removeAttribute('src');
  }
  // A text-only scene may follow a portraited scene: keep source warm but hide it.
@@ -5848,7 +5856,7 @@ function assignOfficialPortrait(img,key){
   delete img.dataset.officialPendingKey;
   delete img.dataset.officialPendingRequest;
   console.error('[SHINDO V140] Official image load failed:',key,error);
-  if(key==='mingyu-body1-neutral'){img.hidden=true;img.removeAttribute('src');img.dataset.officialDisplayedKey='';return;}
+  if(key==='mingyu-body1-neutral'&&!v633ContinuousPortrait(img,relative)){img.hidden=true;img.removeAttribute('src');img.dataset.officialDisplayedKey='';return;}
   // Keep the last valid image, if any. Never display the browser's broken icon.
   if(!img.getAttribute('src'))img.hidden=true;
  });
@@ -5959,6 +5967,9 @@ function v360ApplyDuoPositions(bounds){
   img.style.transform='translateX(-50%)';
  });
 }
+function v633ContinuousDuo(keys){
+ return duoLayer.classList.contains('is-active')&&[duoLeft,duoRight].every((img,i)=>v633ContinuousPortrait(img,officialKeyToFilename(keys[i]))&&img.style.visibility!=='hidden');
+}
 function v360PrepareMobileDuo(scene){
  if(!scene.duo||!v360IsMobileDuo()){
   // V361: do not reset a ready PC pair on every dialogue render.
@@ -5970,12 +5981,13 @@ function v360PrepareMobileDuo(scene){
  // The same two drawings remain locked at the exact same coordinates across
  // adjacent dialogue boxes, including when no new image load is necessary.
  if(pair===v360DuoPair){
-  if(!v360DuoReady)for(const img of [duoLeft,duoRight])img.style.visibility='hidden';
+  if(!v360DuoReady&&!v633ContinuousDuo(keys))for(const img of [duoLeft,duoRight])img.style.visibility='hidden';
   return;
  }
+ const continuous=v633ContinuousDuo(keys);
  v360DuoPair=pair;v360DuoReady=false;
  const serial=++v360DuoSerial;
- for(const img of [duoLeft,duoRight]){
+ if(!continuous)for(const img of [duoLeft,duoRight]){
   img.style.visibility='hidden';img.style.opacity='0';
   img.style.transition='opacity 230ms ease';
  }
@@ -5992,6 +6004,7 @@ function v360PrepareMobileDuo(scene){
    }
    img.hidden=false;
   });
+  if(continuous){v360DuoReady=true;return;}
   await Promise.all(images.map(img=>img.decode?.().catch(()=>{})||Promise.resolve()));
   if(serial!==v360DuoSerial||!v360IsMobileDuo()||!duoLayer.classList.contains('is-active'))return;
   v360DuoReady=true;
@@ -6039,13 +6052,14 @@ function v361BeginPcDuo(scene){
  if(!v361IsPcDuo()||!scene.duo)return;
  const pair=scene.duo.map(key=>'duo-'+key).join('|');
  if(pair===v361PcDuoPair)return;
+ const continuous=v633ContinuousDuo(scene.duo.map(key=>'duo-'+key));
  v361PcDuoPair=pair;v361PcDuoReady=false;v361PcDuoBounds=null;
  v361PcDuoPending=-1;++v361PcDuoSerial;
- for(const img of [duoLeft,duoRight]){
+ if(!continuous)for(const img of [duoLeft,duoRight]){
   img.style.bottom='';img.style.left='';img.style.visibility='hidden';
  }
 }
-function v361AlignPcDuo(bounds){
+function v361AlignPcDuo(bounds,dimensions){
  if(!v361IsPcDuo()||!duoLayer.classList.contains('is-active'))return false;
  const images=[duoLeft,duoRight];
  // Measure native CSS geometry, including its existing 48vw max-width and
@@ -6054,8 +6068,17 @@ function v361AlignPcDuo(bounds){
  // V392: Match the visible painted lower edge of both portraits to the
  // unchanged Mingyu solo baseline, instead of equalizing their head tops.
  // Width, height and existing V381 horizontal compensation are untouched.
- const fitHeights=images.map(img=>{
+ const fitHeights=images.map((img,i)=>{
   const rect=img.getBoundingClientRect();
+  if(dimensions?.[i]){
+   const [w,h]=dimensions[i];
+   const css=getComputedStyle(img);
+   const maxWidth=parseFloat(css.maxWidth);
+   // Existing PC CSS uses a viewport width cap; computed styles can retain vw.
+   const cap=css.maxWidth.endsWith('vw')?window.innerWidth*maxWidth/100:maxWidth;
+   const height=parseFloat(css.height)||rect.height;
+   if(w&&h&&height)return Math.min(height,Number.isFinite(cap)?cap*h/w:height);
+  }
   if(!rect.width||!rect.height||!img.naturalWidth||!img.naturalHeight)return NaN;
   return Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
  });
@@ -6083,6 +6106,7 @@ function v361PreparePcDuo(scene){
  if(pair!==v361PcDuoPair)v361BeginPcDuo(scene);
  if(v361PcDuoReady||v361PcDuoPending===v361PcDuoSerial)return;
  const serial=v361PcDuoSerial;
+ const continuous=v633ContinuousDuo(keys);
  v361PcDuoPending=serial;
  Promise.all(keys.map(key=>preloadOfficialPortrait(key))).then(async paths=>{
   const bounds=await Promise.all(keys.map((key,i)=>v360BoundsFor(key,paths[i])));
@@ -6095,6 +6119,11 @@ function v361PreparePcDuo(scene){
    }
    img.hidden=false;
   });
+  if(continuous){
+   v361PcDuoReady=true;v361PcDuoBounds=bounds;
+   v361AlignPcDuo(bounds,paths.map(path=>v633DecodedDimensions.get(path)));
+   return;
+  }
   await Promise.all(images.map(img=>img.decode?.().catch(()=>{})||Promise.resolve()));
   if(serial!==v361PcDuoSerial||!v361IsPcDuo()||!duoLayer.classList.contains('is-active'))return;
   // Wait until DOM has usable geometry; keep portraits hidden until aligned.
@@ -6141,7 +6170,9 @@ function setSpecialPortraits(scene){
  duoLeft.hidden=false;duoRight.hidden=false;
  duoLeft.dataset.portraitKey='duo-'+scene.duo[0];duoRight.dataset.portraitKey='duo-'+scene.duo[1];
  duoLeft.dataset.officialShouldShow='1';duoRight.dataset.officialShouldShow='1';
- assignOfficialPortrait(duoLeft,'duo-'+scene.duo[0]);assignOfficialPortrait(duoRight,'duo-'+scene.duo[1]);
+ if(!((v360IsMobileDuo()||v361IsPcDuo())&&v633ContinuousDuo(scene.duo.map(key=>'duo-'+key)))){
+  assignOfficialPortrait(duoLeft,'duo-'+scene.duo[0]);assignOfficialPortrait(duoRight,'duo-'+scene.duo[1]);
+ }
   // V247: each guest's identity is checked separately, including mixed unlocks.
   duoLeft.classList.toggle('is-shadow',scene.v247GuestDuo?!mingyuRevealed:(scene.duoMask==='both'||scene.duoMask==='hansol'));
  duoRight.classList.toggle('is-shadow',scene.v247GuestDuo?!seokminRevealed:scene.duoMask==='both');
