@@ -3857,6 +3857,7 @@ const V316_TARGETS=[
 ];
 function v316Unlocked(name){
  if(name==='한솔')return window.SHINDO_isHansolMetV556?.()===true;
+ if(name==='조슈아')return v608RecoverJoshua();
  let met=[];try{met=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]')}catch(_){}
  if(Array.isArray(met)&&met.includes(name))return true;
  const legacy={정한:'shindo_jeonghan_known_v156',조슈아:'shindo_joshua_known_v160',준휘:'shindo_junhui_known_v167',순영:'shindo_soonyoung_known_v105',명호:'shindo_minghao_known_v105',민규:'shindo_mingyu_known_v156',석민:'shindo_seokmin_known_v99',승관:'shindo_seungkwan_known_v177',한솔:'shindo_hansol_known_v99',찬:'shindo_chan_known_v99'};
@@ -6928,6 +6929,49 @@ function v556HansolEncounter(scene){
  return true;
 }
 function v556SyncHansolIdentity(){hansolRevealed=window.SHINDO_isHansolMetV556?.()===true;}
+// V608: recover Joshua's identity from the active save, not affinity or an unrelated hall visit.
+function v608JoshuaNamedEncounter(scene){
+ if(!scene)return false;
+ if(scene.revealJoshua===true)return true;
+ if(scene.kind!=='dialogue'||scene.speaker!=='조슈아'||scene.maskSpeaker||scene.recall||scene.inner)return false;
+ // Keep the original dawn introduction masked until the actual name is given.
+ if((scene.day3Morning||scene.v312Day4)&&(/^(일어났어요\?|처음 보죠\?)$/.test(scene.text)||scene.v215JoshuaIntroOnly||scene.v312JoshuaIntroOnly))return false;
+ return true;
+}
+function v608RecoverJoshua(scene=null,notify=false){
+ const key='shindo_joshua_known_v160',metKey='shindo_met_characters_v108';
+ let seen=[];try{const raw=JSON.parse(localStorage.getItem(metKey)||'[]');if(Array.isArray(raw))seen=raw;}catch(_){}
+ const today=Number(localStorage.getItem('shindo_current_story_day_v109'));
+ const validDay=Number.isInteger(today)&&today>=2&&today<=13;
+ const officeDays=validDay?v422MorningVisitDays('main:office'):[];
+ // Same-day recovery needs a subsequent recorded choice, not merely the newly
+ // clicked office option; this preserves the first introduction's timing.
+ let sameDayCompleted=false;
+ if(officeDays.includes(today))try{
+  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(history)){
+   let officeSeen=false;
+   for(const r of history){
+    if(Number(r?.day)!==today||r?.type!=='선택')continue;
+    const label=String(r.label||'');
+    if(V422_VISIT_LABELS['main:office'].includes(label)||sectionMatchMainHistoryLabel(label,today,'main:office'))officeSeen=true;
+    else if(officeSeen){sameDayCompleted=true;break;}
+   }
+  }
+ }catch(_){}
+ const pastOffice=officeDays.some(d=>d<today)||sameDayCompleted;
+ // Legacy dawn introduction flag is written only when the accounting-ledger Joshua branch is selected.
+ const pastDawn=today>=4&&today<=13&&localStorage.getItem('shindo_day3_joshua_intro_needed_v215')==='1'&&localStorage.getItem('shindo_day3_prayer_result_v215')==='참석';
+ const known=localStorage.getItem(key)==='1'||seen.includes('조슈아')||pastOffice||pastDawn||v608JoshuaNamedEncounter(scene);
+ joshuaRevealed=known;
+ if(!known)return false;
+ let changed=false;
+ if(localStorage.getItem(key)!=='1'){localStorage.setItem(key,'1');changed=true;}
+ if(!seen.includes('조슈아')){localStorage.setItem(metKey,JSON.stringify([...seen,'조슈아']));changed=true;}
+ if(changed&&notify)document.dispatchEvent(new Event('shindo-inventory-change'));
+ return true;
+}
+window.SHINDO_recoverJoshuaV608=()=>v608RecoverJoshua();
 function runSkippedSceneState(from,to){
  // Apply non-visual scene effects without running timers, sounds, or background transitions.
  for(let j=from;j<to;j++){
@@ -6935,6 +6979,7 @@ function runSkippedSceneState(from,to){
   if(s.reveal){revealed=true;window.SHINDO_markCharacterMet?.('승철')}
   if(s.revealJihoon){jihoonRevealed=true;window.SHINDO_markCharacterMet?.('지훈')}
   v556HansolEncounter(s);
+  if(v608JoshuaNamedEncounter(s))v608RecoverJoshua(s,true);
   for(const [flag,name,key] of [
    ['revealSeokmin','석민','shindo_seokmin_known_v99'],
    ['revealChan','찬','shindo_chan_known_v99'],['revealSoonyoung','순영','shindo_soonyoung_known_v105'],
@@ -7302,6 +7347,7 @@ function render(){
  const v569Resume=v569BedRedirect(scenes[index]);
  if(v569Resume!==null){v471Move(v569Resume);return;}
  v556SyncHansolIdentity();
+ v608RecoverJoshua(null,true);
  v558LeaderSync(scenes[index]);
  v559TapeSync(scenes[index]);
  v564FootSync(scenes[index]);
@@ -7994,7 +8040,7 @@ if(scene.revealJihoon)jihoonRevealed=true;
  if(scene.revealMinghao){minghaoRevealed=true;localStorage.setItem('shindo_minghao_known_v105','1')}
  if(scene.revealJeonghan){jeonghanRevealed=true;localStorage.setItem('shindo_jeonghan_known_v156','1');window.SHINDO_markCharacterMet?.('정한')}
  if(scene.revealMingyu){mingyuRevealed=true;localStorage.setItem('shindo_mingyu_known_v156','1');window.SHINDO_markCharacterMet?.('민규')}
- if(scene.revealJoshua){joshuaRevealed=true;localStorage.setItem('shindo_joshua_known_v160','1');window.SHINDO_markCharacterMet?.('조슈아')}
+ if(v608JoshuaNamedEncounter(scene))v608RecoverJoshua(scene,true);
  if(scene.revealJunhui){junhuiRevealed=true;localStorage.setItem('shindo_junhui_known_v167','1');window.SHINDO_markCharacterMet?.('준휘')}
  if(scene.v205FreezeJunhui)v205SetFrozen();
  if(scene.v205Hammer)v205PlayHammer(!!scene.v205HammerWait);
@@ -8369,6 +8415,7 @@ function v295SyncRuntimeFromStorage(){
   else if(name==='seokminRevealed')seokminRevealed=val;
   else if(name==='chanRevealed')chanRevealed=val;
  }
+ v608RecoverJoshua();
  // First two names are introduced in the linear Day-1 prologue. This check
  // never unlocks branch characters or overwrites their restored flags.
  revealed=Number(index)>=81;jihoonRevealed=Number(index)>=99;
@@ -12104,7 +12151,7 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
  render();if(v4973Resume){
   // Manual saves describe an already displayed scene. Replaying its rendering
   // reconstructs UI, then the exact displayed snapshot wins over replay writes.
-  if(v4973Resume.displayedState&&index===v4973Resume.index){v4973ReplaceState(v4973Resume.displayedState);v556SyncHansolIdentity();document.dispatchEvent(new Event('shindo-inventory-change'));}
+  if(v4973Resume.displayedState&&index===v4973Resume.index){v4973ReplaceState(v4973Resume.displayedState);v556SyncHansolIdentity();v608RecoverJoshua(scenes[index]);document.dispatchEvent(new Event('shindo-inventory-change'));}
   sessionStorage.removeItem(V4973_RESUME);
  }};
 // V478: authored Day-6 dawn, shared offering and next morning choice.

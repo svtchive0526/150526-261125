@@ -71,6 +71,8 @@
  window.SHINDO_isHansolMetV556=v556IsHansolMet;
  function isMet(name){
   if(name==='한솔')return v556IsHansolMet();
+  if(name==='조슈아'&&typeof window.SHINDO_recoverJoshuaV608==='function')return window.SHINDO_recoverJoshuaV608()===true;
+  if(name==='조슈아'&&localStorage.getItem('shindo_joshua_known_v160')==='1')return true;
   if(load(MET,[]).includes(name))return true;
   if(LEGACY_KNOWN[name]&&localStorage.getItem(LEGACY_KNOWN[name])==='1')return true;
   // The initial encounter and name introductions are in the linear prologue.
@@ -770,5 +772,6 @@
  document.getElementById('shindo-phone-putaway')?.addEventListener('click',()=>closeEvidenceDetail(false));
  // Story transitions can close the drawer without going through the putaway button.
  new MutationObserver(()=>{if(!drawer.classList.contains('is-open')){closeEvidenceDetail(false);++v4972UiToken;if(content.childElementCount)content.replaceChildren();}}).observe(drawer,{attributes:true,attributeFilter:['class']});
+ window.SHINDO_recoverJoshuaV608?.();
  window.addEventListener('storage',render);render();
 })();
