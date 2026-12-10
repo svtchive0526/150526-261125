@@ -465,7 +465,7 @@
  #shindo-phone-panel *{box-sizing:border-box}
  #shindo-phone-panel .inv-shell{height:100%;display:flex;flex-direction:column;padding:clamp(12px,2vw,24px);gap:14px}
  #shindo-phone-panel .inv-title{font-size:clamp(18px,2vw,26px);font-weight:750}
- #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ #shindo-phone-panel .inv-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
  #shindo-phone-panel button{font:inherit;cursor:pointer;color:#eee}
  #shindo-phone-panel .inv-tab{font-size:13px;padding:10px 6px;border-radius:6px;border:1px solid #777;background:#393939}
  #shindo-phone-panel .inv-tab[aria-selected=true]{background:#eee;color:#161616}
@@ -521,15 +521,11 @@
  #shindo-phone-panel .inv-save-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
  #shindo-phone-panel .inv-history{display:flex;flex-direction:column;gap:5px;font-size:13px}
  #shindo-phone-panel .inv-time{font-size:11px;color:#999}
- #shindo-phone-panel .inv-feedback{width:100%;padding:14px 10px;border-radius:8px;background:#4b3434;border:1px solid #9e6767}
- #shindo-phone-panel .inv-feedback{box-sizing:border-box;display:block;margin:0!important;min-height:49px;background:#343a49;color:#fff;border:1px solid #8090ad;cursor:pointer;font-weight:750}
- #shindo-phone-panel .inv-feedback.inv-full-reset{margin-top:9px!important;background:#492b2b;border-color:#a86464}
- #shindo-phone-panel .inv-feedback.inv-full-reset:disabled{opacity:.5;cursor:default}
- @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
+ @media(max-width:750px){#shindo-phone-panel .inv-shell{gap:10px;padding:12px}#shindo-phone-panel .inv-content{margin-top:7px;padding-top:8px}#shindo-phone-panel .inv-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#shindo-phone-panel .inv-tab{font-size:10.5px;padding:9px 1px}#shindo-phone-panel .inv-avatar{width:48px;height:60px}#shindo-phone-panel .inv-evidence{gap:10px}#shindo-phone-panel .inv-evidence-art{width:88px;height:87px;padding:3px}}
  `;
  style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="feedback" role="tab">피드백</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -697,16 +693,7 @@
    content.append(card)
   });
  }
- function feedback(){const btn=make('button','inv-feedback','피드백 페이지 바로가기');btn.type='button';btn.addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){empty('현재 피드백 페이지를 열 수 없습니다.');return}drawer.classList.remove('is-open');document.getElementById('shindo-phone-toggle')?.setAttribute('aria-expanded','false');window.SHINDO_openFeedback()});content.append(btn);
-  const reset=make('button','inv-feedback inv-full-reset','전체 초기화');reset.type='button';
-  reset.addEventListener('click',()=>{
-   if(typeof window.SHINDO_requestFullResetV498!=='function'){alert('현재 전체 초기화를 실행할 수 없습니다.');return;}
-   if(!confirm('지금까지의 모든 플레이 기록, 저장기록 및 대화 스크립트가 삭제되며 복구할 수 없습니다. 신도 타이틀 화면으로 돌아가시겠습니까?'))return;
-   reset.disabled=true;
-   try{window.SHINDO_requestFullResetV498();}catch(error){reset.disabled=false;alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}
-  });content.append(reset);
 
- }
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
  let v4972UiToken=0,v4972Busy=false,v4972Notice='',v4974LogOpen=false,v4974DayFilter='all',v4974LogError=false;
@@ -755,7 +742,7 @@
  document.addEventListener('shindo-v4974-transcript-error',()=>{v4974LogError=true});
  document.addEventListener('shindo-v4972-save-change' ,()=>{if(active==='saves'&&!v4972Busy&&!v4974LogOpen)render()});
  document.addEventListener('shindo-v4972-save-error',event=>{v4972Notice=event.detail;if(active==='saves')render()});
- function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();if(!drawer.classList.contains('is-open')){++v4972UiToken;if(content.childElementCount)content.replaceChildren();return;}content.replaceChildren();({evidence,sub:subItems,people,history,saves,feedback})[active]()}
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();if(!drawer.classList.contains('is-open')){++v4972UiToken;if(content.childElementCount)content.replaceChildren();return;}content.replaceChildren();({evidence,sub:subItems,people,history,saves})[active]()}
  panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;v4974LogOpen=false;render()}));
  document.addEventListener('shindo-inventory-change',()=>{if(active==='saves'&&v4974LogOpen)return;render()});
  document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});
@@ -764,4 +751,90 @@
  new MutationObserver(()=>{if(!drawer.classList.contains('is-open')){closeEvidenceDetail(false);++v4972UiToken;if(content.childElementCount)content.replaceChildren();}}).observe(drawer,{attributes:true,attributeFilter:['class']});
  window.SHINDO_recoverJoshuaV608?.();
  window.addEventListener('storage',render);render();
+ // V623: independent UI-only tutorial flags (shindo_phone_ is excluded from story snapshots).
+ const tutorialKeys={items:'shindo_phone_tutorial_items_v623',people:'shindo_phone_tutorial_people_v623'};
+ const tutorialDone=new Set();let guide=null,guideKind='',guideStep=0,guideItemTab='evidence',guideFrame=0,checkFrame=0;
+ const vn=document.getElementById('shindo-vn'),toggle=document.getElementById('shindo-phone-toggle');
+ const guideStyle=document.createElement('style');guideStyle.textContent=`
+ #sh-inventory-guide{position:fixed;inset:0;z-index:2147483640;overflow:hidden;font:15px/1.6 Pretendard,system-ui,sans-serif;color:#222;letter-spacing:-.035em;touch-action:none}
+ #sh-inventory-guide[hidden]{display:none!important}
+ #sh-inventory-guide .ig-focus{position:absolute;border:2px solid #84c6a3;border-radius:8px;box-shadow:0 0 0 200vmax rgba(0,0,0,.59);box-sizing:border-box;background:transparent;padding:0;cursor:default;pointer-events:none}
+ #sh-inventory-guide .ig-focus.ig-clickable{pointer-events:auto;cursor:pointer}
+ #sh-inventory-guide .ig-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+ #sh-inventory-guide .ig-card{position:absolute;box-sizing:border-box;width:min(340px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;background:#fafafa;border-radius:12px;padding:19px 20px 15px;box-shadow:0 8px 28px #0004;touch-action:pan-y}
+ #sh-inventory-guide h2{font-size:18px;line-height:1.4;margin:0 0 10px;font-weight:750;color:#222}
+ #sh-inventory-guide p{font-size:14px;line-height:1.6;white-space:pre-line;margin:0;color:#444}
+ #sh-inventory-guide .ig-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+ #sh-inventory-guide .ig-actions button{font:inherit;font-size:13px;font-weight:700;border:1px solid #ddd;border-radius:7px;background:white;color:#555;padding:8px 13px;cursor:pointer}
+ #sh-inventory-guide .ig-actions .ig-next{background:#303632;color:#fff;border-color:#303632}
+ @media(max-width:750px){#sh-inventory-guide .ig-card{width:min(330px,calc(100% - 32px));padding:16px}#sh-inventory-guide p{font-size:13px}}
+ `;document.head.append(guideStyle);
+ function tutorialSeen(k){return tutorialDone.has(k)||localStorage.getItem(tutorialKeys[k])==='1'}
+ function tutorialSafe(){
+  if(!vn?.classList.contains('active')||!drawer.classList.contains('is-visible')||localStorage.getItem('shindo_story_started_v37')!=='1')return false;
+  if(sessionStorage.getItem('svter_v4973_resume')||localStorage.getItem('svter_v585_test_backup')&&localStorage.getItem('svter_v589_test_restored')!=='1')return false;
+  if(localStorage.getItem('shindo_v454_confessional_explore_deadline')||localStorage.getItem('shindo_v316_selection_deadline'))return false;
+  if(document.querySelector('#sh-settings-overlay:not([hidden]),#shindo-feedback.sf-open'))return false;
+  if(vn.querySelector('.shindo-evidence-overlay,.shindo-ending,.v454-lock-frame,.v471-transition-mask,.v454-countdown,.v454-lock-layer,.shindo-v316-targets[style*="display: flex"],.v316-target-panel'))return false;
+  const dialogue=vn.querySelector('.vn-box');return !!dialogue&&dialogue.getClientRects().length>0&&getComputedStyle(dialogue).visibility!=='hidden';
+ }
+ function guidePosition(){
+  if(!guideKind||!guide||guide.hidden)return;
+  const target=guideStep===0?toggle:panel.querySelector(guideKind==='people'?'[data-tab="people"]':'[data-tab="evidence"]');
+  const r=target?.getBoundingClientRect();if(!r)return;
+  const b=guideStep===1&&guideKind==='items'?panel.querySelector('[data-tab="sub"]').getBoundingClientRect():r;
+  const W=innerWidth,H=innerHeight,x=Math.max(0,r.left-4),y=Math.max(0,r.top-4),right=Math.min(W,Math.max(r.right,b.right)+4),bottom=Math.min(H,Math.max(r.bottom,b.bottom)+4);
+  const w=Math.max(0,right-x),h=Math.max(0,bottom-y);const focus=guide.querySelector('.ig-focus'),card=guide.querySelector('.ig-card');
+  Object.assign(focus.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  const cw=card.offsetWidth,ch=card.offsetHeight,mobile=W<=750;let cx,cy;
+  if(mobile||right+24+cw>W){cx=Math.max(12,Math.min(W-cw-12,(W-cw)/2));cy=guideStep===0?Math.max(12,y-ch-22):Math.min(H-ch-12,bottom+22);if(guideStep===1&&cy<bottom+10)cy=Math.max(12,y-ch-22);}
+  else {cx=Math.min(W-cw-12,right+24);cy=Math.max(12,Math.min(H-ch-12,y+h/2-ch/2));}
+  card.style.left=cx+'px';card.style.top=cy+'px';const line=guide.querySelector('line');
+  const sx=(mobile||cx<right)?x+w/2:right,sy=(mobile||cx<right)?(cy<y?y:bottom):y+h/2;
+  const ex=(mobile||cx<right)?Math.max(cx+12,Math.min(cx+cw-12,sx)):cx,ey=(mobile||cx<right)?(cy<y?cy+ch:cy):cy+ch/2;
+  for(const [k,v] of Object.entries({x1:sx,y1:sy,x2:ex,y2:ey}))line.setAttribute(k,v);
+  guideFrame=requestAnimationFrame(guidePosition);
+ }
+ function guideCopy(){
+  const people=guideKind==='people',first=guideStep===0;
+  guide.querySelector('h2').textContent=first?'인벤토리 안내':people?'친밀도 안내':'증거와 아이템';
+  guide.querySelector('p').textContent=first?(people?'이름을 알게 된 인물은 인벤토리에서 확인할 수 있어요. 화면 왼쪽의 화살표를 눌러보세요.':'획득한 증거와 아이템은 인벤토리에서 언제든지 확인할 수 있어요. 화면 왼쪽의 화살표를 눌러보세요.'):(people?'이름을 알게 된 인물은 친밀도 목록에서 확인할 수 있어요.\n당신의 행동과 선택에 따라 친밀도가 달라지며, 이는 앞으로의 이야기에 영향을 줄 수 있어요.':'증거는 앞으로의 이야기에 중요한 영향을 줄 수 있어요.\n아이템은 게임을 진행하며 획득한 물품이에요. 획득한 물품을 누르면 자세한 내용을 확인할 수 있어요.');
+  const focus=guide.querySelector('.ig-focus');focus.classList.toggle('ig-clickable',first);focus.disabled=!first;focus.tabIndex=first?0:-1;
+  guide.querySelector('.ig-next').textContent=first?'열어보기':'확인';
+ }
+ function finishGuide(mark=true){
+  if(!guideKind)return;const old=guideKind;guideKind='';cancelAnimationFrame(guideFrame);guide.hidden=true;
+  if(mark){tutorialDone.add(old);try{localStorage.setItem(tutorialKeys[old],'1')}catch(_){}}
+  if(drawer.classList.contains('is-open'))panel.querySelector('[data-tab="'+active+'"]')?.focus({preventScroll:true});else toggle?.focus({preventScroll:true});
+  scheduleTutorial();
+ }
+ function advanceGuide(){
+  if(!guideKind)return;if(guideStep===1){finishGuide();return;}
+  guideStep=1;active=guideKind==='people'?'people':guideItemTab;v4974LogOpen=false;
+  if(!drawer.classList.contains('is-open'))toggle.click();else render();
+  guideCopy();guide.querySelector('.ig-next').focus({preventScroll:true});
+ }
+ function startGuide(k){
+  if(!guide){guide=document.createElement('div');guide.id='sh-inventory-guide';guide.hidden=true;guide.innerHTML='<button type="button" class="ig-focus" aria-label="인벤토리 열기"></button><svg class="ig-line" aria-hidden="true"><line stroke="#84c6a3" stroke-width="2"/></svg><section class="ig-card" role="dialog" aria-modal="true" aria-labelledby="ig-title" aria-describedby="ig-copy"><h2 id="ig-title"></h2><p id="ig-copy"></p><div class="ig-actions"><button type="button" class="ig-skip">닫기</button><button type="button" class="ig-next">열어보기</button></div></section>';document.body.append(guide);
+   guide.querySelector('.ig-focus').onclick=advanceGuide;guide.querySelector('.ig-next').onclick=advanceGuide;guide.querySelector('.ig-skip').onclick=()=>finishGuide();
+   for(const t of ['click','pointerdown','pointerup','touchstart','touchend','keyup'])guide.addEventListener(t,e=>e.stopPropagation());
+  }
+  guideKind=k;guideStep=drawer.classList.contains('is-open')?1:0;guideItemTab=v622AcquiredItems().some(id=>V622_ENDING_IDS.has(id))?'evidence':'sub';
+  if(guideStep===1){active=k==='people'?'people':guideItemTab;v4974LogOpen=false;render();}
+  guideCopy();guide.hidden=false;guide.querySelector('.ig-next').focus({preventScroll:true});guidePosition();
+ }
+ // Keyboard events must never propagate to the VN's Space/Enter shortcut.
+ document.addEventListener('keydown',e=>{if(!guideKind)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();finishGuide();}else if(e.key==='Tab'){e.preventDefault();const buttons=[...guide.querySelectorAll('button:not([disabled])')];const i=buttons.indexOf(document.activeElement);buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus();}else if((e.key==='Enter'||e.key===' ')&&!guide.contains(e.target)){e.preventDefault();}},true);
+ function checkTutorial(){checkFrame=0;if(guideKind){if(!tutorialSafe())finishGuide(false);return;}if(tutorialSeen('items')&&tutorialSeen('people'))return;if(!tutorialSafe())return;
+  if(!tutorialSeen('items')&&v622AcquiredItems().length){startGuide('items');return;}
+  if(!tutorialSeen('people')&&PEOPLE.some(([name])=>isMet(name))){startGuide('people');}
+ }
+ function scheduleTutorial(){if(!checkFrame)checkFrame=requestAnimationFrame(checkTutorial);}
+ document.addEventListener('shindo-inventory-change',scheduleTutorial);window.addEventListener('storage',scheduleTutorial);window.addEventListener('pageshow',scheduleTutorial);
+ // DOM changes catch name reveals derived from the prologue index and the end of acquisition overlays.
+ if(vn)new MutationObserver(scheduleTutorial).observe(vn,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+ new MutationObserver(scheduleTutorial).observe(drawer,{attributes:true,attributeFilter:['class']});
+ // Settings/feedback may be closed without a story mutation.
+ document.addEventListener('click',scheduleTutorial,true);
+ scheduleTutorial();
 })();
