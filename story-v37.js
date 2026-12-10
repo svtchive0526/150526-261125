@@ -3267,7 +3267,7 @@ function v336StopGyeolsokBgm(){
 }
 function v339CreateGyeolsokAudio(){
  if(v336GyeolsokAudio)return v336GyeolsokAudio;
- const a=new Audio('story-audio/gyeolsok-ending.mp3?v=342');
+ const a=window.SHINDO_settings.manualMedia(new Audio('story-audio/gyeolsok-ending.mp3?v=342'));
  a.preload='auto';a.loop=true;a.volume=0;a.muted=false; // silent pre-arm can outlast a long accusation sequence
  a.addEventListener('error',()=>console.error('[결속 BGM] MP3 loading error: story-audio/gyeolsok-ending.mp3',a.error?.code));
  a.addEventListener('ended',()=>{if(v336GyeolsokAudio===a)v336StopGyeolsokBgm()});
@@ -3280,9 +3280,9 @@ function v342PrepareGyeolsokSilentGraph(a){
   // Run synchronously inside the actual S01 click, while audio is unlocked.
   const ctx=audioContext();
   if(!ctx||!ctx.createMediaElementSource||!ctx.createGain)return false;
-  const src=ctx.createMediaElementSource(a);
+  const src=window.SHINDO_settings.graphSource(ctx,a);
   const gain=ctx.createGain();gain.gain.value=0;
-  src.connect(gain);gain.connect(ctx.destination);
+  src.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"bgm"));
   v342GyeolsokSource=src;v342GyeolsokGain=gain;
   a.volume=1; // Web Audio gain, not the unreliable mobile volume property.
   return true;
@@ -6527,7 +6527,7 @@ function v570BellFlush(){
    try{const ctx=v570BellCtx,source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime;source.buffer=v570BellBuffer;v.source=source;v.gain=gain;
     gain.gain.setValueAtTime(v.initial,now);if(v.fadeIn)gain.gain.linearRampToValueAtTime(v.volume,now+v.fadeIn);
     gain.gain.setValueAtTime(v.volume,now+V570_BELL_FADE);gain.gain.linearRampToValueAtTime(0,now+V570_BELL_END);
-    source.connect(gain);gain.connect(ctx.destination);source.onended=()=>v570BellDispose(v);source.start(now,0,V570_BELL_END);v.playing=true;
+    source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));source.onended=()=>v570BellDispose(v);source.start(now,0,V570_BELL_END);v.playing=true;
    }catch(err){console.warn('[SHINDO V570] Bell WebAudio failed',err);if(v.source){v.source.onended=null;try{v.source.disconnect();}catch(_){}v.source=null;}if(v.gain){try{v.gain.disconnect();}catch(_){}v.gain=null;}v570BellMedia(v);}
   }else if(!(window.AudioContext||window.webkitAudioContext)||v570BellDecodeFailed||!v570BellCtx)v570BellMedia(v);
  }
@@ -6571,7 +6571,7 @@ function onConfessionDoorEnded(){/* v97: confession clock disabled */}
 function setConfessionTick(speed,volume){stopConfessionTick(); /* v97: confession clock disabled */}
 function startConfessionTick(){stopConfessionTick(); /* v97: confession clock disabled */}
 function audioContext(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}}
-function tone(freq,duration,vol=.05,type='sine',start=0){const a=audioContext();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(a.destination);o.start(t);o.stop(t+duration+.03)}
+function tone(freq,duration,vol=.05,type='sine',start=0){const a=audioContext();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(window.SHINDO_settings.destination(a,"sfx"));o.start(t);o.stop(t+duration+.03)}
 function playStoryClip(number,rate=1){
  if(storySfxTimer){clearTimeout(storySfxTimer);storySfxTimer=null}
  if(storySfx){storySfx.pause();storySfx.currentTime=0;storySfx=null}
@@ -6637,8 +6637,9 @@ function beginVnTyping(onComplete=null,onProgress=null){
   if(lastStamp===null){lastStamp=stamp}
   // Catch up after slow frames without blocking the UI or changing the overall typing rate.
   remainder+=Math.max(0,Math.min(stamp-lastStamp,250));lastStamp=stamp;
-  const count=Math.floor(remainder/30);
-  if(count>0){remainder-=count*30;revealUpTo(Math.min(total,shown+count));if(onProgress)onProgress(shown/total)}
+  const delay=window.SHINDO_settings.typingDelay();
+  const count=delay===0?total-shown:Math.floor(remainder/delay);
+  if(count>0){remainder=delay===0?0:remainder-count*delay;revealUpTo(Math.min(total,shown+count));if(onProgress)onProgress(shown/total)}
   if(shown>=total){vnTypingOnComplete=null;stopVnTyping(false);if(onComplete)onComplete();return}
   vnTypingTimer=requestAnimationFrame(frame);
  }
@@ -7261,7 +7262,7 @@ function v344StartAftermathBgm(){
  if(v344AftermathAudio)return;
  // V352: the original Aftermath MP3 is heard from 01:00 onward, not from 00:00.
  // Keep the output silent while seeking so slow-loading mobile devices cannot leak the intro.
- const a=new Audio('story-audio/Aftermath.mp3?v=352');a.loop=true;a.preload='auto';a.volume=0;
+ const a=window.SHINDO_settings.manualMedia(new Audio('story-audio/Aftermath.mp3?v=352'));a.loop=true;a.preload='auto';a.volume=0;
  const START_AT_SECONDS=60;
  let fadeStarted=false,playbackStarted=false;
  v344AftermathAudio=a;
@@ -7278,8 +7279,8 @@ function v344StartAftermathBgm(){
  try{
   const ctx=audioContext();
   if(ctx?.createMediaElementSource&&ctx.createGain){
-   const source=ctx.createMediaElementSource(a),gain=ctx.createGain();
-   gain.gain.value=0;source.connect(gain);gain.connect(ctx.destination);
+   const source=window.SHINDO_settings.graphSource(ctx,a),gain=ctx.createGain();
+   gain.gain.value=0;source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"bgm"));
    v344AftermathSource=source;v344AftermathGain=gain;a.volume=1;
   }
  }catch(error){console.warn('[형제 BGM] Web Audio routing unavailable',error);a.volume=0;}
@@ -7323,7 +7324,7 @@ function v354PlayHyungjeSfx(name){
   try{
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    source.buffer=buffer;gain.gain.value=cue.gain;
-   source.connect(gain);gain.connect(ctx.destination);
+   source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));
    const item={stop:()=>{try{source.stop()}catch(_){}try{source.disconnect();gain.disconnect()}catch(_){}}};
    v354HyungjePlaying.add(item);
    source.onended=()=>{v354HyungjePlaying.delete(item);try{source.disconnect();gain.disconnect()}catch(_){}};
@@ -8268,7 +8269,7 @@ function day2Ring(times,volume){for(let i=0;i<times;i++)setTimeout(()=>{if(overl
 // Day-3 prayer, location or character event; only game-local shindo_ keys.
 // Mail login, SVTER browser state and other websites are never snapshotted.
 const V277_DAY3_SNAPSHOT='shindo_day3_start_snapshot_v277';
-const V277_PROGRESS_KEYS=new Set([KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V277_DAY3_SNAPSHOT]);
+const V277_PROGRESS_KEYS=new Set([KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V277_DAY3_SNAPSHOT,'shindo_game_settings_v620']);
 function v277CaptureDay3Snapshot(){
  if(localStorage.getItem(V277_DAY3_SNAPSHOT))return;
  const state={};
@@ -8383,7 +8384,7 @@ const V295_NON_STORY_KEYS=new Set([
  KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V295_CHECKPOINT_SNAPSHOTS,
  V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,'shindo_scene_index_migrated_v176'
 ]);
-const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_'];
+const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_','shindo_game_settings_'];
 function v295IsStoryStateKey(key){
  if(key==='shindo_v554_leader_state')return true;
  return key?.startsWith('shindo_')&&!V295_NON_STORY_KEYS.has(key)&&
@@ -10158,7 +10159,7 @@ function v273StopKnock(){
 }
 function v273PlayKnock(volume){
  v273StopKnock();
- const knock=new Audio('story-audio/knock_sound02.wav');
+ const knock=new Audio('story-audio/knock_sound02.wav');if(volume>1)window.SHINDO_settings.manualMedia(knock);
  knock.loop=false;
  // HTMLMediaElement.volume is limited to 1.0; 150% requires a Web Audio GainNode.
  knock.volume=Math.max(0,Math.min(1,volume));
@@ -10166,8 +10167,8 @@ function v273PlayKnock(volume){
   try{
    const ctx=audioContext();
    if(!ctx)throw Error('Web Audio unavailable');
-   const src=ctx.createMediaElementSource(knock),gain=ctx.createGain();
-   gain.gain.value=volume;src.connect(gain);gain.connect(ctx.destination);
+   const src=window.SHINDO_settings.graphSource(ctx,knock),gain=ctx.createGain();
+   gain.gain.value=volume;src.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));
    v279KnockSource=src;v279KnockGain=gain;
   }catch(err){console.warn('[SHINDO V279] 150% knock gain unavailable: fallback to 100%',err)}
  }
@@ -10685,7 +10686,7 @@ function next(userAdvance=false){
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
  index=nextIndex;save();render();
 }
-overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
+overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(window.SHINDO_settings.isOpen())return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
 
 // V497-1: Developer feedback controls and standing comparison removed.
 
@@ -12584,7 +12585,7 @@ function v488EnsureBgm(){
   const master=ctx.createGain(),at=ctx.currentTime+.07;
   master.gain.setValueAtTime(0,at);
   master.gain.linearRampToValueAtTime(v488BgmDesiredLevel,at+.65);
-  master.connect(ctx.destination);
+  master.connect(window.SHINDO_settings.destination(ctx,"bgm"));
   const track={ctx,buffer,master,sources:new Set(),active:true};
   v488BgmTrack=track;
   const step=buffer.duration-Math.min(V488_BGM_CROSSFADE_SEC,buffer.duration/4);
@@ -15570,7 +15571,7 @@ function v559TapeSync(scene){
   const offset=n===645?0:3,duration=n===645?Math.min(3,buffer.duration):buffer.duration-offset;
   if(duration<=0)return;
   const source=ctx.createBufferSource();source.buffer=buffer;source.loop=false;
-  source.connect(ctx.destination);v559TapeSources.add(source);
+  source.connect(window.SHINDO_settings.destination(ctx,"sfx"));v559TapeSources.add(source);
   source.onended=()=>{v559TapeSources.delete(source);try{source.disconnect();}catch(_){}};
   try{source.start(0,offset,duration);}catch(error){v559TapeSources.delete(source);source.disconnect();throw error;}
  }).catch(error=>console.warn('[V561 recorder SFX] playback failed:',error));
@@ -15611,7 +15612,7 @@ function v564FootSync(scene){
   const duration=chair?buffer.duration:excerpt;
   if(buffer.duration<duration)throw Error('SFX asset shorter than cue');
   const source=ctx.createBufferSource(),gain=ctx.createGain();
-  source.buffer=buffer;source.loop=false;source.connect(gain);gain.connect(ctx.destination);
+  source.buffer=buffer;source.loop=false;source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));
   const p={source,gain};v564FootPlayers.add(p);
   const clean=()=>{v564FootPlayers.delete(p);try{source.disconnect();gain.disconnect();}catch(_){}};
   source.onended=clean;
@@ -15650,7 +15651,7 @@ function v563LeaderUnlock(){
  }catch(error){console.warn('[V563 BGM] audio unlock:',error);}
 }
 function v558LeaderChannel(){
- const a=new Audio();a.preload='auto';a.loop=false;a.volume=0;a.muted=false;
+ const a=window.SHINDO_settings.manualMedia(new Audio());a.preload='auto';a.loop=false;a.volume=0;a.muted=false;
  const channel={a,source:null,gain:null};
  a.src=V558_LEADER_BGM_SRC;
  a.addEventListener('error',()=>console.warn('[V563 BGM] audio load failed:',a.error?.code,a.src));
@@ -15661,7 +15662,7 @@ function v563LeaderRoute(channel){
  const ctx=v563LeaderAudioContext;if(!ctx||ctx.state!=='running')return;
  try{
   const a=channel.a,gain=ctx.createGain();gain.gain.value=a.volume;
-  const source=ctx.createMediaElementSource(a);source.connect(gain);gain.connect(ctx.destination);
+  const source=window.SHINDO_settings.graphSource(ctx,a);source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"bgm"));
   channel.source=source;channel.gain=gain;a.volume=1;
  }catch(error){console.warn('[V563 BGM] native playback fallback:',error);}
 }
@@ -17832,9 +17833,9 @@ function v588Media(v){
  if(!v587Voices.has(v)||v.source||v.mediaPending)return;
  let a=v.media;if(v.playing&&a&&!a.paused)return;if(a?.ended&&!v.opts.loop&&!(v.remaining>1))return;v.playing=false;
  if(!a){
-  a=v.media=new Audio('story-audio/'+v.file);a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
+  a=v.media=window.SHINDO_settings.manualMedia(new Audio('story-audio/'+v.file));a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
   // A single audio mixer avoids the mobile HTMLAudio volume restriction; stream the long track.
-  const ctx=v588Context();if(ctx&&typeof ctx.createMediaElementSource==='function'){try{const gain=ctx.createGain();gain.gain.value=v.volume;const node=ctx.createMediaElementSource(a);node.connect(gain);gain.connect(ctx.destination);v.mediaNode=node;v.gain=gain;v.ctx=ctx;a.volume=1;}catch(e){console.warn('[SHINDO V591] media mixer fallback',e);}}
+  const ctx=v588Context();if(ctx&&typeof ctx.createMediaElementSource==='function'){try{const gain=ctx.createGain();gain.gain.value=v.volume;const node=window.SHINDO_settings.graphSource(ctx,a);node.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,window.SHINDO_settings.category(v.file)));v.mediaNode=node;v.gain=gain;v.ctx=ctx;a.volume=1;}catch(e){console.warn('[SHINDO V591] media mixer fallback',e);}}
   const seek=()=>{if(v.mediaPrimed||!v587Voices.has(v))return;try{a.currentTime=Math.min(v.opts.start||0,Math.max(0,a.duration-.001));v.mediaPrimed=true;}catch(_){} };
   a.addEventListener('loadedmetadata',seek);if(a.readyState>=1)seek();
   const segment=()=>{if(!v587Voices.has(v)||!v.playing||a.seeking)return;const end=Math.min(v.opts.end??a.duration,a.duration);if(v.opts.fadeStart!==undefined&&a.currentTime>=v.opts.fadeStart&&Number.isFinite(end)){const g=v.gain?.gain,vol=v.volume*Math.max(0,Math.min(1,(end-a.currentTime)/(end-v.opts.fadeStart)));if(g)g.value=vol;else a.volume=vol;}if(!Number.isFinite(end)||(!a.ended&&a.currentTime<end))return;
@@ -17854,7 +17855,7 @@ function v588StartBuffer(v){
  try{const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime,buf=v.buffer,opts=v.opts;
   const a=v.spriteCue?v.spriteCue[0]:Math.min(opts.start||0,Math.max(0,buf.duration-.001)),b=Math.min(v.spriteCue?v.spriteCue[1]:(opts.end??buf.duration),buf.duration),length=Math.max(.001,b-a),rate=opts.rate||1;
   v.source=source;v.gain=gain;v.ctx=ctx;source.buffer=buf;source.playbackRate.value=rate;gain.gain.value=v.volume;
-  source.connect(gain);gain.connect(ctx.destination);source.onended=()=>v587StopVoice(v);
+  source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,v.spriteCue?"bgm":window.SHINDO_settings.category(v.file)));source.onended=()=>v587StopVoice(v);
   if(opts.loop||opts.repeats>1){source.loop=true;source.loopStart=a;source.loopEnd=b;source.start(now,a);if(opts.repeats>1)source.stop(now+length*opts.repeats/rate);}
   else source.start(now,a,length);
   if(opts.fadeStart!==undefined){gain.gain.setValueAtTime(v.volume,now+opts.fadeStart/rate);gain.gain.linearRampToValueAtTime(0,now+length/rate);}
