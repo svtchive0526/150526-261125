@@ -16810,7 +16810,10 @@ function v585StopShake(){
  if(v585ShakeFrame)cancelAnimationFrame(v585ShakeFrame);v585ShakeFrame=0;v585ShakeMode='';storyUnderlay.classList.remove('v591-motion-shield');
  for(const el of [storyBackdrop,storyUnderlay]){el.style.removeProperty('translate');el.style.removeProperty('rotate');el.style.removeProperty('scale');}
 }
+// V630: temporarily disable running camera motion only; retain the original implementation and scene mappings.
+const V630_RUNNING_CAMERA_ENABLED=false;
 function v585SetShake(mode){
+ if(!V630_RUNNING_CAMERA_ENABLED&&(mode==='run'||mode==='panic'||mode==='slow')){v585StopShake();return;}
  if(mode===v585ShakeMode)return;
  v585StopShake();if(!mode||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
  v585ShakeMode=mode;v585ShakeStart=performance.now();storyUnderlay.classList.add('v591-motion-shield');
