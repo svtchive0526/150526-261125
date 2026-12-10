@@ -4977,6 +4977,17 @@ const style=document.createElement('style');style.textContent=`
   background-image:url("story-ui/film-narration-v537.png");
 }
 
+/* V626: align skip to the visible film dialogue's upper-right edge.
+   Film body begins at native y=51 of 530; keep 6px clear above it. */
+#shindo-vn:not(.v489-original-dialogue) .vn-box .shindo-area-skip{
+ position:fixed;top:auto;right:max(0px,calc(50vw - 510px));bottom:303px;
+}
+@media(max-width:750px){
+ #shindo-vn:not(.v489-original-dialogue) .vn-box .shindo-area-skip{
+  right:max(0px,calc(100vw - 415px));bottom:235px;
+ }
+}
+
 /* V496: recall grayscale must not establish a containing block for fixed film layers. */
 #shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box{filter:none}
 #shindo-vn.is-recall:not(.v489-original-dialogue) .vn-box::before,
@@ -6698,13 +6709,15 @@ function save(){if(v4973Restoring)return;try{
 const DAY2_START=scenes.findIndex(x=>x.day===2 || (x.text&&x.text.includes("봉봉 씨! 새벽기도 안 가세요?")));
 const SKIP_REACHED='shindo_day1_reached_day2_v171';
 const SKIP_REPLAY='shindo_area_skip_replay_v171';
-// Old V170 saves that have reached Day 2 are eligible once they restart.
-function hasCompletedDay1(){
- if(localStorage.getItem(SKIP_REACHED)==='1')return true;
- const n=Number(localStorage.getItem(KEY));
- return (Number.isInteger(n)&&v544LogicalIndex(n)>=DAY2_START&&!scenes[n]?.v213Day1Bedtime) || localStorage.getItem(KEY)==='complete' || !!localStorage.getItem('shindo_day2_start_affinity_snapshot_v169');
+// V625: account-local completion, independent of per-run checkpoints.
+// Keep legacy keys for old save compatibility, but never use them to unlock skip.
+const V625_SKIP_UNLOCK='shindo_skip_ending_unlocked_v625';
+function v625SkipUnlocked(){try{return localStorage.getItem(V625_SKIP_UNLOCK)==='1';}catch(_){return false;}}
+function v625RecordEnding(){
+ if(v585Testing()||v4973Restoring||!overlay.classList.contains('active'))return;
+ if(!overlay.querySelector('.shindo-ending:not(.v605-good-art)'))return;
+ try{localStorage.setItem(V625_SKIP_UNLOCK,'1');}catch(_){}
 }
-function flagReplay(){if(hasCompletedDay1())localStorage.setItem(SKIP_REPLAY,'1')}
 // V183: Resolve police introductions from reached story position as well as
 // per-line events. This keeps name labels and the affinity profiles consistent
 // after an area skip or a reload at the cooperation choice.
@@ -6848,7 +6861,7 @@ function v295FindDay3AreaSkipTarget(){
  return last>index+1?last:-1;
 }
 function findCurrentAreaSkipTarget(){
- if(localStorage.getItem(SKIP_REPLAY)!=='1')return -1;
+ if(!v625SkipUnlocked())return -1;
  const day3=v219IsDay3Activity()||scenes[index]?.day3Morning||scenes[index]?.v218GongyangDay===3||
    scenes[index]?.v291Day3Confession||v293Day3EveningScene(scenes[index])||scenes[index]?.v219Library||scenes[index]?.v223JunhuiLockedFirst;
  if(day3)return v295FindDay3AreaSkipTarget();
@@ -7034,6 +7047,7 @@ function runSkippedSceneState(from,to){
 }
 function skipCurrentArea(e){
  e.stopPropagation();e.preventDefault();
+ if(!v625SkipUnlocked()||areaSkipButton.hidden||overlay.querySelector('.shindo-ending,.shindo-evidence-overlay'))return;
  if(scenes[index]?.v587Seq||scenes[index]?.v587Pending||scenes[index]?.v585Seq||scenes[index]?.v585Pending||scenes[index]?.v584Seq||scenes[index]?.v583Recording||scenes[index]?.v582Seq||scenes[index]?.v580Seq||scenes[index]?.v578Seq||scenes[index]?.v577Seq||scenes[index]?.v576Seq||scenes[index]?.v576Target||scenes[index]?.v576Pending||scenes[index]?.v574Seq||scenes[index]?.v571Seq||scenes[index]?.v568Day11Pending||scenes[index]?.v554Seq||scenes[index]?.v553Seq||scenes[index]?.v553Target||scenes[index]?.v553Pending||scenes[index]?.v528Seq||scenes[index]?.v524Seq||scenes[index]?.v524Target||scenes[index]?.v522Seq||scenes[index]?.v514Seq||scenes[index]?.v515Seq||scenes[index]?.v516Seq)return;
  if(!overlay.classList.contains('active'))return;
  const target=findCurrentAreaSkipTarget(),from=v544LogicalIndex(index);if(target<=from || v205HammerBlocked)return;
@@ -8269,7 +8283,7 @@ function day2Ring(times,volume){for(let i=0;i<times;i++)setTimeout(()=>{if(overl
 // Day-3 prayer, location or character event; only game-local shindo_ keys.
 // Mail login, SVTER browser state and other websites are never snapshotted.
 const V277_DAY3_SNAPSHOT='shindo_day3_start_snapshot_v277';
-const V277_PROGRESS_KEYS=new Set([KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V277_DAY3_SNAPSHOT,'shindo_game_settings_v620']);
+const V277_PROGRESS_KEYS=new Set([KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V277_DAY3_SNAPSHOT,'shindo_game_settings_v620',V625_SKIP_UNLOCK]);
 function v277CaptureDay3Snapshot(){
  if(localStorage.getItem(V277_DAY3_SNAPSHOT))return;
  const state={};
@@ -8307,7 +8321,7 @@ function restartFromDay1(){if(v585Testing()){v585ExitTest();return;}v585Reset();
  v207StopEscapeMusic();
  v205StopChoice();v205HammerBlocked=false;if(v205HammerAudio){v205HammerAudio.pause();v205HammerAudio=null}
  stopV178Bell();v178Patrol(null);stopEveningTick();eveningBranch=0;seungkwanTruthBranch=0;localStorage.removeItem('shindo_evening_branch_day2_v173');localStorage.removeItem('shindo_seungkwan_truth_branch_v177');localStorage.removeItem('shindo_police_coop_v178');localStorage.removeItem('shindo_day2_police_met_seokmin_v241');
- flagReplay();
+ // V625: normal restarts retain the independent ending unlock.
  duoLayer.classList.remove('is-active');overlay.classList.remove('is-recall');
  clearTimeout(timer);timer=null;clearConfessionQuestionTimers();
  stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopPencil();
@@ -8382,7 +8396,7 @@ function v282FindCheckpointScene(id){
 const V295_CHECKPOINT_SNAPSHOTS='shindo_checkpoint_states_v295';
 const V295_NON_STORY_KEYS=new Set([
  KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V295_CHECKPOINT_SNAPSHOTS,
- V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,'shindo_scene_index_migrated_v176'
+ V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,'shindo_scene_index_migrated_v176',V625_SKIP_UNLOCK
 ]);
 const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_','shindo_game_settings_'];
 function v295IsStoryStateKey(key){
@@ -18029,7 +18043,7 @@ function v603TrueEnding(scene){
   v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V603_AT(822));});return;
  }
  end.innerHTML='<div class="shindo-ending-copy v604-the-end-copy"><img class="v604-the-end-wordmark" src="story-ui/the-end-wordmark.png" alt="THE END"><p>감사합니다.</p></div>';
- const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(typeof window.SHINDO_requestFullResetV498==='function')window.SHINDO_requestFullResetV498();else restartFromDay1();};end.append(b);overlay.append(end);
+ const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v625RecordEnding();v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);overlay.append(end);
  for(const v of [...v587Voices])if(v.file==='LifeInMotion.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}
 }
 function v592ShowEnding(scene){
@@ -18396,7 +18410,7 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 #shindo-vn .v4973-restart-group .shindo-restart:disabled{opacity:.45;cursor:default}
 @media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
 `;document.head.append(v4973EndingStyle);
-new MutationObserver(v4973AttachEndingButtons).observe(overlay,{childList:true,subtree:true});
+new MutationObserver(()=>{v625RecordEnding();v4973AttachEndingButtons();}).observe(overlay,{childList:true,subtree:true});
 v589CompleteTestRestore();
 v585InstallFeedback();
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
