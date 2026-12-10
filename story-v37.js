@@ -4409,15 +4409,11 @@ const style=document.createElement('style');style.textContent=`
 }
 /* V299 Chan: recall is 60% dark on the central square and has the established recall label. */
 #shindo-story-backdrop.v299-chan-recall-dim{filter:brightness(.4)!important;transition:filter .4s ease}
-#shindo-vn.v299-chan-recall .special-memory-kicker{display:block;font-size:clamp(18px,2vw,25px);font-weight:800;letter-spacing:0;color:#fff}
 #shindo-vn .v299-chan-timer{width:100%;height:8px;overflow:hidden;border-radius:8px;background:#363638;border:1px solid #565659;margin:0 0 14px;box-sizing:border-box}
 #shindo-vn .v299-chan-timer-fill{width:100%;height:100%;background:#c77c7c}
 /* V287: isolated fade overlay for the Day-4 Seungkwan memory (not other routes). */
 #shindo-vn .v287-memory-curtain{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity .7s ease}
 #shindo-vn .v287-memory-curtain.is-visible{opacity:1}
-#shindo-vn.v287-library-recall .special-memory-kicker{display:block}
-
-
 /* V270 위반 ending and transitions; existing endings are untouched. */
 
 #shindo-story-backdrop.v279-wiban-square-dim{filter:brightness(.4)!important;transition:filter .55s ease}
@@ -4464,9 +4460,6 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.is-recall .vn-portrait{filter:grayscale(1) brightness(.75)!important}
 #shindo-vn.is-recall .vn-box{filter:grayscale(1)}
 #shindo-vn.is-recall .vn-text{color:#b9b9b9!important}
-#shindo-vn .special-memory-kicker{position:absolute;top:11%;left:50%;transform:translateX(-50%);color:#888;letter-spacing:.24em;font-size:12px;z-index:8;display:none}
-#shindo-vn.is-recall .special-memory-kicker{display:block}
-
 /* V381: symmetrical visible-center spacing: desktop 27%, mobile 45%. */
 @media(max-width:650px){#shindo-vn .vn-duo img{height:min(32vh,375px);width:auto;max-width:47vw;bottom:clamp(165px,21vh,230px)}#shindo-vn .vn-duo .duo-left{left:27.5%}#shindo-vn .vn-duo .duo-right{left:72.5%}}
 
@@ -4574,8 +4567,6 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.v283-wiban-day-black:not(.v283-wiban-day-transition){transition:none!important}
 #shindo-vn.v283-wiban-day-transition{transition:background-color .9s ease!important}
 #shindo-vn.day.v283-wiban-end-black:not(.confession-blackout),#shindo-vn.v283-wiban-end-black{background-color:#000!important;background-image:none!important}
-#shindo-vn.v283-wiban-recall .special-memory-kicker{display:block;font-size:clamp(20.8px,2.145vw,26px);font-weight:800;letter-spacing:0;color:#fff}
-@media(max-width:750px){#shindo-vn.v283-wiban-recall .special-memory-kicker{font-size:18.2px}}
 /* V281: last WIBAN line uses the ending artwork as the live scene background. */
 #shindo-vn .v281-wiban-final-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:1;opacity:0;pointer-events:none;transition:opacity 1s ease;will-change:opacity}
 #shindo-vn .v281-wiban-final-art.is-visible{opacity:1}
@@ -5118,6 +5109,8 @@ document.addEventListener('visibilitychange',()=>{
 const box=overlay.querySelector('.vn-box'),content=overlay.querySelector('.vn-text');
 const portrait=document.createElement('img');portrait.className='vn-portrait';portrait.alt='';portrait.hidden=true;overlay.insertBefore(portrait,box);
 const speakerTag=document.createElement('div');speakerTag.className='vn-speaker';box.insertBefore(speakerTag,content);
+// V628: recall is a visual state, never a speaker-name annotation.
+function v628SpeakerLabel(value){return String(value??'').replace(/[（(\[【]\s*회상\s*[）)\]】]/g,'').replace(/(?:\s*[·・:：|/–—-]\s*)?회상(?=\s*$)/g,'').replace(/^\s*회상\s*(?:[·・:：|/–—-]\s*)?/,'').trim();}
 const areaSkipButton=document.createElement('button');areaSkipButton.type='button';areaSkipButton.className='shindo-area-skip';areaSkipButton.textContent='≫ 구역 스킵';areaSkipButton.hidden=true;areaSkipButton.setAttribute('aria-label','현재 구역 스킵');box.appendChild(areaSkipButton);
 
 let currentPortrait='',revealed=false;
@@ -6110,7 +6103,6 @@ function v361ResizePcDuo(){
 }
 window.addEventListener('resize',v361ResizePcDuo,{passive:true});
 
-const recallKicker=document.createElement('div');recallKicker.className='special-memory-kicker';recallKicker.textContent='회상';overlay.appendChild(recallKicker);
 const v287Curtain=document.createElement('div');v287Curtain.className='v287-memory-curtain';overlay.appendChild(v287Curtain);
 let v450Day4FadeToken=0;
 const v450Day4Curtain=document.createElement('div');v450Day4Curtain.className='v450-day4-curtain';overlay.appendChild(v450Day4Curtain);
@@ -7556,7 +7548,6 @@ function render(){
  overlay.classList.toggle('v287-library-recall',!!scene.v287Recall);
  overlay.classList.toggle('v299-chan-recall',scene.v299MemorySlot!==undefined&&!scene.v304HideRecallKicker);
  if(scene.v287Recall)overlay.classList.add('is-recall');else if(scenes[index-1]?.v287Recall)overlay.classList.remove('is-recall');
- recallKicker.textContent=scene.v283RecallCount?String(scene.v283RecallCount)+'회':'회상';
  if(!scene.v281WibanFinal)v281ClearFinalArtwork();
  if(scene.v280Skipped || (scene.v290OnlySecond&&v290CurrentGongyangVisit()!==2) ||
    (scene.v290SkipIfGifted&&v290JunhuiAlreadyFed()) ||
@@ -8147,7 +8138,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if((scene.livingHall||scene.mainHall)&&!scene.portrait)currentPortrait='';
  if(scene.portrait)currentPortrait=scene.portrait;
  if(scene.portraitPlaceholder)currentPortrait='';
- speakerTag.textContent=String((scene.kind==='narration'||scene.inner?'':(scene.maskSpeaker||scene.speaker==='한솔'&&!hansolRevealed||scene.speaker==='석민'&&!seokminRevealed||scene.speaker==='찬'&&!chanRevealed?'??':scene.speaker==='순영'&&!soonyoungRevealed?'??':scene.speaker==='명호'&&!minghaoRevealed?'??':scene.speaker==='조슈아'&&!joshuaRevealed?'??':scene.speaker==='정한'&&!jeonghanRevealed?'??':scene.speaker==='민규'&&!mingyuRevealed?'??':scene.speaker==='준휘'&&!junhuiRevealed?'??':scene.speaker==='주인공'?'김봉봉':scene.speaker==='승철'&&!revealed?'??':scene.speaker==='지훈'&&!jihoonRevealed?'??':scene.speaker))??'').trim();
+ speakerTag.textContent=v628SpeakerLabel((scene.kind==='narration'||scene.inner?'':(scene.maskSpeaker||scene.speaker==='한솔'&&!hansolRevealed||scene.speaker==='석민'&&!seokminRevealed||scene.speaker==='찬'&&!chanRevealed?'??':scene.speaker==='순영'&&!soonyoungRevealed?'??':scene.speaker==='명호'&&!minghaoRevealed?'??':scene.speaker==='조슈아'&&!joshuaRevealed?'??':scene.speaker==='정한'&&!jeonghanRevealed?'??':scene.speaker==='민규'&&!mingyuRevealed?'??':scene.speaker==='준휘'&&!junhuiRevealed?'??':scene.speaker==='주인공'?'김봉봉':scene.speaker==='승철'&&!revealed?'??':scene.speaker==='지훈'&&!jihoonRevealed?'??':scene.speaker))??'');
  content.classList.toggle('vn-inner',!!scene.inner);
  if(currentPortrait){
   const specialSolo=!!(scene.specialMinghao&&scene.portrait&&!duoVisible);
@@ -9797,7 +9788,7 @@ function showLivingRecall(scene){
  locked=true;
  overlay.classList.add('is-recall');
  box.style.display='flex';illustration.hidden=true;
- speakerTag.textContent='승철 · 회상';
+ speakerTag.textContent=v628SpeakerLabel('승철 · 회상');
  content.classList.remove('vn-inner');content.textContent='“'+scene.text+'”';
  content.style.fontSize='';content.style.fontWeight='';content.style.color='#b9b9b9';
  v4974RecordLine(scene,'승철 · 회상');
