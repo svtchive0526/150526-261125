@@ -8323,7 +8323,9 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if(scene.v247MaskGuestNames){
    content.textContent=content.textContent.replace('민규',mingyuRevealed?'민규':'??').replace('석민',seokminRevealed?'석민':'??');
   }
-  content.style.fontSize=scene.fontScale?String(scene.fontScale)+'em':(scene.largeText?'1.25em':'');content.style.fontWeight=scene.boldAll?'800':'';content.style.color=scene.textColor||(scene.redText?'#e02020':'');content.style.fontStyle=scene.italicText?'italic':'';
+  /* V635: enlarged dialogue uses the normal size and bold weight; preserve intentional smaller text. */
+  const v635Enlarged=scene.fontScale?Number(scene.fontScale)>1:!!scene.largeText;
+  content.style.fontSize=scene.fontScale&&Number(scene.fontScale)<1?String(scene.fontScale)+'em':'';content.style.fontWeight=(scene.boldAll||v635Enlarged)?'800':'';content.style.color=scene.textColor||(scene.redText?'#e02020':'');content.style.fontStyle=scene.italicText?'italic':'';
   content.style.fontSynthesisStyle=scene.v486Story&&scene.italicText&&[58,59,60].includes(scene.v486Seq)?'auto':''; // V493: allow synthetic italic only for the three Day 7 prayer lines.
  if(scene.redWord){const at=content.textContent.indexOf(scene.redWord);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');b.style.color=scene.redWordColor||'#d41616';b.textContent=scene.redWord;content.append(b,document.createTextNode(txt.slice(at+scene.redWord.length)))}}
  if(scene.boldPhrase){const at=content.textContent.indexOf(scene.boldPhrase);if(at>=0){const txt=content.textContent;content.textContent='';content.append(document.createTextNode(txt.slice(0,at)));const b=document.createElement('strong');if(scene.boldPhraseColor)b.style.color=scene.boldPhraseColor;b.textContent=scene.boldPhrase;content.append(b,document.createTextNode(txt.slice(at+scene.boldPhrase.length)))}}
@@ -8344,7 +8346,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    content.replaceChildren(root);
   }
  if(scene.v507ColorPhrase){const raw=content.textContent,phrase=scene.v507ColorPhrase,at=raw.indexOf(phrase);if(at>=0){const span=document.createElement('span');span.style.color='#E32C2C';if(scene.v507BoldPhrase){const b=document.createElement('strong');b.textContent=scene.v507BoldPhrase;span.append(b,document.createTextNode(phrase.slice(b.textContent.length)));}else span.textContent=phrase;content.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));}}
- if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target)node.style.fontSize=String(scene.boldScale)+'em'}}
+ if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target){node.style.fontSize=Number(scene.boldScale)<1?String(scene.boldScale)+'em':'';node.style.fontWeight='800';}}}
  if(['line','dialogue','narration'].includes(scene.kind)){v4974RecordLine(scene);v631RenderedIndex=index;}
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  if(scene.kind==='dialogue'||scene.kind==='narration')queueMicrotask(()=>warmUpcomingPortraits(index));
