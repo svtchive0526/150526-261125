@@ -17535,6 +17535,8 @@ scenes.push(
 );
 const V603_ESCAPE_REST=scenes.length;scenes.push({kind:"v587-control",v587Pending:"epilogue-탈출-후속",storyDay:13,v486Story:true,activityType:"에필로그",backdrop:"",clearPortrait:true});
 const V605_BLACKOUT=scenes.length;scenes.push({"kind":"v587-control","text":"","v587Seq":820,"v486Story":true,"storyDay":13,"activityType":"에필로그","backdrop":"","v603Source":{"순번":"820","일차":"에필로그","활동구분":"구원","선택지구분":"","출력조건":"구원엔딩 시","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 페이드 아웃","일러스트":""},"clearPortrait":true});
+// V609: inserted office dialogue without shifting existing save indices.
+const V609_OFFICE_LINE=scenes.length;scenes.push({"kind":"dialogue","text":"아, 튀어 나올 줄 알았는데. 잘 참네?","v587Seq":563.5,"v486Story":true,"storyDay":13,"activityType":"본당 사무실","backdrop":"bg-sanctuary-office.jpg","v597Source":{"순번":"563-1","일차":"13일차","활동구분":"본당 사무실","선택지구분":"사무실에 숨는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시","캐릭터/그외":"조슈아","출력대사":"아, 튀어 나올 줄 알았는데. 잘 참네?","연출":"볼드체+#E32C2C","일러스트":"조슈아_바디1(교주)_비웃음(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_비웃음(교주)","boldAll":true,"textColor":"#E32C2C"});
 const V587_SEARCH=[['책상 서랍을 뒤진다.',328],['벽에 걸린 삐뚤어진 그림을 본다.',334],['책상 위 전화기를 집어 든다.',339],['책상 위 컴퓨터를 킨다.',345]];
 function v587DoorEntry(state,dead){return state.opened?321:dead?298:282;}
 function v587Visited(){return [...new Set((Array.isArray(v585DoorState().searchVisited)?v585DoorState().searchVisited:[]).filter(n=>V587_SEARCH.some(x=>x[1]===n)))];}
@@ -17545,6 +17547,8 @@ function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
  if(n>=471&&n<490)return V592_AT(n+1);
  if(n>=492&&n<512)return V594_AT(n+1);
  if(n>=513&&n<528)return V595_AT(n+1);
+ if(n===563)return V609_OFFICE_LINE;
+ if(current===V609_OFFICE_LINE)return V597_AT(564);
  if(n>=530&&n<598)return V597_AT(n+1);
  if(n>=599&&n<633)return V598_AT(n+1);
  if(n>=635&&n<694)return V600_AT(n+1);
