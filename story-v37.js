@@ -19,6 +19,7 @@
   return opening;
  }
  let tail=Promise.resolve();
+ function testing(){return !!localStorage.getItem("svter_v585_test_backup")&&localStorage.getItem("svter_v589_test_restored")!=="1";}
  // V497-5c: keep an automatic retry in the original queue position, so
  // later saves/transcript writes cannot overtake the entry snapshot.
  function writeRecord(record){
@@ -31,6 +32,7 @@
   }));
  }
  function add(record){
+  if(testing())return Promise.reject(new Error("테스트 중에는 일반 저장을 할 수 없습니다."));
   const run=tail.then(async()=>{
    try{return await writeRecord(record)}catch(error){
     // Quota, permission and invalid data errors cannot be fixed by retrying.
@@ -40,12 +42,13 @@
   });
   tail=run.catch(()=>{});return run;
  }
- async function list(){await tail;const database=await db();return new Promise((resolve,reject)=>{
+ async function list(){if(testing())return [];await tail;const database=await db();return new Promise((resolve,reject)=>{
   const tx=database.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();
   tx.oncomplete=()=>resolve(req.result.sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
  });}
  // V497-3: serialize destructive archive operations with saves.
  function prune(id,apply,rollback){
+  if(testing())return Promise.reject(new Error("테스트 중에는 일반 저장을 변경할 수 없습니다."));
   const run=tail.then(async()=>{const database=await db();return new Promise((resolve,reject)=>{
    const tx=database.transaction([STORE,LOG],'readwrite'),store=tx.objectStore(STORE),log=tx.objectStore(LOG);let applied=false,failure;
    const req=id===null?store.clear():store.get(id);
@@ -59,6 +62,7 @@
  }
  // V497-4: one ordered transaction queue for saves, transcript writes and rewind.
  function appendTranscript(entry){
+  if(testing())return Promise.resolve(false);
   const run=tail.then(async()=>{const database=await db();return new Promise((resolve,reject)=>{
    const tx=database.transaction(LOG,'readwrite'),store=tx.objectStore(LOG);let added=false;
    // A line is a play occurrence, not a unique text or scene number.
@@ -71,7 +75,7 @@
    tx.oncomplete=()=>resolve(added);tx.onabort=()=>reject(tx.error||new Error('대화 기록 저장 실패'));
   });});tail=run.catch(()=>{});return run;
  }
- async function transcript(){await tail;const database=await db();return new Promise((resolve,reject)=>{
+ async function transcript(){if(testing())return [];await tail;const database=await db();return new Promise((resolve,reject)=>{
   const tx=database.transaction(LOG,'readonly'),req=tx.objectStore(LOG).getAll();
   tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||new Error('대화 기록 읽기 실패'));
  });}
@@ -16929,7 +16933,7 @@ async function v585ExitTest(){
   // Stop input, scene callbacks and sound before replacing any persistent state.
   clearTimeout(timer);timer=null;v573CancelDay11Transition();v471RemoveFade();stopVnTyping(false);
   endingTimers.forEach(clearTimeout);endingTimers.length=0;
-  v545ClearPopups();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;
+  v545ClearPopups();v554RemoveDoor();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;
   const release=v589ReleaseEscapeAudio();
   v4973ReplaceState(backup.state);
   for(const k of sessionKeys){const val=backup.session[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
@@ -16953,6 +16957,7 @@ function v589CompleteTestRestore(){
 }
 function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
 function v585StartTest(count,dead,missing,joshuaAffinity=100){
+ if(v585Testing()){alert("현재 테스트를 종료한 후 새 테스트를 시작해 주세요.");return;}
  count=Math.max(1,Math.min(10,Number(count)||1));
  try{if(!v585Testing()){
   const session={};for(const k of [V4973_RESUME,'svter_v4972_cursor'])session[k]=sessionStorage.getItem(k);
@@ -16976,6 +16981,55 @@ function v585StartTest(count,dead,missing,joshuaAffinity=100){
  overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;
  v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
 }
+// V613: independent seeded Day 10 leader-room test using the existing recoverable backup.
+function v613LeaderSeed(dead,missing,contact,door){
+ const status={};for(const n of ['준휘','명호','한솔'])if(dead.includes(n))status[n]='사망';
+ if(missing)status['조슈아']='실종';
+ const leader=door==='success'?{opened:true}:door==='failure'?{failures:3}:{};
+ return {status,leader,start:door==='manual'?562:door==='success'?617:dead.includes('준휘')?594:578,contact:contact?'1':'0'};
+}
+function v613StartLeaderTest(dead,missing,contact,door){
+ if(v585Testing()||v4973Restoring){alert('현재 테스트를 먼저 종료해 주세요.');return;}
+ const seed=v613LeaderSeed(dead,missing,contact,door),state=v4973RawState(),session=Object.fromEntries([V4973_RESUME,'svter_v4972_cursor'].map(k=>[k,sessionStorage.getItem(k)]));
+ try{
+  localStorage.setItem(V585_TEST,JSON.stringify({state,session,mode:'leader-v613'}));
+  localStorage.removeItem(V589_TEST_RESTORED);
+  // Start with an empty story snapshot, never inherit ordinary history, evidence, status or choices.
+  v4973ReplaceState({});
+  localStorage.setItem('shindo_character_status_v299',JSON.stringify(seed.status));
+  localStorage.setItem('shindo_seungkwan_truth_branch_v177',seed.contact);
+  localStorage.setItem(V554_KEY,JSON.stringify(seed.leader));
+  localStorage.setItem(V480_DAY6_PM_KEY,'10');
+  localStorage.setItem('shindo_current_story_day_v109','10');
+  localStorage.setItem('shindo_scene_index_migrated_v176','1');
+  localStorage.setItem(KEY,String(V554_AT(seed.start)));
+  localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');
+  for(const k of Object.keys(session))sessionStorage.removeItem(k);
+  v572RecordLeaderSelection(10);
+  // Record only into the temporary history, not the ordinary IndexedDB transcript.
+  window.SHINDO_addPlayRecord?.('선택','10일차 야간순찰 자원: 교주실 탐색',10);
+  v563LeaderUnlock();
+  clearTimeout(timer);timer=null;endingTimers.forEach(clearTimeout);endingTimers.length=0;
+  v554RemoveDoor();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v545ClearPopups();
+  document.getElementById('shindo-feedback')?.classList.remove('sf-open');
+  document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';
+  overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay,.v554-ending-art').forEach(e=>e.remove());
+  v471RemoveFade();box.style.opacity='';box.style.transition='';
+  document.dispatchEvent(new Event('shindo-inventory-change'));window.SHINDO_startStory();
+ }catch(error){
+  console.error('[V613] test setup',error);
+  if(v585Testing())v585ExitTest();else alert('테스트 시작에 실패했습니다.');
+ }
+}
+function v613InstallLeaderTest(panel,after){
+ const section=document.createElement('section');section.id='v613-leader-test';section.style.cssText=after.style.cssText;
+ section.innerHTML=`<strong>교주실 탐색</strong><small>10일차 오후활동 테스트 · 일반 진행과 분리</small><strong>사망 판정</strong>${['준휘','명호','한솔'].map(n=>`<label><input type="checkbox" data-v613-dead="${n}"> ${n} 사망</label>`).join('')}<label><input type="checkbox" id="v613-missing"> 조슈아 실종</label><label>경찰 접선 여부 <select id="v613-contact"><option value="no">경찰 미접선</option><option value="yes">경찰 접선</option></select></label><label>도어락 진행 방식 <select id="v613-door"><option value="manual">직접 도어락 풀기</option><option value="success">잠금 해제 성공 상태로 시작</option><option value="failure">3회 오류 분기부터 시작</option></select></label><button type="button" id="v613-launch">교주실 탐색 테스트 시작</button><button type="button" id="v613-exit">테스트 종료 · 기존 진행 복원</button><small>테스트 중 일반 저장 및 대화 기록 저장은 차단됩니다. 다른 게임 탭은 닫고 테스트해 주세요.</small>`;
+ after.after(section);
+ section.querySelector('#v613-launch').onclick=()=>v613StartLeaderTest([...section.querySelectorAll('[data-v613-dead]:checked')].map(e=>e.dataset.v613Dead),section.querySelector('#v613-missing').checked,section.querySelector('#v613-contact').value==='yes',section.querySelector('#v613-door').value);
+ section.querySelector('#v613-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
+ const update=()=>{section.querySelector('#v613-launch').disabled=v585Testing();section.querySelector('#v613-exit').hidden=!v585Testing();};
+ new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
+}
 function v585InstallFeedback(){
  const panel=document.getElementById('shindo-feedback');if(!panel||panel.querySelector('#v585-test-panel'))return;
  const section=document.createElement('section');section.id='v585-test-panel';
@@ -16984,7 +17038,8 @@ function v585InstallFeedback(){
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
- const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();};
+ v613InstallLeaderTest(panel,section);
+ const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();section.querySelector('#v585-launch').disabled=v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
 
@@ -18183,7 +18238,7 @@ function v4972Snapshot(type,place,day,entry,step){
 // V497-4: record only the rendered text and committed choices, not scene arrays.
 function v4974Write(type,speaker,parts,dayOverride){
  try{
-  if(v4973Restoring||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
+  if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
   const cursor=v4972Cursor();
   if(type==='line'&&!v4975dCurrentOccurrence)throw new Error('대화 출력 식별값을 저장할 수 없습니다.');
   const entry={type,index,day:Number(dayOverride)||cursor?.day||v4972Day(),place:cursor?.place||'장소 미확인',speaker,parts,...(type==='line'?{occurrence:v4975dCurrentOccurrence}:{})};
@@ -18342,6 +18397,7 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 new MutationObserver(v4973AttachEndingButtons).observe(overlay,{childList:true,subtree:true});
 v589CompleteTestRestore();
 v585InstallFeedback();
-
+const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
+window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
 })();
 
