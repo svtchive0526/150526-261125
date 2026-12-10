@@ -24,3 +24,13 @@
 #sh-browserbar #sh-menu::before{content:none!important;display:none!important;box-shadow:none!important}
 #sh-browserbar #sh-menu .sh-settings-gear{display:inline-flex;align-items:center;justify-content:center;font-size:19px!important;line-height:1;transform:translateY(-.5px)}
 @media(max-width:750px){#sh-settings-overlay .panel{padding:20px 20px 15px}body>#sh-browserbar #sh-menu{width:76px!important;flex:0 0 76px!important;min-width:76px!important}}
+
+/* V621 — approved in-game gear preview, separate from browser and dialogue. */
+#shindo-ingame-settings{position:fixed;top:calc(19px + env(safe-area-inset-top,0px));right:calc(22px + env(safe-area-inset-right,0px));width:42px;height:42px;box-sizing:border-box;display:none;place-items:center;border:0;background:transparent;color:#fff;filter:drop-shadow(0 1px 3px #000);z-index:30001;padding:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#shindo-vn.active + #shindo-ingame-settings{display:grid}
+#shindo-ingame-settings svg{width:100%;height:100%;display:block;pointer-events:none}
+#shindo-ingame-settings:hover{opacity:.75}
+#shindo-ingame-settings:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Do not obstruct timed choices, lock minigames or the exploration HUD. */
+#shindo-vn.active:has(.shindo-v316-targets[style*="display: flex"],.v454-countdown,.v454-lock-layer) + #shindo-ingame-settings{display:none}
+@media(max-width:750px){#shindo-ingame-settings{top:calc(15px + env(safe-area-inset-top,0px));right:calc(15px + env(safe-area-inset-right,0px));width:36px;height:36px;padding:4px}}

@@ -69,4 +69,18 @@ function close(){if(!layer||layer.hidden)return;stopSample();layer.hidden=true;d
 document.addEventListener('keydown',e=>{if(!layer||layer.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return;}if(e.key==='Tab'){const nodes=[...layer.querySelectorAll('button,input,select')];const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}}e.stopPropagation();},true);
 window.SHINDO_settings={open,close,get:()=>({...settings}),set,category,destination,manualMedia,graphSource,typingDelay:()=>speeds[settings.speed],isOpen:()=>!!layer&&!layer.hidden};
 window.SHINDO_openSettings=open;
+
+// V621: shared settings entry point, outside the story's click-to-advance surface.
+function mountIngameSettings(){
+ const vn=document.getElementById('shindo-vn');
+ if(!vn||document.getElementById('shindo-ingame-settings'))return;
+ const gear=document.createElement('button');gear.type='button';gear.id='shindo-ingame-settings';
+ gear.setAttribute('aria-label','게임 설정');gear.title='게임 설정';
+ gear.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15Z"/></svg>`;
+ vn.after(gear);
+ for(const type of ['pointerdown','pointerup','touchstart','touchend','keydown','keyup'])gear.addEventListener(type,e=>e.stopPropagation());
+ gear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open();});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountIngameSettings,{once:true});else mountIngameSettings();
+
 })();
