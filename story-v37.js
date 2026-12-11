@@ -18040,7 +18040,7 @@ function v587Roll(){v587StopRoll();v585StopShake();if(window.matchMedia?.('(pref
  };v587RollFrame=requestAnimationFrame(tick);
 }
 function v587RemoveLids(){v587Lids?.remove();v587Lids=null;}
-function v587Reset(){v637StopRunning();overlay.querySelectorAll('.v637-montage,.v637-art').forEach(e=>e.remove());for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
+function v587Reset(){v639GunSequence=null;v637StopRunning();overlay.querySelectorAll('.v637-montage,.v637-art').forEach(e=>e.remove());for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
 window.addEventListener('pagehide',()=>{void v589ReleaseEscapeAudio();});
 function v587Motion(n){if(n>=682&&n<=685)return "walk";if(n>=686&&n<=687)return "walk-slow";if(n===679||n===680)return "slow";return n>=447&&n<=450||n>=459&&n<=467||n===500||n===501?'run':n===451||n===458||n===468||n===469||n===502?'slow':'';}
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
@@ -18049,7 +18049,7 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  localStorage.setItem('shindo_current_story_day_v109',String(n>=823?scene.storyDay:13));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
  if(v587Last===scene)return;
  v587Last=scene;
- if(n>=823){v637Sync(scene);return;}
+ if(n>=823){if(n!==891&&n!==892&&v639GunSequence){v587StopVoice(v639GunSequence.reload);v587StopVoice(v639GunSequence.shot);v639GunSequence=null;}v637Sync(scene);return;}
  if(n===749&&v538LaundryStatus()==='missing'){
   const statuses=v513Read('shindo_character_status_v299',{});delete statuses['민규'];localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));
   const locks=v513Read('shindo_affinity_locks_v222',{});delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));document.dispatchEvent(new Event('shindo-inventory-change'));
@@ -18649,6 +18649,33 @@ function v637Names(){
  const seen=v513Read('shindo_met_characters_v108',[]);return [...new Set([...seen.filter(n=>V637_NAMES.includes(n)),...V637_NAMES.filter(n=>v316Unlocked(n))])];
 }
 let v637RunVoice=null,v637RunGeneration=0;
+// V639: bad-ending reload -> gunshot, serialized through the existing audio mixer.
+let v639GunSequence=null;
+function v639PreloadReload(){const ctx=v588Context();if(ctx)void v587Buffer('studio-gun-reload.mp3',ctx).catch(()=>{});}
+function v639StartReload(){
+ if(!v639GunSequence)v639GunSequence={reload:v587Play('studio-gun-reload.mp3',.75),reloadAt:Date.now(),shot:null,shotAt:0};
+ return v639GunSequence;
+}
+function v639GunControl(scene){
+ const seq=v639StartReload();
+ const wait=()=>{
+  if(scenes[index]!==scene||v4973Restoring||v639GunSequence!==seq)return;
+  // Never launch the next cue while reload is loading or playing. Cancel a stuck voice before continuing.
+  if(!seq.shot){
+   if(v587Voices.has(seq.reload)){
+    if(Date.now()-seq.reloadAt<20000){v573ScheduleDay11(scene,40,wait);return;}
+    console.warn('[SHINDO V639] reload timeout');v587StopVoice(seq.reload);
+   }
+   seq.shot=v587Play('pistol-gunshot.wav',.75);seq.shotAt=Date.now();
+  }
+  if(v587Voices.has(seq.shot)){
+   if(Date.now()-seq.shotAt<20000){v573ScheduleDay11(scene,40,wait);return;}
+   console.warn('[SHINDO V639] gunshot timeout');v587StopVoice(seq.shot);
+  }
+  v573ScheduleDay11(scene,690,()=>{if(v639GunSequence!==seq)return;v639GunSequence=null;v471Move(V637_AT(893));});
+ };
+ wait();
+}
 function v637StopFile(file){for(const v of [...v587Voices])if(v.file===file)v587StopVoice(v);}
 function v637Ensure(file,volume){if(![...v587Voices].some(v=>v.file===file))v587Play(file,volume,{loop:true});}
 function v637RunSound(){
@@ -18665,8 +18692,8 @@ function v637Sync(scene){const n=scene.v587Seq;
  if(n>=844&&n<892)v637Ensure('building-on-fire.wav',.2);else v637StopFile('building-on-fire.wav');
  if(n===857)v587Play('church_wood_open.wav',.4);
  if(n===858)v637RunSound();
- if(n===891)v587Play('studio-gun-reload.mp3',.75);
- if(n===892)v587Play('pistol-gunshot.wav',.75);
+ if(n===888||n===889||n===890)v639PreloadReload();
+ if(n===891)v639StartReload();
  if(n===901){areaSkipButton.hidden=true;v631StopSkip();}
  overlay.classList.toggle('is-recall',!!scene.v587Recall);
 }
@@ -18676,7 +18703,7 @@ function v637HoldFinal(scene){
 }
 function v637Control(scene){const n=scene.v587Seq;v554Hide();v631StopSkip();
  if(n===832){overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='13일차';c.style.display='block';void primeBackdrop('bg-bongbong-room.jpg');v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');currentSceneBackdropKey=null;v471FadeJump(V637_AT(833),690);});return;}
- if(n===892){overlay.classList.add('confession-blackout');v573ScheduleDay11(scene,690,()=>v471Move(V637_AT(893)));return;}
+ if(n===892){overlay.classList.add('confession-blackout');v639GunControl(scene);return;}
  if(n===895){
   if(overlay.querySelector('.v637-montage'))return;
   const names=v585Testing()&&v585ReadTest()?.mode==='bad-v637'?v637TestNames():v637Names();
