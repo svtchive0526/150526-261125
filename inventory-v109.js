@@ -70,6 +70,7 @@
  }
  window.SHINDO_isHansolMetV556=v556IsHansolMet;
  function isMet(name){
+  const test=window.SHINDO_testMetV637?.(name);if(typeof test==='boolean')return test;
   if(name==='한솔')return v556IsHansolMet();
   if(name==='조슈아'&&typeof window.SHINDO_recoverJoshuaV608==='function')return window.SHINDO_recoverJoshuaV608()===true;
   if(name==='조슈아'&&localStorage.getItem('shindo_joshua_known_v160')==='1')return true;
@@ -77,12 +78,7 @@
   if(LEGACY_KNOWN[name]&&localStorage.getItem(LEGACY_KNOWN[name])==='1')return true;
   // The initial encounter and name introductions are in the linear prologue.
   // Do not infer encounters in branching chapters from the global scene index.
-  const index=Number(localStorage.getItem('shindo_story_progress_v37'));
-  if(Number.isFinite(index)){
-   if(name==='승철'&&index>=81)return true;
-   if(name==='지훈'&&index>=99)return true;
-  }
-  return false;
+  return window.SHINDO_prologueKnownV637?.(name)===true;
  }
  window.SHINDO_markCharacterMet=(name)=>{
   if(!PEOPLE.some(p=>p[0]===name)||(name==='한솔'&&!v556IsHansolMet()))return;

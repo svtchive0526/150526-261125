@@ -3906,6 +3906,7 @@ const V316_TARGETS=[
  ['찬','chan','지나치게 맹목적인 신도다. 그를 고발하자.']
 ];
 function v316Unlocked(name){
+ if(v585Testing()&&v585ReadTest()?.mode==='bad-v637')return v637TestNames().includes(name);
  if(name==='한솔')return window.SHINDO_isHansolMetV556?.()===true;
  if(name==='조슈아')return v608RecoverJoshua();
  let met=[];try{met=JSON.parse(localStorage.getItem('shindo_met_characters_v108')||'[]')}catch(_){}
@@ -3913,7 +3914,7 @@ function v316Unlocked(name){
  const legacy={정한:'shindo_jeonghan_known_v156',조슈아:'shindo_joshua_known_v160',준휘:'shindo_junhui_known_v167',순영:'shindo_soonyoung_known_v105',명호:'shindo_minghao_known_v105',민규:'shindo_mingyu_known_v156',석민:'shindo_seokmin_known_v99',승관:'shindo_seungkwan_known_v177',한솔:'shindo_hansol_known_v99',찬:'shindo_chan_known_v99'};
  if(legacy[name]&&localStorage.getItem(legacy[name])==='1')return true;
  const progress=Number(localStorage.getItem('shindo_story_progress_v37'));
- return Number.isFinite(progress)&&(name==='승철'&&progress>=81||name==='지훈'&&progress>=99);
+ return v637PrologueKnown(name,progress);
 }
 function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
 function v316ShowTargetSelection(){
@@ -7023,6 +7024,7 @@ function v608JoshuaNamedEncounter(scene){
  return true;
 }
 function v608RecoverJoshua(scene=null,notify=false){
+ if(v585Testing()&&v585ReadTest()?.mode==='bad-v637'){joshuaRevealed=v637TestNames().includes('조슈아');return joshuaRevealed;}
  const key='shindo_joshua_known_v160',metKey='shindo_met_characters_v108';
  let seen=[];try{const raw=JSON.parse(localStorage.getItem(metKey)||'[]');if(Array.isArray(raw))seen=raw;}catch(_){}
  const today=Number(localStorage.getItem('shindo_current_story_day_v109'));
@@ -7118,7 +7120,7 @@ function skipCurrentArea(e){
 let v631Skip=null,v631SkipTimer=null,v631Advancing=false,v631RenderDepth=0,v631RenderedIndex=-1;
 function v631PlainScene(scene){
  return !!scene&&['line','dialogue','narration'].includes(scene.kind)&&
-  !scene.recall&&!scene.v287Recall&&!scene.v283RecallCount&&!scene.v522Recall&&!scene.v299JilsiArt&&
+  !scene.v637Protected&&!scene.v587Recall&&!scene.recall&&!scene.v287Recall&&!scene.v283RecallCount&&!scene.v522Recall&&!scene.v299JilsiArt&&
   !scene.v344AutoAdvanceMs&&!scene.v486FinalLine&&!scene.v505FallLine&&!scene.v524Art&&!scene.v528Auto&&!scene.v524Auto&&
   !scene.v281WibanFinal&&!scene.v304FinalFadeAfter&&!scene.follow&&!scene.delayedConfessionBlackout&&
   !scene.v454Explore&&!scene.illustration&&!scene.v554Art&&!scene.v335GyeolsokArt&&!scene.v411Art;
@@ -8351,6 +8353,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  if(scene.kind==='dialogue'||scene.kind==='narration')queueMicrotask(()=>warmUpcomingPortraits(index));
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
+ if(scene.v587Seq===901){locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';beginVnTyping(()=>{if(scenes[index]===scene)v637HoldFinal(scene);});return;}
  const v335TypingComplete=scene.v344AutoAdvanceMs?(()=>{
     locked=true;
     timer=setTimeout(()=>{
@@ -8581,7 +8584,7 @@ function v295SyncRuntimeFromStorage(){
  v608RecoverJoshua();
  // First two names are introduced in the linear Day-1 prologue. This check
  // never unlocks branch characters or overwrites their restored flags.
- revealed=Number(index)>=81;jihoonRevealed=Number(index)>=99;
+ revealed=v637PrologueKnown('승철',index);jihoonRevealed=v637PrologueKnown('지훈',index);
 }
 // V219: distinguish a Day 2 morning encounter from a name known since Day 1.
 // V223: This flag is shared by Days 3–13 and is written only after
@@ -17048,7 +17051,7 @@ function v585Control(scene){
  if(scene.v585Pending==='stay'){v576Pending('12일차 최종 선택','하루 더 머무르는 스크립트는 아직 등록되지 않았습니다.');return;}
  if(n===149){v471Move(V585_AT(150));return;}
  if(n===150){after(690,V585_AT(151));return;}
- if(n===157){const labels=['지금 바로 탈출한다.','아니다. 하루 더 머물러야겠다.'];v316ShowChoices('어떻게 할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],12);v471Move(i?V585_STAY:V585_AT(158));});return;}
+ if(n===157){const labels=['지금 바로 탈출한다.','아니다. 하루 더 머물러야겠다.'];v316ShowChoices('어떻게 할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],12);v471Move(i?V585_STAY:v582EndingCount()<6?V637_AT(823):V585_AT(158));});return;}
  if(n===158){v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';void primeBackdrop('bg-bongbong-room.jpg');const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='13일차';c.style.display='block';v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title','sleep-fadeout');currentSceneBackdropKey=null;v471FadeJump(V585_AT(159),690);});return;}
  if(n===171){if(v554Dead('준휘')){v471Move(V585_AT(259));return;}const labels=['본당에 있다.','생활관 뒤에 있다.','쓰레기장에 있다.'];v316ShowChoices('탈출로는?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],13);v471Move(V585_AT([172,216,259][i]));});return;}
  if(n===207||n===250){after(690,V585_AT(n+1));return;}
@@ -17178,7 +17181,7 @@ function v585InstallFeedback(){
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
- v613InstallLeaderTest(panel,section);
+ v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);
  const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();section.querySelector('#v585-launch').disabled=v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
@@ -17887,6 +17890,7 @@ function v610FinishDawn(scene){
  if(day===12){v471Move(V582_AT(24));return;}
 }
 function v587Next(current){const n=scenes[current]?.v587Seq;if(!n)return null;
+ if(n>=823&&n<903)return V637_AT(n+1);
  if([333,338,344,354].includes(n))return V587_AT(v587SearchAvailable().length?327:355);
  if(n===392&&!v585Explored())return V587_AT(396);
  if(n>=471&&n<490)return V592_AT(n+1);
@@ -18006,7 +18010,7 @@ function v587Play(file,volume,opts={}){
  const ctx=v588Context();if(!ctx){v588Media(v);return v;}
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  // BGM stays streamed and is mixed with the already decoded short effects, with independent gain.
- if(file==='delosound-suspense.mp3'||file==='building-on-fire.wav'||file==='LifeInMotion.mp3'){v588Media(v);return v;}
+ if(file==='arpeggios-with-strings-full.mp3'||file==='unnatural situation.mp3'||file==='delosound-suspense.mp3'||file==='building-on-fire.wav'||file==='LifeInMotion.mp3'){v588Media(v);return v;}
  const cue=V591_EFFECT_CUES[file];
  const ready=cue?v591Sprite(ctx).then(buf=>({buf,cue})).catch(()=>{if(!v587Voices.has(v)||ctx!==v588Ctx)throw Error('Cancelled');return v587Buffer(file,ctx).then(buf=>({buf,cue:null}));}):v587Buffer(file,ctx).then(buf=>({buf,cue:null}));
  ready.then(({buf,cue})=>{if(!v587Voices.has(v))return;v.buffer=buf;v.spriteCue=cue;v588StartBuffer(v);}).catch(e=>{if(!v587Voices.has(v))return;console.warn('[SHINDO V591] cue fallback:',file,e);v588Media(v);});return v;
@@ -18034,15 +18038,16 @@ function v587Roll(){v587StopRoll();v585StopShake();if(window.matchMedia?.('(pref
  };v587RollFrame=requestAnimationFrame(tick);
 }
 function v587RemoveLids(){v587Lids?.remove();v587Lids=null;}
-function v587Reset(){for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
+function v587Reset(){v637StopRunning();overlay.querySelectorAll('.v637-montage,.v637-art').forEach(e=>e.remove());for(const v of [...v587Voices])v587StopVoice(v);v587Bgm=null;v587Feet=null;v587StopRoll();v587RemoveLids();if(v587Last)v585StopShake();v587Last=null;v587Ending=null;}
 window.addEventListener('pagehide',()=>{void v589ReleaseEscapeAudio();});
 function v587Motion(n){if(n>=682&&n<=685)return "walk";if(n>=686&&n<=687)return "walk-slow";if(n===679||n===680)return "slow";return n>=447&&n<=450||n>=459&&n<=467||n===500||n===501?'run':n===451||n===458||n===468||n===469||n===502?'slow':'';}
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
 function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending);
  if(!active){if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
- localStorage.setItem('shindo_current_story_day_v109','13');localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
+ localStorage.setItem('shindo_current_story_day_v109',String(n>=823?scene.storyDay:13));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
  if(v587Last===scene)return;
  v587Last=scene;
+ if(n>=823){v637Sync(scene);return;}
  if(n===749&&v538LaundryStatus()==='missing'){
   const statuses=v513Read('shindo_character_status_v299',{});delete statuses['민규'];localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));
   const locks=v513Read('shindo_affinity_locks_v222',{});delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));document.dispatchEvent(new Event('shindo-inventory-change'));
@@ -18094,11 +18099,12 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if((n>=684&&n<=821||scene.v587Pending?.startsWith('epilogue-'))&&![...v587Voices].some(v=>v.file==='LifeInMotion.mp3')){const v=v587Play('LifeInMotion.mp3',0,{loop:true});v587BgmVolume(.25,2,v);}
  if(n===307)void v570BellPreload();
 }
-function v587BeforeAdvance(scene){if(scene?.v587Seq===818){locked=true;areaSkipButton.hidden=true;box.style.transition='opacity .65s ease';box.style.opacity='0';v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V603_AT(819));});return true;}if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
+function v587BeforeAdvance(scene){if(scene?.v587Seq===901){if(locked)return true;v637HoldFinal(scene);return true;}if(scene?.v587Seq===818){locked=true;areaSkipButton.hidden=true;box.style.transition='opacity .65s ease';box.style.opacity='0';v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V603_AT(819));});return true;}if(scene?.v587Seq===489){v471FadeJump(V592_AT(490),690);return true;}if(![291,316].includes(scene?.v587Seq))return false;
  locked=true;box.style.transition='opacity .65s ease';box.style.opacity='0';
  v573ScheduleDay11(scene,650,()=>{box.style.display='none';box.style.opacity='';box.style.transition='';v471Move(V587_AT(scene.v587Seq+1));});return true;
 }
 function v587Control(scene){const n=scene.v587Seq;
+ if(n>=823){v637Control(scene);return;}
  if(scene.v587Pending==='stairs'){if(v585DoorState().opened&&v587Visited().length===4){v471Move(V594_AT(492));return;}v471Move(v585DoorState().opened?V587_AT(327):V585_AT(281));return;}
  if(scene.v587Pending==='stairs-window'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='window'){v471Move(V595_AT(513));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):V594_AT(512));return;}
  if(scene.v587Pending==='stairs-office'){const st=v585DoorState();if(st.opened&&v587Visited().length===4&&st.escapeHide==='stairs'&&st.stairsExit==='office'){v471Move(V597_AT(530));return;}v471Move(!st.opened?V585_AT(281):v587Visited().length!==4?V587_AT(327):st.escapeHide!=='stairs'?V587_AT(470):V594_AT(512));return;}
@@ -18184,6 +18190,7 @@ let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
    ...Object.entries(V610_DAWN_START).flatMap(([d,start])=>scenes.slice(start,start+V312_DAY4_JOSHUA_END-V312_DAY4_JOSHUA_START).flatMap((x,i,a)=>i===0||x.backdrop!==a[i-1].backdrop?[[start+i,({'bg-bongbong-room.jpg':'생활관 개인실','bg-living-corridor.jpg':'생활관 복도','bg-village-front.png':'마을길','bg-prayer-hall-exterior.jpg':'기도관 외부','bg-prayer-hall-interior.jpg':'기도관 · 새벽기도'})[x.backdrop]||'새벽기도',Number(d)]]:[])),
    ...[[635,'중앙광장'],[637,'마을길'],[645,'쓰레기장'],[653,'숲 속'],[681,'산 속 도로']].map(([n,p])=>[V600_AT(n),p,13]),
+   [V637_AT(823),'생활관 개인실',12],[V637_AT(833),'생활관 개인실',13],[V637_AT(835),'생활관 복도',13],[V637_AT(839),'중앙광장',13],[V637_AT(843),'공양장',13],[V637_AT(847),'예술당',13],[V637_AT(849),'중앙광장',13],
    [V598_AT(599),'중앙광장',13],[V598_AT(613),'마을길',13],
    [V597_AT(534),'본당 사무실',13],[V597_AT(582),'본당 내부',13],[V597_AT(585),'본당 외부',13],
    [V594_AT(492),'본당 계단',13],[V594_AT(502),'본당 내부',13],
@@ -18448,7 +18455,7 @@ function v4972ManualRestriction(scene){
  if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'||localStorage.getItem(V454_DEADLINE_KEY))return '고해소 탐색은 직접저장이 불가합니다.';
  if(scene?.kind==='v316-target-select'||localStorage.getItem('shindo_v316_selection_deadline'))return '고발 선택 중에는 직접저장이 불가합니다.';
  if(!overlay.classList.contains('active')||!scene||overlay.querySelector('.shindo-ending'))return '현재는 직접저장이 불가합니다.';
- if(scene.kind==='v205-timed-choice'||scene.recall||scene.v344AutoAdvanceMs||scene.v299JilsiArt||scene.v486FinalLine||scene.v505FallLine||scene.v524Art||scene.v528Auto||scene.v524Auto||scene.follow||scene.delayedConfessionBlackout)return '현재 연출 중에는 직접저장이 불가합니다.';
+ if(scene.v637Protected||scene.kind==='v205-timed-choice'||scene.recall||scene.v344AutoAdvanceMs||scene.v299JilsiArt||scene.v486FinalLine||scene.v505FallLine||scene.v524Art||scene.v528Auto||scene.v524Auto||scene.follow||scene.delayedConfessionBlackout)return '현재 연출 중에는 직접저장이 불가합니다.';
  if(overlay.querySelector('.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask'))return '현재 연출 중에는 직접저장이 불가합니다.';
  const dialogue=['line','dialogue','narration'].includes(scene.kind)&&box.style.display!=='none'&&!locked;
  const choices=overlay.querySelector('.shindo-choices');
@@ -18535,6 +18542,166 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 @media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
 `;document.head.append(v4973EndingStyle);
 new MutationObserver(()=>{v625RecordEnding();v4973AttachEndingButtons();}).observe(overlay,{childList:true,subtree:true});
+
+const V637_START=scenes.length,V637_AT=n=>V637_START+n-823;
+scenes.push(
+{"kind":"narration","text":"저녁이 깊어지더니 마침내 칠흑 같은 어둠이 내려앉았다.","v587Seq":823,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"823","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"저녁이 깊어지더니 마침내 칠흑 같은 어둠이 내려앉았다.","연출":"봉봉이방 배경 유지","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"기다리던 때가 왔다.","v587Seq":824,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"824","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"기다리던 때가 왔다.","연출":"arpeggios-with-strings-full 배경음 재생 시작(음량 30%, 대화창 넘어가도 사운드 유지)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"그동안 모은 증거품을 가방에 싹 다 때려 넣었다.","v587Seq":825,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"825","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그동안 모은 증거품을 가방에 싹 다 때려 넣었다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"두고 가는 게 하나라도 없는지 꼼꼼하게 확인했다.","v587Seq":826,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"826","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"두고 가는 게 하나라도 없는지 꼼꼼하게 확인했다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"…그렇게 많지는 않지만.","v587Seq":827,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"827","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"…그렇게 많지는 않지만.","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"이걸로 경찰과 대중을 설득할 만한..","v587Seq":828,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"828","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이걸로 경찰과 대중을 설득할 만한..","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"스토리를 엮을 수 있을까?","v587Seq":829,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"829","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"스토리를 엮을 수 있을까?","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"불안한 마음에 끙끙대다 보니,","v587Seq":830,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"830","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"불안한 마음에 끙끙대다 보니,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"그만 시간을 훌쩍 넘기고야 말았다.","v587Seq":831,"v486Story":true,"storyDay":12,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"831","일차":"12일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그만 시간을 훌쩍 넘기고야 말았다.","연출":"볼드체","일러스트":""},"clearPortrait":true,"boldAll":true},
+{"kind":"v587-control","text":"","v587Seq":832,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"832","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"","출력대사":"","연출":"13일차 안내 화면 > 봉봉이방 배경으로 페이드 인","일러스트":""},"clearPortrait":true,"v637Protected":true},
+{"kind":"dialogue","text":"시간이 언제 이렇게…!","v587Seq":833,"v486Story":true,"storyDay":13,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"833","일차":"13일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"시간이 언제 이렇게…!","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"이젠 진짜 가봐야 해.","v587Seq":834,"v486Story":true,"storyDay":13,"activityType":"봉봉이방","backdrop":"bg-bongbong-room.jpg","v637Source":{"순번":"834","일차":"13일차","활동구분":"봉봉이방","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이젠 진짜 가봐야 해.","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"누구에게 건네는지 모를 인사를 중얼거리고 방을 나섰다.","v587Seq":835,"v486Story":true,"storyDay":13,"activityType":"생활관 복도","backdrop":"bg-living-corridor.jpg","v637Source":{"순번":"835","일차":"13일차","활동구분":"생활관 복도","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"누구에게 건네는지 모를 인사를 중얼거리고 방을 나섰다.","연출":"생활관 복도 배경 전환","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"복도는 사람 하나 없이 고요했다.","v587Seq":836,"v486Story":true,"storyDay":13,"activityType":"생활관 복도","backdrop":"bg-living-corridor.jpg","v637Source":{"순번":"836","일차":"13일차","활동구분":"생활관 복도","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"복도는 사람 하나 없이 고요했다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"수상쩍을 만큼.","v587Seq":837,"v486Story":true,"storyDay":13,"activityType":"생활관 복도","backdrop":"bg-living-corridor.jpg","v637Source":{"순번":"837","일차":"13일차","활동구분":"생활관 복도","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"수상쩍을 만큼.","연출":"볼드체","일러스트":""},"clearPortrait":true,"boldAll":true},
+{"kind":"narration","text":"혹시 모를 인기척을 살피며,","v587Seq":838,"v486Story":true,"storyDay":13,"activityType":"생활관 복도","backdrop":"bg-living-corridor.jpg","v637Source":{"순번":"838","일차":"13일차","활동구분":"생활관 복도","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"혹시 모를 인기척을 살피며,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"조심스럽게 생활관 건물 밖으로 나왔다.","v587Seq":839,"v486Story":true,"storyDay":13,"activityType":"생활관 외부","backdrop":"bg-central-square.jpg","v637Source":{"순번":"839","일차":"13일차","활동구분":"생활관 외부","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"조심스럽게 생활관 건물 밖으로 나왔다.","연출":"중앙광장 배경 전환, arpeggios-with-strings-full 재생 종료(갑자기 끊기는 느낌으로)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"그때였다.","v587Seq":840,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"","v637Source":{"순번":"840","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그때였다.","연출":"화면 암전으로 전환, explosion-fx 1회 재생(음량 35%, 대화창 넘어가도 사운드유지)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"난데없는 굉음이 어두운 적막을 깬 건.","v587Seq":841,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"841","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"난데없는 굉음이 어두운 적막을 깬 건.","연출":"중앙광장 배경 전환, unnatural situation 배경음 재생 시작(음량 25%, 대화창 넘어가도 사운드유지, 엔딩 마지막 연출 화면에서 소리 줄어들며 페이드아웃)","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"비명을 내지를 뻔한 걸 꾹 참고,","v587Seq":842,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"842","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"비명을 내지를 뻔한 걸 꾹 참고,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"굉음이 난 방향을 돌아봤다.","v587Seq":843,"v486Story":true,"storyDay":13,"activityType":"공양장","backdrop":"bg-gongyang-fire-v611.jpg","v637Source":{"순번":"843","일차":"13일차","활동구분":"공양장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"굉음이 난 방향을 돌아봤다.","연출":"공양장 화재 배경 전환","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"저거 공양실 아니야?","v587Seq":844,"v486Story":true,"storyDay":13,"activityType":"공양장","backdrop":"bg-gongyang-fire-v611.jpg","v637Source":{"순번":"844","일차":"13일차","활동구분":"공양장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"저거 공양실 아니야?","연출":"볼드체 / building-on-fire 효과음 재생 시작(음량 20%, 대화창 넘어가도 사운드유지)","일러스트":""},"clearPortrait":true,"speaker":"주인공","boldAll":true},
+{"kind":"narration","text":"저 멀리 공양장'이었던' 건물이..","v587Seq":845,"v486Story":true,"storyDay":13,"activityType":"공양장","backdrop":"bg-gongyang-fire-v611.jpg","v637Source":{"순번":"845","일차":"13일차","활동구분":"공양장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"저 멀리 공양장'이었던' 건물이..","연출":"‘이었던’ 볼드체","일러스트":""},"clearPortrait":true,"boldWord":"'이었던'"},
+{"kind":"narration","text":"거대한 화마에 휩싸여 활활 타올랐다.","v587Seq":846,"v486Story":true,"storyDay":13,"activityType":"공양장","backdrop":"bg-gongyang-fire-v611.jpg","v637Source":{"순번":"846","일차":"13일차","활동구분":"공양장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"거대한 화마에 휩싸여 활활 타올랐다.","연출":"볼드체+#E32C2C","일러스트":""},"clearPortrait":true,"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"narration","text":"높게 치솟은 불길은 잔디와 나무를 타고,","v587Seq":847,"v486Story":true,"storyDay":13,"activityType":"예술당","backdrop":"bg-art-fire-v611.jpg","v637Source":{"순번":"847","일차":"13일차","활동구분":"예술당","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"높게 치솟은 불길은 잔디와 나무를 타고,","연출":"예술당 화제 배경 전환","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"생활관과 예술당까지 퍼져나갔다.","v587Seq":848,"v486Story":true,"storyDay":13,"activityType":"예술당","backdrop":"bg-art-fire-v611.jpg","v637Source":{"순번":"848","일차":"13일차","활동구분":"예술당","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"생활관과 예술당까지 퍼져나갔다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"이대로라면 여기가 집어삼켜지는 것도 시간문제야!","v587Seq":849,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"849","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이대로라면 여기가 집어삼켜지는 것도 시간문제야!","연출":"중앙광장 배경 전환","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"도대체 무슨 일이지?","v587Seq":850,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"850","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"도대체 무슨 일이지?","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"어쨌든 이제는 알 바 아니지.","v587Seq":851,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"851","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"어쨌든 이제는 알 바 아니지.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"우리는 새로운 세상으로 나아갈 거니까.","v587Seq":852,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"852","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"우리는 새로운 세상으로 나아갈 거니까.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","v587Seq":853,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"853","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"새로운 세상이라는 게 설마….","v587Seq":854,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"854","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"새로운 세상이라는 게 설마….","연출":"새로운 세상 볼드체","일러스트":""},"clearPortrait":true,"speaker":"주인공","boldWord":"새로운 세상"},
+{"kind":"narration","text":"내가 모르는 무언가가 벌어지고 있다는 확신이 들었다.","v587Seq":855,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"855","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"내가 모르는 무언가가 벌어지고 있다는 확신이 들었다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"그 순간,","v587Seq":856,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"856","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그 순간,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"본당의 거대한 문이 활짝 열렸다.","v587Seq":857,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"857","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"본당의 거대한 문이 활짝 열렸다.","연출":"볼드체 / 고해소 문 열리는 효과음 1회 재생(대화창 넘어가도 사운드 유지, 음량 40%)","일러스트":""},"clearPortrait":true,"boldAll":true},
+{"kind":"narration","text":"신도 수백 명이 쏟아져 나왔다.","v587Seq":858,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"858","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"신도 수백 명이 쏟아져 나왔다.","연출":"볼드체+#E32C2C, kasjura__running 효과음 4회 반복재생(대화창 넘어가도 사운드 유지, 음량 65%, 반복재생 시마다 1.5배속씩 빨라지게)","일러스트":""},"clearPortrait":true,"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"narration","text":"비명도 고함도 없는 기이한 정적 속에서,","v587Seq":859,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"859","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"비명도 고함도 없는 기이한 정적 속에서,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"입이 찢어질 만큼 활짝 웃으며,","v587Seq":860,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"860","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"입이 찢어질 만큼 활짝 웃으며,","연출":"볼드체+#E32C2C","일러스트":""},"clearPortrait":true,"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"narration","text":"이쪽으로 걸어왔다.","v587Seq":861,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"861","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"이쪽으로 걸어왔다.","연출":"볼드체","일러스트":""},"clearPortrait":true,"boldAll":true},
+{"kind":"narration","text":"살아 움직이는 공포영화의 한 장면 같았다.","v587Seq":862,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"862","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"살아 움직이는 공포영화의 한 장면 같았다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"도망가려 했으나 신도들은 순식간에 나를 에워쌌다.","v587Seq":863,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"863","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"도망가려 했으나 신도들은 순식간에 나를 에워쌌다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"귀를 찢어놓는 종이 울렸다.","v587Seq":864,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"864","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"귀를 찢어놓는 종이 울렸다.","연출":"공양제 종소리 규칙에 맞게 출력","일러스트":""},"clearPortrait":true,"gongyangBell":"01","gongyangBellMs":6350},
+{"kind":"narration","text":"홍해가 갈라지듯 신도들이 길을 열었고,","v587Seq":865,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"865","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"홍해가 갈라지듯 신도들이 길을 열었고,","연출":"","일러스트":"조슈아_바디1(교주)_미소(교주)(실루엣 95% 처리로 어둡게)"},"portrait":"joshua/조슈아_바디1(교주)_미소(교주)","v486Shade":95},
+{"kind":"narration","text":"그 정갈한 길 사이로 나타난 사람은….","v587Seq":866,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"866","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그 정갈한 길 사이로 나타난 사람은….","연출":"","일러스트":"조슈아_바디1(교주)_미소(교주)(실루엣 60% 처리로 어둡게)"},"portrait":"joshua/조슈아_바디1(교주)_미소(교주)","v486Shade":60},
+{"kind":"dialogue","text":"조슈아!!","v587Seq":867,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"867","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"조슈아!!","연출":"","일러스트":"조슈아_바디1(교주)_미소(교주)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"narration","text":"폭발음이 터졌다.","v587Seq":868,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"868","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"폭발음이 터졌다.","연출":"explosion-fx 1회 재생(음량 35%, 대화창 넘어가도 사운드유지)","일러스트":"조슈아_바디1(교주)_기본(교주)(대화창 넘어가며 페이드아웃)"},"portrait":"joshua/조슈아_바디1(교주)_기본(교주)","portraitFadeOutAfter":true},
+{"kind":"narration","text":"이번에는 훨씬 가까운 곳이다.","v587Seq":869,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"869","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"이번에는 훨씬 가까운 곳이다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"매캐한 연기와 불티가 사방에 흩날렸다.","v587Seq":870,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"870","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"매캐한 연기와 불티가 사방에 흩날렸다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"미친 듯이 콜록대며 외쳤다.","v587Seq":871,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"871","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"미친 듯이 콜록대며 외쳤다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"당신 미쳤어?","v587Seq":872,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"872","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"당신 미쳤어?","연출":"","일러스트":"조슈아_바디1(교주)_고민(교주)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_고민(교주)"},
+{"kind":"dialogue","text":"지금 이 사람들을 데리고 뭘 하려고!","v587Seq":873,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"873","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"지금 이 사람들을 데리고 뭘 하려고!","연출":"","일러스트":"조슈아_바디1(교주)_고민(교주)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_고민(교주)"},
+{"kind":"dialogue","text":"지금 그런 말을 할 처지가 아닐 텐데.","v587Seq":874,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"874","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"지금 그런 말을 할 처지가 아닐 텐데.","연출":"볼드체","일러스트":"조슈아_바디2(교주)_미소"},"speaker":"조슈아","portrait":"joshua/조슈아_바디2(교주)_미소","boldAll":true},
+{"kind":"dialogue","text":"고작 그 정도 정보를 들고 이겼다고 자만하다니.","v587Seq":875,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"875","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"고작 그 정도 정보를 들고 이겼다고 자만하다니.","연출":"볼드체+#E32C2C","일러스트":"조슈아_바디1(교주)_미소"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_미소","boldAll":true,"textColor":"#E32C2C"},
+{"kind":"dialogue","text":"설마 우리가, 내가 그렇게 쉽게 무너질 줄 알았나요?","v587Seq":876,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"876","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"설마 우리가, 내가 그렇게 쉽게 무너질 줄 알았나요?","연출":"내가 그렇게 쉽게 무너질 줄 알았나요? 볼드체+#E32C2C","일러스트":"조슈아_바디1(교주)_한심(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_한심(교주)","boldWord":"내가 그렇게 쉽게 무너질 줄 알았나요?","boldWordColor":"#E32C2C"},
+{"kind":"dialogue","text":"…젠장.","v587Seq":877,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"877","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"…젠장.","연출":"","일러스트":"조슈아_바디1(교주)_한심(교주)(대화창 넘어가며 페이드아웃)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_한심(교주)","portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"역시 모든 걸 다 알고 있었나.","v587Seq":878,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"878","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"역시 모든 걸 다 알고 있었나.","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"narration","text":"나긋하게 속삭이던 조슈아는,","v587Seq":879,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"879","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"나긋하게 속삭이던 조슈아는,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"뒤를 돌아 신도들을 향해 외쳤다.","v587Seq":880,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"880","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"뒤를 돌아 신도들을 향해 외쳤다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"카밀레교의 충직하고 신실한 형제자매 여러분!","v587Seq":881,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"881","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"카밀레교의 충직하고 신실한 형제자매 여러분!","연출":"볼드체","일러스트":"조슈아_바디1(교주)_기본(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_기본(교주)","boldAll":true},
+{"kind":"dialogue","text":"이 자는 우리의 신앙을 우롱하고 흐름을 짓밟은 자입니다.","v587Seq":882,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"882","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"이 자는 우리의 신앙을 우롱하고 흐름을 짓밟은 자입니다.","연출":"우리의 신앙을 우롱하고 흐름을 짓밟은 자 볼드체+#E32C2C","일러스트":"조슈아_바디2(교주)_미소"},"speaker":"조슈아","portrait":"joshua/조슈아_바디2(교주)_미소","boldWord":"우리의 신앙을 우롱하고 흐름을 짓밟은 자","boldWordColor":"#E32C2C"},
+{"kind":"dialogue","text":"그러니 자비를 내려줍시다.","v587Seq":883,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"883","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"그러니 자비를 내려줍시다.","연출":"자비 볼드체","일러스트":"조슈아_바디2(교주)_미소"},"speaker":"조슈아","portrait":"joshua/조슈아_바디2(교주)_미소","boldWord":"자비"},
+{"kind":"dialogue","text":"축복의 땅에 마지막 공양을 바치며,","v587Seq":884,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"884","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"축복의 땅에 마지막 공양을 바치며,","연출":"마지막 공양 볼드체+#E32C2C","일러스트":"조슈아_바디1(교주)_미소(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_미소(교주)","boldWord":"마지막 공양","boldWordColor":"#E32C2C"},
+{"kind":"dialogue","text":"아름다운 열매를 맺지 아니하는.","v587Seq":885,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"885","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"아름다운 열매를 맺지 아니하는.","연출":"볼드체","일러스트":"조슈아_바디1(교주)_미소(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_미소(교주)","boldAll":true},
+{"kind":"dialogue","text":"나무마다 찍혀 불에 던져지느니라.","v587Seq":886,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"886","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"나무마다 찍혀 불에 던져지느니라.","연출":"볼드체","일러스트":"조슈아_바디1(교주)_광기(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_광기(교주)","boldAll":true},
+{"kind":"dialogue","text":"이는 우리를 위해 바치는 몸이요,","v587Seq":887,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"887","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"이는 우리를 위해 바치는 몸이요,","연출":"볼드체+#E32C2C","일러스트":"조슈아_바디1(교주)_광기(교주)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_광기(교주)","boldAll":true,"textColor":"#E32C2C"},
+{"kind":"dialogue","text":"새 흐름을 여는 첫 제물입니다!","v587Seq":888,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"888","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"새 흐름을 여는 첫 제물입니다!","연출":"볼드체+#E32C2C, ","일러스트":"조슈아_바디1(교주)_광기(교주)(실루엣 90% 처리로 어둡게)"},"speaker":"조슈아","portrait":"joshua/조슈아_바디1(교주)_광기(교주)","v486Shade":90,"boldAll":true,"textColor":"#E32C2C"},
+{"kind":"dialogue","text":"…잠시만,","v587Seq":889,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"889","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"…잠시만,","연출":"","일러스트":"조슈아_즉결처형_미소(실루엣 60% 처리로 어둡게)"},"speaker":"주인공","portrait":"joshua/조슈아_즉결처형_미소","v486Shade":60},
+{"kind":"dialogue","text":"손에 저거 총 아니야?","v587Seq":890,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"890","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"손에 저거 총 아니야?","연출":"","일러스트":"조슈아_즉결처형_미소(실루엣 30% 처리로 어둡게)"},"speaker":"주인공","portrait":"joshua/조슈아_즉결처형_미소","v486Shade":30},
+{"kind":"dialogue","text":"피해야 해. 지금 당장…!","v587Seq":891,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"891","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"피해야 해. 지금 당장…!","연출":"studio-gun-reload 효과음 1회 재생(음량 75%, 대화창 넘어가도 사운드 유지) ","일러스트":"조슈아_즉결처형_미소(대화창 넘어가며 페이드아웃)"},"speaker":"주인공","portrait":"joshua/조슈아_즉결처형_미소","portraitFadeOutAfter":true},
+{"kind":"v587-control","text":"","v587Seq":892,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"892","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 전환, building-on-fire 효과음 재생 종료(갑자기 끊어지는 느낌으로) > pistol-gunshot 효과음 1회 재생(음량 75%, 대화창 넘어가도 사운드유지)","일러스트":""},"clearPortrait":true,"v637Protected":true},
+{"kind":"narration","text":"무슨 일이 일어났는지 파악할 새도 없었다.","v587Seq":893,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"893","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"무슨 일이 일어났는지 파악할 새도 없었다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"눈앞으로 지난 며칠의 일들이 주마등처럼 스친다.","v587Seq":894,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"894","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"눈앞으로 지난 며칠의 일들이 주마등처럼 스친다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"v587-control","text":"","v587Seq":895,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"895","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"","출력대사":"","연출":"플레이 중 해금되었던 캐릭터 일러스트 0.5초 간격으로 순서대로 띄워짐(모두 바디1_기본으로 통일)(대화창 넘어가며 페이드아웃)(스킵 불가)","일러스트":""},"clearPortrait":true,"v637Protected":true},
+{"kind":"dialogue","text":"이렇게 끝난다고…?","v587Seq":896,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"896","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이렇게 끝난다고…?","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
+{"kind":"dialogue","text":"이 이야기를, 세상에 알려야 하는데….","v587Seq":897,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"897","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이 이야기를, 세상에 알려야 하는데….","연출":"볼드체","일러스트":""},"clearPortrait":true,"speaker":"주인공","boldAll":true},
+{"kind":"narration","text":"흐릿해지는 의식 속에서 마지막으로 보고 들은 건,","v587Seq":898,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"898","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"흐릿해지는 의식 속에서 마지막으로 보고 들은 건,","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"조슈아의 자애로운 웃음과 타오르는 불길.","v587Seq":899,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"899","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"조슈아의 자애로운 웃음과 타오르는 불길.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"narration","text":"그리고 비웃듯 속삭이는 목소리였다.","v587Seq":900,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"900","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그리고 비웃듯 속삭이는 목소리였다.","연출":"","일러스트":""},"clearPortrait":true},
+{"kind":"dialogue","text":"…아멘.","v587Seq":901,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"901","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"조슈아","출력대사":"…아멘.","연출":"볼드체+#E32C2C, 대화창 넘어가며 대화창 페이드아웃(스킵 불가, 대화창 3초 유지)","일러스트":""},"clearPortrait":true,"speaker":"조슈아","boldAll":true,"textColor":"#E32C2C","v637Protected":true},
+{"kind":"v587-control","text":"","v587Seq":902,"v486Story":true,"storyDay":13,"activityType":"탈출","backdrop":"","v637Source":{"순번":"902","일차":"13일차","활동구분":"","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"","출력대사":"","연출":"배드엔딩 일러스트 전환, 3초 유지(스킵 불가) > 엔딩 연출","일러스트":""},"clearPortrait":true,"v637Protected":true},
+{"kind":"v587-control","text":"[미달], 설명: 우리의 믿음을 허물기에 당신은 한참 부족합니다., 신도神道","v587Seq":903,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"","v637Source":{"순번":"903","일차":"엔딩","활동구분":"엔딩","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"엔딩","출력대사":"[미달], 설명: 우리의 믿음을 허물기에 당신은 한참 부족합니다., 신도神道","연출":"","일러스트":""},"clearPortrait":true,"v637Protected":true}
+);
+
+function v637PrologueKnown(name,at=Number(localStorage.getItem(KEY))){
+ if(v585Testing()&&v585ReadTest()?.mode==='bad-v637')return v637TestNames().includes(name);
+ if(!Number.isInteger(at)||!scenes[at])return false;
+ const logical=v544LogicalIndex(at), flag=name==='승철'?'reveal':name==='지훈'?'revealJihoon':null;
+ if(!flag)return false;
+ const intro=scenes.findIndex(x=>x[flag]);
+ return intro>=0&&logical>=intro;
+}
+window.SHINDO_prologueKnownV637=name=>v637PrologueKnown(name);
+window.SHINDO_testMetV637=name=>v585Testing()&&v585ReadTest()?.mode==='bad-v637'?v637TestNames().includes(name):null;
+
+const V637_NAMES=['승철','정한','조슈아','준휘','순영','원우','지훈','명호','민규','석민','승관','한솔','찬'];
+const V637_PORTRAITS=['seungcheol-body1-default','jeonghan/정한_바디1_기본','joshua/조슈아_바디1(교주)_기본(교주)','junhui/준휘_바디1_기본','soonyoung/순영_바디1_기본','wonwoo/원우_바디1_기본','jihoon-body1-default','minghao/명호_바디1_기본','mingyu-body1-default','seokmin/석민_바디1_기본','seungkwan/승관_바디1_기본','hansol/한솔_바디1_기본','chan-body1-default'];
+function v637TestNames(){return (v585ReadTest()?.names||[]).filter(n=>V637_NAMES.includes(n));}
+function v637Names(){
+ if(v585Testing()&&v585ReadTest()?.mode==='bad-v637')return v637TestNames();
+ const seen=v513Read('shindo_met_characters_v108',[]);return [...new Set([...seen.filter(n=>V637_NAMES.includes(n)),...V637_NAMES.filter(n=>v316Unlocked(n))])];
+}
+let v637RunVoice=null,v637RunGeneration=0;
+function v637StopFile(file){for(const v of [...v587Voices])if(v.file===file)v587StopVoice(v);}
+function v637Ensure(file,volume){if(![...v587Voices].some(v=>v.file===file))v587Play(file,volume,{loop:true});}
+function v637RunSound(){
+ const gen=++v637RunGeneration;let i=0;
+ const play=()=>{if(gen!==v637RunGeneration||v4973Restoring||!scenes[index]?.v637Source||i>=4)return;
+  const a=new Audio('story-audio/kasjura__running.wav');v637RunVoice=a;a.volume=.65;a.playbackRate=1.5**i++;a.addEventListener('ended',play,{once:true});a.play().catch(()=>{});
+ };play();
+}
+function v637StopRunning(){v637RunGeneration++;if(v637RunVoice){v637RunVoice.pause();v637RunVoice=null;}}
+function v637Sync(scene){const n=scene.v587Seq;
+ if(n>=824&&n<839)v637Ensure('arpeggios-with-strings-full.mp3',.3);else v637StopFile('arpeggios-with-strings-full.mp3');
+ if(n===840||n===868)v587Play('explosion-fx.mp3',.35);
+ if(n>=841&&n<903)v637Ensure('unnatural situation.mp3',.25);
+ if(n>=844&&n<892)v637Ensure('building-on-fire.wav',.2);else v637StopFile('building-on-fire.wav');
+ if(n===857)v587Play('church_wood_open.wav',.4);
+ if(n===858)v637RunSound();
+ if(n===891)v587Play('studio-gun-reload.mp3',.75);
+ if(n===892)v587Play('pistol-gunshot.wav',.75);
+ if(n===901){areaSkipButton.hidden=true;v631StopSkip();}
+ overlay.classList.toggle('is-recall',!!scene.v587Recall);
+}
+function v637HoldFinal(scene){
+ locked=true;areaSkipButton.hidden=true;v631StopSkip();
+ v573ScheduleDay11(scene,3000,()=>{box.style.transition='opacity .65s ease';box.style.opacity='0';v573ScheduleDay11(scene,650,()=>{box.style.opacity='';box.style.transition='';v471Move(V637_AT(902));});});
+}
+function v637Control(scene){const n=scene.v587Seq;v554Hide();v631StopSkip();
+ if(n===832){overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();c.textContent='13일차';c.style.display='block';void primeBackdrop('bg-bongbong-room.jpg');v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');currentSceneBackdropKey=null;v471FadeJump(V637_AT(833),690);});return;}
+ if(n===892){overlay.classList.add('confession-blackout');v573ScheduleDay11(scene,690,()=>v471Move(V637_AT(893)));return;}
+ if(n===895){
+  if(overlay.querySelector('.v637-montage'))return;
+  const names=v585Testing()&&v585ReadTest()?.mode==='bad-v637'?v637TestNames():v637Names();
+  const layer=document.createElement('div');layer.className='v637-montage';layer.style.cssText='position:absolute;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .65s';overlay.append(layer);
+  const img=document.createElement('img');img.style.cssText='height:86%;max-width:100%;object-fit:contain';layer.append(img);
+  Promise.all(names.map(name=>preloadOfficialPortrait(V637_PORTRAITS[V637_NAMES.indexOf(name)]).catch(()=>null))).then(paths=>{if(scenes[index]!==scene||!layer.isConnected||v4973Restoring)return;let i=0;const tick=()=>{if(scenes[index]!==scene||!layer.isConnected)return;if(i>=paths.length){layer.style.opacity='0';v573ScheduleDay11(scene,650,()=>{layer.remove();v471Move(V637_AT(896));});return;}const path=paths[i++];if(path){img.src=path;img.hidden=false;}else img.hidden=true;v573ScheduleDay11(scene,500,tick);};tick();});return;
+ }
+ if(n===902){if(overlay.querySelector('.v637-art'))return;const layer=document.createElement('div');layer.className='v637-art';layer.style.cssText='position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center';const img=document.createElement('img');img.style.cssText='width:100%;height:100%;object-fit:cover';img.src='story-illustrations/ending-bad-v637.png';layer.append(img);overlay.append(layer);let started=false;const go=()=>{if(started||!layer.isConnected||scenes[index]!==scene)return;started=true;v573ScheduleDay11(scene,3000,()=>{layer.remove();v471Move(V637_AT(903));});};img.onload=go;img.onerror=go;if(img.complete)go();setTimeout(go,8000);return;}
+ if(n===903){if(overlay.querySelector('.v637-ending'))return;v637StopRunning();for(const v of [...v587Voices]){if(v.file==='unnatural situation.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}else v587StopVoice(v);}overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v637-ending';end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">미달</h1><p>우리의 믿음을 허물기에 당신은 한참 부족합니다.</p></div>';overlay.append(end);
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);},4000));return;}
+}
+function v637StartTest(names,count){
+ if(v585Testing()||v4973Restoring)return;
+ names=V637_NAMES.filter(n=>names.includes(n));count=Math.max(0,Math.min(5,Number(count)||0));
+ const state=v4973RawState(),session=Object.fromEntries([V4973_RESUME,'svter_v4972_cursor'].map(k=>[k,sessionStorage.getItem(k)]));
+ try{localStorage.setItem(V585_TEST,JSON.stringify({state,session,mode:'bad-v637',names}));localStorage.removeItem(V589_TEST_RESTORED);v4973ReplaceState({});
+ localStorage.setItem('shindo_met_characters_v108',JSON.stringify(names));localStorage.setItem('shindo_hansol_encounter_v556',names.includes('한솔')?'1':'0');
+ localStorage.setItem('shindo_evidence_items_v105',JSON.stringify(V582_ENDING_ITEMS.slice(0,count)));
+ localStorage.setItem('shindo_current_story_day_v109','12');localStorage.setItem('shindo_scene_index_migrated_v176','1');localStorage.setItem(KEY,String(V637_AT(823)));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');
+ for(const k of Object.keys(session))sessionStorage.removeItem(k);
+ clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v585Reset();v545ClearPopups();document.getElementById('shindo-feedback')?.classList.remove('sf-open');document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
+ }catch(err){console.error('[V637] test setup',err);if(v585Testing())v585ExitTest();else alert('테스트 시작에 실패했습니다.');}
+}
+function v637InstallTest(panel,after){const section=document.createElement('section');section.id='v637-bad-test';section.style.cssText=after.style.cssText;section.innerHTML='<strong>미달 엔딩 테스트 (823번)</strong><small>일반 플레이와 분리 · 주마등 이름 해금 설정</small><label>엔딩아이템 <select id="v637-count">'+Array.from({length:6},(_,i)=>`<option value="${i}">${i}개</option>`).join('')+'</select></label><strong>해금된 캐릭터</strong><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+V637_NAMES.map(n=>`<label><input type="checkbox" data-v637-name="${n}" checked> ${n}</label>`).join('')+'</div><button type="button" id="v637-all">전체 해금 / 해제</button><button type="button" id="v637-launch">미달 엔딩 테스트 시작</button><button type="button" id="v637-exit">테스트 종료 · 기존 진행 복원</button>';after.after(section);
+ section.querySelector('#v637-all').onclick=()=>{const inputs=[...section.querySelectorAll('[data-v637-name]')],checked=!inputs.every(e=>e.checked);inputs.forEach(e=>e.checked=checked);};section.querySelector('#v637-launch').onclick=()=>v637StartTest([...section.querySelectorAll('[data-v637-name]:checked')].map(e=>e.dataset.v637Name),section.querySelector('#v637-count').value);section.querySelector('#v637-exit').onclick=()=>{if(v585Testing())v585ExitTest();};const update=()=>{section.querySelector('#v637-launch').disabled=v585Testing();section.querySelector('#v637-exit').hidden=!v585Testing();};new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();}
+
 v589CompleteTestRestore();
 v585InstallFeedback();
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
