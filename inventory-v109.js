@@ -104,7 +104,7 @@
   'burner-phone':{name:'공기계',description:"내부 고발자를 공양자로 지정하고, 교주->사제 상명하복으로 전달되는 지시사항 메시지가 남아있다.",image:'burner-phone'},
   'leader-room-recording':{name:'교주실 대화 녹음 기록',description:"교주실에 잠입했다가 녹음한 사제들과 조슈아의 대화 녹음 기록.\n조슈아가 교주라는 사실과 그들이 이 곳을 떠날 것이라는 증거가 담겨 있다.",image:'leader-room-recording'}
  };
- const subInfo={'old-notebook':{name:'누군가의 낡은 수첩',description:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도."}};
+ const subInfo={'old-notebook':{image:'old-notebook',name:'누군가의 낡은 수첩',description:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도."}};
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
  // V433: Character death is a shared state across all 13 characters.
@@ -587,10 +587,10 @@
   card.append(kicker,title);
   if(info.image){
    const img=make('img','inv-evidence-detail-art');
-   img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';
+   img.src='story-illustrations/'+info.image+'.png?v=641';img.alt=info.name+' 이미지';
    img.addEventListener('error',()=>img.remove(),{once:true});
    card.append(img);
-   if(id==='complete-note'){const back=make('img','inv-evidence-detail-art');back.src='story-illustrations/complete-note-back.png';back.alt='완성된쪽지 뒷면';back.addEventListener('error',()=>back.remove(),{once:true});card.append(back);}
+   if(id==='complete-note'){const back=make('img','inv-evidence-detail-art');back.src='story-illustrations/complete-note-back.png?v=641';back.alt='완성된쪽지 뒷면';back.addEventListener('error',()=>back.remove(),{once:true});card.append(back);}
   }
   card.append(description,close);overlay.append(card);
   // Keep the dialog inside the inventory panel, not the running VN story.
@@ -621,7 +621,7 @@
    card.setAttribute('aria-label',info.name+' 상세 정보 보기');
    if(info.image){
     const img=make('img','inv-evidence-art');
-    img.src='story-illustrations/'+info.image+'.png';img.alt=info.name+' 이미지';img.loading='lazy';
+    img.src='story-illustrations/'+info.image+'.png?v=641';img.alt=info.name+' 이미지';img.loading='lazy';
     // Hide a broken image without replacing the verified item name/description.
     img.addEventListener('error',()=>img.remove(),{once:true});
     card.append(img);

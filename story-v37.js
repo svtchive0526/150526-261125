@@ -6451,6 +6451,7 @@ function showEvidencePopup(scene){
  // V199: Escape route only: fade the existing background to black before showing
  // the card; fade the card out, then instantly uncover the original background.
  const escapeRoutePopup=scene.evidenceId==='escape-route'||scene.v515Pickup;
+ const v641NotebookPopup=!!scene.v474SubItemPickup;
  card.style.animation='none';
  card.style.opacity='0';
  if(escapeRoutePopup){
@@ -6465,7 +6466,7 @@ function showEvidencePopup(scene){
   pop.querySelector('.shindo-evidence-desc').before(evidenceImage);
  }
  overlay.appendChild(pop);
- let disposed=false, imageReady=!scene.evidenceArt, blackoutReady=!escapeRoutePopup;
+ let disposed=false, imageReady=!scene.evidenceArt, blackoutReady=!escapeRoutePopup&&!v641NotebookPopup;
  const reveal=()=>{
   if(disposed||!pop.isConnected||!imageReady||!blackoutReady)return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -6492,11 +6493,15 @@ function showEvidencePopup(scene){
   pop.addEventListener('transitionend',onBlackout);
   setTimeout(()=>{if(disposed||blackoutReady)return;pop.removeEventListener('transitionend',onBlackout);blackoutReady=true;reveal()},600);
  }
+ if(v641NotebookPopup){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!disposed&&pop.isConnected)pop.style.backgroundColor='#000'}));
+  setTimeout(()=>{blackoutReady=true;reveal()},720);
+ }
  if(evidenceImage){
   const onImageReady=()=>{imageReady=true;reveal()};
   evidenceImage.addEventListener('load',onImageReady,{once:true});
   evidenceImage.addEventListener('error',onImageReady,{once:true});
-  evidenceImage.src='story-illustrations/'+scene.evidenceArt+'.png';
+  evidenceImage.src=v641ArtworkPath(scene.evidenceArt);
   if(evidenceImage.complete){
    if(evidenceImage.decode)evidenceImage.decode().catch(()=>{}).then(onImageReady);
    else onImageReady();
@@ -8239,7 +8244,7 @@ illustration.classList.toggle('v464-record-illustration',
 illustration.classList.toggle('v465-calendar-illustration',
  scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
-if(scene.illustration){const illustrationPath='story-illustrations/'+scene.illustration+'.png';if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
+if(scene.illustration){const illustrationPath=v641ArtworkPath(scene.illustration);if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
 if(scene.kind==='image'){
  portrait.hidden=true;speakerTag.textContent='';content.textContent='';box.style.display='none';
  overlay.querySelector('.vn-hint').style.display='none';locked=true;
@@ -11582,15 +11587,16 @@ scenes.push(
 
 // V474: subitem pickup scenes are appended after V473, preserving all old save indices.
 // Route through one of two checkpoints so the original dust narration resumes.
+function v641ArtworkPath(key){return "story-illustrations/"+key+".png"+(['accounting-ledger','actor-photo','believer-register','burner-phone','complete-note','complete-note-back','confession-calendar-july','confession-calendar-june','confession-signboard','destroyed-document-1','destroyed-document-2','destroyed-document-3','destroyed-document-4','escape-package','escape-route','leader-room-recording','missing-bracelet','old-notebook','police-team-four','tiger-painting','tiger-painting-silly','torn-note-1','torn-note-2'].includes(key)?"?v=641":"");}
 const V474_NOTEBOOK_KEY_POPUP=scenes.length;
 scenes.push(v454Line('evidence-popup','',null,{
- evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
+ evidenceId:'old-notebook',evidenceArt:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
  evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
  v474ReturnIndex:V471_FLOOR_WITH_KEY+6
 }));
 const V474_NOTEBOOK_FORCE_POPUP=scenes.length;
 scenes.push(v454Line('evidence-popup','',null,{
- evidenceId:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
+ evidenceId:'old-notebook',evidenceArt:'old-notebook',evidenceTitle:'누군가의 낡은 수첩',
  evidenceDescription:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.",v474SubItemPickup:true,
  v474ReturnIndex:V471_FLOOR_FORCE+5
 }));
