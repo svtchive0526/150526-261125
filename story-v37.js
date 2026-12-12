@@ -5075,14 +5075,22 @@ function applySceneBackdrop(sceneIndex,scene){
  // Fade the old photo away before switching. Preload the next one before
  // revealing it, preventing a white/black image-load flash.
  storyBackdrop.style.opacity='0';
- const started=performance.now();
- Promise.all([primeBackdrop(file),new Promise(done=>setTimeout(done,500))]).then(()=>{
+  Promise.all([primeBackdrop(file),new Promise(done=>setTimeout(done,500))]).then(()=>{
   if(token!==backdropChangeToken)return;
   setSceneBackdropImage(file);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(token===backdropChangeToken)storyBackdrop.style.opacity='1';
   }));
  });
+}
+function v642ApplyBackdropFilter(scene){
+ let filter='';
+ if(scene&&scene.v642BackdropShade!=null){
+  const shade=Math.max(0,Math.min(1,Number(scene.v642BackdropShade)||0));
+  filter=`brightness(${Math.max(0,1-shade).toFixed(2)})`;
+ }
+ if(scene&&scene.v316Shade)filter='brightness(.4)';
+ storyBackdrop.style.filter=filter;
 }
 // Show a new building's exterior briefly before the first interior narration.
 // Keep the scene list unchanged for existing save-data compatibility.
@@ -7801,6 +7809,7 @@ function v631RenderCore(){
     overlay.classList.remove('sleep-fadein','sleep-fadeout');
    }
    areaSkipButton.hidden=true;stopV178Bell();v178Patrol(null);storyBackdrop.style.opacity='0';applySceneBackdrop(index,scene);
+ v642ApplyBackdropFilter(scene);
    box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
    const center=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e})();
    center.textContent=scene.text;center.style.display='block';locked=true;
@@ -7872,7 +7881,6 @@ const fadingOutOfSquare=scene.kind==='day2-morning-choice'&&currentSceneBackdrop
 applySceneBackdrop(index,scene);
  if(scene.v298Jilsi||scene.v299Chan){stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}else if(scene.eveningDay2){if(scene.eveningLocation==='dark'&&!scene.v178){eveningLivingEntered=false;startEveningTick()}else if(scene.eveningLocation==='living'&&!scene.v178)enterEveningLiving();else stopEveningTick()}else{stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}
  if(scene.v316Confession){
-  storyBackdrop.style.filter=scene.v316Shade?'brightness(.4)':'';
   if(scene.v316TickStart)v316StartTick(1000);
   if(scene.v316S01||scene.v326S03)v316StopTick();
  }
@@ -18582,9 +18590,9 @@ scenes.push(
 {"kind":"narration","text":"생활관과 예술당까지 퍼져나갔다.","v587Seq":848,"v486Story":true,"storyDay":13,"activityType":"예술당","backdrop":"bg-art-fire-v611.jpg","v637Source":{"순번":"848","일차":"13일차","활동구분":"예술당","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"생활관과 예술당까지 퍼져나갔다.","연출":"","일러스트":""},"clearPortrait":true},
 {"kind":"dialogue","text":"이대로라면 여기가 집어삼켜지는 것도 시간문제야!","v587Seq":849,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"849","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"이대로라면 여기가 집어삼켜지는 것도 시간문제야!","연출":"중앙광장 배경 전환","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
 {"kind":"dialogue","text":"도대체 무슨 일이지?","v587Seq":850,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"850","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"도대체 무슨 일이지?","연출":"","일러스트":""},"clearPortrait":true,"speaker":"주인공"},
-{"kind":"dialogue","text":"어쨌든 이제는 알 바 아니지.","v587Seq":851,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"851","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"어쨌든 이제는 알 바 아니지.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
-{"kind":"dialogue","text":"우리는 새로운 세상으로 나아갈 거니까.","v587Seq":852,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"852","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"우리는 새로운 세상으로 나아갈 거니까.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
-{"kind":"dialogue","text":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","v587Seq":853,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"853","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"어쨌든 이제는 알 바 아니지.","v587Seq":851,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-leader-room.jpg","v642BackdropShade":0.5,"v637Source":{"순번":"851","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"어쨌든 이제는 알 바 아니지.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"우리는 새로운 세상으로 나아갈 거니까.","v587Seq":852,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-leader-room.jpg","v642BackdropShade":0.5,"v637Source":{"순번":"852","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"우리는 새로운 세상으로 나아갈 거니까.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
+{"kind":"dialogue","text":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","v587Seq":853,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-leader-room.jpg","v642BackdropShade":0.5,"v637Source":{"순번":"853","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"여기는 거의 다 완성됐어. 충분한 공양을 통해서.","연출":"조슈아 회상","일러스트":""},"speaker":"조슈아","v587Recall":true,"v637Protected":true,"portrait":"joshua/조슈아_바디1(교주)_미소(교주)"},
 {"kind":"dialogue","text":"새로운 세상이라는 게 설마….","v587Seq":854,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"854","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"주인공","출력대사":"새로운 세상이라는 게 설마….","연출":"새로운 세상 볼드체","일러스트":""},"clearPortrait":true,"speaker":"주인공","boldWord":"새로운 세상"},
 {"kind":"narration","text":"내가 모르는 무언가가 벌어지고 있다는 확신이 들었다.","v587Seq":855,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"855","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"내가 모르는 무언가가 벌어지고 있다는 확신이 들었다.","연출":"","일러스트":""},"clearPortrait":true},
 {"kind":"narration","text":"그 순간,","v587Seq":856,"v486Story":true,"storyDay":13,"activityType":"중앙광장","backdrop":"bg-central-square.jpg","v637Source":{"순번":"856","일차":"13일차","활동구분":"중앙광장","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"엔딩아이템 중 6개 미만을 획득했을 경우","캐릭터/그외":"상황설명","출력대사":"그 순간,","연출":"","일러스트":""},"clearPortrait":true},
