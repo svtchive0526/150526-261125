@@ -5321,6 +5321,16 @@ function v368SoloLayout(name,relative,metrics){
    offsetY=v367DuoReferenceTopY()-nativeHeadY;
   }
  }
+ // V648: normalize the apparent size of the smaller epilogue drawings.
+ // Keep the same painted-bottom anchor and face-centering calculation.
+ const epilogueScale=relative?.startsWith('joshua/조슈아_노멀에필_')?1.41:relative?.startsWith('wonwoo/원우_노멀엔딩_')?1.29:1;
+ if(epilogueScale!==1){
+  cssHeight*=epilogueScale;
+  paintedHeight*=epilogueScale;
+  if(!mobile)maxWidth=`${vw*.7625*epilogueScale}px`;
+  bottom=v392MingyuVisibleBottom()-(1-alphaBottom)*paintedHeight;
+  offsetY=0;
+ }
  return {cssHeight,paintedHeight,maxWidth,bottom,offsetY,top,alphaBottom};
 }
 
