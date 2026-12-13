@@ -17181,6 +17181,7 @@ async function v585ExitTest(){
  try{
   previous=v4973RawState();previousSession=Object.fromEntries(sessionKeys.map(k=>[k,sessionStorage.getItem(k)]));
   // Stop input, scene callbacks and sound before replacing any persistent state.
+  v653Cleanup();
   clearTimeout(timer);timer=null;v573CancelDay11Transition();v471RemoveFade();stopVnTyping(false);
   endingTimers.forEach(clearTimeout);endingTimers.length=0;
   v545ClearPopups();v554RemoveDoor();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;
@@ -17288,7 +17289,7 @@ function v585InstallFeedback(){
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
- v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);
+ v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);v654InstallTest(panel,section);
  const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();section.querySelector('#v585-launch').disabled=v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
@@ -19497,7 +19498,7 @@ function v653ShowEnding(){
  function complete(){
   if(!end.isConnected)return;
   v653Frame=0;v653FadeMusic();
-  const b=document.createElement('button');b.className='shindo-restart';b.textContent='게임 다시 하기';
+  const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'게임 다시 하기';
   b.onclick=e=>{e.stopPropagation();v653Cleanup();restartFromDay1();};end.append(b);
  }
  function frame(now){
@@ -19510,6 +19511,28 @@ function v653ShowEnding(){
 }
 window.addEventListener('pagehide',v653Cleanup);
 new MutationObserver(()=>{if(!overlay.classList.contains('active')&&(v653Voice||overlay.classList.contains('v653-active')))v653Cleanup();}).observe(overlay,{attributes:true,attributeFilter:['class']});
+
+function v654StartTest(known,animationOnly){if(v585Testing()||v4973Restoring)return;
+ const state=v4973RawState(),session=Object.fromEntries([V4973_RESUME,'svter_v4972_cursor'].map(k=>[k,sessionStorage.getItem(k)]));
+ try{localStorage.setItem(V585_TEST,JSON.stringify({state,session,mode:'fanatic-v654'}));localStorage.removeItem(V589_TEST_RESTORED);v4973ReplaceState({});
+ localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
+ localStorage.setItem('shindo_character_status_v299',JSON.stringify(Object.fromEntries(V653_POLICE.map(n=>[n,'사망']))));
+ localStorage.setItem('shindo_met_characters_v108',JSON.stringify(V637_NAMES));
+ if(known)localStorage.setItem(V572_LEADER_DAYS_KEY,JSON.stringify({10:true}));
+ localStorage.setItem('shindo_current_story_day_v109','10');localStorage.setItem('shindo_scene_index_migrated_v176','1');localStorage.setItem(KEY,String(V653_AT(animationOnly?27:1)));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');for(const k of Object.keys(session))sessionStorage.removeItem(k);
+ clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v585Reset();v545ClearPopups();document.getElementById('shindo-feedback')?.classList.remove('sf-open');document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
+ }catch(err){console.error('[V654]',err);if(v585Testing())v585ExitTest();else alert('테스트 시작 실패');}}
+
+function v654InstallTest(panel,after){
+ const section=document.createElement('section');section.id='v654-fanatic-test';section.style.cssText=after.style.cssText;
+ section.innerHTML='<strong>광신도 엔딩 테스트</strong><small>경찰 4명 사망 · 일반 진행과 분리</small><label><input type="checkbox" id="v654-known" checked> 교주실 탐색 기록 있음</label><button type="button" id="v654-launch">광신도 테스트 시작 (1번)</button><button type="button" id="v654-animation">엔딩 연출만 테스트 (27번)</button><button type="button" id="v654-exit">테스트 종료 · 기존 진행 복원</button>';
+ after.after(section);
+ section.querySelector('#v654-launch').onclick=()=>v654StartTest(section.querySelector('#v654-known').checked,false);
+ section.querySelector('#v654-animation').onclick=()=>v654StartTest(section.querySelector('#v654-known').checked,true);
+ section.querySelector('#v654-exit').onclick=()=>{if(v585Testing()){v653Cleanup();v585ExitTest();}};
+ const update=()=>{const active=v585Testing();section.querySelector('#v654-launch').disabled=active;section.querySelector('#v654-animation').disabled=active;section.querySelector('#v654-exit').hidden=!active;};
+ new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
