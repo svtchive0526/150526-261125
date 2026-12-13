@@ -8948,7 +8948,7 @@ function v219StartLocation(room, selectedDay){
   index=visit===1?CONFESSIONAL_MORNING_START:V289_CONF_REPEAT_START;
   locked=false;save();render();return;
  }
- index=dest;locked=false;save();render();
+ index=v651RepeatDestination(room,currentMorningDay,dest);locked=false;save();render();
 }
 function v219ShowDay3MorningMenu(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
@@ -18362,6 +18362,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [ART_SCENE_START,'예술당',0],
   [LIVING_SCENE_START,'생활관',0],
   [MAIN_SCENE_START,'본당',0],
+  ...Object.entries(V651_REPEAT_START).map(([room,at])=>[at,room,0]),
   [CONFESSIONAL_MORNING_START,'오전 고해소',0],
   [GONGYANG_SCENE_START,'공양실',0],
   [V289_CONF_REPEAT_START,'오전 고해소',0],
@@ -19018,6 +19019,46 @@ function v643StartTest(count,aff,missing,dead){if(v585Testing()||v4973Restoring)
  clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v585Reset();v545ClearPopups();document.getElementById('shindo-feedback')?.classList.remove('sf-open');document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
  }catch(err){console.error('[V643]',err);if(v585Testing())v585ExitTest();else alert('테스트 시작 실패');}}
 function v643InstallTest(panel,after){const e=document.createElement('section');e.style.cssText=after.style.cssText;e.innerHTML='<strong>탈출 에필로그 테스트 (904번)</strong><label>엔딩아이템 <select data-count>'+[6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')+'</select></label><label>조슈아 친밀도 <input data-aff type="number" min="0" max="100" value="80"></label><label><input data-missing type="checkbox">민규 실종</label>'+['명호','준휘','한솔'].map(n=>`<label><input type="checkbox" data-dead="${n}">${n} 사망</label>`).join('')+'<button data-start>테스트 시작</button><button data-exit>테스트 종료 · 기존 진행 복원</button>';after.after(e);e.querySelector('[data-start]').onclick=()=>v643StartTest(Number(e.querySelector('[data-count]').value),Math.max(0,Math.min(100,Number(e.querySelector('[data-aff]').value)||0)),e.querySelector('[data-missing]').checked,[...e.querySelectorAll('[data-dead]:checked')].map(x=>x.dataset.dead));e.querySelector('[data-exit]').onclick=()=>{if(v585Testing())v585ExitTest();};const update=()=>{e.querySelector('[data-start]').disabled=v585Testing();e.querySelector('[data-exit]').hidden=!v585Testing();};new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();}
+
+// V651: append-only repeat morning introductions (CSV 1–17).
+// Existing day-2 and day-12 introductions and mandatory day-7 police event stay intact.
+const V651_REPEAT_START={};
+function v651PriorRoomDays(room,day){
+ const days=new Set();
+ const add=d=>{if(Number.isInteger(d)&&d>=2&&d<day)days.add(d);};
+ if(localStorage.getItem('shindo_day2_morning')===room)add(2);
+ if(localStorage.getItem('shindo_day3_location_v219')===room)add(3);
+ try{const log=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(log))for(const item of log){
+   const d=Number(item?.day),label=String(item?.label||'');
+   if(item?.type==='선택'&&(label===d+'일차 오전 활동 장소: '+room||(d===2&&label==='오전 활동 장소: '+room)))add(d);
+  }
+ }catch(_){}
+ const prefix={'기도관':'prayer','예술당':'art','생활관':'living','본당':'main'}[room];
+ if(prefix)for(const key of Object.keys(V422_VISIT_LABELS))if(key.startsWith(prefix+':'))for(const d of v422MorningVisitDays(key))add(d);
+ return [...days].sort((a,b)=>a-b);
+}
+function v651RepeatDestination(room,day,original){
+ return day>=2&&day<=11&&Number.isInteger(V651_REPEAT_START[room])&&v651PriorRoomDays(room,day).length>0?V651_REPEAT_START[room]:original;
+}
+V651_REPEAT_START["기도관"]=scenes.length;
+scenes.push({"kind":"narration","text":"기도관에 도착했다.","prayerRoom":true,"clearPortrait":true,"v651CsvSeq":2});
+scenes.push({"kind":"narration","text":"고풍스러우면서도 가끔 섬뜩한 곳.","prayerRoom":true,"clearPortrait":true,"v651CsvSeq":3});
+scenes.push({"kind":"narration","text":"그래도 마음이 편안해지는 곳 중 하나다.","prayerRoom":true,"clearPortrait":true,"v651CsvSeq":4});
+scenes.push({"kind":"narration","text":"자, 오늘은 어디로 가볼까?","prayerRoom":true,"clearPortrait":true,"v651CsvSeq":5,"v279NextIndex":PRAYER_SCENE_START+5});
+V651_REPEAT_START["예술당"]=scenes.length;
+scenes.push({"kind":"narration","text":"아름다움을 간직한 예술당이다.","artHall":true,"clearPortrait":true,"v651CsvSeq":7});
+scenes.push({"kind":"narration","text":"다양한 그림.. 아니 캐모마일 그림들이 반겨주었다.","artHall":true,"clearPortrait":true,"v651CsvSeq":8});
+scenes.push({"kind":"narration","text":"자, 오늘은 어디로 가볼까?","artHall":true,"clearPortrait":true,"v651CsvSeq":9,"v279NextIndex":ART_SCENE_START+5});
+V651_REPEAT_START["생활관"]=scenes.length;
+scenes.push({"kind":"narration","text":"공양제를 마친 후 생활관으로 돌아왔다.","livingHall":true,"livingLocation":"interior","clearPortrait":true,"v651CsvSeq":11});
+scenes.push({"kind":"narration","text":"다들 식사 준비로 바쁘게 움직이고 있다.","livingHall":true,"livingLocation":"interior","clearPortrait":true,"v651CsvSeq":12});
+scenes.push({"kind":"narration","text":"자, 오늘은 어디로 가볼까?","livingHall":true,"livingLocation":"interior","clearPortrait":true,"v651CsvSeq":13,"v279NextIndex":LIVING_SCENE_START+5});
+V651_REPEAT_START["본당"]=scenes.length;
+scenes.push({"kind":"narration","text":"이 교회의 본거지같은 곳이다.","mainHall":true,"mainLocation":"inside","clearPortrait":true,"v651CsvSeq":15});
+scenes.push({"kind":"narration","text":"동시에 사람이 가장 많은 곳.","mainHall":true,"mainLocation":"inside","clearPortrait":true,"v651CsvSeq":16});
+scenes.push({"kind":"narration","text":"자, 오늘은 어디로 가볼까?","mainHall":true,"mainLocation":"inside","clearPortrait":true,"v651CsvSeq":17,"v279NextIndex":MAIN_SCENE_START+5});
+
 
 v589CompleteTestRestore();
 v585InstallFeedback();
