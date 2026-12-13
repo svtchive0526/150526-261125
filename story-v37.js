@@ -5519,12 +5519,13 @@ function v359ApplySoloProfile(name,metrics,targetPortrait){
 }
 
 function v359AnalyzeNewSoloImage(path){
- const image=new Image();image.decoding='async';
- return new Promise((resolve,reject)=>{
+ const cached=V661_OFFICIAL_IMAGES_BY_PATH.get(path);
+ const image=cached||new Image();image.decoding='async';
+ return (cached?Promise.resolve():new Promise((resolve,reject)=>{
   image.onload=resolve;
   image.onerror=()=>reject(new Error('Cannot load new solo portrait: '+path));
   image.src=path;
- }).then(async()=>{
+ })).then(async()=>{
   try{await image.decode?.()}catch(_){}
   const width=image.naturalWidth,height=image.naturalHeight;
   if(!width||!height)throw new Error('Empty solo portrait image');
@@ -5772,7 +5773,29 @@ async function resolveOfficialPortrait(key){
 // until the replacement has loaded; identical expressions never re-request assets.
 const OFFICIAL_PRELOAD_CACHE=new Map();
 const v633DecodedDimensions=new Map();
-const OFFICIAL_PRELOAD_LIMIT=55;
+// V661: retain successful Image objects for the lifetime of this page.
+const V661_OFFICIAL_IMAGES=new Map();
+const V661_OFFICIAL_IMAGES_BY_PATH=new Map();
+let v661PreloadStopped=false;
+function v661WarmAllOfficialPortraits(){
+ const keys=new Map();
+ for(const registry of [OFFICIAL_PORTRAITS,V528_NEW_PORTRAITS,V643_PORTRAITS]){
+  for(const key of Object.keys(registry)){
+   const relative=officialKeyToFilename(key);
+   if(relative&&!keys.has(relative))keys.set(relative,key);
+  }
+ }
+ const queue=[...keys.values()];
+ let cursor=0;
+ async function worker(){
+  while(!v661PreloadStopped&&cursor<queue.length){
+   const key=queue[cursor++];
+   try{await preloadOfficialPortrait(key);}catch(_){/* Retry on actual use. */}
+  }
+ }
+ // Limit background network pressure; scene requests remain independent.
+ for(let i=0;i<3;i++)void worker();
+}
 function preloadOfficialPortrait(key){
  const relative=officialKeyToFilename(key);
  if(!relative)return Promise.reject(new Error('Unknown official portrait: '+key));
@@ -5792,17 +5815,15 @@ function preloadOfficialPortrait(key){
     if(typeof image.decode==='function'){try{await image.decode()}catch(_){/* already loaded */}}
     v633DecodedDimensions.set(path,[image.naturalWidth,image.naturalHeight]);
     OFFICIAL_PATH_CACHE.set(relative,path);
+    V661_OFFICIAL_IMAGES.set(relative,image);
+    V661_OFFICIAL_IMAGES_BY_PATH.set(path,image);
     return path;
    }catch(error){lastError=error;}
   }
   throw lastError||new Error('No usable official portrait: '+key);
  }).catch(error=>{OFFICIAL_PRELOAD_CACHE.delete(relative);throw error});
  OFFICIAL_PRELOAD_CACHE.set(relative,loading);
- // Bound the number of decoded images retained by our JS promise cache.
- if(OFFICIAL_PRELOAD_CACHE.size>OFFICIAL_PRELOAD_LIMIT){
-  const oldest=OFFICIAL_PRELOAD_CACHE.keys().next().value;
-  if(oldest!==relative)OFFICIAL_PRELOAD_CACHE.delete(oldest);
- }
+ // V661: no eviction during dialogue, scene changes or portrait clearing.
  return loading;
 }
 // V158: The Jihoon silhouette enters together with the living-corridor
@@ -5932,8 +5953,9 @@ function v360ClearMobileDuo(){
 function v360AnalyzeUnknownDuo(path){
  if(v360NewBoundsCache.has(path))return v360NewBoundsCache.get(path);
  const promise=(async()=>{
-  const image=new Image();image.decoding='async';
-  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Missing duo portrait: '+path));image.src=path});
+  const cached=V661_OFFICIAL_IMAGES_BY_PATH.get(path);
+  const image=cached||new Image();image.decoding='async';
+  if(!cached)await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Missing duo portrait: '+path));image.src=path});
   const w=image.naturalWidth,h=image.naturalHeight;
   if(!w||!h)throw new Error('Empty duo portrait: '+path);
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -17192,7 +17214,10 @@ async function v585ExitTest(){
   localStorage.setItem(V589_TEST_RESTORED,'1');
   overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay,.v554-ending-art').forEach(el=>el.remove());
   overlay.classList.remove('active');storyBackdrop.style.backgroundImage='none';storyUnderlay.style.backgroundImage='none';
+  v661PreloadStopped=true;
   OFFICIAL_PRELOAD_CACHE.clear();
+  V661_OFFICIAL_IMAGES.clear();
+  V661_OFFICIAL_IMAGES_BY_PATH.clear();
   // Give the renderer a chance to release the decoded audio and large scene layers.
   await Promise.race([release,new Promise(resolve=>setTimeout(resolve,500))]);
   location.reload();
@@ -20126,6 +20151,7 @@ function v660InstallTest(panel,after){
 
 v589CompleteTestRestore();
 v585InstallFeedback();
+setTimeout(()=>{if(!v661PreloadStopped){warmUpcomingPortraits(index);v661WarmAllOfficialPortraits();}},0);
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
 window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
 })();
