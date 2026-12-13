@@ -6577,7 +6577,69 @@ let gongyangApplauseAudio=null,leaderShoutAudio=null;
 let v570BellRaw=null,v570BellRawPromise=null,v570BellCtx=null,v570BellBuffer=null,v570BellDecode=null;
 let v570BellFallback=null,v570BellDecodeFailed=false,v570BellScene=-1,v570BellSceneKeys=new Set();
 const v570BellVoices=new Set();
+
+// V650: separate offering ambience; explicit authored scene allowlist.
+var v650Raw=null,v650Buffer=null,v650Decoding=null,v650Track=null,v650Group='',v650Token=0;
+const v650Tails=new Set();
+function v650Preload(){
+ if(!v650Raw)v650Raw=fetch('story-audio/ambient-background-track.mp3',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Offering ambience HTTP '+r.status);return r.arrayBuffer();}).catch(e=>{v650Raw=null;console.warn('[V650]',e);return null;});
+ return v650Raw;
+}
+function v650Decode(ctx){
+ if(v650Buffer)return Promise.resolve(v650Buffer);
+ if(!v650Decoding)v650Decoding=v650Preload().then(raw=>raw?ctx.decodeAudioData(raw.slice(0)):null).then(buf=>{v650Buffer=buf;return buf;}).catch(e=>{console.warn('[V650]',e);return null;}).finally(()=>{v650Decoding=null;});
+ return v650Decoding;
+}
+function v650SceneGroup(scene,at,day){
+ if(!scene)return '';
+ if(scene.v178||scene.v298Jilsi||scene.v411Mingyu||scene.v528Seq||scene.v554Seq||scene.v587Seq||scene.v503Seq||scene.v524Seq)return '';
+ if(scene.v513Seq>=18&&scene.v513Seq<=200&&day>=8&&day<=11)return 'late-'+day;
+ if(day===9&&(scene.v522Seq===18||scene.v522Seq===27||scene.v574Seq>=39&&scene.v574Seq<=47))return 'late-9';
+ if(day===10&&scene.v574Seq>=50&&scene.v574Seq<=57)return 'late-10';
+ if(day===11&&scene.v571Seq>=19&&scene.v571Seq<=36)return 'late-11';
+ if(scene.v582Seq>=37&&scene.v582Seq<=46)return 'day12';
+ if(scene.v469Day6Offering&&scene.kind!=='v218-gongyang-end')return 'day6';
+ if(scene.v469Day4Offering&&at>=V469_DAY4_OFFERING_START&&at<V469_DAY4_OFFERING_START+5)return 'day4';
+ if(scene.v406Day4Offering&&scene.kind!=='v406-day4-offering-end')return 'day4';
+ if(scene.v452Day5Offering&&at>=V452_DAY5_OFFERING_START+2)return 'day5';
+ if(scene.v484Day7Offering&&scene.backdrop==='bg-central-square.jpg')return 'day7';
+ if(scene.v218GongyangDay>=3&&scene.v218GongyangDay<=12&&scene.kind!=='v218-gongyang-end')return 'day'+scene.v218GongyangDay;
+ if(scene.branch===1){const a=scenes.findIndex(x=>x.text==='그때였다.'&&x.gongyangBell==='01'),b=scenes.findIndex(x=>x.kind==='day2-morning-choice'&&x.branch===1);if(a>=0&&at>=a&&at<b)return 'day2';}
+ return '';
+}
+function v650CurrentGroup(){return v650SceneGroup(scenes[index],index,Number(localStorage.getItem('shindo_current_story_day_v109')));}
+function v650Dispose(t){t.active=false;for(const s of t.sources){try{s.onended=null;s.stop();s.disconnect()}catch(_){}}t.sources.clear();try{t.master.disconnect()}catch(_){}v650Tails.delete(t);}
+function v650Stop(immediate=false){
+ ++v650Token;v650Group='';const t=v650Track;v650Track=null;
+ if(immediate){if(t)v650Dispose(t);for(const tail of [...v650Tails])v650Dispose(tail);return;}
+ if(!t)return;t.active=false;v650Tails.add(t);const now=t.ctx.currentTime,g=t.master.gain;
+ const from=Math.min(.25,Math.max(0,g.value));if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now);else g.cancelScheduledValues(now);
+ const curve=Float32Array.from({length:65},(_,i)=>from*(.5+.5*Math.cos(Math.PI*i/64)));
+ g.setValueCurveAtTime(curve,now,6);setTimeout(()=>v650Dispose(t),6150);
+}
+function v650Queue(t,at,first=false){
+ if(!t.active)return;const d=t.buffer.duration,x=Math.min(2,d/4),s=t.ctx.createBufferSource(),g=t.ctx.createGain();s.buffer=t.buffer;s.connect(g);g.connect(t.master);
+ const inc=Float32Array.from({length:65},(_,i)=>Math.sin(Math.PI*i/128)),out=Float32Array.from({length:65},(_,i)=>Math.cos(Math.PI*i/128));
+ if(first)g.gain.setValueAtTime(1,at);else g.gain.setValueCurveAtTime(inc,at,x);
+ g.gain.setValueAtTime(1,at+x);g.gain.setValueCurveAtTime(out,at+d-x,x);
+ t.sources.add(s);s.onended=()=>{t.sources.delete(s);try{s.disconnect();g.disconnect()}catch(_){}if(t.active)v650Queue(t,at+2*(d-x));};s.start(at);
+}
+function v650Start(group){
+ if(!group||v650Group===group)return;if(v650Group)v650Stop();v650Group=group;const token=++v650Token;
+ const ctx=v570BellCtx||audioContext();if(!ctx){v650Group='';return;}if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ v650Decode(ctx).then(buffer=>{if(token!==v650Token)return;if(!buffer||v650CurrentGroup()!==group){v650Group='';return;}
+ const master=ctx.createGain(),at=ctx.currentTime+.015;master.gain.setValueAtTime(0,at);master.gain.linearRampToValueAtTime(.25,at+1);master.connect(window.SHINDO_settings.destination(ctx,'bgm'));
+ const t={ctx,buffer,master,sources:new Set(),active:true};v650Track=t;v650Queue(t,at,true);v650Queue(t,at+buffer.duration-Math.min(2,buffer.duration/4));
+ }).catch(e=>{if(token===v650Token)v650Stop(true);console.warn('[V650]',e);});
+}
+function v650Sync(){
+ const scene=scenes[index],group=v650CurrentGroup();
+ if(v650Group&&group!==v650Group)v650Stop();
+ // Resume mid-offering after loading a save; entry control scenes must wait for the actual bell.
+ if(group&&!v650Group&&scene&&['dialogue','narration'].includes(scene.kind)&&!scene.gongyangBell&&!scene.v218BellStart&&!scene.v452BellCue)v650Start(group);
+}
 function v570BellPreload(){
+ void v650Preload();
  if(v570BellRaw)return Promise.resolve(v570BellRaw);
  if(v570BellRawPromise)return v570BellRawPromise;
  v570BellRawPromise=fetch(V570_BELL_URL,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Offering bell HTTP '+r.status);return r.arrayBuffer();}).then(raw=>{v570BellRaw=raw;return raw;}).catch(err=>{v570BellRawPromise=null;console.warn('[SHINDO V570] Bell preload failed',err);return null;});
@@ -6624,12 +6686,12 @@ function v570BellFlush(){
   }else if(!(window.AudioContext||window.webkitAudioContext)||v570BellDecodeFailed||!v570BellCtx)v570BellMedia(v);
  }
 }
-function v570BellGesture(){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending'))return;void v570BellPrepare();v570BellFlush();}
+function v570BellGesture(){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending'))return;void v570BellPrepare();if(v570BellCtx)void v650Decode(v570BellCtx);v570BellFlush();}
 function v570BellEnterScene(at){if(v570BellScene!==at){v570BellScene=at;v570BellSceneKeys.clear();}}
 function v570PlayBell(cue,volume=.9,fadeIn=0,initial=volume){
  v570BellEnterScene(index);
  if(v570BellSceneKeys.has(cue)||overlay.querySelector('.shindo-ending'))return;
- v570BellSceneKeys.add(cue);v570BellVoices.add({volume,initial,fadeIn,playing:false,pending:false,interval:null,source:null,gain:null,media:null});
+ v570BellSceneKeys.add(cue);v650Start(v650CurrentGroup());v570BellVoices.add({volume,initial,fadeIn,playing:false,pending:false,interval:null,source:null,gain:null,media:null});
  void v570BellPrepare();v570BellFlush();
 }
 function playGongyangBell(id,holdMs=6350,fadeWithinDuration=true){v570PlayBell('offering:'+id);}
@@ -7509,7 +7571,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0)v631SyncSkipButton();}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -17021,7 +17083,7 @@ function v585StopAudio(){
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
 function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
-function v585Reset(){void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585Reset(){v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
  v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
