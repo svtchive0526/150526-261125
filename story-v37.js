@@ -7593,11 +7593,14 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
  if(v653TryEnter(scenes[index])||v653Prepare(scenes[index]))return;
+ if(scenes[index]?.v662Door){v662Door();return;}
+ if(scenes[index]?.v662Seq&&!v662Eligible()){v471Move(V652_PENDING);return;}
+ if(scenes[index]?.v662Seq===807){v4972EntryHook(scenes[index]);v295CaptureExactCheckpoint();v662Choice(scenes[index]);return;}
  if(scenes[index]?.v652Pending){v576Pending("경찰루트 탈출","후속 스크립트는 아직 등록되지 않았습니다.");return;}
  const v585Scene=scenes[index];const v649Day=v649LeaderSceneDay(v585Scene);if(v649Day!==null)localStorage.setItem('shindo_current_story_day_v109',String(v649Day));v587Sync(v585Scene);v585Sync(v585Scene);
  overlay.classList.toggle('v586-opan-art',!!v585Scene?.v554Art&&(!!v585Scene.v587Seq||!!v585Scene.v585Seq&&v585Scene.v554Art==='junhui'));
@@ -8537,7 +8540,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v653Cleanup();v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){localStorage.removeItem(V662_KEY);v653Cleanup();v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -10289,7 +10292,7 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function v335RestartAfterEnding(){if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);localStorage.removeItem(V662_KEY);v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
  localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
@@ -17107,7 +17110,7 @@ function v585StopAudio(){
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
 function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
-function v585Reset(){v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585Reset(){v662Cleanup();v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
  v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
@@ -18326,6 +18329,7 @@ const v587Style=document.createElement('style');v587Style.textContent=`#shindo-s
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   [V662_AT(753),'교주실',12],
    ...Object.entries(V610_DAWN_START).flatMap(([d,start])=>scenes.slice(start,start+V312_DAY4_JOSHUA_END-V312_DAY4_JOSHUA_START).flatMap((x,i,a)=>i===0||x.backdrop!==a[i-1].backdrop?[[start+i,({'bg-bongbong-room.jpg':'생활관 개인실','bg-living-corridor.jpg':'생활관 복도','bg-village-front.png':'마을길','bg-prayer-hall-exterior.jpg':'기도관 외부','bg-prayer-hall-interior.jpg':'기도관 · 새벽기도'})[x.backdrop]||'새벽기도',Number(d)]]:[])),
    ...[[635,'중앙광장'],[637,'마을길'],[645,'쓰레기장'],[653,'숲 속'],[681,'산 속 도로']].map(([n,p])=>[V600_AT(n),p,13]),
    [V637_AT(823),'생활관 개인실',12],[V637_AT(833),'생활관 개인실',13],[V637_AT(835),'생활관 복도',13],[V637_AT(839),'중앙광장',13],[V637_AT(843),'공양장',13],[V637_AT(847),'예술당',13],[V637_AT(849),'중앙광장',13],
@@ -18589,7 +18593,7 @@ function v4972EntryHook(scene){
 }
 function v4972ManualRestriction(scene){
  if(v585Testing())return '테스트 중에는 일반 저장을 할 수 없습니다.';
- if(scene?.v585Seq===281)return '도어락 조작 중에는 직접저장이 불가합니다.';
+ if(scene?.v662Door||scene?.v585Seq===281)return '도어락 조작 중에는 직접저장이 불가합니다.';
  if(scene?.v554Seq>=567&&scene.v554Seq<=577)return '도어락 조작 중에는 직접저장이 불가합니다.';
  if(scene?.v454Explore||scene?.kind==='v453-day5-explore-pending'||localStorage.getItem(V454_DEADLINE_KEY))return '고해소 탐색은 직접저장이 불가합니다.';
  if(scene?.kind==='v316-target-select'||localStorage.getItem('shindo_v316_selection_deadline'))return '고발 선택 중에는 직접저장이 불가합니다.';
@@ -19399,6 +19403,8 @@ function v652Entry(){
 }
 function v652Next(current){
  const row=scenes[current];if(!row?.v652Seq)return null;
+ if(row.v662Seq)return row.v662Seq<807?V662_AT(row.v662Seq+1):current;
+ if(row.v660Seq===729||row.v660Seq===751)return V662_DOOR;
  if(row.v660Seq)return v660Find(row.v660Seq);
  if(row.v659Seq){const next=v659Find(row.v659Seq);return next===V652_PENDING?v660Find(713):next;}
  const next=v652Find(row.v652Group,row.v652Seq,v582EndingCount(),v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12));
@@ -20128,7 +20134,7 @@ function v660StartTest(opts){
 function v660InstallTest(panel,after){
  if(panel.querySelector('#v660-police-test'))return;
  const section=document.createElement('section');section.id='v660-police-test';section.style.cssText=after.style.cssText;
- section.innerHTML='<strong>경찰루트 탈출 스크립트 테스트</strong><small>12일차 오후 · 생존 조합별 탈출 계획부터 교주실 문 앞까지</small>'+
+ section.innerHTML='<strong>경찰루트 탈출 스크립트 테스트</strong><small>12일차 오후 · 생존 조합별 탈출 계획부터 교주실 메일 선택까지</small>'+
  V660_POLICE.map(n=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center"><label>${n} <select data-v660-alive="${n}"><option value="yes">생존</option><option value="no">사망</option></select></label><label>친밀도 <select data-v660-aff="${n}">${Array.from({length:101},(_,i)=>`<option value="${i}"${i===80?' selected':''}>${i}</option>`).join('')}</select></label></div>`).join('')+
  '<label><input type="checkbox" id="v660-lock"> 석민 친밀도 잠금 (신도화)</label><label><input type="checkbox" id="v660-explored"> 교주실 탐색 선택기록 있음</label><label>엔딩아이템 개수 <select id="v660-count">'+Array.from({length:11},(_,i)=>`<option value="${i}"${i===10?' selected':''}>${i}개</option>`).join('')+'</select></label><small id="v660-summary" aria-live="polite"></small><button type="button" id="v660-launch">경찰루트 탈출 테스트 시작</button><button type="button" id="v660-exit">테스트 종료 · 기존 진행 복원</button><small>일반 경찰루트만 테스트합니다. 복수 및 광신도 엔딩은 별도 판정이며, 테스트 중 일반 저장 및 대화 기록 저장은 차단됩니다. 다른 게임 탭은 닫고 테스트해 주세요.</small>';
  after.after(section);
@@ -20148,6 +20154,55 @@ function v660InstallTest(panel,after){
 
 
 
+
+
+// V662: independent police-route keypad and confirmed 752–807 sequence.
+const V662_START=scenes.length,V662_AT=n=>V662_START+n-752;
+const V662_ROWS=[{"kind":"narration","text":"삐리리- 철컥.","v652Seq":752,"v662Seq":752,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true},{"kind":"narration","text":"도어락 해제되는 소리와 함께 교주실 문이 열렸다.","v652Seq":753,"v662Seq":753,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"와 뭐야? 어떻게 했어요?","v652Seq":754,"v662Seq":754,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_놀람"},{"kind":"dialogue","text":"키패드 숫자 아래 알파벳이 있어요.","v652Seq":755,"v662Seq":755,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디1_놀람"},{"kind":"dialogue","text":"오늘 당직자 이니셜을 숫자로 바꿔 눌렀더니, 쨘.","v652Seq":756,"v662Seq":756,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디1_놀람"},{"kind":"dialogue","text":"와… 봉봉이 지능캐였구나. 의외다.","v652Seq":757,"v662Seq":757,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_눈웃음"},{"kind":"narration","text":"…평소엔 날 뭘로 봤길래 의외라는 거야?","v652Seq":758,"v662Seq":758,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"portrait":"seungkwan/승관_바디1_눈웃음"},{"kind":"narration","text":"따질 때가 아니다. 서둘러 컴퓨터 전원을 켰다.","v652Seq":759,"v662Seq":759,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"다행히 비밀번호가 걸려있지 않았다.","v652Seq":760,"v662Seq":760,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"바탕화면에 깔끔하게 정리된 폴더들이 보였다.","v652Seq":761,"v662Seq":761,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"여기 있다! 토지 거래 내역서. 역시 하나는 연막이었어…!","v652Seq":762,"v662Seq":762,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_단호"},{"kind":"dialogue","text":"난 봐도 모르겠다…","v652Seq":763,"v662Seq":763,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_고민"},{"kind":"dialogue","text":"그렇겠지, 형은 원래 형사사건 전문이니까.","v652Seq":764,"v662Seq":764,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_단호"},{"kind":"dialogue","text":"형사사건?","v652Seq":765,"v662Seq":765,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디2_단호"},{"kind":"dialogue","text":"원래 TF팀이었는데 이번 수사로 정식으로 팀이 됐거든요.","v652Seq":766,"v662Seq":766,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_눈웃음"},{"kind":"dialogue","text":"저는 금융범죄, 순영이 형은 형사사건,","v652Seq":767,"v662Seq":767,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_기본"},{"kind":"dialogue","text":"석민이 형은 청소년과.","v652Seq":768,"v662Seq":768,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_기본"},{"kind":"narration","text":"승관은 알짜배기 정보들만 쏙쏙 추려 정리한 뒤..","v652Seq":769,"v662Seq":769,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"메일함을 열었다.","v652Seq":770,"v662Seq":770,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"그사이 순영은 책상 한편의 유선 전화기를 들어 밖과 연락했다.","v652Seq":771,"v662Seq":771,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"어, 나다.","v652Seq":772,"v662Seq":772,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_의아"},{"kind":"dialogue","text":"니들은 선배 목소리도 못 알아들어? 빠져가지곤.","v652Seq":773,"v662Seq":773,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_의아"},{"kind":"dialogue","text":"내가 귀신이야? 호들갑은.","v652Seq":774,"v662Seq":774,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_의아"},{"kind":"dialogue","text":"이 새끼들, 튀려고 해.","v652Seq":775,"v662Seq":775,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_질색"},{"kind":"dialogue","text":"토지 거래 내역 확보했고.","v652Seq":776,"v662Seq":776,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_질색"},{"kind":"dialogue","text":"어, 접선지까지 잡아 놨어.","v652Seq":777,"v662Seq":777,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_질색"},{"kind":"dialogue","text":"그래서 우리도 좀 빨리 나온다.","v652Seq":778,"v662Seq":778,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},{"kind":"dialogue","text":"민간인 하나 동행 있어.","v652Seq":779,"v662Seq":779,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},{"kind":"narration","text":"순영은 수화기 너머와 낮게 속삭이며 입씨름했다.","v652Seq":780,"v662Seq":780,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"바로 앞으로 온다고? 그럼 얘네 눈치채고 바로 튄다니까?","v652Seq":781,"v662Seq":781,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디2_질색"},{"kind":"dialogue","text":"그때 그 터널 앞에서 대기해. 추가 연락 기다리고.","v652Seq":782,"v662Seq":782,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_기본"},{"kind":"narration","text":"통화를 마친 순영이 수화기를 조용히 내려놓았을 때였다.","v652Seq":783,"v662Seq":783,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"바깥 복도에서 웅성거리는 말소리가 들렸다.","v652Seq":784,"v662Seq":784,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"…쉿.","v652Seq":785,"v662Seq":785,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_노려봄"},{"kind":"dialogue","text":"저, 저거 오늘 당직자 아녜요?","v652Seq":786,"v662Seq":786,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공","portrait":"soonyoung/순영_바디1_노려봄"},{"kind":"dialogue","text":"이씨… 거의 다 됐는데.","v652Seq":787,"v662Seq":787,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_단호"},{"kind":"dialogue","text":"봉봉아, 교주 메일함 좀 맡길게!","v652Seq":788,"v662Seq":788,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_단호"},{"kind":"dialogue","text":"내, 내가?","v652Seq":789,"v662Seq":789,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공","portrait":"seungkwan/승관_바디1_단호"},{"kind":"dialogue","text":"이런 건 기자 전문이잖아, 빠르게 모아서 선별하는 거!","v652Seq":790,"v662Seq":790,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디2_단호"},{"kind":"dialogue","text":"밖은 내가 따돌리고 올 테니까..","v652Seq":791,"v662Seq":791,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_단호"},{"kind":"dialogue","text":"순영이 형이랑 어떻게 좀 해봐 줘요!","v652Seq":792,"v662Seq":792,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"승관","portrait":"seungkwan/승관_바디1_단호","portraitFadeOutAfter":true},{"kind":"narration","text":"…그렇게 승관은 말릴 새도 없이 후다닥 달려 나갔다.","v652Seq":793,"v662Seq":793,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"메일함을 뒤져 쓸만한 정보를 닥치는 대로 캡처하고 긁어모았다.","v652Seq":794,"v662Seq":794,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"‘입금 요청서, 지시 메일, 신도 재산 명세…’","v652Seq":795,"v662Seq":795,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"한 줄, 한 줄 정보를 긁어모을 때마다","v652Seq":796,"v662Seq":796,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"뚜벅, 뚜벅-","v652Seq":797,"v662Seq":797,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"바깥의 발소리가 한 뼘씩 가까워지는 환청이 일었다.","v652Seq":798,"v662Seq":798,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"나도 모르게 숨을 참은 채 키보드를 두드렸다.","v652Seq":799,"v662Seq":799,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"후우… 이 정도면 됐어.","v652Seq":800,"v662Seq":800,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"이제 이걸 내 메일로 보내두기만 하면 된다.","v652Seq":801,"v662Seq":801,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"그때 문 바로 앞에서 발소리가 뚝 끊겼다.","v652Seq":802,"v662Seq":802,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"…조졌네. 들어오려나 본데.","v652Seq":803,"v662Seq":803,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true,"speaker":"순영","portrait":"soonyoung/순영_바디1_노려봄"},{"kind":"narration","text":"‘어쩌지?","v652Seq":804,"v662Seq":804,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"한 명은 들어오려는 사람을 막고..","v652Seq":805,"v662Seq":805,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"narration","text":"다른 한 명은 메일을 보내야 한다.'","v652Seq":806,"v662Seq":806,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true},{"kind":"v662-choice","text":"내가 메일을 보낸다. / 순영이 메일을 보낸다.","v652Seq":807,"v662Seq":807,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-room.jpg","clearPortrait":true}];
+scenes.push(...V662_ROWS);
+const V662_DOOR=scenes.length;
+scenes.push({kind:'v662-door',v662Door:true,v652Seq:751.5,storyDay:12,backdrop:'bg-leader-door.jpg',clearPortrait:true,text:''});
+const V662_KEY='shindo_v662_police_door';
+let v662Layer=null,v662Last=null,v662Sounds=new Map();
+function v662State(){return v513Read(V662_KEY,{})||{};}
+function v662Set(p){localStorage.setItem(V662_KEY,JSON.stringify({...v662State(),...p}));}
+function v662Eligible(){return v441PoliceContact()&&!v554Dead('승관')&&!v554Dead('순영');}
+function v662RemoveDoor(){v662Layer?.remove();v662Layer=null;}
+function v662Door(){
+ v554Hide();const st=v662State();
+ if(st.opened){v662RemoveDoor();if(v662Eligible())v471Move(V662_AT(752));else v576Pending('교주실','이 생존 조합의 후속 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(st.failures>=3){v662RemoveDoor();v576Pending('교주실','도어락 실패 후속 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(v662Layer)return;
+ if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=629';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);
+ frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v662State()},'*');});
+}
+function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
+window.addEventListener('message',e=>{
+ if(!scenes[index]?.v662Door||!v662Layer||e.source!==v662Layer.querySelector('iframe')?.contentWindow||e.data?.type!=='shindo-v554-door')return;
+ const st=v662State();if(st.opened||st.failures>=3)return;
+ if(e.data.action==='wrong'){const failures=Math.min(3,(Number(st.failures)||0)+1);v662Set({failures});if(failures===3)setTimeout(()=>{if(scenes[index]?.v662Door)v662Door();},280);else if(failures===2&&!st.hintShown){v662Set({hintShown:true});v662Hint();}}
+ else if(e.data.action==='hint'&&!st.hintShown){v662Set({hintShown:true});v662Hint();}
+ else if(e.data.action==='success'){v662Set({opened:true});setTimeout(()=>{if(scenes[index]?.v662Door)v662Door();},400);}
+});
+function v662Stop(k){const a=v662Sounds.get(k);if(a){a.pause();v662Sounds.delete(k);}}
+function v662Play(k,vol,loop=false){v662Stop(k);const a=new Audio('story-audio/v662-'+k+'.wav');a.volume=vol;a.loop=loop;v662Sounds.set(k,a);a.play().catch(()=>{});a.addEventListener('ended',()=>{if(v662Sounds.get(k)===a)v662Sounds.delete(k);});}
+function v662Loop(k,vol){if(!v662Sounds.has(k))v662Play(k,vol,true);else v662Sounds.get(k).volume=vol;}
+function v662Cleanup(){v662RemoveDoor();for(const k of v662Sounds.keys())v662Stop(k);v662Last=null;}
+function v662Sync(scene){
+ if(!scene?.v662Door)v662RemoveDoor();
+ const n=scene?.v662Seq;if(!n||!overlay.classList.contains('active')){for(const k of v662Sounds.keys())v662Stop(k);v662Last=null;return;}
+ if(v662Last!==scene){v662Last=scene;const cues={759:['power',.38],771:['receiver-up',.45],783:['receiver-down',.45],793:['running',.40]};if(cues[n])v662Play(...cues[n]);}
+ if(n>=784&&n<=785)v662Loop('murmur',n===784?.30:.12);else v662Stop('murmur');
+ if(n>=794&&n<800)v662Loop('typing',.34);else v662Stop('typing');
+ if(n>=797&&n<802)v662Loop('steps',.16+(n-797)*.09);else v662Stop('steps');
+}
+function v662Choice(scene){
+ v554Hide();const labels=['내가 메일을 보낸다.','순영이 메일을 보낸다.'];
+ if(v662State().mailChoice!==undefined){v576Pending('교주실','선택 이후 스크립트는 아직 등록되지 않았습니다.');return;}
+ v316ShowChoices('어쩌지?',labels,i=>{if(scenes[index]!==scene||!labels[i]||v662State().mailChoice!==undefined)return;v662Set({mailChoice:i});window.SHINDO_addPlayRecord?.('선택',labels[i],12);v576Pending('교주실','선택 이후 스크립트는 아직 등록되지 않았습니다.');});
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
