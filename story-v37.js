@@ -2264,7 +2264,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -7571,10 +7571,11 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ if(v653TryEnter(scenes[index])||v653Prepare(scenes[index]))return;
  if(scenes[index]?.v652Pending){v576Pending("경찰루트 탈출","후속 스크립트는 아직 등록되지 않았습니다.");return;}
  const v585Scene=scenes[index];const v649Day=v649LeaderSceneDay(v585Scene);if(v649Day!==null)localStorage.setItem('shindo_current_story_day_v109',String(v649Day));v587Sync(v585Scene);v585Sync(v585Scene);
  overlay.classList.toggle('v586-opan-art',!!v585Scene?.v554Art&&(!!v585Scene.v587Seq||!!v585Scene.v585Seq&&v585Scene.v554Art==='junhui'));
@@ -8514,7 +8515,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){v653Cleanup();v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
  localStorage.removeItem('shindo_yellow_key_owned');localStorage.removeItem('shindo_v471_floor_forced');v471StopSfx();v471RemoveFade();
@@ -10693,7 +10694,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
- if(v4973Restoring)return;
+ if(v4973Restoring||scenes[index]?.kind==='v653-control')return;
  if(index===V312_DAY4_JOSHUA_END-1 && vnTypingTimer===null && !locked){locked=false;index=V312_DAY4_JOSHUA_END;save();render();return;}
  if(scenes[index]?.v316Confession&&['v316-accuse-choice','v316-s01-choice','v316-target-select','v316-s01-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.kind==='v419-day5-title')return;
@@ -17084,7 +17085,7 @@ function v585StopAudio(){
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
 function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
-function v585Reset(){v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585Reset(){v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
  v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
@@ -18084,7 +18085,7 @@ function v588Media(v){
  if(!a){
   a=v.media=window.SHINDO_settings.manualMedia(new Audio('story-audio/'+v.file));a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
   // A single audio mixer avoids the mobile HTMLAudio volume restriction; stream the long track.
-  const ctx=v588Context();if(ctx&&typeof ctx.createMediaElementSource==='function'){try{const gain=ctx.createGain();gain.gain.value=v.volume;const node=window.SHINDO_settings.graphSource(ctx,a);node.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,window.SHINDO_settings.category(v.file)));v.mediaNode=node;v.gain=gain;v.ctx=ctx;a.volume=1;}catch(e){console.warn('[SHINDO V591] media mixer fallback',e);}}
+  const ctx=v588Context();if(ctx&&typeof ctx.createMediaElementSource==='function'){try{const gain=ctx.createGain();gain.gain.value=v.volume;const node=window.SHINDO_settings.graphSource(ctx,a);node.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,v.file==='precedes-the-light.mp3'?'bgm':window.SHINDO_settings.category(v.file)));v.mediaNode=node;v.gain=gain;v.ctx=ctx;a.volume=1;}catch(e){console.warn('[SHINDO V591] media mixer fallback',e);}}
   const seek=()=>{if(v.mediaPrimed||!v587Voices.has(v))return;try{a.currentTime=Math.min(v.opts.start||0,Math.max(0,a.duration-.001));v.mediaPrimed=true;}catch(_){} };
   a.addEventListener('loadedmetadata',seek);if(a.readyState>=1)seek();
   if(v.opts.onStart)a.addEventListener('playing',()=>{if(v587Voices.has(v))v640NotifyStart(v);},{once:true});
@@ -18118,7 +18119,7 @@ function v587Play(file,volume,opts={}){
  const ctx=v588Context();if(!ctx){v588Media(v);return v;}
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  // BGM stays streamed and is mixed with the already decoded short effects, with independent gain.
- if(file==='arpeggios-with-strings-full.mp3'||file==='unnatural situation.mp3'||file==='delosound-suspense.mp3'||file==='building-on-fire.wav'||file==='LifeInMotion.mp3'){v588Media(v);return v;}
+ if(file==='arpeggios-with-strings-full.mp3'||file==='unnatural situation.mp3'||file==='delosound-suspense.mp3'||file==='building-on-fire.wav'||file==='LifeInMotion.mp3'||file==='precedes-the-light.mp3'){v588Media(v);return v;}
  const cue=V591_EFFECT_CUES[file];
  const ready=cue?v591Sprite(ctx).then(buf=>({buf,cue})).catch(()=>{if(!v587Voices.has(v)||ctx!==v588Ctx)throw Error('Cancelled');return v587Buffer(file,ctx).then(buf=>({buf,cue:null}));}):v587Buffer(file,ctx).then(buf=>({buf,cue:null}));
  ready.then(({buf,cue})=>{if(!v587Voices.has(v))return;v.buffer=buf;v.spriteCue=cue;v588StartBuffer(v);}).catch(e=>{if(!v587Voices.has(v))return;console.warn('[SHINDO V591] cue fallback:',file,e);v588Media(v);});return v;
@@ -19370,6 +19371,145 @@ function v652NoteSync(scene){
  el.style.cssText='position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:82%;max-height:55%;object-fit:contain;z-index:30;pointer-events:none;';
  overlay.appendChild(el);
 }
+
+
+// V653 — 광신도. Append-only; police exit routes from V652 are untouched.
+const V653_START=scenes.length,V653_AT=n=>V653_START+n-1;
+const V653_ROWS=[{"kind":"v653-control","text":"","v653Seq":1,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"1","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"","출력대사":"","연출":"중앙광장 배경 전환","일러스트":""}},{"kind":"dialogue","text":"그 말이 평소보다 비릿하게 들린 건 어째서였을까.","v653Seq":2,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"2","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"그 말이 평소보다 비릿하게 들린 건 어째서였을까.","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"결국 죄다 고발했다.","v653Seq":3,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"3","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"결국 죄다 고발했다.","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"물론 처음에는 쉽지 않았다.","v653Seq":4,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"4","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"물론 처음에는 쉽지 않았다.","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"그러나 한번 시작한 거짓 고발은..","v653Seq":5,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"5","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"그러나 한번 시작한 거짓 고발은..","연출":"경찰조 사진 페이드인되며 팝업(오로지 나만을 위해서. 씬에서 페이드아웃되며 자연스럽게 사라짐)","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"날이 갈수록 쉬워졌다.","v653Seq":6,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"6","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"날이 갈수록 쉬워졌다.","연출":"볼드체+#E32C2C","일러스트":""},"speaker":"주인공","boldAll":true,"textColor":"#E32C2C"},{"kind":"dialogue","text":"내 안위를 위해서,","v653Seq":7,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"7","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"내 안위를 위해서,","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"오로지 나만을 위해서.","v653Seq":8,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"8","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"오로지 나만을 위해서.","연출":"볼드체+#E32C2C","일러스트":""},"speaker":"주인공","boldAll":true,"textColor":"#E32C2C"},{"kind":"dialogue","text":"나만을 앞세우는 건…","v653Seq":9,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"9","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"나만을 앞세우는 건…","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"나쁘지 않은 감각이었다.","v653Seq":10,"v486Story":true,"activityType":"광신도","backdrop":"bg-central-square.jpg","clearPortrait":true,"v653Source":{"순번":"10","일차":"조건 만족하는 일차","활동구분":"고해소 직후","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"나쁘지 않은 감각이었다.","연출":"볼드체+#E32C2C","일러스트":""},"speaker":"주인공","boldAll":true,"textColor":"#E32C2C"},{"kind":"v653-control","text":"","v653Seq":11,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"11","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 전환, precedes-the-light 재생 시작(음량 25%, 대화창 넘어가도 사운드 유지)","일러스트":""}},{"kind":"dialogue","text":"당신은 카밀레교에 없어서는 안 되는 위인입니다.","v653Seq":12,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"12","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"당신은 카밀레교에 없어서는 안 되는 위인입니다.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_기본(교주)(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_기본(교주)"},{"kind":"narration","text":"교주의 따스한 인정과…","v653Seq":13,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"13","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"상황설명","출력대사":"교주의 따스한 인정과…","연출":"","일러스트":"조슈아_바디1(교주)_기본(교주)(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)(대화창 넘어가며 페이드아웃)"},"portrait":"joshua/조슈아_바디1(교주)_기본(교주)","portraitFadeOutAfter":true},{"kind":"narration","text":"신도들의 진심 어린 기도.","v653Seq":14,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"14","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"상황설명","출력대사":"신도들의 진심 어린 기도.","연출":"","일러스트":""}},{"kind":"dialogue","text":"당신은 이곳의 축복입니다.","v653Seq":15,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"15","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"당신은 이곳의 축복입니다.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디2(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디2(교주)_미소"},{"kind":"dialogue","text":"어쩌면 카밀레교는..","v653Seq":16,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"16","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"어쩌면 카밀레교는..","연출":"","일러스트":"조슈아_바디2(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)(대화창 넘어가며 페이드아웃)"},"speaker":"주인공","portrait":"joshua/조슈아_바디2(교주)_미소","portraitFadeOutAfter":true},{"kind":"dialogue","text":"그렇게 악한 곳은 아닐지도 몰라.","v653Seq":17,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"17","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"그렇게 악한 곳은 아닐지도 몰라.","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"고귀한 선택을 하셨으니까요.","v653Seq":18,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"18","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"고귀한 선택을 하셨으니까요.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소"},{"kind":"dialogue","text":"디 사람 사는 곳이잖아.","v653Seq":19,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"19","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"디 사람 사는 곳이잖아.","연출":"텍스트 노이즈 효과","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"주인공","portrait":"joshua/조슈아_바디1(교주)_미소","v653Noise":true},{"kind":"dialogue","text":"카밀레교는 당신에게 무한한 감사를 표합니다.","v653Seq":20,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"20","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"카밀레교는 당신에게 무한한 감사를 표합니다.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)(대화창 넘어가며 페이드아웃)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소","portraitFadeOutAfter":true},{"kind":"dialogue","text":"혹은 여기야말로..","v653Seq":21,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"21","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"혹은 여기야말로..","연출":"텍스트 노이즈 효과","일러스트":""},"speaker":"주인공","v653Noise":true},{"kind":"dialogue","text":"김봉봉 신자님.","v653Seq":22,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"22","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"김봉봉 신자님.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소"},{"kind":"dialogue","text":"바깥으로부터 자유로운 지상낙원일지도.","v653Seq":23,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"23","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"주인공","출력대사":"바깥으로부터 자유로운 지상낙원일지도.","연출":"볼드체+#E32C2C, 텍스트 노이즈 효과","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"주인공","boldAll":true,"textColor":"#E32C2C","portrait":"joshua/조슈아_바디1(교주)_미소","v653Noise":true},{"kind":"dialogue","text":"진정한 가족이 된 걸 축하해요.","v653Seq":24,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"24","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"진정한 가족이 된 걸 축하해요.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소"},{"kind":"dialogue","text":"환영합니다.","v653Seq":25,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"25","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"환영합니다.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소"},{"kind":"dialogue","text":"우리의 새 가족.","v653Seq":26,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"26","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"조슈아","출력대사":"우리의 새 가족.","연출":"볼드체+#CEFF00, 교주실 탐색 기록 있을 시 조슈아로 표시(없을 경우 ??로 표시)","일러스트":"조슈아_바디1(교주)_미소(교주실 탐색 기록 없을 경우 실루엣 95% 처리로 어둡게 표시)(대화창 넘어가며 페이드아웃)"},"speaker":"조슈아","boldAll":true,"textColor":"#CEFF00","portrait":"joshua/조슈아_바디1(교주)_미소","portraitFadeOutAfter":true},{"kind":"v653-control","text":"","v653Seq":27,"v486Story":true,"activityType":"광신도","backdrop":"","clearPortrait":true,"v653Source":{"순번":"27","일차":"조건 만족하는 일차","활동구분":"","선택지구분":"","출력조건":"경찰 4명(정한/순영/석민/승관) 모두 사망처리 시(사망처리 예정 시)","캐릭터/그외":"","출력대사":"","연출":"광신도엔딩 일러스트 연출 전환(precedes-the-light의 경우 게임 다시 하기 버튼이 나오는 화면에서 자연스럽게 페이드아웃)","일러스트":""}}];
+scenes.push(...V653_ROWS);
+const V653_POLICE=['정한','순영','석민','승관'];
+function v653ExitDay(scene){
+ if([247,254].includes(scene?.v507Seq))return 7;
+ if([98,105].includes(scene?.v510Seq))return 7;
+ if([372,385].includes(scene?.v519Seq)||[435,448].includes(scene?.v520Seq))return 8;
+ if([56,65].includes(scene?.v522Seq))return 9;
+ if([552,559].includes(scene?.v553Seq))return 10;
+ if([101,106].includes(scene?.v576Seq))return 11;
+ if([158,178].includes(scene?.v576Seq))return 12;
+ return null;
+}
+function v653Eligible(contact,revengeActive,dead,pending){
+ return contact===true&&!revengeActive&&V653_POLICE.every(n=>dead(n)||n===pending);
+}
+function v653Scheduled(day){
+ // Only real, effective accusations count. V576 deliberately discards day-11
+ // target identity; do not turn that confirmation into a new death rule.
+ if(day<7||day>10)return '';
+ const plan=v513Read('shindo_v513_offering_'+(day+1),null)||v513Plan(day+1,true,v513Accusations());
+ return V653_POLICE.includes(plan?.name)?plan.name:'';
+}
+function v653TryEnter(scene){
+ const day=v653ExitDay(scene);
+ if(day===null||!v653Eligible(v441PoliceContact(),v524State()?.phase==='active',v554Dead,v653Scheduled(day)))return false;
+ v631StopSkip();v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();stopGongyangBell();
+ localStorage.setItem('shindo_current_story_day_v109',String(day));
+ localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
+ v471Move(V653_AT(1));return true;
+}
+function v653Next(current){const n=scenes[current]?.v653Seq;return n>=2&&n<27?V653_AT(n+1):null;}
+let v653Voice=null,v653FadeTimer=null,v653Fading=false,v653Frame=0,v653Swish=null;
+function v653StartMusic(){
+ if(v653Fading||v653Voice&&v587Voices.has(v653Voice))return;
+ v653Voice=v587Play('precedes-the-light.mp3',.25,{loop:true});
+}
+function v653StopMusic(){
+ if(v653FadeTimer!==null)clearTimeout(v653FadeTimer);v653FadeTimer=null;
+ if(v653Voice)v587StopVoice(v653Voice);v653Voice=null;v653Fading=false;
+}
+function v653FadeMusic(){
+ if(v653Fading)return;v653Fading=true;
+ if(v653Voice&&v587Voices.has(v653Voice))v587BgmVolume(0,8,v653Voice);
+ v653FadeTimer=setTimeout(()=>{if(v653Voice)v587StopVoice(v653Voice);v653Voice=null;v653FadeTimer=null;},8100);
+}
+function v653StopSwish(){if(v653Swish){try{v653Swish.stop();}catch(_){}v653Swish=null;}}
+function v653PlaySwish(){
+ const c=v588Context();if(!c||c.state!=='running')return;
+ v653StopSwish();
+ const d=.48,n=Math.ceil(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+ const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),now=c.currentTime;
+ src.buffer=b;f.type='bandpass';f.Q=.65;
+ f.frequency.setValueAtTime(3200,now);f.frequency.exponentialRampToValueAtTime(650,now+d);
+ g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.38,now+.055);g.gain.exponentialRampToValueAtTime(.001,now+d);
+ src.connect(f);f.connect(g);g.connect(window.SHINDO_settings.destination(c,'sfx'));v653Swish=src;
+ src.onended=()=>{if(v653Swish===src)v653Swish=null;src.disconnect();f.disconnect();g.disconnect();};
+ src.start(now);src.stop(now+d);
+}
+function v653Cleanup(){
+ cancelAnimationFrame(v653Frame);v653Frame=0;v653StopSwish();v653StopMusic();
+ overlay.querySelector('.v653-photo')?.remove();overlay.querySelector('.v653-ending')?.remove();
+ overlay.classList.remove('v653-active','v653-black','v653-noise');
+}
+function v653Prepare(scene){
+ if(!scene?.v653Seq)return false;
+ const n=scene.v653Seq,day=Number(localStorage.getItem('shindo_current_story_day_v109'))||10;
+ scene.storyDay=day;
+ const known=v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12);
+ if(scene.portrait)scene.v486Shade=known?null:95;
+ if(scene.speaker==='조슈아')scene.maskSpeaker=!known;
+ if(n>=11)v653StartMusic();
+ if(n===1||n===11){
+  v554Hide();
+  if(n===11){overlay.classList.add('confession-blackout','v653-black');storyBackdrop.style.opacity='0';}
+  if(n===1){overlay.classList.remove('confession-blackout','v653-black');v471FadeJump(V653_AT(2),690);}
+  else v573ScheduleDay11(scene,690,()=>v471Move(V653_AT(12)));
+  return true;
+ }
+ if(n===27){v653ShowEnding();return true;}
+ return false;
+}
+function v653Sync(scene){
+ const n=scene?.v653Seq;
+ if(!n||!overlay.classList.contains('active')){
+  if(v653Voice||v653Frame||overlay.classList.contains('v653-active'))v653Cleanup();
+  return;
+ }
+ overlay.classList.add('v653-active');
+ overlay.classList.toggle('v653-black',n>=11&&n<27);
+ overlay.classList.toggle('v653-noise',!!scene.v653Noise);
+ if(scene.speaker==='조슈아')speakerTag.textContent=scene.maskSpeaker?'??':'조슈아';
+ let photo=overlay.querySelector('.v653-photo');
+ if(n>=5&&n<=8){
+  if(!photo){photo=document.createElement('img');photo.className='v653-photo';photo.alt='경찰조 사진';photo.src=v641ArtworkPath('police-team-four');overlay.append(photo);if(n!==8)requestAnimationFrame(()=>photo.classList.add('visible'));}
+  if(n===8)photo.classList.remove('visible');
+ }else photo?.remove();
+}
+function v653ShowEnding(){
+ if(overlay.querySelector('.v653-ending'))return;
+ v631StopSkip();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
+ const end=document.createElement('div');end.className='shindo-ending v653-ending';
+ end.innerHTML='<div class="v653-stage"><img class="v653-art" alt="광신도 엔딩 일러스트" src="story-illustrations/ending-fanatic-v653.png"><canvas class="v653-ink" width="480" height="369"></canvas><div class="v653-words"><h1>광신도</h1><div class="v653-desc"><div>도덕과 판단을 포기했다.</div><div>무감각하다.</div><div>행복하다.</div></div></div><div class="v653-monologue"></div></div>';
+ overlay.append(end);v625RecordEnding();
+ const art=end.querySelector('.v653-art'),cv=end.querySelector('canvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,im=ctx.createImageData(W,H),field=new Float32Array(W*H),mono=end.querySelector('.v653-monologue'),words=[end.querySelector('h1'),...end.querySelectorAll('.v653-desc div')];
+ const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},fade=(t,a,b)=>smooth((t-a)/(b-a));
+ function hash(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295}
+ function noise(x,y){let i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j);return (hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v;}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let u=x/W,v=y/H,edge=Math.min(u,1-u,v,1-v)*2,n=(noise(u*7,v*7)-.5)*.40+(noise(u*23,v*23)-.5)*.19+(noise(u*68,v*68)-.5)*.07+(noise(u*155,v*155)-.5)*.025,blot=Math.min(Math.hypot((u-.39)*1.45,(v-.27)*1.5),Math.hypot((u-.65)*1.45,(v-.31)*1.5));field[y*W+x]=Math.min(edge,blot+.18)+n;}
+ const lines=['이제 나는 자유의 몸이다.','생각에 구속되지 않겠다.','흐름에 자아를 맡긴다.','아무것도 느껴지지 않는다.'];
+ let elapsed=0,last=null,previous=-1;
+ function draw(time){
+  const i=Math.floor(time/3),local=time-i*3;mono.textContent=i<4?lines[i]:'';mono.style.opacity=i<4?fade(local,0,.7)*(1-fade(local,2.3,3)):0;
+  const t=time-12;art.style.transform=`scale(${1+.25*fade(t,2,12)})`;art.style.opacity=fade(t,0,2);
+  const p=fade(t,5,14),threshold=-.32+p*1.27;
+  if(Math.abs(p-previous)>.001||p===0&&previous!==0){for(let i=0;i<field.length;i++)im.data[i*4+3]=Math.round(255*p*.89*smooth((threshold-field[i])/.14));ctx.putImageData(im,0,0);previous=p;}
+  [[10,11.5],[12,13.2],[14,15.2],[16,17.2]].forEach(([a,b],i)=>words[i].style.opacity=fade(t,a,b));
+ }
+ function complete(){
+  if(!end.isConnected)return;
+  v653Frame=0;v653FadeMusic();
+  const b=document.createElement('button');b.className='shindo-restart';b.textContent='게임 다시 하기';
+  b.onclick=e=>{e.stopPropagation();v653Cleanup();restartFromDay1();};end.append(b);
+ }
+ function frame(now){
+  if(!end.isConnected||scenes[index]?.v653Seq!==27||v4973Restoring){v653Frame=0;return;}
+  if(last!==null&&!document.hidden){const old=elapsed;elapsed=Math.min(30,elapsed+Math.min(.1,(now-last)/1000));for(const cue of [2.3,5.3,8.3,11.3])if(old<cue&&elapsed>=cue)v653PlaySwish();}
+  last=now;draw(elapsed);
+  if(elapsed>=30)complete();else v653Frame=requestAnimationFrame(frame);
+ }
+ draw(0);v653Frame=requestAnimationFrame(frame);
+}
+window.addEventListener('pagehide',v653Cleanup);
+new MutationObserver(()=>{if(!overlay.classList.contains('active')&&(v653Voice||overlay.classList.contains('v653-active')))v653Cleanup();}).observe(overlay,{attributes:true,attributeFilter:['class']});
 
 v589CompleteTestRestore();
 v585InstallFeedback();
