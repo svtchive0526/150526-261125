@@ -18153,7 +18153,7 @@ window.addEventListener('pagehide',()=>{void v589ReleaseEscapeAudio();});
 function v587Motion(n){if(n>=682&&n<=685)return "walk";if(n>=686&&n<=687)return "walk-slow";if(n===679||n===680)return "slow";return n>=447&&n<=450||n>=459&&n<=467||n===500||n===501?'run':n===451||n===458||n===468||n===469||n===502?'slow':'';}
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
 function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending);
- if(!active){if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
+ if(!active){if(scene?.v653Seq>=11&&v653Voice&&v587Voices.has(v653Voice))return;if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
  localStorage.setItem('shindo_current_story_day_v109',String(n>=823?scene.storyDay:13));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
  if(v587Last===scene)return;
  v587Last=scene;
@@ -19408,7 +19408,7 @@ function v653TryEnter(scene){
  v471Move(V653_AT(1));return true;
 }
 function v653Next(current){const n=scenes[current]?.v653Seq;return n>=2&&n<27?V653_AT(n+1):null;}
-let v653Voice=null,v653FadeTimer=null,v653Fading=false,v653Frame=0,v653Swish=null;
+let v653Voice=null,v653FadeTimer=null,v653Fading=false,v653Frame=0;
 function v653StartMusic(){
  if(v653Fading||v653Voice&&v587Voices.has(v653Voice))return;
  v653Voice=v587Play('precedes-the-light.mp3',.25,{loop:true});
@@ -19422,22 +19422,8 @@ function v653FadeMusic(){
  if(v653Voice&&v587Voices.has(v653Voice))v587BgmVolume(0,8,v653Voice);
  v653FadeTimer=setTimeout(()=>{if(v653Voice)v587StopVoice(v653Voice);v653Voice=null;v653FadeTimer=null;},8100);
 }
-function v653StopSwish(){if(v653Swish){try{v653Swish.stop();}catch(_){}v653Swish=null;}}
-function v653PlaySwish(){
- const c=v588Context();if(!c||c.state!=='running')return;
- v653StopSwish();
- const d=.48,n=Math.ceil(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
- for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
- const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),now=c.currentTime;
- src.buffer=b;f.type='bandpass';f.Q=.65;
- f.frequency.setValueAtTime(3200,now);f.frequency.exponentialRampToValueAtTime(650,now+d);
- g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.38,now+.055);g.gain.exponentialRampToValueAtTime(.001,now+d);
- src.connect(f);f.connect(g);g.connect(window.SHINDO_settings.destination(c,'sfx'));v653Swish=src;
- src.onended=()=>{if(v653Swish===src)v653Swish=null;src.disconnect();f.disconnect();g.disconnect();};
- src.start(now);src.stop(now+d);
-}
 function v653Cleanup(){
- cancelAnimationFrame(v653Frame);v653Frame=0;v653StopSwish();v653StopMusic();
+ cancelAnimationFrame(v653Frame);v653Frame=0;v653StopMusic();
  overlay.querySelector('.v653-photo')?.remove();overlay.querySelector('.v653-ending')?.remove();
  overlay.classList.remove('v653-active','v653-black','v653-noise');
 }
@@ -19448,12 +19434,12 @@ function v653Prepare(scene){
  const known=v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12);
  if(scene.portrait)scene.v486Shade=known?null:95;
  if(scene.speaker==='조슈아')scene.maskSpeaker=!known;
- if(n>=11)v653StartMusic();
+ if(n>=12)v653StartMusic();
  if(n===1||n===11){
   v554Hide();
   if(n===11){overlay.classList.add('confession-blackout','v653-black');storyBackdrop.style.opacity='0';}
   if(n===1){overlay.classList.remove('confession-blackout','v653-black');v471FadeJump(V653_AT(2),690);}
-  else v573ScheduleDay11(scene,690,()=>v471Move(V653_AT(12)));
+  else v573ScheduleDay11(scene,690,()=>{v653StartMusic();v471Move(V653_AT(12));});
   return true;
  }
  if(n===27){v653ShowEnding();return true;}
@@ -19478,10 +19464,10 @@ function v653Sync(scene){
 function v653ShowEnding(){
  if(overlay.querySelector('.v653-ending'))return;
  v631StopSkip();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending v653-ending';
- end.innerHTML='<div class="v653-stage"><img class="v653-art" alt="광신도 엔딩 일러스트" src="story-illustrations/ending-fanatic-v653.png"><canvas class="v653-ink" width="480" height="369"></canvas><div class="v653-words"><h1>광신도</h1><div class="v653-desc"><div>도덕과 판단을 포기했다.</div><div>무감각하다.</div><div>행복하다.</div></div></div><div class="v653-monologue"></div></div>';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-v486 v653-ending';
+ end.innerHTML='<div class="v653-stage"><img class="v653-art" alt="광신도 엔딩 일러스트" src="story-illustrations/ending-fanatic-v653.png"><canvas class="v653-ink" width="480" height="369"></canvas><div class="shindo-ending-stage v653-words"><div class="shindo-ending-copy is-visible"><h1>광신도</h1><p class="v653-desc"><span>도덕과 판단을 포기했다.</span><br><span>무감각하다.</span><br><span>행복하다.</span></p></div></div><div class="v653-monologue"></div></div>';
  overlay.append(end);v625RecordEnding();
- const art=end.querySelector('.v653-art'),cv=end.querySelector('canvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,im=ctx.createImageData(W,H),field=new Float32Array(W*H),mono=end.querySelector('.v653-monologue'),words=[end.querySelector('h1'),...end.querySelectorAll('.v653-desc div')];
+ const art=end.querySelector('.v653-art'),cv=end.querySelector('canvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,im=ctx.createImageData(W,H),field=new Float32Array(W*H),mono=end.querySelector('.v653-monologue'),words=[end.querySelector('h1'),...end.querySelectorAll('.v653-desc span')];
  const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},fade=(t,a,b)=>smooth((t-a)/(b-a));
  function hash(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295}
  function noise(x,y){let i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y-j);return (hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v;}
@@ -19503,7 +19489,7 @@ function v653ShowEnding(){
  }
  function frame(now){
   if(!end.isConnected||scenes[index]?.v653Seq!==27||v4973Restoring){v653Frame=0;return;}
-  if(last!==null&&!document.hidden){const old=elapsed;elapsed=Math.min(30,elapsed+Math.min(.1,(now-last)/1000));for(const cue of [2.3,5.3,8.3,11.3])if(old<cue&&elapsed>=cue)v653PlaySwish();}
+  if(last!==null&&!document.hidden){elapsed=Math.min(30,elapsed+Math.min(.1,(now-last)/1000));}
   last=now;draw(elapsed);
   if(elapsed>=30)complete();else v653Frame=requestAnimationFrame(frame);
  }
