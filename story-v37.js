@@ -7571,7 +7571,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -19374,7 +19374,9 @@ function v652Entry(){
 }
 function v652Next(current){
  const row=scenes[current];if(!row?.v652Seq)return null;
- return v652Find(row.v652Group,row.v652Seq,v582EndingCount(),v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12));
+ if(row.v659Seq)return v659Find(row.v659Seq);
+ const next=v652Find(row.v652Group,row.v652Seq,v582EndingCount(),v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12));
+ return next===V652_PENDING?v659Find(701):next;
 }
 function v652NoteSync(scene){
  let el=overlay.querySelector('.v652-note');
@@ -19968,6 +19970,36 @@ const V658_ROWS=[
 {"kind":"dialogue","text":"일단 가서 부딪혀보죠.","v652Seq":701,"v652Group":14,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"701","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시 + 정한/순영 사망처리 시 + 석민 사망처리 또는 친밀도 잠금 시 + 복수 루트 진입 상태 아닐 시 + 교주실 탐색 선택기록 없을 시","캐릭터/그외":"승관","출력대사":"일단 가서 부딪혀보죠.","연출":"","일러스트":"승관_바디1_단호(대화창 넘어가며 페이드아웃)"},"speaker":"승관","portrait":"seungkwan/승관_바디1_단호","v652Explored":false,"portraitFadeOutAfter":true}
 ];
 scenes.push(...V658_ROWS);
+
+// V659 — common post-plan scene for a living, locked Seokmin.
+function v659Responder(j,s,w){return j?'정한':s?'순영':w?'승관':'';}
+function v659Eligible(contact,alive,lock,active,responder){
+ return contact===true&&alive===true&&lock===true&&!active&&!!responder;
+}
+function v659CurrentResponder(){return v659Responder(!v554Dead('정한'),!v554Dead('순영'),!v554Dead('승관'));}
+function v659Find(after){
+ const responder=v659CurrentResponder();
+ const locked=v513Read('shindo_affinity_locks_v222',{})?.['석민']===true||localStorage.getItem('shindo_v514_seokmin_failed')==='1';
+ if(!v659Eligible(v441PoliceContact(),!v554Dead('석민'),locked,v524State()?.phase==='active',responder))return V652_PENDING;
+ const row=V659_ROWS.find(r=>r.v659Seq>after&&(!r.v659Responder||r.v659Responder===responder));
+ return row?V659_START+row.v659Seq-702:V652_PENDING;
+}
+const V659_START=scenes.length;
+const V659_ROWS=[
+{"kind":"dialogue","text":"저, 그런데 혹시 석민 씨는…","v652Seq":702,"v659Seq":702,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"702","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"주인공","출력대사":"저, 그런데 혹시 석민 씨는…","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"narration","text":"단박에 분위기가 가라앉았다.","v652Seq":703,"v659Seq":703,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"703","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"단박에 분위기가 가라앉았다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"싸늘해진 방 안에 깊은 한숨 소리만 들렸다.","v652Seq":704,"v659Seq":704,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"704","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"싸늘해진 방 안에 깊은 한숨 소리만 들렸다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"안 온대. 본인 결정이야.","v652Seq":705,"v659Seq":705,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"705","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시 + 정한 생존 시","캐릭터/그외":"정한","출력대사":"안 온대. 본인 결정이야.","연출":"","일러스트":"정한_바디1_정색"},"speaker":"정한","portrait":"jeonghan/정한_바디1_정색","v659Responder":"정한"},
+{"kind":"dialogue","text":"하… 걔 얘기는 하지 마. 골치 아프니까.","v652Seq":706,"v659Seq":706,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"706","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시 + 정한 사망처리 시 + 순영 생존 시","캐릭터/그외":"순영","출력대사":"하… 걔 얘기는 하지 마. 골치 아프니까.","연출":"","일러스트":"순영_바디1_질색"},"speaker":"순영","portrait":"soonyoung/순영_바디1_질색","v659Responder":"순영"},
+{"kind":"dialogue","text":"그게… 석민 선배 상태가 이상해요.","v652Seq":707,"v659Seq":707,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"707","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시 + 정한/순영 사망처리 시 + 승관 생존 시","캐릭터/그외":"승관","출력대사":"그게… 석민 선배 상태가 이상해요.","연출":"","일러스트":"승관_바디1_걱정"},"speaker":"승관","portrait":"seungkwan/승관_바디1_걱정","v659Responder":"승관"},
+{"kind":"dialogue","text":"그런데 성경을 읽고 기도를 드리면,","v652Seq":708,"v659Seq":708,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v652Source":{"순번":"708","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"석민(회상)","출력대사":"그런데 성경을 읽고 기도를 드리면,","연출":"7일차 회상","일러스트":"석민_바디2_무표정"},"speaker":"석민","portrait":"seokmin/석민_바디2_무표정","recall":true},
+{"kind":"dialogue","text":"이대로 있어도 괜찮을 거 같아.","v652Seq":709,"v659Seq":709,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v652Source":{"순번":"709","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"석민(회상)","출력대사":"이대로 있어도 괜찮을 거 같아.","연출":"7일차 회상","일러스트":"석민_바디2_광기(대화창 넘어가며 페이드아웃)"},"speaker":"석민","portrait":"seokmin/석민_바디2_광기","recall":true,"portraitFadeOutAfter":true},
+{"kind":"dialogue","text":"가만히, 흐름에 몸을 맡겨, 그저 가만히….","v652Seq":710,"v659Seq":710,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"v652Source":{"순번":"710","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"석민(회상)","출력대사":"가만히, 흐름에 몸을 맡겨, 그저 가만히….","연출":"7일차 회상","일러스트":""},"speaker":"석민","recall":true},
+{"kind":"narration","text":"그날을 기점으로 석민은 눈에 띄게 열성 신도가 되어 갔다.","v652Seq":711,"v659Seq":711,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"711","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"그날을 기점으로 석민은 눈에 띄게 열성 신도가 되어 갔다.","연출":"은재의 방 배경 복귀","일러스트":""}},
+{"kind":"narration","text":"…설마. 카밀레교에 넘어간 걸까?","v652Seq":712,"v659Seq":712,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"712","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"…설마. 카밀레교에 넘어간 걸까?","연출":"","일러스트":""}},
+{"kind":"narration","text":"더는 물을 수 없었다. 지금은 가야 할 길이 먼저다.","v652Seq":713,"v659Seq":713,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"713","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"더는 물을 수 없었다. 지금은 가야 할 길이 먼저다.","연출":"","일러스트":""}}
+];
+scenes.push(...V659_ROWS);
 
 
 
