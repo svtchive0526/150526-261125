@@ -17289,7 +17289,7 @@ function v585InstallFeedback(){
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
- v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);v654InstallTest(panel,section);
+ v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);v654InstallTest(panel,section);v660InstallTest(panel,section);
  const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();section.querySelector('#v585-launch').disabled=v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
@@ -19374,9 +19374,11 @@ function v652Entry(){
 }
 function v652Next(current){
  const row=scenes[current];if(!row?.v652Seq)return null;
- if(row.v659Seq)return v659Find(row.v659Seq);
+ if(row.v660Seq)return v660Find(row.v660Seq);
+ if(row.v659Seq){const next=v659Find(row.v659Seq);return next===V652_PENDING?v660Find(713):next;}
  const next=v652Find(row.v652Group,row.v652Seq,v582EndingCount(),v572LeaderSelected(10)||v572LeaderSelected(11)||v572LeaderSelected(12));
- return next===V652_PENDING?v659Find(701):next;
+ if(next!==V652_PENDING)return next;
+ const post=v659Find(701);return post===V652_PENDING?v660Find(713):post;
 }
 function v652NoteSync(scene){
  let el=overlay.querySelector('.v652-note');
@@ -20000,6 +20002,125 @@ const V659_ROWS=[
 {"kind":"narration","text":"더는 물을 수 없었다. 지금은 가야 할 길이 먼저다.","v652Seq":713,"v659Seq":713,"v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-eunjae-room.jpg","clearPortrait":true,"v652Source":{"순번":"713","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 석민 생존 시 + 석민 친밀도 잠금 시","캐릭터/그외":"상황설명","출력대사":"더는 물을 수 없었다. 지금은 가야 할 길이 먼저다.","연출":"","일러스트":""}}
 ];
 scenes.push(...V659_ROWS);
+
+// V660 — post-plan walk to leader's door, append only.
+const V660_START=scenes.length;
+const V660_ROWS=[
+{"kind":"narration","text":"생활관에서 교주실까지 가는 길은 순탄했다.","v652Seq":714,"v660Seq":714,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"714","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"생활관에서 교주실까지 가는 길은 순탄했다.","연출":"생활관 복도 배경 전환","일러스트":""}},
+{"kind":"narration","text":"순찰 담당자들은 일을 대신 맡겠다는 말에..","v652Seq":715,"v660Seq":715,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"715","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"순찰 담당자들은 일을 대신 맡겠다는 말에..","연출":"","일러스트":""}},
+{"kind":"narration","text":"활짝 웃으며 자리를 내주었다.","v652Seq":716,"v660Seq":716,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"716","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"활짝 웃으며 자리를 내주었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"의심하는 신도에게는 승관이 눈시울을 붉히며 약을 팔았다.","v652Seq":717,"v660Seq":717,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"717","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"의심하는 신도에게는 승관이 눈시울을 붉히며 약을 팔았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"실은 아까 낮에 본당에 일 도우러 갔다가,","v652Seq":718,"v660Seq":718,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"718","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"승관","출력대사":"실은 아까 낮에 본당에 일 도우러 갔다가,","연출":"","일러스트":""},"speaker":"승관"},
+{"kind":"dialogue","text":"소중한 엄마 유품을 두고 와버렸어요…","v652Seq":719,"v660Seq":719,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"719","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"승관","출력대사":"소중한 엄마 유품을 두고 와버렸어요…","연출":"","일러스트":""},"speaker":"승관"},
+{"kind":"narration","text":"덕분에 알게 된 사실.","v652Seq":720,"v660Seq":720,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"720","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"덕분에 알게 된 사실.","연출":"본당 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"'사이비도 죽은 엄마 얘기에는 마음 아파한다는 것'이었다.","v652Seq":721,"v660Seq":721,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"721","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"'사이비도 죽은 엄마 얘기에는 마음 아파한다는 것'이었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"…이상한 데서 인간적인 사람들이다.","v652Seq":722,"v660Seq":722,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"…이상한 데서 인간적인 사람들이다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"근데 부, 좌여사님...","v652Seq":723,"v660Seq":723,"v660Alive":true,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"723","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시 + 순영 생존 시","캐릭터/그외":"순영","출력대사":"근데 부, 좌여사님...","연출":"","일러스트":"순영_바디2_고민"},"speaker":"순영","portrait":"soonyoung/순영_바디2_고민"},
+{"kind":"dialogue","text":"겠냐, 나보다 더 팔팔하셔.","v652Seq":724,"v660Seq":724,"v660Alive":true,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"724","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시 + 순영 생존 시","캐릭터/그외":"승관","출력대사":"겠냐, 나보다 더 팔팔하셔.","연출":"","일러스트":"승관_바디2_고민"},"speaker":"승관","portrait":"seungkwan/승관_바디2_고민"},
+{"kind":"narration","text":"…한 술 더 떠서 이상한 데서 약도 잘 파는 경찰까지.","v652Seq":725,"v660Seq":725,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"725","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"…한 술 더 떠서 이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}},
+{"kind":"narration","text":"키패드 앞에 쪼그려 앉았다.","v652Seq":726,"v660Seq":726,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"726","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"키패드 앞에 쪼그려 앉았다.","연출":"교주실 문 앞 배경 전환","일러스트":""}},
+{"kind":"narration","text":"오늘이 무슨 요일이더라?","v652Seq":727,"v660Seq":727,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"727","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"오늘이 무슨 요일이더라?","연출":"","일러스트":""}},
+{"kind":"narration","text":"쪽지와 번갈아보며..","v652Seq":728,"v660Seq":728,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"728","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"쪽지와 번갈아보며..","연출":"","일러스트":""}},
+{"kind":"narration","text":"비밀번호를 유추해보자.","v652Seq":729,"v660Seq":729,"v660Alive":true,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"729","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 생존 시","캐릭터/그외":"상황설명","출력대사":"비밀번호를 유추해보자.","연출":"","일러스트":""}},
+{"kind":"narration","text":"생활관에서 교주실까지 가는 길은 순탄했다.","v652Seq":730,"v660Seq":730,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"730","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"생활관에서 교주실까지 가는 길은 순탄했다.","연출":"생활관 복도 배경 전환","일러스트":""}},
+{"kind":"narration","text":"순찰 담당자들은 일을 대신 맡겠다는 말에..","v652Seq":731,"v660Seq":731,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"731","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"순찰 담당자들은 일을 대신 맡겠다는 말에..","연출":"","일러스트":""}},
+{"kind":"narration","text":"활짝 웃으며 자리를 내주었다.","v652Seq":732,"v660Seq":732,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"732","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"활짝 웃으며 자리를 내주었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"의심하는 신도에게는 석민이 눈시울을 붉히는 시늉으로 약을 팔았다.","v652Seq":733,"v660Seq":733,"v660Alive":false,"v660Role":"k","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"733","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 생존 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"상황설명","출력대사":"의심하는 신도에게는 석민이 눈시울을 붉히는 시늉으로 약을 팔았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"실은 아까 낮에 본당에 일 도우러 갔다가,","v652Seq":734,"v660Seq":734,"v660Alive":false,"v660Role":"k","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"734","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 생존 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"석민","출력대사":"실은 아까 낮에 본당에 일 도우러 갔다가,","연출":"","일러스트":""},"speaker":"석민"},
+{"kind":"dialogue","text":"소중한 엄마 유품을 두고 와서… 따흑!","v652Seq":735,"v660Seq":735,"v660Alive":false,"v660Role":"k","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"735","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 생존 시 + 석민 친밀도 잠금 아닐 시","캐릭터/그외":"석민","출력대사":"소중한 엄마 유품을 두고 와서… 따흑!","연출":"","일러스트":""},"speaker":"석민"},
+{"kind":"narration","text":"의심하는 신도에게는 정한이 눈시울을 붉히는 시늉으로 약을 팔았다.","v652Seq":736,"v660Seq":736,"v660Alive":false,"v660Role":"j","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"736","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 사망처리 또는 친밀도 잠금 시 + 정한 생존 시","캐릭터/그외":"상황설명","출력대사":"의심하는 신도에게는 정한이 눈시울을 붉히는 시늉으로 약을 팔았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"실은 아까 낮에 본당에 일 도우러 갔다가,","v652Seq":737,"v660Seq":737,"v660Alive":false,"v660Role":"j","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"737","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 사망처리 또는 친밀도 잠금 시 + 정한 생존 시","캐릭터/그외":"정한","출력대사":"실은 아까 낮에 본당에 일 도우러 갔다가,","연출":"","일러스트":""},"speaker":"정한"},
+{"kind":"dialogue","text":"소중한 엄마 유품을 두고 와서… 따흑!","v652Seq":738,"v660Seq":738,"v660Alive":false,"v660Role":"j","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"738","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 사망처리 시 + 석민 사망처리 또는 친밀도 잠금 시 + 정한 생존 시","캐릭터/그외":"정한","출력대사":"소중한 엄마 유품을 두고 와서… 따흑!","연출":"","일러스트":""},"speaker":"정한"},
+{"kind":"narration","text":"의심하는 신도에게는 순영이 눈시울을 붉히는 시늉으로 약을 팔았다.","v652Seq":739,"v660Seq":739,"v660Alive":false,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"739","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 생존 시","캐릭터/그외":"상황설명","출력대사":"의심하는 신도에게는 순영이 눈시울을 붉히는 시늉으로 약을 팔았다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"실은 아까 낮에 본당에 일 도우러 갔다가,","v652Seq":740,"v660Seq":740,"v660Alive":false,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"740","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 생존 시","캐릭터/그외":"순영","출력대사":"실은 아까 낮에 본당에 일 도우러 갔다가,","연출":"","일러스트":""},"speaker":"순영"},
+{"kind":"dialogue","text":"소중한 엄마 유품을 두고 와서… 따흑!","v652Seq":741,"v660Seq":741,"v660Alive":false,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-living-corridor.jpg","clearPortrait":true,"v652Source":{"순번":"741","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 생존 시","캐릭터/그외":"순영","출력대사":"소중한 엄마 유품을 두고 와서… 따흑!","연출":"","일러스트":""},"speaker":"순영"},
+{"kind":"narration","text":"덕분에 알게 된 사실.","v652Seq":742,"v660Seq":742,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"742","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"덕분에 알게 된 사실.","연출":"본당 내부 배경 전환","일러스트":""}},
+{"kind":"narration","text":"'사이비도 죽은 엄마 얘기에는 마음 아파한다는 것'이었다.","v652Seq":743,"v660Seq":743,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"743","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"'사이비도 죽은 엄마 얘기에는 마음 아파한다는 것'이었다.","연출":"","일러스트":""}},
+{"kind":"narration","text":"…이상한 데서 인간적인 사람들이다.","v652Seq":744,"v660Seq":744,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"744","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"…이상한 데서 인간적인 사람들이다.","연출":"","일러스트":""}},
+{"kind":"dialogue","text":"근데 어머님이….","v652Seq":745,"v660Seq":745,"v660Alive":false,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"745","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 생존 시","캐릭터/그외":"주인공","출력대사":"근데 어머님이….","연출":"","일러스트":""},"speaker":"주인공"},
+{"kind":"dialogue","text":"겠냐, 나보다 더 팔팔하셔.","v652Seq":746,"v660Seq":746,"v660Alive":false,"v660Role":"s","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"746","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시 + 순영 생존 시","캐릭터/그외":"순영","출력대사":"겠냐, 나보다 더 팔팔하셔.","연출":"","일러스트":"순영_바디2_고민"},"speaker":"순영","portrait":"soonyoung/순영_바디2_고민"},
+{"kind":"narration","text":"…한 술 더 떠서 이상한 데서 약도 잘 파는 경찰까지.","v652Seq":747,"v660Seq":747,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"747","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"…한 술 더 떠서 이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}},
+{"kind":"narration","text":"키패드 앞에 쪼그려 앉았다.","v652Seq":748,"v660Seq":748,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"748","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"키패드 앞에 쪼그려 앉았다.","연출":"교주실 문 앞 배경 전환","일러스트":""}},
+{"kind":"narration","text":"오늘이 무슨 요일이더라?","v652Seq":749,"v660Seq":749,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"749","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"오늘이 무슨 요일이더라?","연출":"","일러스트":""}},
+{"kind":"narration","text":"쪽지와 번갈아보며..","v652Seq":750,"v660Seq":750,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"750","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"쪽지와 번갈아보며..","연출":"","일러스트":""}},
+{"kind":"narration","text":"비밀번호를 유추해보자.","v652Seq":751,"v660Seq":751,"v660Alive":false,"v660Role":"","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v652Source":{"순번":"751","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 승관 사망처리 시","캐릭터/그외":"상황설명","출력대사":"비밀번호를 유추해보자.","연출":"","일러스트":""}}
+];
+scenes.push(...V660_ROWS);
+function v660Actor(j,s,k,w,lock){
+ return w?'승관':s?'순영':k&&!lock?'석민':j?'정한':'';
+}
+function v660Allowed(row,j,s,k,w,lock){
+ if(row.v660Alive!==w)return false;
+ const actor=v660Actor(j,s,k,w,lock);
+ if(!actor)return false;
+ if(!row.v660Role)return true;
+ if(row.v660Role==='s')return s;
+ return row.v660Role==='k'?actor==='석민':row.v660Role==='j'?actor==='정한':false;
+}
+function v660Find(after){
+ if(!v441PoliceContact()||v652CurrentGroup()<0)return V652_PENDING;
+ const j=!v554Dead('정한'),s=!v554Dead('순영'),k=!v554Dead('석민'),w=!v554Dead('승관');
+ const lock=v513Read('shindo_affinity_locks_v222',{})?.['석민']===true||localStorage.getItem('shindo_v514_seokmin_failed')==='1';
+ const row=V660_ROWS.find(r=>r.v660Seq>after&&v660Allowed(r,j,s,k,w,lock));
+ return row?V660_START+row.v660Seq-714:V652_PENDING;
+}
+const V660_POLICE=['정한','순영','석민','승관'];
+function v660StartTest(opts){
+ if(v585Testing()||v4973Restoring)return;
+ const alive=V660_POLICE.map(n=>opts.alive[n]===true),lock=opts.lock===true;
+ const group=v652Group(...alive,lock);
+ if(group<0){alert('탈출에 참여할 수 있는 경찰을 한 명 이상 선택해 주세요. 경찰 전원 사망은 광신도 엔딩 테스트를 이용해 주세요.');return;}
+ const count=Math.max(0,Math.min(10,Math.floor(Number(opts.count)||0)));
+ const aff=Object.fromEntries(V660_POLICE.map(n=>[n,Math.max(0,Math.min(100,Math.floor(Number(opts.aff[n])||0)))]));
+ const state=v4973RawState(),session=Object.fromEntries([V4973_RESUME,'svter_v4972_cursor'].map(k=>[k,sessionStorage.getItem(k)]));
+ try{
+  localStorage.setItem(V585_TEST,JSON.stringify({state,session,mode:'police-v660'}));
+  localStorage.removeItem(V589_TEST_RESTORED);
+  v4973ReplaceState({});
+  localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
+  localStorage.setItem('shindo_character_status_v299',JSON.stringify(Object.fromEntries(V660_POLICE.filter((n,i)=>!alive[i]).map(n=>[n,'사망']))));
+  localStorage.setItem('shindo_affinity_v107',JSON.stringify(aff));
+  localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(lock?{'석민':true}:{}));
+  if(lock)localStorage.setItem('shindo_v514_seokmin_failed','1');
+  localStorage.setItem('shindo_evidence_items_v105',JSON.stringify(V582_ENDING_ITEMS.slice(0,count)));
+  localStorage.setItem('shindo_met_characters_v108',JSON.stringify(V637_NAMES));
+  if(opts.explored)localStorage.setItem(V572_LEADER_DAYS_KEY,JSON.stringify({10:true}));
+  localStorage.setItem('shindo_current_story_day_v109','12');
+  localStorage.setItem('shindo_scene_index_migrated_v176','1');
+  localStorage.setItem(KEY,String(v652Entry()));
+  localStorage.setItem('shindo_story_started_v37','1');
+  localStorage.setItem('shindo_sleep_gate_v48','0');
+  for(const k of Object.keys(session))sessionStorage.removeItem(k);
+  clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v585Reset();v545ClearPopups();
+  document.getElementById('shindo-feedback')?.classList.remove('sf-open');
+  document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';
+  overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());
+  endingTimers.forEach(clearTimeout);endingTimers.length=0;
+  v471RemoveFade();box.style.opacity='';box.style.transition='';
+  document.dispatchEvent(new Event('shindo-inventory-change'));window.SHINDO_startStory();
+ }catch(err){console.error('[V660] police test setup',err);if(v585Testing())v585ExitTest();else alert('테스트 시작에 실패했습니다.');}
+}
+function v660InstallTest(panel,after){
+ if(panel.querySelector('#v660-police-test'))return;
+ const section=document.createElement('section');section.id='v660-police-test';section.style.cssText=after.style.cssText;
+ section.innerHTML='<strong>경찰루트 탈출 스크립트 테스트</strong><small>12일차 오후 · 생존 조합별 탈출 계획부터 교주실 문 앞까지</small>'+
+ V660_POLICE.map(n=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center"><label>${n} <select data-v660-alive="${n}"><option value="yes">생존</option><option value="no">사망</option></select></label><label>친밀도 <select data-v660-aff="${n}">${Array.from({length:101},(_,i)=>`<option value="${i}"${i===80?' selected':''}>${i}</option>`).join('')}</select></label></div>`).join('')+
+ '<label><input type="checkbox" id="v660-lock"> 석민 친밀도 잠금 (신도화)</label><label><input type="checkbox" id="v660-explored"> 교주실 탐색 선택기록 있음</label><label>엔딩아이템 개수 <select id="v660-count">'+Array.from({length:11},(_,i)=>`<option value="${i}"${i===10?' selected':''}>${i}개</option>`).join('')+'</select></label><small id="v660-summary" aria-live="polite"></small><button type="button" id="v660-launch">경찰루트 탈출 테스트 시작</button><button type="button" id="v660-exit">테스트 종료 · 기존 진행 복원</button><small>일반 경찰루트만 테스트합니다. 복수 및 광신도 엔딩은 별도 판정이며, 테스트 중 일반 저장 및 대화 기록 저장은 차단됩니다. 다른 게임 탭은 닫고 테스트해 주세요.</small>';
+ after.after(section);
+ const read=()=>({alive:Object.fromEntries(V660_POLICE.map(n=>[n,section.querySelector(`[data-v660-alive="${n}"]`).value==='yes'])),aff:Object.fromEntries(V660_POLICE.map(n=>[n,Number(section.querySelector(`[data-v660-aff="${n}"]`).value)])),lock:section.querySelector('#v660-lock').checked,explored:section.querySelector('#v660-explored').checked,count:Number(section.querySelector('#v660-count').value)});
+ const update=()=>{
+  const o=read(),a=V660_POLICE.map(n=>o.alive[n]),actor=v660Actor(...a,o.lock),active=v585Testing();
+  const participants=V660_POLICE.filter(n=>o.alive[n]&&(n!=='석민'||!o.lock));
+  section.querySelector('#v660-summary').textContent=actor?`탈출 참여: ${participants.join('·')} / 석민 신도화 대화: ${o.alive['석민']&&o.lock?'출력':'생략'} / 신도를 속이는 인물: ${actor}`:'탈출 참여 경찰 없음 (일반 탈출 테스트 불가)';
+  section.querySelector('#v660-launch').disabled=active||!actor;
+  section.querySelector('#v660-exit').hidden=!active;
+ };
+ section.addEventListener('change',update);
+ section.querySelector('#v660-launch').onclick=()=>v660StartTest(read());
+ section.querySelector('#v660-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
+ new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
+}
+
 
 
 
