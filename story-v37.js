@@ -10946,6 +10946,8 @@ function next(userAdvance=false){
  }
  const nextIndex=v279NextIndexFor(index);
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
+ // V677: play only on actual advance from the successful mail dialogue.
+ if(scenes[index]?.v675Success&&scenes[index]?.v652Seq===966&&scenes[nextIndex]?.v652Seq===967)v662Play('book-hit',.95);
  index=nextIndex;save();render();
 }
 overlay.addEventListener('click',()=>{audioContext();if(scenes[index]?.eveningLocation==='village'&&!v207EscapeMusicFading)v207StartEscapeMusic();next(true)});document.addEventListener('keydown',e=>{if(!overlay.classList.contains('active'))return;if(window.SHINDO_settings.isOpen())return;if(phoneDrawer.classList.contains('is-open'))return;/* Never hijack typing in feedback, including spaces and line breaks. */if(document.getElementById('shindo-feedback')?.classList.contains('sf-open'))return;if(e.target.closest('textarea,input,select,[contenteditable="true"],[role="textbox"]'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();audioContext();next(true)}});
