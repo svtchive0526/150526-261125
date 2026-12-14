@@ -18182,7 +18182,7 @@ function v587Motion(n){if(n>=682&&n<=685)return "walk";if(n>=686&&n<=687)return 
 function v587Running(n){return n>=447&&n<=451||n>=458&&n<=469;}
 function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending);
  if(!active){if(scene?.v653Seq>=11&&v653Voice&&v587Voices.has(v653Voice))return;if(v587Last||v587Voices.size)void v589ReleaseEscapeAudio();return;}
- localStorage.setItem('shindo_current_story_day_v109',String(n>=823?scene.storyDay:13));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
+ localStorage.setItem('shindo_current_story_day_v109',String(n>=282&&n<=320&&v441PoliceContact()&&v662State().failures>=3&&!v662State().opened?12:n>=823?scene.storyDay:13));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
  if(v587Last===scene)return;
  v587Last=scene;
  if(n>=904){v643Sync(scene);return;}
@@ -20176,7 +20176,7 @@ function v662RemoveDoor(){v662Layer?.remove();v662Layer=null;}
 function v662Door(){
  v554Hide();const st=v662State();
  if(st.opened){v662RemoveDoor();if(v662Eligible())v471Move(V662_AT(752));else if(v662Eligible(V663_ROWS[0]))v471Move(V663_AT(808));else v576Pending('교주실','이 생존 조합의 후속 스크립트는 아직 등록되지 않았습니다.');return;}
- if(st.failures>=3){v662RemoveDoor();v576Pending('교주실','도어락 실패 후속 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(st.failures>=3){v662RemoveDoor();v471Move(V587_AT(v587DoorEntry(st,v554Dead('준휘'))));return;}
  if(v662Layer)return;
  if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
