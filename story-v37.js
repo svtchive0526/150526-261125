@@ -5036,14 +5036,27 @@ function setSceneBackdropImage(file){
   storyBackdrop.style.backgroundImage='linear-gradient(rgba(5,6,7,1),rgba(5,6,7,1))';
  }
 }
+// V679: share in-flight backdrop requests and retain a small decoded working set.
+const v679BackdropCache=new Map();
 function primeBackdrop(file){
- return new Promise(resolve=>{
-  if(!file){resolve();return;}
-  const img=new Image();
-  img.onload=()=>{if(img.decode){img.decode().catch(()=>{}).then(resolve)}else resolve()};
-  img.onerror=()=>{console.warn('[SHINDO] Background failed to load:',file);resolve()};
+ if(!file)return Promise.resolve(true);
+ const cached=v679BackdropCache.get(file);
+ if(cached){v679BackdropCache.delete(file);v679BackdropCache.set(file,cached);return cached.promise;}
+ const img=new Image();img.decoding='async';
+ const entry={img,ready:false,promise:null};
+ entry.promise=new Promise(resolve=>{
+  let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timeout);img.onload=img.onerror=null;
+   if(!ok){if(v679BackdropCache.get(file)===entry)v679BackdropCache.delete(file);}
+   else{entry.ready=true;for(const [key,value] of v679BackdropCache){if(v679BackdropCache.size<=8)break;if(value.ready&&key!==file)v679BackdropCache.delete(key);}}
+   resolve(ok);
+  };
+  const timeout=setTimeout(()=>finish(false),15000);
+  img.onload=()=>{if(img.decode)img.decode().catch(()=>{}).then(()=>finish(true));else finish(true);};
+  img.onerror=()=>{console.warn('[SHINDO] Background failed to load:',file);finish(false);};
   img.src='story-backgrounds/'+file;
  });
+ v679BackdropCache.set(file,entry);return entry.promise;
 }
 function applySceneBackdrop(sceneIndex,scene){
  const file=getSceneBackdrop(sceneIndex+1,scene);
@@ -5052,35 +5065,24 @@ function applySceneBackdrop(sceneIndex,scene){
  currentSceneBackdropKey=key;
  const token=++backdropChangeToken;
  if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null;}
+ const reveal=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===backdropChangeToken)storyBackdrop.style.opacity='1';}));
  if(!storyBackdrop.dataset.backdropReady){
-  storyBackdrop.dataset.backdropReady='1';
-  setSceneBackdropImage(file);
   storyBackdrop.style.opacity='0';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{storyBackdrop.style.opacity='1'}));
+  primeBackdrop(file).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';return;}storyBackdrop.dataset.backdropReady='1';setSceneBackdropImage(file);reveal();});
   return;
  }
- // On entering the central square, fade the new photograph in from black
- // rather than briefly retaining the previous living-quarters background.
+ // Preserve the intentional square blackout.
  if(file==='bg-central-square.jpg'&&scene?.square){
   storyBackdrop.style.opacity='0';
-  primeBackdrop(file).then(()=>{
-   if(token!==backdropChangeToken)return;
-   setSceneBackdropImage(file);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(token===backdropChangeToken)storyBackdrop.style.opacity='1';
-   }));
-  });
+  primeBackdrop(file).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';reveal();return;}setSceneBackdropImage(file);reveal();});
   return;
  }
- // Fade the old photo away before switching. Preload the next one before
- // revealing it, preventing a white/black image-load flash.
- storyBackdrop.style.opacity='0';
-  Promise.all([primeBackdrop(file),new Promise(done=>setTimeout(done,500))]).then(()=>{
+ // Keep the old photograph visible during network/decode; then perform the original fade.
+ primeBackdrop(file).then(ok=>{
   if(token!==backdropChangeToken)return;
-  setSceneBackdropImage(file);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(token===backdropChangeToken)storyBackdrop.style.opacity='1';
-  }));
+  if(!ok){currentSceneBackdropKey='';reveal();return;}
+  storyBackdrop.style.opacity='0';
+  backdropSwapTimer=setTimeout(()=>{if(token!==backdropChangeToken)return;backdropSwapTimer=null;setSceneBackdropImage(file);reveal();},500);
  });
 }
 function v642ApplyBackdropFilter(scene){
@@ -5098,12 +5100,15 @@ function enterMorningBuilding(exterior,begin){
  const token=++backdropChangeToken;
  if(backdropSwapTimer){clearTimeout(backdropSwapTimer);backdropSwapTimer=null;}
  currentSceneBackdropKey='__entrance__'+exterior;
- storyBackdrop.style.opacity='0';
  box.style.display='none';
  portrait.hidden=true;
  illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
- Promise.all([primeBackdrop(exterior),new Promise(done=>setTimeout(done,400))]).then(()=>{
+ primeBackdrop(exterior).then(ok=>{
+  if(token!==backdropChangeToken)return;
+  if(!ok){currentSceneBackdropKey='';begin();return;}
+  storyBackdrop.style.opacity='0';
+  return new Promise(done=>setTimeout(done,400)).then(()=>{
   if(token!==backdropChangeToken)return;
   setSceneBackdropImage(exterior);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -5114,6 +5119,7 @@ function enterMorningBuilding(exterior,begin){
    backdropSwapTimer=null;
    begin();
   },1750);
+  });
  });
 }
 // V489: keep V488 dialog CSS and allow an immediate local-only original-style restore.
@@ -5907,19 +5913,55 @@ function assignOfficialPortrait(img,key){
  return true;
 }
 // Warm nearby story expressions without uploading or renaming any official image.
+// V679: speculative navigation never calls state-writing/random route selectors.
+function v679PredictNext(at){
+ const row=scenes[at];if(!row)return null;
+ if(row.v670Branch&&!row.v672Mail&&!row.v675Success){
+  if(row.v670Source==='62')return V672_MAIL_START;
+  const roles=v662State().v670Roles;if(!roles)return null;
+  const next=V670_ROWS.find(r=>r.v662Seq>row.v662Seq&&v670Allowed(r,roles));
+  return next?V670_AT(next.v662Seq):null;
+ }
+ if(row.v652Seq)return v652Next(at);
+ if(row.v585Seq)return v585Next(at);
+ if(Number.isInteger(row.v279NextIndex))return row.v279NextIndex;
+ // Older complex routes are deliberately speculative only; never change story state.
+ return at+1;
+}
+let v679WarmQueue=[],v679WarmRunning=false,v679WarmTicket=0;
+const v679DayIntroCache=new Map();
+function v679NextDayBackground(day){
+ if(!Number.isInteger(day)||day<1||day>=13)return '';
+ if(v679DayIntroCache.has(day))return v679DayIntroCache.get(day);
+ const row=scenes.find(r=>r.storyDay===day+1&&r.activityType==='도입'&&r.backdrop);
+ const file=row?.backdrop||'';v679DayIntroCache.set(day,file);return file;
+}
+async function v679DrainWarmQueue(){
+ if(v679WarmRunning)return;v679WarmRunning=true;
+ try{
+  while(v679WarmQueue.length&&!v661PreloadStopped&&overlay.classList.contains('active')&&!document.hidden){
+   const job=v679WarmQueue.shift();
+   try{if(job.type==='bg')await primeBackdrop(job.key);else{const path=await preloadOfficialPortrait(job.key);const relative=officialKeyToFilename(job.key);if(relative&&!V359_SOLO_METRICS[relative])await v359GetSoloMetrics(relative,path);}}catch(_){/* actual render retries */}
+  }
+ }finally{v679WarmRunning=false;}
+}
 function warmUpcomingPortraits(fromIndex){
- const keys=new Set();
- for(let n=fromIndex+1;n<Math.min(scenes.length,fromIndex+6);n++){
-  const scene=scenes[n];
-  if(scene.portrait)keys.add(scene.portrait);
-  if(scene.duo)for(const key of scene.duo)keys.add('duo-'+key);
+ if(v661PreloadStopped||!overlay.classList.contains('active')||document.hidden||!scenes[fromIndex])return;
+ const jobs=[],seen=new Set(),visited=new Set([fromIndex]);
+ const add=(type,key)=>{if(!key||seen.has(type+':'+key))return;seen.add(type+':'+key);if(type==='bg'&&v679BackdropCache.has(key))return;if(type==='portrait'&&OFFICIAL_PRELOAD_CACHE.has(officialKeyToFilename(key)))return;jobs.push({type,key});};
+ let at=fromIndex;
+ for(let n=0;n<8;n++){
+  let next;try{next=v679PredictNext(at);}catch(_){break;}
+  if(!Number.isInteger(next)||visited.has(next)||!scenes[next])break;
+  visited.add(next);at=next;const row=scenes[at];
+  add('bg',getSceneBackdrop(at+1,row));
+  add('portrait',row.portrait);if(row.duo)for(const key of row.duo)add('portrait','duo-'+key);
+  if(!['line','dialogue','narration'].includes(row.kind))break;
  }
- for(const key of keys){
-  preloadOfficialPortrait(key).then(path=>{
-   const relative=officialKeyToFilename(key);
-   if(relative&&!V359_SOLO_METRICS[relative])v359GetSoloMetrics(relative,path).catch(()=>{});
-  }).catch(()=>{});
- }
+ const day=Number(scenes[fromIndex].storyDay||localStorage.getItem('shindo_current_story_day_v109')||1);
+ add('bg',v679NextDayBackground(day));
+ v679WarmQueue=jobs;
+ void v679DrainWarmQueue();
 }
 function attachPortraitErrorHandler(img){
  // Error handling and fallback are managed centrally by assignOfficialPortrait.
@@ -7593,7 +7635,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -8474,7 +8516,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target){node.style.fontSize=Number(scene.boldScale)<1?String(scene.boldScale)+'em':'';node.style.fontWeight='800';}}}
  if(['line','dialogue','narration'].includes(scene.kind)){v4974RecordLine(scene);v631RenderedIndex=index;}
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
- if(scene.kind==='dialogue'||scene.kind==='narration')queueMicrotask(()=>warmUpcomingPortraits(index));
+ // V679: warm from the final rendered scene, including choice screens.
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
  if(scene.v587Seq===901){locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';beginVnTyping(()=>{if(scenes[index]===scene)v637HoldFinal(scene);});return;}
  const v335TypingComplete=scene.v344AutoAdvanceMs?(()=>{
@@ -20367,7 +20409,8 @@ function v672MailSync(scene){
 
 v589CompleteTestRestore();
 v585InstallFeedback();
-setTimeout(()=>{if(!v661PreloadStopped){warmUpcomingPortraits(index);v661WarmAllOfficialPortraits();}},0);
+// V679: no eager full-registry preload at startup. Resume only on visible play.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)warmUpcomingPortraits(index);});
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
 window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
 })();
