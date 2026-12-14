@@ -20402,7 +20402,11 @@ function v675SuccessNext(n){
 }
 
 let v672MailHandle=null;
-function v674Dialogue(t,speaker,bold=[]){stopVnTyping(true);speakerTag.textContent=v628SpeakerLabel(speaker==='주인공'?'김봉봉':speaker);content.replaceChildren();let rest=t;for(const word of bold){const i=rest.indexOf(word);if(i<0)continue;for(const [j,part] of rest.slice(0,i).split('\n').entries()){if(j)content.append(document.createElement('br'));content.append(document.createTextNode(part));}const b=document.createElement('strong');b.textContent=word;content.append(b);rest=rest.slice(i+word.length);}content.append(document.createTextNode(rest));}
+function v674Dialogue(t,speaker,bold=[]){stopVnTyping(true);speakerTag.textContent=v628SpeakerLabel(speaker==='주인공'?'김봉봉':speaker);content.replaceChildren();let rest=t;function plain(str){for(const [j,part] of str.split('\n').entries()){if(j)content.append(document.createElement('br'));content.append(document.createTextNode(part));}}for(const word of bold){const i=rest.indexOf(word);if(i<0)continue;plain(rest.slice(0,i));const b=document.createElement('strong');b.textContent=word.includes('@')?word.replace('@','\u200B@\u200B'):word;if(word.includes('@')){b.dataset.v683MailText=word;b.style.textDecoration='none';}content.append(b);rest=rest.slice(i+word.length);}plain(rest);v491SetFullDialogueLineLayout();if(t.includes('\n')){overlay.classList.add('v491-multiline');overlay.dataset.v491LineCount=String(Math.max(2,Number(overlay.dataset.v491LineCount)||0));}}
+// V683: keep fictional dialogue addresses inert, preserving plain-text copying.
+content.addEventListener('click',e=>{if(scenes[index]?.v672Mail==='play'&&e.target.closest?.('a,[x-apple-data-detectors],[data-v683-mail-text]')){e.preventDefault();e.stopPropagation();}},true);
+content.addEventListener('copy',e=>{if(scenes[index]?.v672Mail==='play'&&e.clipboardData){e.clipboardData.setData('text/plain',String(window.getSelection()).replace(/\u200B/g,''));e.preventDefault();}});
+
 function v672MailClose(){v672MailHandle?.destroy();v672MailHandle=null;}
 function v672MailSync(scene){
  if(scene?.v672Mail!=='play'||!overlay.classList.contains('active')){v672MailClose();return;}
