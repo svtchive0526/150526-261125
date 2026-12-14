@@ -6713,7 +6713,7 @@ function v570BellEnterScene(at){if(v570BellScene!==at){v570BellScene=at;v570Bell
 function v570PlayBell(cue,volume=.9,fadeIn=0,initial=volume){
  v570BellEnterScene(index);
  if(v570BellSceneKeys.has(cue)||overlay.querySelector('.shindo-ending'))return;
- v570BellSceneKeys.add(cue);v650Start(v650CurrentGroup());v570BellVoices.add({volume,initial,fadeIn,playing:false,pending:false,interval:null,source:null,gain:null,media:null});
+ v570BellSceneKeys.add(cue);v650Start(v650CurrentGroup());v570BellVoices.add({volume:volume*.5,initial:initial*.5,fadeIn,playing:false,pending:false,interval:null,source:null,gain:null,media:null});
  void v570BellPrepare();v570BellFlush();
 }
 function playGongyangBell(id,holdMs=6350,fadeWithinDuration=true){v570PlayBell('offering:'+id);}
@@ -6763,7 +6763,7 @@ function sound(name){if(!name)return;
  if(name==='walk'){playStoryClip(1);return}
  if(name==='nameplate'){playExtraAudio('wood_sound_01.wav',.7);return}
  if(name==='knock'){playExtraAudio('wood_sound_01.wav',.55);return}
- if(name==='confessionDoor'){confessionDoorAudio=playExtraAudio('church_wood_open.wav',.75);return}
+ if(name==='confessionDoor'){confessionDoorAudio=playExtraAudio('church_wood_open.wav',.375);return}
  if(name==='drive'){playStoryClip(2);return}
  if(name==='stop'){playStoryClip(3);return}
  if(name==='forest'){playStoryClip(4);return}
@@ -12171,8 +12171,8 @@ function v466FadeFromPhonePickup(){
 }
 function v454PlayDoor(){
  if(v454DoorAudio)return;
- // Existing confession door sound at exactly half its existing 75% volume.
- const a=new Audio('story-audio/church_wood_open.wav');a.volume=.375;v454DoorAudio=a;
+ // V678: halve the existing 37.5% confession door volume.
+ const a=new Audio('story-audio/church_wood_open.wav');a.volume=.1875;v454DoorAudio=a;
  a.addEventListener('ended',()=>{if(v454DoorAudio===a)v454DoorAudio=null},{once:true});
  a.play().catch(()=>{if(v454DoorAudio===a)v454DoorAudio=null});
 }
