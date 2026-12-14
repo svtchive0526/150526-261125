@@ -20089,9 +20089,12 @@ function v660Allowed(row,j,s,k,w,lock){
  if(row.v660Alive!==w)return false;
  const actor=v660Actor(j,s,k,w,lock);
  if(!actor)return false;
- const v666Target=j&&!s&&!k&&w;
- if(row.v660Role==='v666')return v666Target;
- if(row.v660Seq===725&&v666Target)return false;
+ const v668Reply=w?'w':j?'j':k&&!lock?'k':'';
+ if(row.v660Role==='v666')return !s&&w;
+ if(row.v660Role==='v668')return !s&&!w&&!!v668Reply;
+ if(row.v660Role==='v668-j')return !s&&!w&&v668Reply==='j';
+ if(row.v660Role==='v668-k')return !s&&!w&&v668Reply==='k';
+ if(!s&&(row.v660Seq===725||row.v660Seq===747))return false;
  if(!row.v660Role)return true;
  if(row.v660Role==='s')return s;
  return row.v660Role==='k'?actor==='석민':row.v660Role==='j'?actor==='정한':false;
@@ -20224,9 +20227,12 @@ function v662Choice(scene){
 }
 
 // V666: append conditional scenes without shifting existing save indices.
-const V666_ROWS=[{"kind":"dialogue","text":"근데 어머님이...","v652Seq":722.1,"v660Seq":722.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"주인공","출력대사":"근데 어머님이...","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"아이 아니죠. 나보다 더 팔팔하신데.","v652Seq":722.2,"v660Seq":722.2,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.2","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"승관","출력대사":"아이 아니죠. 나보다 더 팔팔하신데.","연출":"","일러스트":"승관_바디2_고민"},"speaker":"승관","portrait":"seungkwan/승관_바디2_고민"},{"kind":"narration","text":"...이상한 데서 약도 잘 파는 경찰까지.","v652Seq":725.1,"v660Seq":725.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"725.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"상황설명","출력대사":"...이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}}];
+const V666_ROWS=[{"kind":"dialogue","text":"근데 어머님이...","v652Seq":722.1,"v660Seq":722.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영 사망 + 승관 생존","캐릭터/그외":"주인공","출력대사":"근데 어머님이...","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"아이 아니죠. 나보다 더 팔팔하신데.","v652Seq":722.2,"v660Seq":722.2,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.2","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영 사망 + 승관 생존","캐릭터/그외":"승관","출력대사":"아이 아니죠. 나보다 더 팔팔하신데.","연출":"","일러스트":"승관_바디2_고민"},"speaker":"승관","portrait":"seungkwan/승관_바디2_고민"},{"kind":"narration","text":"...이상한 데서 약도 잘 파는 경찰까지.","v652Seq":725.1,"v660Seq":725.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"725.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영 사망 + 승관 생존","캐릭터/그외":"상황설명","출력대사":"...이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}}];
 scenes.push(...V666_ROWS);
 V660_ROWS.push(...V666_ROWS);
+const V668_ROWS=[{"kind":"dialogue","text":"근데 어머님이...","v652Seq":744.1,"v660Seq":744.1,"v660Alive":false,"v660Role":"v668","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"744.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영·승관 사망 + 정한 또는 참여 가능한 석민 생존","캐릭터/그외":"주인공","출력대사":"근데 어머님이...","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"아이 아니지. 나보다 더 팔팔하셔.","v652Seq":744.2,"v660Seq":744.2,"v660Alive":false,"v660Role":"v668-j","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"744.2","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영·승관 사망 + 정한 생존","캐릭터/그외":"정한","출력대사":"아이 아니지. 나보다 더 팔팔하셔.","연출":"","일러스트":"정한_바디1_미묘"},"speaker":"정한","portrait":"jeonghan/정한_바디1_미묘"},{"kind":"dialogue","text":"아이 아니야. 나보다 더 팔팔하시지.","v652Seq":744.3,"v660Seq":744.3,"v660Alive":false,"v660Role":"v668-k","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"744.3","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영·승관·정한 사망 + 석민 생존·친밀도 미잠금","캐릭터/그외":"석민","출력대사":"아이 아니야. 나보다 더 팔팔하시지.","연출":"","일러스트":"석민_바디1_은은미소"},"speaker":"석민","portrait":"seokmin/석민_바디1_은은미소"},{"kind":"narration","text":"...이상한 데서 약도 잘 파는 경찰까지.","v652Seq":747.1,"v660Seq":747.1,"v660Alive":false,"v660Role":"v668","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"747.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 순영·승관 사망 + 정한 또는 참여 가능한 석민 생존","캐릭터/그외":"상황설명","출력대사":"...이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}}];
+scenes.push(...V668_ROWS);
+V660_ROWS.push(...V668_ROWS);
 V660_ROWS.sort((a,b)=>a.v660Seq-b.v660Seq);
 
 v589CompleteTestRestore();
