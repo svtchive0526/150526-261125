@@ -5626,6 +5626,15 @@ function v359MakeSoloGhost(img){
 // V633: compare canonical artwork folders rather than dialogue speaker labels.
 function v633SameCharacter(a,b){return !!a&&!!b&&a.includes('/')&&b.includes('/')&&a.split('/')[0]===b.split('/')[0];}
 function v633ContinuousPortrait(img,relative){return !img.hidden&&!!img.getAttribute('src')&&v633SameCharacter(img.dataset.officialDisplayedKey,relative);}
+// V689: test playback swaps ordinary decoded portraits atomically. Authored reveals stay intact.
+function v689InstantTestPortrait(img,scene=scenes[index]){
+ return img===portrait&&v585Testing()&&!!scene&&!scene.livingJihoonEntrance&&!scene.v414ArtIntro&&!scene.delayedConfessionBlackout&&!scene.v344SilhouetteFade&&!img.classList.contains('vn-question-fade');
+}
+function v689CancelPortraitRequest(img){
+ img.dataset.officialShouldShow='0';
+ img.dataset.officialRequest=String((Number(img.dataset.officialRequest)||0)+1);
+ delete img.dataset.officialPendingKey;delete img.dataset.officialPendingRequest;
+}
 function v359FinishSoloSwap(img,name,relative,path,metrics){
  const oldSrc=img.getAttribute('src');
  const oldRelative=img.dataset.officialDisplayedKey;
@@ -5633,16 +5642,17 @@ function v359FinishSoloSwap(img,name,relative,path,metrics){
  const entrance=!!scenes[index]?.livingJihoonEntrance;
  // Keep the old decoded image on-screen while a different one loads.
  // Clone the *actual old position* before applying the new expression layout.
+ const instant=v689InstantTestPortrait(img);
  const continuous=changed&&!entrance&&v633ContinuousPortrait(img,relative);
- const ghost=changed&&!entrance&&!continuous?v359MakeSoloGhost(img):null;
- if(continuous)v359RemoveSoloGhost();
+ const ghost=changed&&!entrance&&!continuous&&!instant?v359MakeSoloGhost(img):null;
+ if(continuous||instant)v359RemoveSoloGhost();
  img.classList.toggle('special-solo',img.dataset.pendingSpecialSolo==='1');
  v359ApplySoloProfile(name,metrics);
  if(img.getAttribute('src')!==path)img.src=path;
  img.dataset.officialDisplayedKey=relative;
  img.dataset.officialValid='1';
  img.hidden=false;
- if(continuous){img.style.transition='none';img.style.opacity='1';return;}
+ if(continuous||instant){img.style.transition='none';img.style.opacity='1';return;}
  if(entrance){
   if(ghost){ghost.remove();if(v359PreviousSoloGhost===ghost)v359PreviousSoloGhost=null;}
   // The corridor entrance has its own deliberately timed 1.05s reveal.
@@ -5881,7 +5891,8 @@ function assignOfficialPortrait(img,key){
    delete img.dataset.officialPendingRequest;
   }
   img.hidden=false;
-  if(relative.startsWith('mingyu/민규_외출성공'))img.style.opacity='1';
+  if(v689InstantTestPortrait(img)){v359RemoveSoloGhost();img.style.transition='none';img.style.opacity='1';}
+  else if(relative.startsWith('mingyu/민규_외출성공'))img.style.opacity='1';
   if(img===portrait)v359ApplySoloProfile(String(key).replace(/^solo-/,''),v359SoloMetricsForKey(key));
   revealLivingJihoonOnBackgroundFade(img);
   return true;
@@ -8414,7 +8425,7 @@ illustration.classList.toggle('v465-calendar-illustration',
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
 if(scene.illustration){const illustrationPath=v641ArtworkPath(scene.illustration);if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
 if(scene.kind==='image'){
- portrait.hidden=true;speakerTag.textContent='';content.textContent='';box.style.display='none';
+ v689CancelPortraitRequest(portrait);v359RemoveSoloGhost();portrait.hidden=true;speakerTag.textContent='';content.textContent='';box.style.display='none';
  overlay.querySelector('.vn-hint').style.display='none';locked=true;
  timer=setTimeout(()=>{locked=false;next()},scene.duration||3000);return;
 }
@@ -8437,8 +8448,8 @@ if(scene.specialMinghao){
 }
 if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.artHall||scene.livingHall||scene.mainHall||scene.confMorning||scene.gongyangHall||scene.eveningDay2||scene.v316Confession||scene.day3Morning||scene.v270Wiban||scene.v344Hyungje||scene.v411Mingyu||scene.v469Day4Offering||scene.v471After||scene.v486Story||scene.v499Day4Memory||duoVisible)&&(scene.portrait||duoVisible))){
  // V347: [형제] narration without a specified portrait must not retain the previous character.
- if(scene.clearPortrait||scene.v486Trio||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';portrait.hidden=true}
- if(duoVisible){v359RemoveSoloGhost();currentPortrait='';portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
+ if(scene.clearPortrait||scene.v486Trio||(scene.v344Hyungje&&!scene.portrait&&!duoVisible)){currentPortrait='';if(!(scene.portrait&&v689InstantTestPortrait(portrait,scene)&&!scene.v486Trio&&!duoVisible)){v689CancelPortraitRequest(portrait);portrait.hidden=true;v359RemoveSoloGhost();}}
+ if(duoVisible){v359RemoveSoloGhost();currentPortrait='';v689CancelPortraitRequest(portrait);portrait.hidden=true;portrait.removeAttribute('src');} // V116: prevent lingering solo portrait behind two-person scene
  if(inDay2Square && !scene.portrait)currentPortrait='';
  if((scene.livingHall||scene.mainHall)&&!scene.portrait)currentPortrait='';
  if(scene.portrait)currentPortrait=scene.portrait;
@@ -8482,12 +8493,12 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   portrait.style.setProperty('--v486-portrait-brightness',String(1-(scene.v486Shade||0)/100));
   portrait.style.setProperty('--v270-shade',String(scene.v270Shade??.2));
   portrait.style.setProperty('--evening-portrait-brightness',String(1-(scene.eveningShade||0)));
- }else{v359RemoveSoloGhost();portrait.style.opacity='';portrait.style.transition='';portrait.classList.remove('special-solo','evening-shadow','v270-shadow','v486-seokmin-shadow');portrait.dataset.officialRequest=String((Number(portrait.dataset.officialRequest)||0)+1);portrait.hidden=true;portrait.removeAttribute('src')}
+ }else{v359RemoveSoloGhost();portrait.style.opacity='';portrait.style.transition='';portrait.classList.remove('special-solo','evening-shadow','v270-shadow','v486-seokmin-shadow');v689CancelPortraitRequest(portrait);portrait.hidden=true;portrait.removeAttribute('src')}
 }else{
  if(scene.clearPortrait||scene.specialMinghao)currentPortrait='';
  speakerTag.textContent='';content.classList.remove('vn-inner');
  portrait.style.opacity='';portrait.style.transition='';
- portrait.hidden=true;v359RemoveSoloGhost();portrait.classList.remove('evening-shadow','v270-shadow','v486-seokmin-shadow');
+ v689CancelPortraitRequest(portrait);portrait.hidden=true;v359RemoveSoloGhost();portrait.classList.remove('evening-shadow','v270-shadow','v486-seokmin-shadow');
 }
 
  if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
