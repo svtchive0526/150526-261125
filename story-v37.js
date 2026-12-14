@@ -7642,7 +7642,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v688Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -20273,7 +20273,7 @@ window.addEventListener('message',e=>{
 function v662Stop(k){const a=v662Sounds.get(k);if(a){a.pause();v662Sounds.delete(k);}}
 function v662Play(k,vol,loop=false){v662Stop(k);const a=new Audio('story-audio/v662-'+k+'.wav');a.volume=vol;a.loop=loop;v662Sounds.set(k,a);a.play().catch(()=>{});a.addEventListener('ended',()=>{if(v662Sounds.get(k)===a)v662Sounds.delete(k);});}
 function v662Loop(k,vol){if(!v662Sounds.has(k))v662Play(k,vol,true);else v662Sounds.get(k).volume=vol;}
-function v662Cleanup(){v687Cleanup();v684Cleanup();v672MailClose();v662RemoveDoor();v670MailRemove();for(const k of v662Sounds.keys())v662Stop(k);v662Last=null;}
+function v662Cleanup(){v688Stop();v687Cleanup();v684Cleanup();v672MailClose();v662RemoveDoor();v670MailRemove();for(const k of v662Sounds.keys())v662Stop(k);v662Last=null;}
 let v670MailLayer=null;
 function v670MailRemove(){v670MailLayer?.remove();v670MailLayer=null;}
 function v670MailSync(scene){
@@ -20518,7 +20518,7 @@ function v687Ending(scene){
  const end=document.createElement('div');end.className='shindo-ending v205-ending v687-ending';
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">객기</h1><p style="white-space:pre-line">중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.</p></div>';overlay.append(end);
  endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
- endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);},4000));
+ endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);if(v688Kind==='comic')v688Fade(2000);},4000));
 }
 function v687RenderControl(row){
  if(!v687Eligible()){v471Move(V652_PENDING);return true;}
@@ -20527,6 +20527,15 @@ function v687RenderControl(row){
  if(row.v687Ending){v687Ending(row);return true;}
  return false;
 }
+
+// V688: dedicated police-route background music, independent of scene SFX.
+let v688Track=null,v688Kind='',v688FadeTimer=null,v688Fading=new Map();
+const V688_MUSIC={mystery:['sonican-mystery.mp3',.15],hope:['v688-hope.mp3',.10],comic:['hitslab-awkward-whimsical-comic-music-291917.mp3',.15]};
+function v688Stop(){if(v688Track){v688Track.pause();v688Track=null;}for(const [a,t] of v688Fading){clearInterval(t);a.pause();}v688Fading.clear();v688Kind='';}
+function v688Fade(ms=1800){const a=v688Track;if(!a)return;v688Track=null;v688Kind='';const from=a.volume,start=performance.now();const t=setInterval(()=>{const f=Math.min(1,(performance.now()-start)/ms);a.volume=from*(1-f);if(f>=1){clearInterval(t);a.pause();v688Fading.delete(a);}},30);v688Fading.set(a,t);}
+function v688Start(kind){if(v688Kind===kind&&v688Track)return;if(v688Track)v688Fade();const [file,vol]=V688_MUSIC[kind];const a=new Audio('story-audio/'+file);a.volume=vol;a.loop=true;v688Track=a;v688Kind=kind;a.play().catch(()=>{});}
+function v688Desired(row){if(!row)return '';const n=row.v652Seq;if(row.v687Mail&&n>=1096)return 'comic';if(row.v684Escape||row.v686Alive)return 'hope';if(row.v652Seq||row.v662Door)return 'mystery';return '';}
+function v688Sync(row){if(!overlay.classList.contains('active')){v688Stop();return;}if(row?.v652Pending){if(v688Kind!=='hope')v688Fade();return;}const kind=v688Desired(row);if(kind==='comic'&&row.v687Ending&&overlay.querySelector('.v687-ending .shindo-restart'))return;if(kind){v688Start(kind);}else if(v688Kind&&v688Kind!=='hope')v688Fade();}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
