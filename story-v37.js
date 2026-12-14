@@ -4672,6 +4672,13 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:750px){#shindo-vn .shindo-evidence-mobile-line{display:block}}
 #shindo-vn .shindo-evidence-confirm{background:#252529;border:1px solid #666;border-radius:6px;padding:12px 34px;color:#fff;font:inherit;cursor:pointer}
 #shindo-vn .shindo-evidence-confirm:hover{background:#333}
+/* V680: Compact acquisition cards; keep the burner-phone scroll layout unchanged. */
+#shindo-vn .shindo-evidence-card:not(.shindo-evidence-card-burner){height:auto!important;min-height:0!important;max-height:100%;flex:0 1 auto;justify-content:flex-start!important;align-self:center;gap:20px;padding:28px 25px;overflow-y:auto}
+#shindo-vn .shindo-evidence-card:not(.shindo-evidence-card-burner)>*{flex:0 0 auto;min-height:0;margin-block:0}
+#shindo-vn .shindo-evidence-card:not(.shindo-evidence-card-burner)>img{height:auto!important;min-height:0!important;aspect-ratio:auto;object-fit:contain}
+@media(max-width:750px){#shindo-vn .shindo-evidence-card:not(.shindo-evidence-card-burner){padding:28px 18px;gap:20px}}
+@media(max-height:600px){#shindo-vn .shindo-evidence-card:not(.shindo-evidence-card-burner){padding:16px 18px;gap:12px}}
+
 #shindo-vn .art-branch-options{display:grid;grid-template-columns:1fr;gap:11px}
 #shindo-vn .art-branch-options button{text-align:center}
 #shindo-vn .shindo-choices .shindo-morning-return{font-size:clamp(13px,1.6vw,16px);text-align:center}
