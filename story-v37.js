@@ -20519,7 +20519,7 @@ function v687Art(scene){
  if(overlay.querySelector('.v687-art'))return;
  v631StopSkip();stopVnTyping(false);v554Hide();locked=true;overlay.classList.add('confession-blackout');
  const layer=document.createElement('div');layer.className='v687-art';layer.style.cssText='position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center';
- const img=document.createElement('img');img.alt='';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center';layer.append(img);overlay.append(layer);
+ const img=document.createElement('img');img.alt='';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center';layer.append(img);overlay.append(layer);
  let started=false;const begin=()=>{if(started||scenes[index]!==scene||!layer.isConnected)return;started=true;v573ScheduleDay11(scene,3000,()=>{layer.remove();v471Move(V687_AT(1114));});};
  img.onload=begin;img.onerror=begin;img.src=V687_ART;if(img.complete)begin();setTimeout(begin,10000);
 }
