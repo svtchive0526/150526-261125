@@ -20402,7 +20402,7 @@ function v675SuccessNext(n){
 }
 
 let v672MailHandle=null;
-function v674Dialogue(t,speaker,bold=[]){stopVnTyping(true);speakerTag.textContent=v628SpeakerLabel(speaker==='주인공'?'김봉봉':speaker);content.replaceChildren();let rest=t;for(const word of bold){const i=rest.indexOf(word);if(i<0)continue;content.append(document.createTextNode(rest.slice(0,i)));const b=document.createElement('strong');b.textContent=word;content.append(b);rest=rest.slice(i+word.length);}content.append(document.createTextNode(rest));}
+function v674Dialogue(t,speaker,bold=[]){stopVnTyping(true);speakerTag.textContent=v628SpeakerLabel(speaker==='주인공'?'김봉봉':speaker);content.replaceChildren();let rest=t;for(const word of bold){const i=rest.indexOf(word);if(i<0)continue;for(const [j,part] of rest.slice(0,i).split('\n').entries()){if(j)content.append(document.createElement('br'));content.append(document.createTextNode(part));}const b=document.createElement('strong');b.textContent=word;content.append(b);rest=rest.slice(i+word.length);}content.append(document.createTextNode(rest));}
 function v672MailClose(){v672MailHandle?.destroy();v672MailHandle=null;}
 function v672MailSync(scene){
  if(scene?.v672Mail!=='play'||!overlay.classList.contains('active')){v672MailClose();return;}
