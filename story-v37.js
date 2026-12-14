@@ -19393,7 +19393,8 @@ function v652Allowed(row,group,count,explored){
  // V667: omit the requested police planning tails without shifting saved scene indices.
  if((group===4&&((row.v652Seq>=268&&row.v652Seq<=269)||(row.v652Seq>=277&&row.v652Seq<=282)))
  ||(group===9&&(row.v652Seq===492||(row.v652Seq>=498&&row.v652Seq<=503)))
- ||(group===10&&(row.v652Seq===533||(row.v652Seq>=539&&row.v652Seq<=544))))return false;
+ ||(group===10&&(row.v652Seq===533||(row.v652Seq>=539&&row.v652Seq<=544)))
+ ||(group===11&&row.v652Seq>=584&&row.v652Seq<=587))return false;
  return row.v652Group===group&&(row.v652Evidence===undefined||row.v652Evidence===(count===10?2:count>=6?1:0))&&(row.v652Explored===undefined||row.v652Explored===explored);
 }
 function v652Find(group,after,count,explored){
