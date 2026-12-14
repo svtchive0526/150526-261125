@@ -20085,6 +20085,9 @@ function v660Allowed(row,j,s,k,w,lock){
  if(row.v660Alive!==w)return false;
  const actor=v660Actor(j,s,k,w,lock);
  if(!actor)return false;
+ const v666Target=j&&!s&&!k&&w;
+ if(row.v660Role==='v666')return v666Target;
+ if(row.v660Seq===725&&v666Target)return false;
  if(!row.v660Role)return true;
  if(row.v660Role==='s')return s;
  return row.v660Role==='k'?actor==='석민':row.v660Role==='j'?actor==='정한':false;
@@ -20094,7 +20097,7 @@ function v660Find(after){
  const j=!v554Dead('정한'),s=!v554Dead('순영'),k=!v554Dead('석민'),w=!v554Dead('승관');
  const lock=v513Read('shindo_affinity_locks_v222',{})?.['석민']===true||localStorage.getItem('shindo_v514_seokmin_failed')==='1';
  const row=V660_ROWS.find(r=>r.v660Seq>after&&v660Allowed(r,j,s,k,w,lock));
- return row?V660_START+row.v660Seq-714:V652_PENDING;
+ return row?scenes.indexOf(row):V652_PENDING;
 }
 const V660_POLICE=['정한','순영','석민','승관'];
 function v660StartTest(opts){
@@ -20215,6 +20218,12 @@ function v662Choice(scene){
  if(v662State().mailChoice!==undefined){v576Pending('교주실','선택 이후 스크립트는 아직 등록되지 않았습니다.');return;}
  v316ShowChoices('어쩌지?',labels,i=>{if(scenes[index]!==scene||!labels[i]||v662State().mailChoice!==undefined)return;v662Set({mailChoice:i});window.SHINDO_addPlayRecord?.('선택',labels[i],12);v576Pending('교주실','선택 이후 스크립트는 아직 등록되지 않았습니다.');});
 }
+
+// V666: append conditional scenes without shifting existing save indices.
+const V666_ROWS=[{"kind":"dialogue","text":"근데 어머님이...","v652Seq":722.1,"v660Seq":722.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"주인공","출력대사":"근데 어머님이...","연출":"","일러스트":""},"speaker":"주인공"},{"kind":"dialogue","text":"아이 아니죠. 나보다 더 팔팔하신데.","v652Seq":722.2,"v660Seq":722.2,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"722.2","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"승관","출력대사":"아이 아니죠. 나보다 더 팔팔하신데.","연출":"","일러스트":"승관_바디2_고민"},"speaker":"승관","portrait":"seungkwan/승관_바디2_고민"},{"kind":"narration","text":"...이상한 데서 약도 잘 파는 경찰까지.","v652Seq":725.1,"v660Seq":725.1,"v660Alive":true,"v660Role":"v666","v486Story":true,"storyDay":12,"activityType":"탈출","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v652Source":{"순번":"725.1","일차":"12일차","활동구분":"오후활동","선택지구분":"지금 바로 탈출한다. 선택 시","출력조건":"경찰과 접선했을 경우 + 정한 생존 + 순영 사망 + 석민 사망 + 승관 생존","캐릭터/그외":"상황설명","출력대사":"...이상한 데서 약도 잘 파는 경찰까지.","연출":"","일러스트":""}}];
+scenes.push(...V666_ROWS);
+V660_ROWS.push(...V666_ROWS);
+V660_ROWS.sort((a,b)=>a.v660Seq-b.v660Seq);
 
 v589CompleteTestRestore();
 v585InstallFeedback();
