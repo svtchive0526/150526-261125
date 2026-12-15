@@ -20709,7 +20709,8 @@ function v698Title(scene){
 function v698Control(scene){
  if(scene.v585Seq===1277){const labels=['참여한다.','마지막날인데, 그래도 가야지!'];v316ShowChoices('새벽기도에 참여할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택','13일차 새벽기도: '+labels[i],13);v471Move(V698_AT(1278));});return;}
  if(scene.v585Seq===1299){v698Morning();return;}
- if(scene.v699MorningEnd){v576Pending('13일차 오전활동 종료','이후 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(scene.v699MorningEnd){v471Move(V700_AT(1335));return;}
+ if(scene.v700ConfessionEnd){v576Pending('13일차 고해소 종료','이후 스크립트는 아직 등록되지 않았습니다.');return;}
 }
 function v698Morning(){
  const places=Object.keys(V699_ROOMS);
@@ -20726,11 +20727,24 @@ scenes.push(...V699_ROWS);
 const V699_END=scenes.length;
 scenes.push({kind:'v585-control',text:'',v698Day13:true,v699MorningEnd:true,v486Story:true,storyDay:13,activityType:'오전활동',clearPortrait:true});
 function v699Next(n,dead=v554Dead,count=v582EndingCount()){
- if([1304,1312,1328,1334].includes(n))return V699_END;
+ if([1304,1312,1328,1334].includes(n))return V700_AT(1335);
+ if(n>=1335)return v700Next(n);
  if(n===1313&&dead('지훈'))return V698_AT(1317);
  if(n===1320)return V698_AT(count<6?1321:count<10?1324:1326);
  if([1323,1325,1327].includes(n))return V698_AT(1328);
  return V698_AT(n+1);
+}
+
+
+// V700: standalone Day 13 confession exterior, preserving earlier scene indices.
+const V700_START=scenes.length,V700_AT=n=>V700_START+n-1335;
+const V700_ROWS=[{"kind":"dialogue","text":"오늘 고해성사는 없다 그랬지만,","v585Seq":1335,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"그래도 잠깐 둘러보고 오는 건 나쁘지 않지.","v585Seq":1336,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"고해소 바깥을 쭉 걸으며 둘러보았다.","v585Seq":1337,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true},{"kind":"narration","text":"문이 굳게 잠겨 있고,","v585Seq":1338,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true},{"kind":"narration","text":"고해소 내부에도 아무도 없어 보였다.","v585Seq":1339,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true},{"kind":"dialogue","text":"정말 아무도 없네...","v585Seq":1340,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"원우 사제까지 없을 정도의 일이면.","v585Seq":1341,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"...뭔지도 모르겠다.","v585Seq":1342,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"어느덧 해가 완전히 저물었다.","v585Seq":1343,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true},{"kind":"dialogue","text":"시간이 벌써 이렇게...","v585Seq":1344,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"이제는 피할 수 없어.","v585Seq":1345,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"오늘은 정말 탈출해야 해.","v585Seq":1346,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"일단 은재의 방으로 가야겠다.","v585Seq":1347,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"고해소","backdrop":"bg-confession-door.jpg","clearPortrait":true,"speaker":"주인공"}];
+scenes.push(...V700_ROWS);
+const V700_END=scenes.length;
+scenes.push({kind:'v585-control',text:'',v698Day13:true,v700ConfessionEnd:true,v486Story:true,storyDay:13,activityType:'고해소',clearPortrait:true});
+function v700Next(n,contact=v441PoliceContact()){
+ if(n===1347||n===1346&&!contact)return V700_END;
+ return V700_AT(n+1);
 }
 
 v589CompleteTestRestore();
