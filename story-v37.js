@@ -6275,6 +6275,17 @@ window.addEventListener('resize',v361ResizePcDuo,{passive:true});
 const v287Curtain=document.createElement('div');v287Curtain.className='v287-memory-curtain';overlay.appendChild(v287Curtain);
 let v450Day4FadeToken=0;
 const v450Day4Curtain=document.createElement('div');v450Day4Curtain.className='v450-day4-curtain';overlay.appendChild(v450Day4Curtain);
+// V708: Day 4 memory uses current playthrough recognition independently per character.
+const V708_MEMORY_NAMES={승철:'최승철',정한:'윤정한',조슈아:'홍지수',준휘:'문준휘',순영:'권순영',원우:'전원우',지훈:'이지훈',명호:'서명호',민규:'김민규',석민:'이석민',승관:'부승관',한솔:'최한솔',찬:'이찬'};
+const V708_MEMORY_KEYS={seungcheol:'승철',jeonghan:'정한',joshua:'조슈아',junhui:'준휘',soonyoung:'순영',wonwoo:'원우',jihoon:'지훈',minghao:'명호',mingyu:'민규',seokmin:'석민',seungkwan:'승관',hansol:'한솔',chan:'찬'};
+function v708MemoryUnknown(name){return Object.hasOwn(V708_MEMORY_NAMES,name)&&!v316Unlocked(name);}
+function v708MemoryMask(text){
+ const aliases=Object.entries(V708_MEMORY_NAMES).flatMap(([name,full])=>[[full,name],[name,name]]).sort((a,b)=>b[0].length-a[0].length);
+ const lookup=new Map(aliases);
+ return String(text??'').replace(new RegExp(aliases.map(x=>x[0]).join('|'),'g'),word=>v708MemoryUnknown(lookup.get(word))?'??':word);
+}
+function v708MemoryShade(scene,key){const name=V708_MEMORY_KEYS[String(key||'').split(/[-/]/)[0]];return !!scene?.v499Day4Memory&&!!name&&v708MemoryUnknown(name);}
+const v708MemoryStyle=document.createElement('style');v708MemoryStyle.textContent='#shindo-vn .vn-portrait.v708-memory-shadow,#shindo-vn .vn-duo img.v708-memory-shadow{filter:brightness(.2)!important}';document.head.appendChild(v708MemoryStyle);
 function setSpecialPortraits(scene){
  overlay.classList.toggle('is-recall',!!scene.recall||!!scene.v587Recall);
  if(!scene.duo){v361ClearPcDuo();v360ClearMobileDuo();duoLayer.classList.remove('is-active');for(const image of [duoLeft,duoRight]){image.dataset.officialRequest=String((Number(image.dataset.officialRequest)||0)+1);image.hidden=true;image.removeAttribute('src')}return false}
@@ -6291,6 +6302,8 @@ function setSpecialPortraits(scene){
   // V247: each guest's identity is checked separately, including mixed unlocks.
   duoLeft.classList.toggle('is-shadow',scene.v247GuestDuo?!mingyuRevealed:(scene.duoMask==='both'||scene.duoMask==='hansol'));
  duoRight.classList.toggle('is-shadow',scene.v247GuestDuo?!seokminRevealed:scene.duoMask==='both');
+ duoLeft.classList.toggle('v708-memory-shadow',v708MemoryShade(scene,scene.duo[0]));
+ duoRight.classList.toggle('v708-memory-shadow',v708MemoryShade(scene,scene.duo[1]));
  portrait.hidden=true; // V116: always suppress previous solo portrait during duo scenes
   duoLayer.classList.add('is-active');
   v360PrepareMobileDuo(scene);
@@ -7668,6 +7681,7 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ if(!scenes[index]?.v499Day4Memory){portrait.classList.remove('v708-memory-shadow');duoLeft.classList.remove('v708-memory-shadow');duoRight.classList.remove('v708-memory-shadow');}
  if(scenes[index]?.v695Failure&&v695Control(scenes[index]))return;
  if(scenes[index]?.v693Seq&&v693Control(scenes[index]))return;
  if(v653TryEnter(scenes[index])||v653Prepare(scenes[index]))return;
@@ -8516,7 +8530,9 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
 
  if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
  portrait.classList.toggle('v344-silhouette',!!(scene.v344Hyungje&&scene.silhouette));
- const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}box.style.display='flex';overlay.querySelector('.vn-hint').style.display='block';box.classList.remove('box-shake-soft');if(scene.boxShakeSoft){void box.offsetWidth;box.classList.add('box-shake-soft')}let sceneText=scene.maskWonwoo?scene.text.replace('원우','??'):scene.text;if(scene.v335UseAccusationTarget){const target=v335AccusationTarget()||'OO';sceneText=String(sceneText||'').replace(/OO/g,target)}if(scene.v344BilingualLine){const lines=String(sceneText||'').split(/\n/);content.innerHTML='<span class="v344-cn">'+(lines[0]||'')+'</span><br><span class="v344-ko">'+(lines[1]||'')+'</span>';}else content.textContent=sceneText;
+ portrait.classList.toggle('v708-memory-shadow',v708MemoryShade(scene,scene.portrait));
+ if(scene.v499Day4Memory&&scene.kind==='dialogue'&&!scene.inner&&Object.hasOwn(V708_MEMORY_NAMES,scene.speaker))speakerTag.textContent=v708MemoryUnknown(scene.speaker)?'??':scene.speaker;
+ const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}box.style.display='flex';overlay.querySelector('.vn-hint').style.display='block';box.classList.remove('box-shake-soft');if(scene.boxShakeSoft){void box.offsetWidth;box.classList.add('box-shake-soft')}let sceneText=scene.maskWonwoo?scene.text.replace('원우','??'):scene.text;if(scene.v335UseAccusationTarget){const target=v335AccusationTarget()||'OO';sceneText=String(sceneText||'').replace(/OO/g,target)}if(scene.v344BilingualLine){const lines=String(sceneText||'').split(/\n/);content.innerHTML='<span class="v344-cn">'+(lines[0]||'')+'</span><br><span class="v344-ko">'+(lines[1]||'')+'</span>';}else content.textContent=scene.v499Day4Memory?v708MemoryMask(sceneText):sceneText;
   // V247: reveal each visitor's name only after that specific character is known.
   if(scene.v256MaskSeokminName){
   content.textContent=content.textContent.replace('석민',seokminRevealed?'석민':'??');
@@ -13165,7 +13181,7 @@ scenes.push(
  {"kind": "narration", "text": "누가 보면 오랜 식구 같았다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "duo": ["seungcheol-body1-eyesmile", "seungkwan-body1-smile"]},
  {"kind": "dialogue", "text": "(민규야 워낙 두루두루 친하니 그렇다 쳐도…)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "duo": ["mingyu-body1-eyesmile", "seokmin/석민_바디2_은은미소"]},
  {"kind": "dialogue", "text": "(최승철 쪽이 의외네.)", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "speaker": "주인공", "duo": ["seungcheol-body2-eyesmile", "seokmin-body1-smile"]},
- {"kind": "narration", "text": "승철은 연신 눈꼬리를 처지도록 웃었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "portrait": "seungcheol-body2-eyesmile"},
+ {"kind": "narration", "text": "승철은 연신 눈꼬리가 처지도록 웃었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "portrait": "seungcheol-body2-eyesmile"},
  {"kind": "narration", "text": "정말 편한 상대 앞에서만 나오는 눈빛이었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "portrait": "seungcheol-body1-smile", "portraitFadeOutAfter": true},
  {"kind": "narration", "text": "그러고 보니 승철은 유독 다른 신도 앞에서 저런 식이었다.", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
  {"kind": "narration", "text": "전부는 아니지만 지훈과 찬은 물론,", "backdrop": "bg-living-quarters-exterior.png", "v499Day4Memory": true, "clearPortrait": true},
