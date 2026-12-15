@@ -1063,7 +1063,7 @@ const V178_TARGETS=Object.freeze({"deny": 0, "tell": 5, "accept": 71, "refuse": 
 const V197_DENY_TRASH_OFFSET=scenes.length;
 scenes.push(
  {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"공양실 옆 샛길을 따라가자 쓰레기장이 나왔다.","clearPortrait":true},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"쪼그려 앉아 이리저리 뒤지고 있다.","clearPortrait":true},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"쪼그려 앉아 이리저리 뒤지던 그때.","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"웬 문이지?","speaker":"주인공","clearPortrait":true},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"높디높은 철조망 울타리 사이로, 덤불에 가려진 낡은 나무 쪽문.","clearPortrait":true},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"trash","v178":true,"text":"빗장은 허술하다 못해 한번 세게 치면 바로 바스라질 것처럼 생겼다.","clearPortrait":true},
