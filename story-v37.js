@@ -6684,6 +6684,7 @@ function v650SceneGroup(scene,at,day){
  if(day===10&&scene.v574Seq>=50&&scene.v574Seq<=57)return 'late-10';
  if(day===11&&scene.v571Seq>=19&&scene.v571Seq<=36)return 'late-11';
  if(scene.v582Seq>=37&&scene.v582Seq<=46)return 'day12';
+ if(scene.v698Day13&&scene.v585Seq>=1288&&scene.v585Seq<=1298)return 'day13';
  if(scene.v469Day6Offering&&scene.kind!=='v218-gongyang-end')return 'day6';
  if(scene.v469Day4Offering&&at>=V469_DAY4_OFFERING_START&&at<V469_DAY4_OFFERING_START+5)return 'day4';
  if(scene.v406Day4Offering&&scene.kind!=='v406-day4-offering-end')return 'day4';
@@ -7672,7 +7673,7 @@ function v631RenderCore(){
  if(scenes[index]?.v662Seq&&!v662Eligible(scenes[index])){v471Move(V652_PENDING);return;}
  if(scenes[index]?.v662Seq&&scenes[index]?.kind==='v662-choice'){v4972EntryHook(scenes[index]);v295CaptureExactCheckpoint();v662Choice(scenes[index]);return;}
  if(scenes[index]?.v652Pending){v576Pending("경찰루트 탈출","후속 스크립트는 아직 등록되지 않았습니다.");return;}
- const v585Scene=scenes[index];const v649Day=v649LeaderSceneDay(v585Scene);if(v649Day!==null)localStorage.setItem('shindo_current_story_day_v109',String(v649Day));v587Sync(v585Scene);v585Sync(v585Scene);
+ const v585Scene=scenes[index];if(v585Scene?.v698Day13&&v698Prepare(v585Scene))return;const v649Day=v649LeaderSceneDay(v585Scene);if(v649Day!==null)localStorage.setItem('shindo_current_story_day_v109',String(v649Day));v587Sync(v585Scene);v585Sync(v585Scene);
  overlay.classList.toggle('v586-opan-art',!!v585Scene?.v554Art&&(!!v585Scene.v587Seq||!!v585Scene.v585Seq&&v585Scene.v554Art==='junhui'));
  if(v585Scene?.v585Seq||v585Scene?.v585Pending){localStorage.setItem('shindo_current_story_day_v109',String(v585Scene.storyDay));localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);if(v585Scene.v585Seq!==158&&v585Scene.v585Seq!==215&&v585Scene.v585Seq!==258)overlay.classList.remove('confession-blackout','v293-day4-title');if(v585Scene.v585Seq===153)v585Scene.text=v585Scene.v585Source['출력대사'].replace('O개',v582EndingCount()+'개');}
 
@@ -17122,6 +17123,7 @@ function v585EvidenceLine(count=v582EndingCount()){return count===10?154:count>=
 function v585Explored(){return v572LeaderSelected(10)||v572LeaderSelected(11)}
 function v585Next(current){
  const n=scenes[current]?.v585Seq;if(!n)return null;
+ if(scenes[current].v698Day13)return v698Next(n);
  if(scenes[current].v696Stay)return n<1271?V696_AT(n+1):null;
  if(n===153)return V585_AT(v585EvidenceLine());
  if(n>=154&&n<=156)return V585_AT(157);
@@ -17257,7 +17259,8 @@ window.addEventListener('message',event=>{
 function v585Control(scene){
  const n=scene.v585Seq,after=(ms,to)=>{v554Hide();v573ScheduleDay11(scene,ms,()=>v471Move(to));};
  if(scene.v585Pending==='stay'){v471Move(V696_AT(1265));return;}
- if(scene.v696Stay&&n===1271){v554Hide();v471FadeJump(v696Day13Entry(v582EndingCount()),690);return;}
+ if(scene.v696Stay&&n===1271){v698Title(scene);return;}
+ if(scene.v698Day13){v698Control(scene);return;}
  if(n===149){v471Move(V585_AT(150));return;}
  if(n===150){after(690,V585_AT(151));return;}
  if(n===157){const labels=['지금 바로 탈출한다.','아니다. 하루 더 머물러야겠다.'];v316ShowChoices('어떻게 할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],12);v471Move(i?V585_STAY:v652Entry());});return;}
@@ -20675,7 +20678,45 @@ function v695Control(row){
 const V696_START=scenes.length,V696_AT=n=>V696_START+n-1265;
 const V696_ROWS=[{"kind":"dialogue","text":"아직은 일러.","v585Seq":1265,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"조금 더 준비가 필요해...","v585Seq":1266,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"그렇지만 내일은 반드시 나가야 한다.","v585Seq":1267,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"내일이 지나면 어떻게 될 지 몰라.","v585Seq":1268,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"오늘은 더 푹 자 둬야겠다.","v585Seq":1269,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"아무 일도 없이 지나가길...","v585Seq":1270,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1271,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true}];
 scenes.push(...V696_ROWS);
-function v696Day13Entry(count){return count<6?V637_AT(832):V585_AT(158);}
+function v696Day13Entry(){return V698_AT(1272);}
+
+
+// V698: independent Day 13 morning, never enters the old escape intros.
+const V698_START=scenes.length,V698_AT=n=>V698_START+n-1272;
+const V698_ROWS=[{"kind":"dialogue","text":"마지막 날이 밝았다.","v585Seq":1272,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"오늘은 정말 탈출해야 해...","v585Seq":1273,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"생활관 전체가 고요했다.","v585Seq":1274,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"...아무도 없나?","v585Seq":1275,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"오늘은 새벽기도 가자고도 안 오네...","v585Seq":1276,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1277,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"도입","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"기도관에 도착했다.","v585Seq":1278,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"원래도 고요했지만, 오늘은 유독 더 고요한 느낌이 들었다.","v585Seq":1279,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true},{"kind":"dialogue","text":"어, 한솔이도 안 보이네?","v585Seq":1280,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"귀찮은 티는 내도 없던 적은 없었는데.","v585Seq":1281,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"옆자리에 앉아있던 신도에게 말을 걸었다.","v585Seq":1282,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true},{"kind":"narration","text":"옆자리 신도 왈,","v585Seq":1283,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true},{"kind":"narration","text":"오늘은 사제들이 할 일이 있어 자리를 비웠다고 했다.","v585Seq":1284,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"boldAll":true},{"kind":"dialogue","text":"공양제랑 고해성사도 없다고...?","v585Seq":1285,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"그 정도로 바쁜 일이 대체 뭐길래?","v585Seq":1286,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"일단 중앙광장으로 가야겠다.","v585Seq":1287,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"새벽기도","backdrop":"bg-prayer-hall-interior.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"날 괴롭히던 그 종소리가 들리지 않았다.","v585Seq":1288,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true},{"kind":"narration","text":"오히려 너무 고요해서 이질감이 들 정도였다.","v585Seq":1289,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true},{"kind":"dialogue","text":"공양제까지 넘어갈 정도로 중요한 일...?","v585Seq":1290,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"감도 안 잡힌다. 대체 뭐지.","v585Seq":1291,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"그때였다.","v585Seq":1292,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true},{"kind":"narration","text":"OO이 다가와 내게 말을 걸었다.","v585Seq":1293,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true},{"kind":"dialogue","text":"어, 지금 분위기 봤죠? 아무래도 이상해.","v585Seq":1294,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"OO"},{"kind":"dialogue","text":"일단 봉봉 씨는 평소대로 지내봐요.","v585Seq":1295,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"OO"},{"kind":"dialogue","text":"따로 조사해볼게요. 이따가 오후엔 거기로 오고.","v585Seq":1296,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"OO"},{"kind":"narration","text":"그렇게 말을 남기곤 OO은 저 멀리로 사라졌다.","v585Seq":1297,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"공양제","backdrop":"bg-central-square.jpg","clearPortrait":true},{"kind":"dialogue","text":"일단 오전활동을 가야겠다. 어디로 가지?","v585Seq":1298,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"오전활동","backdrop":"bg-central-square.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1299,"v698Day13":true,"v486Story":true,"storyDay":13,"activityType":"오전활동","backdrop":"bg-central-square.jpg","clearPortrait":true}];
+scenes.push(...V698_ROWS);
+function v698Actor(contact=v441PoliceContact(),people=v684People()){return contact?['정한','순영','석민','승관'].find(x=>people.includes(x)):undefined;}
+function v698Next(n,actor=v698Actor()){if(n===1277||n===1299)return null;if(n===1291&&!actor)return V698_AT(1298);return V698_AT(n+1);}
+function v698Prepare(row){
+ const n=row.v585Seq;if(n<1292||n>1297)return false;
+ const actor=v698Actor();if(!actor){v471Move(V698_AT(1298));return true;}
+ if(n===1293)row.text=actor+'이 다가와 내게 말을 걸었다.';
+ if(n===1297)row.text='그렇게 말을 남기곤 '+actor+'은 저 멀리로 사라졌다.';
+ if(n>=1294&&n<=1296){
+  const lines=['어, 지금 분위기 봤죠? 아무래도 이상해.','일단 봉봉 씨는 평소대로 지내봐요.','따로 조사해볼게요. 이따가 오후엔 거기로 오고.'];
+  const casual=['어, 봉봉. 지금 분위기가 좀 이상해.','일단 봉봉이 너는 평소대로 지내봐.','따로 알아볼게. 이따가 오후엔 거기로 와.'];
+  const portraits={'정한':['jeonghan/정한_바디1_기본','jeonghan/정한_바디1_미묘','jeonghan/정한_바디2_기본'],'순영':['soonyoung/순영_바디2_의아','soonyoung/순영_바디1_기본','soonyoung/순영_바디2_미소'],'석민':['seokmin/석민_바디1_기본','seokmin/석민_바디1_은은미소','seokmin/석민_바디2_무표정'],'승관':['seungkwan/승관_바디1_걱정','seungkwan/승관_바디1_단호','seungkwan/승관_바디2_단호']};
+  row.speaker=actor;row.text=(actor==='순영'||actor==='승관'&&n===1295?casual:lines)[n-1294];row.portrait=portraits[actor][n-1294];
+ }
+ return false;
+}
+function v698Title(scene){
+ v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e;})();
+ c.textContent='13일차';c.style.display='block';
+ v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title','sleep-fadeout');currentSceneBackdropKey=null;localStorage.setItem('shindo_current_story_day_v109','13');v471FadeJump(v696Day13Entry(),690);});
+}
+function v698Control(scene){
+ if(scene.v585Seq===1277){const labels=['참여한다.','마지막날인데, 그래도 가야지!'];v316ShowChoices('새벽기도에 참여할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택','13일차 새벽기도: '+labels[i],13);v471Move(V698_AT(1278));});return;}
+ if(scene.v585Seq===1299){v698Morning();return;}
+}
+function v698Morning(){
+ const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,13));
+ v554Hide();locked=true;areaSkipButton.hidden=true;
+ let menu=overlay.querySelector('.shindo-choices');if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu);}
+ menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');menu.innerHTML='<h2>13일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((room,i)=>'<button type="button" data-v698-room="'+i+'">'+room+'</button>').join('')+'</div>';menu.style.display='flex';
+ menu.querySelectorAll('[data-v698-room]').forEach(b=>b.onclick=e=>{e.stopPropagation();const room=places[Number(b.dataset.v698Room)];if(room)menu.querySelector('p').textContent=room+'의 13일차 스크립트는 아직 등록되지 않았습니다.';});
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
