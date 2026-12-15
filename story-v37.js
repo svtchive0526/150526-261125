@@ -4185,6 +4185,7 @@ function v298ContinueRegularAfternoon(day){
  localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
  if(d===3){v291EnterDay3Afternoon();return;}
  if(d===10){v553StartConfession();return;}
+ if(d===5||d===6){v316AfternoonStart(d);return;}
  const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===d);
  if(target>=0){stopEveningTick();localStorage.removeItem(V219_MODE_KEY);const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;locked=false;index=target;save();render();return}
  v292ShowPendingAfternoon(d);
@@ -8236,7 +8237,7 @@ if(scene.kind==='day2-morning-choice'){
  }
  if(scene.kind==='v513-control'){v513Control(scene);return;}
  if(scene.kind==='v510-control'){v510Control(scene);return;}
- if(scene.kind==='v510-special-end'){v292ShowPendingAfternoon(7);const m=overlay.querySelector('.shindo-choices p');if(m)m.textContent='7일차 특수 탐색 후속 스크립트는 아직 등록되지 않았습니다.';return;}
+ if(scene.kind==='v510-special-end'){if(v704ResumeSpecial(7))return;v292ShowPendingAfternoon(7);const m=overlay.querySelector('.shindo-choices p');if(m)m.textContent='7일차 특수 탐색 후속 스크립트는 아직 등록되지 않았습니다.';return;}
  if(scene.v503Seq&&v503Control(scene))return;
  if(scene.v507Seq===173||scene.v507Seq===183){if(scene.v507Seq===183)sound('confessionDoor');locked=false;index++;save();render();return;}
  if(scene.v507Seq===211){const labels=['왜 하필 지금입니까?','제가 고발하면 그 사람은 어떻게 되죠?'];v316ShowChoices('고발에 대해 묻는다.',labels,which=>{window.SHINDO_addPlayRecord?.('선택','7일차 고해소: '+labels[which],7);v316Go(V507_AT(which===0?212:220));});return;}
@@ -12138,7 +12139,9 @@ function v471StartPatrol(){
 }
 function v471FinishForce(){
  if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY)||0)){v471StartPatrol();return}
- v454StopTimer(true);v471FadeJump(V471_FORCE_BED);
+ v454StopTimer(true);
+ if(v480Day6Active()&&[6,7,8].includes(v510ReuseDay())){v480EndDay6Activity('forced');return;}
+ v471FadeJump(V471_FORCE_BED);
 }
 function v471ShowDay6Title(){
  locked=true;areaSkipButton.hidden=true;
@@ -12659,12 +12662,14 @@ function v480EndDay6Activity(reason='normal'){
  localStorage.removeItem(V480_DAY6_PM_KEY);
  localStorage.setItem('shindo_v480_day6_afternoon_finish_reason',reason);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ if(v704ResumeSpecial(day8?8:day7?7:6,reason))return;
  locked=false;index=day8?V519_AFTERNOON_END:day7?(reason==='normal'?V510_AT(110):V510_SPECIAL_END):(reason==='normal'?V482_DAY6_GENERAL_BED_START:V480_DAY6_ACTIVITY_END);save();render();
 }
 function v480ShowDay6End(){
  // Old V480/V481 saves parked on the normal end checkpoint resume with the
  // new authored dialogue; special endings must never silently use it.
  const reason=localStorage.getItem('shindo_v480_day6_afternoon_finish_reason')||'normal';
+ if(v704ResumeSpecial(6,reason))return;
  if(reason==='normal'){
   locked=false;index=V482_DAY6_GENERAL_BED_START;save();render();return;
  }
@@ -14058,6 +14063,7 @@ function v519QuestionDestination(which){return V519_AT(which===0?366:381);}
 function v519Control(scene){
  const n=scene.v519Seq;
  if(scene.kind==='v519-afternoon-end'){
+  if(v704ResumeSpecial(8))return;
   if((localStorage.getItem('shindo_v480_day6_afternoon_finish_reason')||'normal')==='normal'){v471Move(V521_AT(453));return;}
   v292ShowPendingAfternoon(8);const el=overlay.querySelector('.shindo-choices');
   if(el){el.querySelector('h2').textContent='8일차 오후활동 종료';el.querySelector('p').textContent='이후 스크립트는 아직 등록되지 않았습니다.';}return;
@@ -17127,6 +17133,7 @@ function v585EvidenceLine(count=v582EndingCount()){return count===10?154:count>=
 function v585Explored(){return v572LeaderSelected(10)||v572LeaderSelected(11)}
 function v585Next(current){
  const n=scenes[current]?.v585Seq;if(!n)return null;
+ if(scenes[current].v704Special)return scenes[current].kind==='v585-control'?null:current+1;
  if(scenes[current].v698Day13)return v698Next(n);
  if(scenes[current].v696Stay)return n<1271?V696_AT(n+1):null;
  if(n===153)return V585_AT(v585EvidenceLine());
@@ -17264,6 +17271,7 @@ function v585Control(scene){
  const n=scene.v585Seq,after=(ms,to)=>{v554Hide();v573ScheduleDay11(scene,ms,()=>v471Move(to));};
  if(scene.v585Pending==='stay'){v471Move(V696_AT(1265));return;}
  if(scene.v696Stay&&n===1271){v698Title(scene);return;}
+ if(scene.v704Special){v704Finish(scene);return;}
  if(scene.v698Day13){v698Control(scene);return;}
  if(n===149){v471Move(V585_AT(150));return;}
  if(n===150){after(690,V585_AT(151));return;}
@@ -20755,6 +20763,35 @@ scenes.push({kind:'v585-control',text:'',v698Day13:true,v700ConfessionEnd:true,v
 function v700Next(n,contact=v441PoliceContact()){
  if(n===1347||n===1346&&!contact)return V700_END;
  return V700_AT(n+1);
+}
+
+// V704: Day 6–8 exploration aftermath, append-only; day-specific stable save indices.
+const V704_START=scenes.length;
+const V704_ROWS=[{"kind":"dialogue","text":"와...","v585Seq":1348,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말 죽다 살았어.","v585Seq":1349,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말... 까딱하다간 죽을 뻔 했어.","v585Seq":1350,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"다리에 힘이 풀려서 일어설 수조차 없었다.","v585Seq":1351,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"불안해서 잠이 오지도 않았다.","v585Seq":1352,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도.. 자야해.","v585Seq":1353,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"내일 일어나서 생활하려면...","v585Seq":1354,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1355,"v704Special":"junhui","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"","clearPortrait":true},{"kind":"dialogue","text":"아까 그 판자가 마음에 걸리네.","v585Seq":1356,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공","boldWord":"그 판자"},{"kind":"dialogue","text":"수습한다고 뭐라도 해 놓긴 했는데,","v585Seq":1357,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"...누가 봐도 티 날 것 같은 느낌.","v585Seq":1358,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"그 원우 사제가 못 알아차릴 리 없어.","v585Seq":1359,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"아무래도 촉이 왔다.","v585Seq":1360,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"기자의 촉... 아니고, 사람이면 누구나 있는 촉.","v585Seq":1361,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"마음이 점점 불안해졌다.","v585Seq":1362,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도 일단 자고, 내일 생각해야지...","v585Seq":1363,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1364,"v704Special":"forced","v486Story":true,"storyDay":6,"activityType":"취침 전","backdrop":"","clearPortrait":true},{"kind":"dialogue","text":"와...","v585Seq":1348,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말 죽다 살았어.","v585Seq":1349,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말... 까딱하다간 죽을 뻔 했어.","v585Seq":1350,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"다리에 힘이 풀려서 일어설 수조차 없었다.","v585Seq":1351,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"불안해서 잠이 오지도 않았다.","v585Seq":1352,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도.. 자야해.","v585Seq":1353,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"내일 일어나서 생활하려면...","v585Seq":1354,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1355,"v704Special":"junhui","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"","clearPortrait":true},{"kind":"dialogue","text":"아까 그 판자가 마음에 걸리네.","v585Seq":1356,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공","boldWord":"그 판자"},{"kind":"dialogue","text":"수습한다고 뭐라도 해 놓긴 했는데,","v585Seq":1357,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"...누가 봐도 티 날 것 같은 느낌.","v585Seq":1358,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"그 원우 사제가 못 알아차릴 리 없어.","v585Seq":1359,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"아무래도 촉이 왔다.","v585Seq":1360,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"기자의 촉... 아니고, 사람이면 누구나 있는 촉.","v585Seq":1361,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"마음이 점점 불안해졌다.","v585Seq":1362,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도 일단 자고, 내일 생각해야지...","v585Seq":1363,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1364,"v704Special":"forced","v486Story":true,"storyDay":7,"activityType":"취침 전","backdrop":"","clearPortrait":true},{"kind":"dialogue","text":"와...","v585Seq":1348,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말 죽다 살았어.","v585Seq":1349,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"정말... 까딱하다간 죽을 뻔 했어.","v585Seq":1350,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"다리에 힘이 풀려서 일어설 수조차 없었다.","v585Seq":1351,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"불안해서 잠이 오지도 않았다.","v585Seq":1352,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도.. 자야해.","v585Seq":1353,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"내일 일어나서 생활하려면...","v585Seq":1354,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1355,"v704Special":"junhui","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"","clearPortrait":true},{"kind":"dialogue","text":"아까 그 판자가 마음에 걸리네.","v585Seq":1356,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공","boldWord":"그 판자"},{"kind":"dialogue","text":"수습한다고 뭐라도 해 놓긴 했는데,","v585Seq":1357,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"...누가 봐도 티 날 것 같은 느낌.","v585Seq":1358,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"그 원우 사제가 못 알아차릴 리 없어.","v585Seq":1359,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"아무래도 촉이 왔다.","v585Seq":1360,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"기자의 촉... 아니고, 사람이면 누구나 있는 촉.","v585Seq":1361,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"마음이 점점 불안해졌다.","v585Seq":1362,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도 일단 자고, 내일 생각해야지...","v585Seq":1363,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1364,"v704Special":"forced","v486Story":true,"storyDay":8,"activityType":"취침 전","backdrop":"","clearPortrait":true}];
+scenes.push(...V704_ROWS);
+function v704SpecialEntry(day,reason){
+ if(![6,7,8].includes(day)||!['junhui','forced'].includes(reason))return -1;
+ return V704_START+(day-6)*17+(reason==='forced'?8:0);
+}
+function v704ResumeSpecial(day,reason=localStorage.getItem('shindo_v480_day6_afternoon_finish_reason')||'normal'){
+ const target=v704SpecialEntry(day,reason);if(target<0)return false;
+ if(reason==='junhui')v205SetFrozen();
+ localStorage.removeItem(V480_DAY6_PM_KEY);
+ localStorage.setItem('shindo_current_story_day_v109',String(day));
+ v471FadeJump(target,690);return true;
+}
+function v704Finish(scene){
+ const day=scene.storyDay;
+ if(scene.v704Special==='junhui'){
+  v471FadeJump(day===6?V482_DAY7_TITLE:day===7?V509_AT(302):V521_AT(461),850);return;
+ }
+ // The forced-opening branch ends after the next-day title, not the normal dawn.
+ if(v573Day11Transition?.scene===scene)return;
+ v554Hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';
+ const c=overlay.querySelector('.vn-center')||(()=>{const e=document.createElement('div');e.className='vn-center';overlay.appendChild(e);return e;})();
+ c.textContent=String(day+1)+'일차';c.style.display='block';c.style.opacity='1';
+ localStorage.setItem('shindo_current_story_day_v109',String(day+1));
+ v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(V471_FORCE_DOKSIL_END);});
 }
 
 v589CompleteTestRestore();
