@@ -3918,6 +3918,7 @@ function v316Unlocked(name){
 }
 function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
 function v316ShowTargetSelection(){
+ v706Stop(true); // no common ambience during the 13-second selection
  const screen=index,isV576=!!scenes[index]?.v576Target,isV553=!!scenes[index]?.v553Target,isV524=!!scenes[index]?.v524Target,isV522=!!scenes[index]?.v522Target,isV520=!!scenes[index]?.v520Target,isV519=!!scenes[index]?.v519Target,isV510=!!scenes[index]?.v510Target,isV507=isV576||!!scenes[index]?.v507Target||isV510||isV519||isV520||isV522||isV524||isV553,response=isV576?V576_AT(84):isV553?V553_AT(536):isV524?V524_AT(41):isV522?V522_AT(41):isV520?V520_AT(413):isV519?V519_AT(350):isV510?V510_AT(103):isV507?V507_AT(252):V325_PM_S02_START;
  // A committed accusation survives a reload; never reopen selection or reroll.
  if(isV524?localStorage.getItem(V524_COMMIT_KEY)==='1':localStorage.getItem(V316_PM_TARGET_KEY)){
@@ -7663,7 +7664,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -12409,7 +12410,7 @@ function v452EnterDay5Afternoon(afterConfession=false){
  localStorage.removeItem(V219_MODE_KEY);
  const showHint=v476ShowLivingHint(afterConfession);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
- locked=false;index=showHint?V476_LIVING_HINT_START:V452_DAY5_AFTERNOON_CHECKPOINT;save();render();
+ locked=false;index=showHint?V476_LIVING_HINT_START:afterConfession?V706_RETURN_START:V452_DAY5_AFTERNOON_CHECKPOINT;save();render();
 }
 function v452ShowDay5AfternoonPending(){
  // Accept an old V452 save already parked on this same checkpoint.
@@ -17200,7 +17201,7 @@ function v585StopAudio(){
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
 function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
-function v585Reset(){v662Cleanup();v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
+function v585Reset(){v706Stop(true);v662Cleanup();v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
  v585MusicFade=setInterval(()=>{if(v585Music!==a){clearInterval(v585MusicFade);v585MusicFade=null;return;}const p=Math.min(1,(performance.now()-start)/5000);a.volume=volume*(1-p);if(p>=1){a.pause();v585Music=null;clearInterval(v585MusicFade);v585MusicFade=null}},35);
@@ -20794,6 +20795,48 @@ function v704Finish(scene){
  localStorage.setItem('shindo_current_story_day_v109',String(day+1));
  v573ScheduleDay11(scene,2300,()=>{c.style.display='none';overlay.classList.remove('v293-day4-title');v471Move(V471_FORCE_DOKSIL_END);});
 }
+
+// V706: ordinary afternoon confession ambience; independent from SFX and night exploration.
+const V706_RETURN_START=scenes.length;
+scenes.push(...[{"kind":"dialogue","speaker":"주인공","text":"저런 질문을 이틀 연속 하다니.","v452Day5":true,"v453Day5":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v706Seq":1365},{"kind":"dialogue","speaker":"주인공","text":"아직도 불안한 마음이 진정되지 않는다...","v452Day5":true,"v453Day5":true,"backdrop":"bg-confession-outside.png","clearPortrait":true,"v706Seq":1366},{"kind":"dialogue","speaker":"주인공","text":"일단 진정하고, 오후활동부터 해야겠다.","v452Day5":true,"v453Day5":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v706Seq":1367},{"kind":"dialogue","speaker":"주인공","text":"오늘은 뭘 해볼까?","v452Day5":true,"v453Day5":true,"backdrop":"bg-living-quarters-exterior.png","clearPortrait":true,"v706Seq":1368,"v476HintLast":true}]);
+var v706Audio=null,v706Fade=null,v706Wanted=false,v706Pending=false;
+function v706Ordinary(scene,at){
+ if(!scene||scene.kind==='v316-target-select'||scene.kind==='ending'||scene.endingRoute||scene.v454Explore||scene.v270Wiban||scene.v411Mingyu||scene.v524Seq||scene.v528Seq||scene.v653Seq||scene.recall||scene.v287Recall||scene.confMorning)return false;
+ // Day 1 includes the dark interrogation overlay and its ordinary question.
+ const first=scenes.findIndex(x=>x.enterConfession&&x.text?.includes('고해소 내부로 입장한다'));
+ const last=scenes.findIndex(x=>x.text?.startsWith('다행히 의심은 피했다. 이제 생활관'));
+ if(first>=0&&last>first&&at>=first&&at<last)return true;
+ const old=(scene.eveningDay2||scene.v291Day3Confession||scene.v316Confession)&&scene.eveningLocation==='inside';
+ const later=(scene.v507Seq||scene.v510Seq||scene.v519Seq||scene.v520Seq||scene.v522Seq||scene.v553Seq||scene.v576Seq)&&scene.backdrop==='bg-confession-inside.png'&&(!scene.activityType||scene.activityType==='고해소');
+ return !!(old||later);
+}
+function v706ClearFade(){if(v706Fade!==null){clearInterval(v706Fade);v706Fade=null;}}
+function v706Stop(immediate=false){
+ v706Wanted=false;const a=v706Audio;if(!a)return;
+ if(immediate){v706ClearFade();a.pause();v706Audio=null;v706Pending=false;return;}
+ if(v706Fade!==null&&a.v706FadingOut)return;
+ v706ClearFade();a.v706FadingOut=true;const from=a.volume,start=performance.now();
+ v706Fade=setInterval(()=>{const q=Math.min(1,(performance.now()-start)/1200);a.volume=from*(1-q);if(q===1){v706ClearFade();a.pause();if(v706Audio===a){v706Audio=null;v706Pending=false;}}},30);
+}
+function v706FadeIn(a){v706ClearFade();a.v706FadingOut=false;const from=a.volume,start=performance.now();v706Fade=setInterval(()=>{const q=Math.min(1,(performance.now()-start)/1200);a.volume=from+(.15-from)*q;if(q===1)v706ClearFade();},30);}
+function v706Play(){
+ if(!v706Wanted)return;
+ if(!v706Audio){v706Audio=new Audio('story-audio/mysterious-ambiance-music.mp3');v706Audio.loop=true;v706Audio.volume=0;}
+ const a=v706Audio;
+ if(v706Pending)return;
+ if(!a.paused&&!a.v706FadingOut)return;
+ v706Pending=true;
+ Promise.resolve(a.play()).then(()=>{if(v706Audio!==a||!v706Wanted){a.pause();return;}v706FadeIn(a);}).catch(()=>{}).finally(()=>{if(v706Audio===a)v706Pending=false;});
+}
+function v706Sync(scene){
+ if(!overlay.classList.contains('active')||scene?.kind==='v316-target-select'){v706Stop(true);return;}
+ const special=!!(v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice);
+ if(!v706Ordinary(scene,index)||special){v706Stop();return;}
+ v706Wanted=true;v706Play();
+}
+// Retry only on a user gesture after browser autoplay rejection.
+overlay.addEventListener('pointerdown',()=>{if(v706Wanted)v706Play();});
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v706Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
 
 v589CompleteTestRestore();
 v585InstallFeedback();
