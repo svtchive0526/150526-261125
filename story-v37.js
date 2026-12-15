@@ -5838,8 +5838,11 @@ function preloadOfficialPortrait(key){
     if(typeof image.decode==='function'){try{await image.decode()}catch(_){/* already loaded */}}
     v633DecodedDimensions.set(path,[image.naturalWidth,image.naturalHeight]);
     OFFICIAL_PATH_CACHE.set(relative,path);
-    V661_OFFICIAL_IMAGES.set(relative,image);
-    V661_OFFICIAL_IMAGES_BY_PATH.set(path,image);
+    if(!v692MailActive()){
+     V661_OFFICIAL_IMAGES.set(relative,image);
+     V661_OFFICIAL_IMAGES_BY_PATH.set(path,image);
+     while(V661_OFFICIAL_IMAGES.size>24){const [old,img]=V661_OFFICIAL_IMAGES.entries().next().value;V661_OFFICIAL_IMAGES.delete(old);OFFICIAL_PRELOAD_CACHE.delete(old);for(const [p,held] of V661_OFFICIAL_IMAGES_BY_PATH){if(held===img)V661_OFFICIAL_IMAGES_BY_PATH.delete(p);}}
+    }else{OFFICIAL_PRELOAD_CACHE.delete(relative);}
     return path;
    }catch(error){lastError=error;}
   }
@@ -5957,14 +5960,14 @@ function v679NextDayBackground(day){
 async function v679DrainWarmQueue(){
  if(v679WarmRunning)return;v679WarmRunning=true;
  try{
-  while(v679WarmQueue.length&&!v661PreloadStopped&&overlay.classList.contains('active')&&!document.hidden){
+  while(v679WarmQueue.length&&!v661PreloadStopped&&!v692MailActive()&&overlay.classList.contains('active')&&!document.hidden){
    const job=v679WarmQueue.shift();
    try{if(job.type==='bg')await primeBackdrop(job.key);else{const path=await preloadOfficialPortrait(job.key);const relative=officialKeyToFilename(job.key);if(relative&&!V359_SOLO_METRICS[relative])await v359GetSoloMetrics(relative,path);}}catch(_){/* actual render retries */}
   }
  }finally{v679WarmRunning=false;}
 }
 function warmUpcomingPortraits(fromIndex){
- if(v661PreloadStopped||!overlay.classList.contains('active')||document.hidden||!scenes[fromIndex])return;
+ if(v661PreloadStopped||v692MailActive()||!overlay.classList.contains('active')||document.hidden||!scenes[fromIndex])return;
  const jobs=[],seen=new Set(),visited=new Set([fromIndex]);
  const add=(type,key)=>{if(!key||seen.has(type+':'+key))return;seen.add(type+':'+key);if(type==='bg'&&v679BackdropCache.has(key))return;if(type==='portrait'&&OFFICIAL_PRELOAD_CACHE.has(officialKeyToFilename(key)))return;jobs.push({type,key});};
  let at=fromIndex;
@@ -20424,6 +20427,8 @@ function v675SuccessNext(n){
 }
 
 let v672MailHandle=null;
+function v692MailActive(){return scenes[index]?.v672Mail==='play'&&overlay.classList.contains('active');}
+function v692ReleaseMailCache(){v679WarmQueue.length=0;V661_OFFICIAL_IMAGES.clear();V661_OFFICIAL_IMAGES_BY_PATH.clear();OFFICIAL_PRELOAD_CACHE.clear();v679BackdropCache.clear();}
 function v674Dialogue(t,speaker,bold=[]){stopVnTyping(true);speakerTag.textContent=v628SpeakerLabel(speaker==='주인공'?'김봉봉':speaker);content.replaceChildren();let rest=t;function plain(str){for(const [j,part] of str.split('\n').entries()){if(j)content.append(document.createElement('br'));content.append(document.createTextNode(part));}}for(const word of bold){const i=rest.indexOf(word);if(i<0)continue;plain(rest.slice(0,i));const b=document.createElement('strong');b.textContent=word.includes('@')?word.replace('@','\u200B@\u200B'):word;if(word.includes('@')){b.dataset.v683MailText=word;b.style.textDecoration='none';}content.append(b);rest=rest.slice(i+word.length);}plain(rest);v491SetFullDialogueLineLayout();if(t.includes('\n')){overlay.classList.add('v491-multiline');overlay.dataset.v491LineCount=String(Math.max(2,Number(overlay.dataset.v491LineCount)||0));}}
 // V683: keep fictional dialogue addresses inert, preserving plain-text copying.
 content.addEventListener('click',e=>{if(scenes[index]?.v672Mail==='play'&&e.target.closest?.('a,[x-apple-data-detectors],[data-v683-mail-text]')){e.preventDefault();e.stopPropagation();}},true);
@@ -20439,6 +20444,7 @@ function v672MailSync(scene){
  const saved=v662State()[key];
  if(saved?.phase==='done'&&saved.result){v662Set({[resultKey]:saved.result});v471Move(target(saved.result.success));return;}
  stopVnTyping(true);
+ v692ReleaseMailCache();
  v672MailHandle=window.ShindoMail672.mount(overlay,{saved,dialogue:v674Dialogue,policeSpeaker:()=>{const a=alive?v684People():v670Participants();return a[Math.floor(Math.random()*a.length)]||'경찰';},save:st=>v662Set({[key]:st}),done:r=>{v662Set({[resultKey]:r});v672MailHandle=null;v471Move(target(r.success));}});
 }
 
