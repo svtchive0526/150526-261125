@@ -1149,6 +1149,43 @@ scenes.push(
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"아무리 서로 믿는다지만, 너무 순진한거 아냐?","speaker":"주인공","clearPortrait":true},
  {"kind":"v178-hold","eveningDay2":true,"eveningLocation":"corridor","v178":true,"v178Hold":"patrol-choice"}
 );
+// V711: reuse the existing patrol indices so day detection and save checkpoints stay stable.
+const V711_PATROL_COUNT_KEY='shindo_v711_patrol_selection_count';
+const V711_PATROL_ORIGINAL=scenes.slice(V201_PATROL_START,V201_PATROL_START+5).map(row=>({...row}));
+const V711_PATROL_REPEAT_LINES=[
+ ['narration','자정에 가까운 시각,'],
+ ['narration','몰래 생활관 1층으로 내려갔다.'],
+ ['narration','오늘도 야간순찰자 가운데서...'],
+ ['narration','하기 싫은 티가 팍팍 나는 사람을 골라 짚었다.'],
+ ['dialogue','귀찮은 일 대신하겠다는 말에 마다하는 사람 찾기 힘들지.']
+];
+function v711PatrolHistoryCount(){
+ try{
+  const history=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  return Array.isArray(history)?history.filter(item=>item?.type==='선택'&&/^\d+일차 저녁 활동: 야간순찰 자원$/.test(String(item.label||''))).length:0;
+ }catch(_){return 0;}
+}
+function v711RecordPatrolSelection(){
+ const saved=Number(localStorage.getItem(V711_PATROL_COUNT_KEY)||0);
+ const count=Math.max(Number.isSafeInteger(saved)&&saved>=0?saved:0,v711PatrolHistoryCount())+1;
+ localStorage.setItem(V711_PATROL_COUNT_KEY,String(count));
+}
+function v711RepeatPatrol(){return Number(localStorage.getItem(V711_PATROL_COUNT_KEY)||0)>=2;}
+function v711PreparePatrol(at){
+ if(at<V201_PATROL_START||at>=V201_PATROL_LIBRARY)return false;
+ const repeat=v711RepeatPatrol();
+ for(let i=0;i<V711_PATROL_REPEAT_LINES.length;i++){
+  const row=scenes[V201_PATROL_START+i];
+  const original=V711_PATROL_ORIGINAL[i];
+  row.kind=repeat?V711_PATROL_REPEAT_LINES[i][0]:original.kind;
+  row.text=repeat?V711_PATROL_REPEAT_LINES[i][1]:original.text;
+  const speaker=repeat?(row.kind==='dialogue'?'주인공':undefined):original.speaker;
+  if(speaker===undefined)delete row.speaker;else row.speaker=speaker;
+ }
+ // The original final hold is the unchanged investigation-location menu.
+ if(repeat&&at>=V201_PATROL_START+5&&at<V201_PATROL_LIBRARY-1){v471Move(V201_PATROL_LIBRARY-1);return true;}
+ return false;
+}
 const V201_PATROL_LIBRARY=scenes.length;
 scenes.push(
  {"kind":"narration","eveningDay2":true,"eveningLocation":"library","v178":true,"text":"열쇠로 본당 도서실의 문을 열었다.","clearPortrait":true},
@@ -7681,6 +7718,7 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ if(v711PreparePatrol(index))return;
  // V709: retain the retired dialogue index for existing saves; do not display it.
  if(scenes[index]?.v709SkipRemovedLine){v471Move(index+1);return;}
  if(!scenes[index]?.v499Day4Memory){portrait.classList.remove('v708-memory-shadow');duoLeft.classList.remove('v708-memory-shadow');duoRight.classList.remove('v708-memory-shadow');}
@@ -9528,6 +9566,7 @@ function showV178Holding(type){
    e.stopPropagation();
    const value=Number(button.dataset.v197Night)||0;
    const selected=available.find(choice=>choice.value===value);if(!selected)return;
+   if(selected.name==='야간순찰 자원')v711RecordPatrolSelection();
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
    if(selected.name==='쓰레기장')window.SHINDO_applyAffinityEvent?.('afternoon','쓰레기장 수색',activityDay);
    if(selected.name==='탈출 시도')window.SHINDO_applyAffinityEvent?.('afternoon','탈출 시도',activityDay);
