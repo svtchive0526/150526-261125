@@ -17122,6 +17122,7 @@ function v585EvidenceLine(count=v582EndingCount()){return count===10?154:count>=
 function v585Explored(){return v572LeaderSelected(10)||v572LeaderSelected(11)}
 function v585Next(current){
  const n=scenes[current]?.v585Seq;if(!n)return null;
+ if(scenes[current].v696Stay)return n<1271?V696_AT(n+1):null;
  if(n===153)return V585_AT(v585EvidenceLine());
  if(n>=154&&n<=156)return V585_AT(157);
  if(n===170)return V585_AT(v554Dead('준휘')?259:171);
@@ -17255,7 +17256,8 @@ window.addEventListener('message',event=>{
 });
 function v585Control(scene){
  const n=scene.v585Seq,after=(ms,to)=>{v554Hide();v573ScheduleDay11(scene,ms,()=>v471Move(to));};
- if(scene.v585Pending==='stay'){v576Pending('12일차 최종 선택','하루 더 머무르는 스크립트는 아직 등록되지 않았습니다.');return;}
+ if(scene.v585Pending==='stay'){v471Move(V696_AT(1265));return;}
+ if(scene.v696Stay&&n===1271){v554Hide();v471FadeJump(v696Day13Entry(v582EndingCount()),690);return;}
  if(n===149){v471Move(V585_AT(150));return;}
  if(n===150){after(690,V585_AT(151));return;}
  if(n===157){const labels=['지금 바로 탈출한다.','아니다. 하루 더 머물러야겠다.'];v316ShowChoices('어떻게 할까?',labels,i=>{window.SHINDO_addPlayRecord?.('선택',labels[i],12);v471Move(i?V585_STAY:v652Entry());});return;}
@@ -20668,6 +20670,12 @@ function v695Control(row){
  else if(!overlay.querySelector('.v592-gunsal')){v573ScheduleDay11(row,690,()=>{if(v688Kind)v688Fade(1800);v592ShowEnding(row);});}
  return true;
 }
+
+// V696: append-only day-12 stay dialogue; reuse the existing day-13 intro by evidence count.
+const V696_START=scenes.length,V696_AT=n=>V696_START+n-1265;
+const V696_ROWS=[{"kind":"dialogue","text":"아직은 일러.","v585Seq":1265,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"조금 더 준비가 필요해...","v585Seq":1266,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"그렇지만 내일은 반드시 나가야 한다.","v585Seq":1267,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"내일이 지나면 어떻게 될 지 몰라.","v585Seq":1268,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"오늘은 더 푹 자 둬야겠다.","v585Seq":1269,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"아무 일도 없이 지나가길...","v585Seq":1270,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"v585-control","text":"","v585Seq":1271,"v696Stay":true,"v486Story":true,"storyDay":12,"activityType":"저녁시간","backdrop":"bg-bongbong-room.jpg","clearPortrait":true}];
+scenes.push(...V696_ROWS);
+function v696Day13Entry(count){return count<6?V637_AT(832):V585_AT(158);}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
