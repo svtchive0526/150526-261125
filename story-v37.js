@@ -4186,6 +4186,7 @@ function v298ContinueRegularAfternoon(day){
  if(d===3){v291EnterDay3Afternoon();return;}
  if(d===10){v553StartConfession();return;}
  if(d===5||d===6){v316AfternoonStart(d);return;}
+ if(d===8){if(v441PoliceContact())v519StartConfession();else v520StartConfession();return;}
  const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===d);
  if(target>=0){stopEveningTick();localStorage.removeItem(V219_MODE_KEY);const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;locked=false;index=target;save();render();return}
  v292ShowPendingAfternoon(d);
