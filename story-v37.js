@@ -20465,17 +20465,21 @@ content.addEventListener('click',e=>{if(scenes[index]?.v672Mail==='play'&&e.targ
 content.addEventListener('copy',e=>{if(scenes[index]?.v672Mail==='play'&&e.clipboardData){e.clipboardData.setData('text/plain',String(window.getSelection()).replace(/\u200B/g,''));e.preventDefault();}});
 
 function v672MailClose(){v672MailHandle?.destroy();v672MailHandle=null;}
+// V707: prefer Soonyoung, or the sole surviving officer; otherwise retain the original random selection.
+function v707PoliceMailSpeaker(people,previous,random=Math.random){if(people.includes('순영'))return '순영';if(people.length===1)return people[0];if(people.includes(previous))return previous;return people[Math.floor(random()*people.length)]||'경찰';}
 function v672MailSync(scene){
  if(scene?.v672Mail!=='play'||!overlay.classList.contains('active')){v672MailClose();return;}
  if(v672MailHandle)return;
  if(!window.ShindoMail672)return;
  const alive=!!scene.v685Alive,key=alive?'v685MailState':'v672MailState',resultKey=alive?'v685MailResult':'v672MailResult';
  const target=success=>alive?V685_AT(success?1043:1044):V672_MAIL_START+(success?2:3);
+ const people=alive?v684People():v670Participants();
  const saved=v662State()[key];
+ if(saved?.policePrompt){const speaker=v707PoliceMailSpeaker(people,saved.policeSpeaker);if(saved.policeSpeaker!==speaker){saved.policeSpeaker=speaker;v662Set({[key]:saved});}}
  if(saved?.phase==='done'&&saved.result){v662Set({[resultKey]:saved.result});v471Move(target(saved.result.success));return;}
  stopVnTyping(true);
  v692ReleaseMailCache();
- v672MailHandle=window.ShindoMail672.mount(overlay,{saved,dialogue:v674Dialogue,policeSpeaker:()=>{const a=alive?v684People():v670Participants();return a[Math.floor(Math.random()*a.length)]||'경찰';},save:st=>v662Set({[key]:st}),done:r=>{v662Set({[resultKey]:r});v672MailHandle=null;v471Move(target(r.success));}});
+ v672MailHandle=window.ShindoMail672.mount(overlay,{saved,dialogue:v674Dialogue,policeSpeaker:()=>v707PoliceMailSpeaker(people),save:st=>v662Set({[key]:st}),done:r=>{v662Set({[resultKey]:r});v672MailHandle=null;v471Move(target(r.success));}});
 }
 
 // V684 — append-only police escape. Common sequence has its own entry and ending IDs.
