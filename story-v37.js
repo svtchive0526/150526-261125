@@ -363,16 +363,16 @@ const scenes=[
 const PRAYER_SCENE_START=scenes.length;
 scenes.push(
  {kind:'narration',text:'기도관 내부는 고풍스럽다. 은은한 햇빛이 고동색 장의자 위로 드리운다.',prayerRoom:true,prayerStart:true,clearPortrait:true},
- {kind:'narration',text:'신도들 틈에 섞여 기도해야겠다. 신성한 기분마저 드는 것 같다.',prayerRoom:true},
+ {kind:'narration',text:'신도들 틈에 섞여 기도했다. 신성한 기분마저 들었다.',prayerRoom:true},
  {kind:'prayer-wait',duration:3000,prayerRoom:true},
  {kind:'narration',text:'기도는 끝났다. 이제 슬슬 정보를 캘 시간이다.',prayerRoom:true},
- {kind:'narration',text:'마침 일손이 필요해 보이는 신도들이 눈에 들어왔다.',prayerRoom:true},
+ {kind:'narration',text:'마침 일손이 필요해보이는 신도들이 눈에 들어온다.',prayerRoom:true},
  {kind:'prayer-choice',prayerRoom:true},
  // 1. 단상 위 청소 / 한솔
- {kind:'narration',text:'지저분한 단상 위를 치우고 있는데, 웬 사제복을 입은 남자가 이쪽으로 걸어오는 듯 하다.',prayerBranch:1,prayerRoom:true,prayerAudio:'clean-start',clearPortrait:true},
+ {kind:'narration',text:'지저분한 단상 위를 치우고 있는데, 웬 사제복을 입은 남자가 이쪽으로 걸어온다.',prayerBranch:1,prayerRoom:true,prayerAudio:'clean-start',clearPortrait:true},
  {kind:'dialogue',speaker:'한솔',text:'어이구, 감사합니다… 이거 제 일인데.',prayerBranch:1,prayerRoom:true,maskSpeaker:true,portrait:'hansol-body1-smile-v103'},
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(감사는 한데 그닥 죄송하게는 안 보이는 얼굴...)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-smile-v103'},
- {kind:'dialogue',speaker:'주인공',inner:true,text:'(약간 이국적인 느낌이 나는 미남같다.)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-smile-v103'},
+ {kind:'dialogue',speaker:'주인공',inner:true,text:'(이국적인 느낌이 나는 미남이다.)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-smile-v103'},
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(이야, 이목구비가 여기 풍경보다 훤하다...)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-smile-v103',prayerAudio:'clean-fade'},
  {kind:'narration',text:'말을 섞다 보니 알게 된 것들이 있었다.',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-default-v103'},
  {kind:'narration',text:'우선, 그의 이름은 최한솔이다. 무려 사제다.',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-default-v103',revealHansol:true},
@@ -380,7 +380,7 @@ scenes.push(
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(하지만 사제라기엔 그는 어딘가… 헐랭한걸..?)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-default-v103'},
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(영어로 된 성경을 웅얼대며 읽거나, 창밖을 멍하니 쳐다보는 게 대부분...)',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-default-v103'},
  {kind:'narration',text:'신도들의 기도에도 크게 진실된 반응을 보이지 않는다.',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-default-v103'},
- {kind:'narration',text:'사제임에도 크게 신앙심이 있는 것처럼 보이진 않는 듯 하다.',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-annoyed-v103'},
+ {kind:'narration',text:'사제임에도 크게 신앙심이 있는 것처럼 보이진 않는데...?',prayerBranch:1,prayerRoom:true,portrait:'hansol-body1-annoyed-v103'},
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(대체 무슨 생각을 하는 거지?)',prayerBranch:1,prayerRoom:true,clearPortrait:true},
  {kind:'dialogue',speaker:'주인공',inner:true,text:'(흠… 파고들만 할지도 모르겠다.)',prayerBranch:1,prayerRoom:true},
  {kind:'prayer-end',prayerBranch:1,prayerRoom:true},
@@ -581,7 +581,7 @@ scenes.push(
 const LIVING_SCENE_START=scenes.length;
 scenes.push(
  {"kind":"narration","livingHall":true,"text":"나를 포함한 신도 대부분이 생활하는 생활관이다.","livingLocation":"interior","clearPortrait":true},
- {"kind":"narration","livingHall":true,"text":"여기서는 신도들이 오늘 하루 먹을 식사 준비를 한다고 한다.","livingLocation":"interior","clearPortrait":true},
+ {"kind":"narration","livingHall":true,"text":"여기서는 신도들이 하루 먹을 음식을 준비한다.","livingLocation":"interior","clearPortrait":true},
  {"kind":"narration","livingHall":true,"text":"나 역시 한쪽에 자리잡고 채소를 다듬으며 일손을 보태는 중이다.","livingLocation":"interior","clearPortrait":true},
  {"kind":"narration","livingHall":true,"text":"어느새 준비가 얼추 끝났다.","livingLocation":"interior","clearPortrait":true},
  {"kind":"narration","livingHall":true,"text":"슬슬 정보라도 수집하러 가볼까나.","livingLocation":"interior","clearPortrait":true},
@@ -826,8 +826,8 @@ const EVENING_DAY2_START=scenes.length;
 scenes.push(
  {"kind":"narration","eveningDay2":true,"eveningLocation":"square","text":"오전 활동을 마치고 이것저것 하다보니, 어느새 해가 기울고 있었다.","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"square","text":"오늘은 뭘 건졌을까. 아니, 뭘 말해야 할까.","speaker":"주인공","clearPortrait":true},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"outside","text":"신도들이 하나둘 고해소 쪽으로 걸음을 옮기고 있다.","clearPortrait":true},
- {"kind":"dialogue","eveningDay2":true,"eveningLocation":"outside","text":"고해성사 시간이구나.","speaker":"주인공","clearPortrait":true},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"outside","text":"신도들이 하나둘 고해소 쪽으로 걸음을 옮긴다.","clearPortrait":true},
+ {"kind":"dialogue","eveningDay2":true,"eveningLocation":"outside","text":"고해성사 시간이다.","speaker":"주인공","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"outside","eveningMorningConfessionalOnly":true,"text":"오전에도 갔는데, 또 가야하는군.","speaker":"주인공","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"inside","eveningMorningConfessionalOnly":true,"text":"김봉봉씨. 또 보네요.","speaker":"원우","portrait":"wonwoo-body2-default","sound":"confessionDoor"},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"inside","text":"고해소는 신성한 장소입니다.","speaker":"원우","portrait":"wonwoo-body2-default","sound":"confessionDoor","soundOnlyWithoutMorningConfessional":true},
@@ -845,8 +845,8 @@ scenes.push(
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"dark","text":"신도님,","speaker":"원우","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.1,"boldAll":true,"fontScale":1.2},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"dark","text":"혹시 더 궁금한 건 없으십니까?","speaker":"원우","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.1,"boldAll":true,"fontScale":1.2},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"dark","text":"(뭐지?)","speaker":"주인공","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.1},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"dark","text":"차마 고개도 들지 못하겠다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.2},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"dark","text":"고해소의 나무 바닥을 뚫어져라 노려보게 된다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.3},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"dark","text":"","v709SkipRemovedLine":true,"portrait":"wonwoo-body2-eyesclosed","eveningShade":0.2},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"dark","text":"고해소의 나무 바닥을 뚫어져라 노려봤다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.3},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"dark","text":"(질문의 의중을 파악해야 하는데...)","speaker":"주인공","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.4},
  {"kind":"evening-choice","eveningDay2":true,"eveningLocation":"dark"},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"dark","text":"카밀레교에 대해 좋은 기사를 쓰고 싶다고 얘기했다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.5,"eveningBranch":1},
@@ -958,7 +958,7 @@ scenes.push(
 const V178_OFFSET=scenes.length;
 scenes.push(
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"living","v178":true,"text":"사람 잘못 보신 것 같습니다.","speaker":"주인공","portrait":"seungkwan-body1-thinking","portraitFadeOutAfter":true},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"living","v178":true,"text":"차갑게 말하고 돌아섰다. 심장이 몹시 두근거린다.","clearPortrait":true},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"living","v178":true,"text":"차갑게 말하고 돌아섰다. 심장이 몹시 두근거렸다.","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"living","v178":true,"text":"(부승관, 그는 누구고 어째서 내 정체를 알고 있는 거지?)","speaker":"주인공","clearPortrait":true},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"living","v178":true,"text":"아니, 지금은 이럴 때가 아니다.","speaker":"주인공","clearPortrait":true},
  {"kind":"v178-hold","eveningDay2":true,"eveningLocation":"living","v178":true,"v178Hold":"deny"},
@@ -2526,8 +2526,8 @@ const V291_DAY3_PM_START=scenes.length;
 scenes.push(
  {"kind":"narration","eveningLocation":"square","text":"오늘도 오전 활동을 무사히 넘겼다.","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":1},
  {"kind":"dialogue","eveningLocation":"square","text":"나도 이 곳에 적응해가는구나…","speaker":"주인공","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":2},
- {"kind":"narration","eveningLocation":"outside","text":"신도들이 하나둘 고해소 쪽으로 걸음을 옮기고 있다.","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":3},
- {"kind":"dialogue","eveningLocation":"outside","text":"오늘도 고해성사 시간이구나.","speaker":"주인공","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":4},
+ {"kind":"narration","eveningLocation":"outside","text":"신도들이 하나둘 고해소 쪽으로 걸음을 옮긴다.","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":3},
+ {"kind":"dialogue","eveningLocation":"outside","text":"오늘도 고해성사 시간이다.","speaker":"주인공","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":4},
  {"kind":"dialogue","eveningLocation":"outside","text":"오전에도 갔는데, 또 가야하는군.","speaker":"주인공","clearPortrait":true,"v291Day3Confession":true,"v291CsvOrder":5,"v291Day3MorningOnly":true},
  {"kind":"dialogue","eveningLocation":"inside","text":"김봉봉씨. 자주 뵙는 것 같습니다.","speaker":"원우","portrait":"wonwoo-body2-default","sound":"confessionDoor","v291Day3Confession":true,"v291CsvOrder":6,"v291Day3MorningOnly":true},
  {"kind":"dialogue","eveningLocation":"inside","text":"고해소는 신성한 장소입니다.","speaker":"원우","portrait":"wonwoo-body2-default","sound":"confessionDoor","v291Day3Confession":true,"v291CsvOrder":7,"v291DoorSoundUnlessMorningConf":true},
@@ -2546,7 +2546,7 @@ scenes.push(
  {"kind":"dialogue","eveningLocation":"dark","text":"혹시 더 궁금한 건 없으십니까?","speaker":"원우","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.1,"boldAll":true,"fontScale":1.2,"v291Day3Confession":true,"v291CsvOrder":20},
  {"kind":"dialogue","eveningLocation":"dark","text":"(뭐지?)","speaker":"주인공","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.1,"v291Day3Confession":true,"v291CsvOrder":21},
  {"kind":"narration","eveningLocation":"dark","text":"어제도 이러더니, 오늘도.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.2,"v291Day3Confession":true,"v291CsvOrder":22},
- {"kind":"narration","eveningLocation":"dark","text":"고해소의 나무 바닥을 뚫어져라 노려보게 된다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.3,"v291Day3Confession":true,"v291CsvOrder":23},
+ {"kind":"narration","eveningLocation":"dark","text":"고해소의 나무 바닥을 뚫어져라 노려봤다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.3,"v291Day3Confession":true,"v291CsvOrder":23},
  {"kind":"dialogue","eveningLocation":"dark","text":"(정말 나한테 원하는게 무엇이길래?)","speaker":"주인공","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.4,"v291Day3Confession":true,"v291CsvOrder":24},
  {"kind":"v291-day3-choice","eveningLocation":"dark","v291Day3Confession":true,"v291CsvOrder":25,"text":"","v291OptionText":"① 정보를 수집해보자 | ② 오늘도 함구하자"},
  {"kind":"narration","eveningLocation":"dark","text":"카밀레교에 대해 좋은 기사를 쓰고 싶다고 얘기했다.","portrait":"wonwoo-body2-eyesclosed","eveningShade":0.5,"v291Day3Confession":true,"v291CsvOrder":26,"v291Branch":1},
@@ -7681,6 +7681,8 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ // V709: retain the retired dialogue index for existing saves; do not display it.
+ if(scenes[index]?.v709SkipRemovedLine){v471Move(index+1);return;}
  if(!scenes[index]?.v499Day4Memory){portrait.classList.remove('v708-memory-shadow');duoLeft.classList.remove('v708-memory-shadow');duoRight.classList.remove('v708-memory-shadow');}
  if(scenes[index]?.v695Failure&&v695Control(scenes[index]))return;
  if(scenes[index]?.v693Seq&&v693Control(scenes[index]))return;
