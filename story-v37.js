@@ -7101,6 +7101,99 @@ const SKIP_REPLAY='shindo_area_skip_replay_v171';
 // real playthrough. The old global ending flag is retained as a legacy
 // non-story key, but no longer confers eligibility or gets written.
 const V625_SKIP_UNLOCK='shindo_skip_ending_unlocked_v625';
+// V739: Permanent ending collection; one independent key per awarded ending.
+// This metadata is never included in story checkpoints or rewound by retries.
+const V739_COLLECTION_PREFIX='shindo_ending_collection_v739_';
+const V739_COLLECTION=[
+ [['salvation','구원'],['flight','도주'],['judgment','심판'],['escape','탈출']],
+ [['gyeollyeol','결렬'],['dogodai','독고다이'],['jilsi','질시'],['gyeolsok','결속'],['hyungje','형제'],['tongkwae','통쾌'],['doksil','독실'],['wiban','위반'],['mollak','몰락'],['sunjik','순직'],['revenge','복수'],['rapture','휴거'],['opan','오판'],['gunshot','총살'],['shortfall','미달'],['fanatic','광신도'],['gaekgi','객기']]
+];
+const V739_COLLECTION_IDS=new Set(V739_COLLECTION.flat().map(([id])=>id));
+function v739Unlocked(id){
+ try{return localStorage.getItem(V739_COLLECTION_PREFIX+id)==='1'}catch(_){return false}
+}
+function v739MarkEnding(end,id){
+ if(!V739_COLLECTION_IDS.has(id))return;
+ end.dataset.v739EndingId=id;
+ // Debug/test starts must never award an achievement.
+ if(v585Testing()||!overlay.classList.contains('active'))return;
+ try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
+}
+function v739ShowCollection(end){
+ if(!end)return;
+ const current=end.dataset.v739EndingId;
+ const unlocked=V739_COLLECTION.flat().filter(([id])=>v739Unlocked(id)).length;
+ const section=document.createElement('section');
+ section.className='v739-collection';section.setAttribute('aria-label','엔딩 해금 현황');
+ const header=document.createElement('header');header.className='v739-collection-head';
+ const h=document.createElement('h2');h.textContent='엔딩 해금 현황';
+ const count=document.createElement('span');count.className='v739-count';count.textContent=unlocked+' / '+V739_COLLECTION_IDS.size;header.append(h,count);section.append(header);
+ V739_COLLECTION.forEach((items,i)=>{
+  const row=document.createElement('div');row.className=i?'v739-ending-row v739-ending-other':'v739-ending-row v739-ending-main';row.setAttribute('role','list');row.setAttribute('aria-label',i?'기타 엔딩':'주요 엔딩');
+  if(i)row.tabIndex=0;
+  items.forEach(([id,title])=>{
+   const open=v739Unlocked(id),card=document.createElement('div');
+   card.className='v739-ending-card'+(open?' is-unlocked':'')+(open&&id===current&&!v585Testing()?' is-current':'');
+   card.setAttribute('role','listitem');card.setAttribute('aria-label',open?title+' 엔딩 해금':'미해금 엔딩');
+   // No hidden title, description, or route hints are placed in locked cards.
+   const icon=document.createElement('span');icon.className='v739-card-icon';icon.setAttribute('aria-hidden','true');
+   if(open)icon.textContent='✓';else icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg>';
+   const label=document.createElement('span');label.className='v739-card-name';label.textContent=open?title:'???';
+   card.append(icon,label);row.append(card);
+  });
+  section.append(row);
+ });
+ // Keep all existing restart actions: only the title/wordmark content changes.
+ // Call sites run at the exact former logo transition or final-art completion.
+ end.classList.add('v739-collection-screen');end.replaceChildren(section);
+ // Show the just-earned card even if it is outside the initial lower-row viewport.
+ requestAnimationFrame(()=>{
+  if(!end.isConnected)return;
+  const rail=section.querySelector('.v739-ending-other'),active=rail?.querySelector('.is-current');
+  if(rail&&active){
+   const view=rail.getBoundingClientRect(),rect=active.getBoundingClientRect();
+   if(rect.right>view.right||rect.left<view.left)rail.scrollLeft+=rect.left-view.left-(view.width-rect.width)/2;
+  }
+ });
+}
+const v739CollectionStyle=document.createElement('style');
+v739CollectionStyle.textContent=`
+#shindo-vn .shindo-ending.v739-collection-screen{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:28px!important;padding:24px 22px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#080808!important}
+#shindo-vn .v739-collection{display:flex;flex-direction:column;gap:20px;width:min(100%,1460px);min-width:0;flex:none;animation:vn-image-appear .7s ease both;box-sizing:border-box;color:#eee;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em}
+#shindo-vn .v739-collection-head{display:flex;flex-direction:column;align-items:center;gap:8px}
+#shindo-vn .v739-collection-head h2{margin:0;font-size:clamp(21px,3vw,32px);font-weight:750;color:#eee;line-height:1.3}
+#shindo-vn .v739-count{font-size:16px;color:#aaa;font-variant-numeric:tabular-nums}
+#shindo-vn .v739-ending-row{box-sizing:border-box;min-width:0;display:grid;gap:8px}
+#shindo-vn .v739-ending-main{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,600px);align-self:center}
+#shindo-vn .v739-ending-other{grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);width:100%;overflow-x:auto;overflow-y:hidden;padding:14px 0 9px;border-top:1px solid #303030;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#646464 #171717;-webkit-overflow-scrolling:touch}
+#shindo-vn .v739-ending-other::-webkit-scrollbar{height:5px}
+#shindo-vn .v739-ending-other::-webkit-scrollbar-thumb{border-radius:5px;background:#646464}
+#shindo-vn .v739-ending-card{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #383838;border-radius:6px;background:#171717;color:#808080;box-sizing:border-box;scroll-snap-align:start}
+#shindo-vn .v739-ending-other .v739-ending-card{min-height:70px;gap:5px}
+#shindo-vn .v739-card-icon{display:flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:19px;line-height:1;color:inherit}
+#shindo-vn .v739-card-icon svg{width:100%;height:100%}
+#shindo-vn .v739-card-name{font-size:15px;line-height:1.3;font-weight:650;white-space:nowrap}
+#shindo-vn .v739-ending-main .v739-card-name{font-size:18px}
+#shindo-vn .v739-ending-card.is-unlocked{background:#281111;border-color:#743939;color:#e6b1b1}
+#shindo-vn .v739-ending-card.is-current{background:#3a1717;border-color:#ba5353;color:#f1d4d4}
+#shindo-vn .v739-collection-screen>.v4973-restart-group,#shindo-vn .v739-collection-screen>.shindo-restart{position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:none;max-width:100%}
+#shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{position:static!important;inset:auto!important;transform:none!important}
+@media(max-width:750px){
+ #shindo-vn .shindo-ending.v739-collection-screen{padding:20px 14px!important;gap:22px!important}
+ #shindo-vn .v739-collection{gap:16px}
+ #shindo-vn .v739-ending-row{gap:6px}
+ #shindo-vn .v739-ending-main{width:100%}
+ #shindo-vn .v739-ending-card{min-height:76px;gap:5px}
+ #shindo-vn .v739-ending-main .v739-card-name{font-size:15px}
+ #shindo-vn .v739-ending-other{grid-auto-columns:68px}
+ #shindo-vn .v739-ending-other .v739-ending-card{min-height:64px}
+ #shindo-vn .v739-card-name{font-size:13px}
+ #shindo-vn .v739-collection-screen>.shindo-restart{font-size:14px}
+}
+@media(max-height:490px){#shindo-vn .shindo-ending.v739-collection-screen{justify-content:flex-start!important;gap:15px!important}}
+`;
+document.head.append(v739CollectionStyle);
+
 const V731_READ_PREFIX='shindo_skip_read_v731_';
 const V731_ROUND_KEY=V731_READ_PREFIX+'round';
 let v731RenderedKnown=false,v731RenderedRound=0;
@@ -8893,7 +8986,7 @@ const V295_NON_STORY_KEYS=new Set([
  KEY,'shindo_story_started_v37','shindo_sleep_gate_v48',V295_CHECKPOINT_SNAPSHOTS,
  V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,'shindo_scene_index_migrated_v176',V625_SKIP_UNLOCK
 ]);
-const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_','shindo_game_settings_',V731_READ_PREFIX];
+const V295_NON_STORY_PREFIXES=['shindo_mail_','shindo_church_','shindo_attachment_','shindo_browser_','shindo_beta_feedback_','shindo_phone_','shindo_game_settings_',V731_READ_PREFIX,'shindo_ending_collection_v739_'];
 function v295IsStoryStateKey(key){
  if(key==='shindo_v554_leader_state')return true;
  return key?.startsWith('shindo_')&&!V295_NON_STORY_KEYS.has(key)&&
@@ -9559,10 +9652,10 @@ function showV205BadEnding(){stopGongyangBell();
  v205StopChoice();areaSkipButton.hidden=true;stopEveningTick();stopEveningWalk();stopVnTyping(false);stopV178Bell();
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  applySceneBackdrop(index,scenes[index]);locked=true;
- const end=document.createElement('div');end.className='shindo-ending v205-ending';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending';v739MarkEnding(end,'gyeollyeol');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">결렬</h1><p>'+ ((scenes[index]?.v554Seq===593||scenes[index]?.v587Seq===297)?'들켰다. 다음에는 신중하기를.':'설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.') +'</p></div>';
  overlay.appendChild(end);
- endingTimers.push(setTimeout(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},2000));
+ endingTimers.push(setTimeout(()=>{v739ShowCollection(end)},2000));
  endingTimers.push(setTimeout(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='1일차부터 다시 시작';b.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1()};end.appendChild(b)},4000));
 }
 function showV205Day3(){
@@ -9777,10 +9870,10 @@ function showV178Dogodai(){stopGongyangBell();v207StopEscapeMusic();
  areaSkipButton.hidden=true;/* V570: offering bell stopped at ending entry */stopEveningTick();stopEveningWalk();v178Patrol(null);clearTimeout(timer);stopVnTyping(false);
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  applySceneBackdrop(index,scenes[index]);locked=true;
- const end=document.createElement('div');end.className='shindo-ending v178-dogodai';
+ const end=document.createElement('div');end.className='shindo-ending v178-dogodai';v739MarkEnding(end,'dogodai');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">독고다이</h1><p>내민 손을 제때 잡는 것도 능력이다.</p></div>';
  overlay.appendChild(end);
- endingTimers.push(setTimeout(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},2000));
+ endingTimers.push(setTimeout(()=>{v739ShowCollection(end)},2000));
  endingTimers.push(setTimeout(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='1일차부터 다시 시작';b.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1()};end.appendChild(b)},4000));
 }
 function showV197IncineratorCheck(){
@@ -10532,14 +10625,14 @@ function showJilsiEnding(){
  stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';overlay.classList.add('confession-blackout');locked=true;
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-jilsi';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-jilsi';v739MarkEnding(end,'jilsi');
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">질시</h1><p>밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.</p></div></div>';
  overlay.appendChild(end);
  const titleCopy=end.querySelector('.shindo-ending-copy');
  requestAnimationFrame(()=>requestAnimationFrame(()=>titleCopy?.classList.add('is-visible')));
  const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3500);
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
+ later(()=>{v739ShowCollection(end)},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
 // V735: all game-over restart buttons use the existing Day 1 morning entry.
@@ -10556,7 +10649,7 @@ function showGyeolsokEnding(){
  overlay.classList.remove('v335-gyeolsok-art','v336-gyeolsok-art-fading','v336-gyeolsok-day-shield','v336-gyeolsok-day-reveal');
  overlay.classList.add('confession-blackout','v339-gyeolsok-ending');storyUnderlay.classList.add('visible');storyUnderlay.style.opacity='1';
  storyBackdrop.classList.add('v339-gyeolsok-hidden');storyBackdrop.style.opacity='0';locked=true;
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-gyeolsok';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-gyeolsok';v739MarkEnding(end,'gyeolsok');
  // Black screen ONLY: artwork has already disappeared before the last narration.
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">결속</h1><p>거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.<br>그 속에서 행복하기만 하다면.</p></div></div>';
  overlay.appendChild(end);
@@ -10564,7 +10657,7 @@ function showGyeolsokEnding(){
  const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));
  later(()=>copy?.classList.add('is-visible'),3000);
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},8000);
+ later(()=>{v739ShowCollection(end)},8000);
  later(()=>{v336EndGyeolsokBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000);
 }
 function v344ShowHyungjeDayTitle(){
@@ -10625,18 +10718,18 @@ function showHyungjeEnding(){
  stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}
  overlay.classList.add('confession-blackout');locked=true;
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-hyungje';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-hyungje';v739MarkEnding(end,'hyungje');
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">형제</h1><p>보고 있어? 내가 네 복수를 했어.<br>다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…</p></div></div>';
  overlay.appendChild(end);
  const copy=end.querySelector('.shindo-ending-copy');
  const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));
  later(()=>copy?.classList.add('is-visible'),200);
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
+ later(()=>{v739ShowCollection(end)},5000);
  later(()=>{v344EndAftermathBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},7000);
 }
-function showEnding(){stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+TONGKWAE_ENDING_ILLUSTRATION+'" alt="통쾌 엔딩 일러스트"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">통쾌</h1><p>사람이 하고 싶은 말은 하고 살아야지!<br>물론 그러다 죽을 수도 있긴 하지만.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},8000);later(()=>{v334EndTongkwaeBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
-function showDoksilEnding(){v334StopTongkwaeBgm();stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+DOKSIL_ENDING_ILLUSTRATION+'" alt="독실 엔딩 일러스트"><div class="shindo-ending-copy"><img class="shindo-ending-title-image" src="story-illustrations/ending-doksil-title.png" alt="독실"><p>신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},8000);later(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
+function showEnding(){stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';v739MarkEnding(end,'tongkwae');end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+TONGKWAE_ENDING_ILLUSTRATION+'" alt="통쾌 엔딩 일러스트"><div class="shindo-ending-copy"><h1 style="font-size:clamp(52px,10vw,110px);margin-bottom:15px;">통쾌</h1><p>사람이 하고 싶은 말은 하고 살아야지!<br>물론 그러다 죽을 수도 있긴 하지만.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{v739ShowCollection(end)},8000);later(()=>{v334EndTongkwaeBgm();const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
+function showDoksilEnding(){v334StopTongkwaeBgm();stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const center=overlay.querySelector('.vn-center');if(center){center.style.display='none';center.classList.remove('v344-center-text');}overlay.classList.add('confession-blackout');locked=true;const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil';v739MarkEnding(end,'doksil');end.innerHTML='<div class="shindo-ending-stage"><img class="shindo-ending-illustration" src="'+DOKSIL_ENDING_ILLUSTRATION+'" alt="독실 엔딩 일러스트"><div class="shindo-ending-copy"><img class="shindo-ending-title-image" src="story-illustrations/ending-doksil-title.png" alt="독실"><p>신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.</p></div></div>';overlay.appendChild(end);const art=end.querySelector('.shindo-ending-illustration');const copy=end.querySelector('.shindo-ending-copy');const later=(fn,ms)=>endingTimers.push(setTimeout(fn,ms));requestAnimationFrame(()=>{if(art){void art.offsetWidth;art.classList.add('is-visible')}});later(()=>{art?.classList.add('is-fading-out');copy?.classList.add('is-visible')},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},6000);later(()=>{v739ShowCollection(end)},8000);later(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b)},10000)}
 
 // V270: audio, scene timing, and ending are scoped to this route.
 const V270_WIBAN_DAY_KEY='shindo_wiban_trigger_day_v270';
@@ -10871,7 +10964,7 @@ function v270ShowEnding(){stopGongyangBell();
  box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
  locked=true;
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-wiban';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-wiban';v739MarkEnding(end,'wiban');
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><div class="v270-wiban-title">위반</div><p>공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.</p></div></div>';
  overlay.appendChild(end);
  const copy=end.querySelector('.shindo-ending-copy');
@@ -10879,7 +10972,7 @@ function v270ShowEnding(){stopGongyangBell();
  requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
  // Keep the remainder of the original ending sequence (logo and replay button).
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
+ later(()=>{v739ShowCollection(end)},5000);
  later(()=>{
   const b=document.createElement('button');b.className='shindo-restart';b.textContent='처음부터 다시 하기';
   b.onclick=e=>{e.stopPropagation();v270StopMusic();v270StopBell();
@@ -13302,7 +13395,7 @@ function v486ShowSunjikEnding(v503Fall=false){
  overlay.querySelector('.vn-hint').style.display='none';
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';v739MarkEnding(end,v503Fall?'mollak':'sunjik');
  end.dataset.v727BranchRetry='1';
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>'+ (v503Fall?'몰락':'순직') +'</h1><p>'+ (v503Fall?'아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.':'정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.') +'</p></div></div>';
  overlay.appendChild(end);
@@ -13310,7 +13403,7 @@ function v486ShowSunjikEnding(v503Fall=false){
  const copy=end.querySelector('.shindo-ending-copy');
  requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
+ later(()=>{v739ShowCollection(end)},5000);
  later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v488StopBgm(0);v335RestartAfterEnding()};end.appendChild(b);v488StopBgm(2200)},7000);
 }
 
@@ -14812,9 +14905,9 @@ function v524PlayKnockTwice(){
 function v524ShowEnding(){
  stopVnTyping(false);stopEveningTick();v454StopTimer(true);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>복수</h1><p>등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.</p></div></div>';overlay.appendChild(end);
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';v739MarkEnding(end,'revenge');end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>복수</h1><p>등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.</p></div></div>';overlay.appendChild(end);
  const later=(cb,ms)=>endingTimers.push(setTimeout(cb,ms)),copy=end.querySelector('.shindo-ending-copy');requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
+ later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);later(()=>{v739ShowCollection(end)},5000);
  later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v524Clear();v335RestartAfterEnding()};end.appendChild(b);v524MusicEnding=true;v524StopMusic(true)},7000);
 }
 window.addEventListener('pagehide',v524RememberAudio);
@@ -15324,9 +15417,9 @@ function v528Control(scene){
 function v528ShowEnding(){
  stopVnTyping(false);stopEveningTick();v454StopTimer(true);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>휴거</h1><p>인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?</p></div></div>';overlay.appendChild(end);
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';v739MarkEnding(end,'rapture');end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>휴거</h1><p>인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?</p></div></div>';overlay.appendChild(end);
  const later=(cb,ms)=>endingTimers.push(setTimeout(cb,ms)),copy=end.querySelector('.shindo-ending-copy');requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
- later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5000);
+ later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);later(()=>{v739ShowCollection(end)},5000);
  later(()=>{const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.textContent='처음부터 다시 하기';b.onclick=e=>{e.stopPropagation();v335RestartAfterEnding()};end.appendChild(b);v528Ending=true;v528Stop(true)},7000);
 }
 function v528Clear(){v528Stop();v528Ending=false;localStorage.removeItem(V528_KEY)}
@@ -17442,9 +17535,9 @@ function v585BeforeAdvance(scene){
 function v585ShowEnding(scene){
  if(v585EndingScene===scene&&overlay.querySelector('.v585-opan'))return;
  v585EndingScene=scene;v585StopFeet();v585StopShake();stopGongyangBell();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending v205-ending v585-opan';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v585-opan';v739MarkEnding(end,'opan');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">오판</h1><p>탈출로 위치를 헷갈리면 어떡하니 봉봉아…</p></div>';overlay.append(end);
- endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)v739ShowCollection(end);},2000));
  endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;
   const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';
   if(v585Testing())b.dataset.v4973Bound='1';
@@ -18076,7 +18169,7 @@ scenes.push(
 {"kind":"dialogue","text":"그게 눈물 나게 그리웠다.","v587Seq":693,"v486Story":true,"storyDay":13,"activityType":"산 속 도로","backdrop":"bg-mountain-road.jpg","clearPortrait":true,"v600Source":{"순번":"693","일차":"13일차","활동구분":"산 속 도로","선택지구분":"탈출로를 뚫는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시 + 사무실에 숨는다. 선택 기록 있을 시.","캐릭터/그외":"주인공","출력대사":"그게 눈물 나게 그리웠다.","연출":"볼드체","일러스트":""},"speaker":"주인공","boldAll":true},
 {"kind":"v587-control","text":"","v587Seq":694,"v486Story":true,"storyDay":13,"activityType":"산 속 도로","backdrop":"","clearPortrait":true,"v600Source":{"순번":"694","일차":"13일차","활동구분":"산 속 도로","선택지구분":"탈출로를 뚫는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시 + 사무실에 숨는다. 선택 기록 있을 시.","캐릭터/그외":"","출력대사":"","연출":"화면 암전으로 페이드 아웃","일러스트":""}},
 {"kind":"v587-control","text":"[구원], 설명: 가장 완벽한 해피엔딩이다.","v587Seq":695,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"","clearPortrait":true,"v600Source":{"순번":"695","일차":"엔딩","활동구분":"엔딩","선택지구분":"탈출로를 뚫는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시 + 사무실에 숨는다. 선택 기록 있을 시. + 엔딩아이템 10개 모두 수집 시","캐릭터/그외":"엔딩","출력대사":"[구원], 설명: 가장 완벽한 해피엔딩이다.","연출":"","일러스트":""}},
-{"kind":"v587-control","text":"[도망], 설명: 가까스로 도망쳤다. 나도, 조슈아도.","v587Seq":696,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"","clearPortrait":true,"v600Source":{"순번":"696","일차":"엔딩","활동구분":"엔딩","선택지구분":"탈출로를 뚫는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시 + 사무실에 숨는다. 선택 기록 있을 시. + 엔딩아이템 6~9개 수집 시","캐릭터/그외":"엔딩","출력대사":"[도망], 설명: 가까스로 도망쳤다. 나도, 조슈아도.","연출":"","일러스트":""}}
+{"kind":"v587-control","text":"[도주], 설명: 가까스로 도주했다. 나도, 조슈아도.","v587Seq":696,"v486Story":true,"storyDay":13,"activityType":"엔딩","backdrop":"","clearPortrait":true,"v600Source":{"순번":"696","일차":"엔딩","활동구분":"엔딩","선택지구분":"탈출로를 뚫는다. 선택 시","출력조건":"도어락 잠금 해제 시 + 327번 선택지 모두 선택한 기록 있을 시 + 계단으로 숨는다. 선택 기록 있을 시 + 사무실에 숨는다. 선택 기록 있을 시. + 엔딩아이템 6~9개 수집 시","캐릭터/그외":"엔딩","출력대사":"[도주], 설명: 가까스로 도주했다. 나도, 조슈아도.","연출":"","일러스트":""}}
 );
 const V600_EPILOGUE={};
 for(const name of ["구원","탈출","미정"]){V600_EPILOGUE[name]=scenes.length;scenes.push({kind:"v587-control",v587Pending:"epilogue-"+name,storyDay:13,v486Story:true,activityType:"에필로그",backdrop:"",clearPortrait:true});}
@@ -18598,8 +18691,8 @@ function v601EscapeEndingTarget(count=v582EndingCount(),affinity=Number(v298GetA
 function v600SuccessEnding(scene){
  if(v587Ending===scene&&overlay.querySelector('.v600-success'))return;
  v587Ending=scene;v585StopShake();v587StopRoll();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
- const name=scene.v587Seq===695?'구원':'탈출',title=scene.v587Seq===695?'구원':'도망',desc=scene.v587Seq===695?'가장 완벽한 해피엔딩이다.':'가까스로 도망쳤다. 나도, 조슈아도.';
- const end=document.createElement('div');end.className='shindo-ending v205-ending v600-success';
+ const name=scene.v587Seq===695?'구원':'탈출',title=scene.v587Seq===695?'구원':'도주',desc=scene.v587Seq===695?'가장 완벽한 해피엔딩이다.':'가까스로 도주했다. 나도, 조슈아도.';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v600-success';v739MarkEnding(end,scene.v587Seq===695?'salvation':'flight');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">'+title+'</h1><p>'+desc+'</p></div>';overlay.append(end);
  v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V600_EPILOGUE[name]);});
 }
@@ -18622,16 +18715,16 @@ function v603TrueEnding(scene){
   end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title" style="font-size:clamp(48px,10vw,110px);color:#c00000;letter-spacing:-.04em;margin:0 0 18px">신도<span style="font-size:.65em;margin-left:.08em">新道</span></h1><p>부디 다들, 어디서든 잘 지내길.</p></div>';end.firstElementChild.style.animation="none";overlay.append(end);
   v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V603_AT(822));});return;
  }
- end.innerHTML='<div class="shindo-ending-copy v604-the-end-copy"><img class="v604-the-end-wordmark" src="story-ui/the-end-wordmark.png" alt="THE END"><p>감사합니다.</p></div>';
+ v739MarkEnding(end,scene.v693Seq===1183?'judgment':scene.v693Seq===1242?'escape':'salvation');v739ShowCollection(end);
  const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);overlay.append(end);
  for(const v of [...v587Voices])if(v.file==='LifeInMotion.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}
 }
 function v592ShowEnding(scene){
  if(v587Ending===scene&&overlay.querySelector('.v592-gunsal'))return;
  v587Ending=scene;for(const v of [...v587Voices])v587StopVoice(v);v585StopShake();v587StopRoll();stopGongyangBell();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending v205-ending v592-gunsal';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v592-gunsal';v739MarkEnding(end,'gunshot');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">총살</h1><p>잘 도망쳤어야지.</p></div>';overlay.append(end);
- endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)v739ShowCollection(end);},2000));
  endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);},4000));
 }
 const v587Style=document.createElement('style');v587Style.textContent=`#shindo-story-underlay.v591-motion-shield{display:block!important;position:fixed!important;inset:0!important;opacity:1!important;background:#000!important;transform:none!important;translate:none!important;rotate:none!important;scale:none!important;pointer-events:none!important}#shindo-vn .v587-eyelids{position:absolute;inset:0;z-index:9999;pointer-events:none;overflow:hidden}#shindo-vn .v587-eyelids i{position:absolute;left:0;right:0;height:51%;background:black;transform:scaleY(0);transition:transform .7s ease-in-out}#shindo-vn .v587-eyelids i:first-child{top:0;transform-origin:top}#shindo-vn .v587-eyelids i:last-child{bottom:0;transform-origin:bottom}#shindo-vn .v587-eyelids.closed i{transform:scaleY(1)}#shindo-vn .v604-the-end-copy{display:flex;flex-direction:column;align-items:center;gap:18px}#shindo-vn .v604-the-end-wordmark{display:block;width:clamp(200px,36vw,520px);max-width:82vw;height:auto}`;document.head.append(v587Style);
@@ -19377,8 +19470,8 @@ function v637Control(scene){const n=scene.v587Seq;v554Hide();v631StopSkip();
   Promise.all(names.map(async name=>{const key=V637_PORTRAITS[V637_NAMES.indexOf(name)];try{const path=await preloadOfficialPortrait(key);const metrics=await v359GetSoloMetrics(officialKeyToFilename(key),path);return {key,path,metrics};}catch(_){return null;}})).then(frames=>{if(scenes[index]!==scene||!layer.isConnected||v4973Restoring)return;let i=0;const tick=()=>{if(scenes[index]!==scene||!layer.isConnected)return;if(i>=frames.length){layer.style.opacity='0';v573ScheduleDay11(scene,650,()=>{layer.remove();v471Move(V637_AT(896));});return;}const frame=frames[i++];if(frame){v359ApplySoloProfile(frame.key,frame.metrics,img);img.src=frame.path;img.dataset.v638MontageKey=frame.key;img.hidden=false;}else{img.hidden=true;delete img.dataset.v638MontageKey;}v573ScheduleDay11(scene,500,tick);};tick();});return;
  }
  if(n===902){if(overlay.querySelector('.v637-art'))return;const layer=document.createElement('div');layer.className='v637-art';layer.style.cssText='position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center';const img=document.createElement('img');img.style.cssText='width:100%;height:100%;object-fit:cover';img.src='story-illustrations/ending-bad-v637.png';layer.append(img);overlay.append(layer);let started=false;const go=()=>{if(started||!layer.isConnected||scenes[index]!==scene)return;started=true;v573ScheduleDay11(scene,3000,()=>{layer.remove();v471Move(V637_AT(903));});};img.onload=go;img.onerror=go;if(img.complete)go();setTimeout(go,8000);return;}
- if(n===903){if(overlay.querySelector('.v637-ending'))return;v640CancelExplosion();v637StopRunning();for(const v of [...v587Voices]){if(v.file==='unnatural situation.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}else v587StopVoice(v);}overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v637-ending';end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">미달</h1><p>우리의 믿음을 허물기에 당신은 한참 부족합니다.</p></div>';overlay.append(end);
- endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ if(n===903){if(overlay.querySelector('.v637-ending'))return;v640CancelExplosion();v637StopRunning();for(const v of [...v587Voices]){if(v.file==='unnatural situation.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}else v587StopVoice(v);}overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v637-ending';v739MarkEnding(end,'shortfall');end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">미달</h1><p>우리의 믿음을 허물기에 당신은 한참 부족합니다.</p></div>';overlay.append(end);
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)v739ShowCollection(end);},2000));
  endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);},4000));return;}
 }
 function v637StartTest(names,count){
@@ -19545,7 +19638,7 @@ function v643Control(scene){const n=scene.v587Seq;v554Hide();v631StopSkip();
  if(n===1010){v471Move(V643_AT(1011));return;}
  if(n===1018||n===1019){if(overlay.querySelector('.v643-finale'))return;overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v603-finale v643-finale';end.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;text-align:center;z-index:100';overlay.append(end);
  if(n===1018){end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title" style="font-size:clamp(48px,10vw,110px);color:#c00000">신도<span style="font-size:.65em">新道</span></h1><p>전 교주 조슈아와 새로운 신도들은..<br>아직 잡히지 않았다.</p></div>';end.firstElementChild.style.animation='none';v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V643_AT(1019));});return;}
- end.innerHTML='<div class="shindo-ending-copy v604-the-end-copy"><img class="v604-the-end-wordmark" src="story-ui/the-end-wordmark.png" alt="THE END"><p>감사합니다.</p></div>';const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}window.SHINDO_requestFullResetV498?.('replay-v731');};end.append(b);
+ v739MarkEnding(end,'flight');v739ShowCollection(end);const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}window.SHINDO_requestFullResetV498?.('replay-v731');};end.append(b);
  for(const v of [...v587Voices])if(v.file==='sonican-ethereal.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}return;}
 }
 function v643StartTest(count,aff,missing,dead){if(v585Testing()||v4973Restoring)return;if(count===10&&aff>=90){alert('구원 엔딩 조건입니다.');return;}
@@ -19555,7 +19648,7 @@ function v643StartTest(count,aff,missing,dead){if(v585Testing()||v4973Restoring)
  localStorage.setItem('shindo_current_story_day_v109','13');localStorage.setItem('shindo_scene_index_migrated_v176','1');localStorage.setItem(KEY,String(V643_AT(904)));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');for(const k of Object.keys(session))sessionStorage.removeItem(k);
  clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v585Reset();v545ClearPopups();document.getElementById('shindo-feedback')?.classList.remove('sf-open');document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());endingTimers.forEach(clearTimeout);endingTimers.length=0;v471RemoveFade();box.style.opacity='';box.style.transition='';window.SHINDO_startStory();
  }catch(err){console.error('[V643]',err);if(v585Testing())v585ExitTest();else alert('테스트 시작 실패');}}
-function v643InstallTest(panel,after){const e=document.createElement('section');e.style.cssText=after.style.cssText;e.innerHTML='<strong>도망 에필로그 테스트 (904번)</strong><label>엔딩아이템 <select data-count>'+[6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')+'</select></label><label>조슈아 친밀도 <input data-aff type="number" min="0" max="100" value="80"></label><label><input data-missing type="checkbox">민규 실종</label>'+['명호','준휘','한솔'].map(n=>`<label><input type="checkbox" data-dead="${n}">${n} 사망</label>`).join('')+'<button data-start>테스트 시작</button><button data-exit>테스트 종료 · 기존 진행 복원</button>';after.after(e);e.querySelector('[data-start]').onclick=()=>v643StartTest(Number(e.querySelector('[data-count]').value),Math.max(0,Math.min(100,Number(e.querySelector('[data-aff]').value)||0)),e.querySelector('[data-missing]').checked,[...e.querySelectorAll('[data-dead]:checked')].map(x=>x.dataset.dead));e.querySelector('[data-exit]').onclick=()=>{if(v585Testing())v585ExitTest();};const update=()=>{e.querySelector('[data-start]').disabled=v585Testing();e.querySelector('[data-exit]').hidden=!v585Testing();};new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();}
+function v643InstallTest(panel,after){const e=document.createElement('section');e.style.cssText=after.style.cssText;e.innerHTML='<strong>도주 에필로그 테스트 (904번)</strong><label>엔딩아이템 <select data-count>'+[6,7,8,9,10].map(n=>`<option>${n}</option>`).join('')+'</select></label><label>조슈아 친밀도 <input data-aff type="number" min="0" max="100" value="80"></label><label><input data-missing type="checkbox">민규 실종</label>'+['명호','준휘','한솔'].map(n=>`<label><input type="checkbox" data-dead="${n}">${n} 사망</label>`).join('')+'<button data-start>테스트 시작</button><button data-exit>테스트 종료 · 기존 진행 복원</button>';after.after(e);e.querySelector('[data-start]').onclick=()=>v643StartTest(Number(e.querySelector('[data-count]').value),Math.max(0,Math.min(100,Number(e.querySelector('[data-aff]').value)||0)),e.querySelector('[data-missing]').checked,[...e.querySelectorAll('[data-dead]:checked')].map(x=>x.dataset.dead));e.querySelector('[data-exit]').onclick=()=>{if(v585Testing())v585ExitTest();};const update=()=>{e.querySelector('[data-start]').disabled=v585Testing();e.querySelector('[data-exit]').hidden=!v585Testing();};new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();}
 
 // V651: append-only repeat morning introductions (CSV 1–17).
 // Existing day-2 and day-12 introductions and mandatory day-7 police event stay intact.
@@ -20040,7 +20133,7 @@ function v653Sync(scene){
 function v653ShowEnding(){
  if(overlay.querySelector('.v653-ending'))return;
  v631StopSkip();stopVnTyping(false);v554Hide();overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending shindo-ending-v486 v653-ending';
+ const end=document.createElement('div');end.className='shindo-ending shindo-ending-v486 v653-ending';v739MarkEnding(end,'fanatic');
  end.innerHTML='<div class="v653-stage"><img class="v653-art" alt="광신도 엔딩 일러스트" src="story-illustrations/ending-fanatic-v653.png"><canvas class="v653-ink" width="480" height="369"></canvas><div class="shindo-ending-stage v653-words"><div class="shindo-ending-copy is-visible"><h1>광신도</h1><p class="v653-desc"><span>도덕과 판단을 포기했다.</span><br><span>무감각하다.</span><br><span>행복하다.</span></p></div></div><div class="v653-monologue"></div></div>';
  overlay.append(end);
  const art=end.querySelector('.v653-art'),cv=end.querySelector('canvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,im=ctx.createImageData(W,H),field=new Float32Array(W*H),mono=end.querySelector('.v653-monologue'),words=[end.querySelector('h1'),...end.querySelectorAll('.v653-desc span')];
@@ -20059,7 +20152,7 @@ function v653ShowEnding(){
  }
  function complete(){
   if(!end.isConnected)return;
-  v653Frame=0;v653FadeMusic();
+  v653Frame=0;v653FadeMusic();v739ShowCollection(end);
   const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'게임 다시 하기';
   b.onclick=e=>{e.stopPropagation();v653Cleanup();restartFromDay1();};end.append(b);
  }
@@ -20908,7 +21001,7 @@ function v684Prepare(row){const raw=V684_TEMPLATES.get(row.v652Seq),actor=v684Ro
 const V684_TEMPLATES=new Map(V684_ROWS.map(r=>[r.v652Seq,{text:r.text,speaker:r.speaker}]));
 // Existing Soonyoung-alive route still awaits its mail-choice continuation.
 function v684CommonEntry(){return v684Find(988);}
-function v684Ending(row){if(overlay.querySelector('.v684-ending'))return;stopVnTyping(false);v554Hide();v585StopShake();locked=true;overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v600-success v684-ending';const copy=document.createElement('div');copy.className='shindo-ending-copy';const title=document.createElement('h1');title.className='v178-dogodai-title';const p=document.createElement('p');p.style.whiteSpace='pre-line';const judgment=row.v684Ending==='police-judgment';title.textContent=judgment?'심판':'탈출';p.textContent=judgment?'오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-':'살아나왔다, 이걸로 된 걸까?';copy.append(title,p);end.append(copy);overlay.append(end);v573ScheduleDay11(row,3000,()=>{end.remove();locked=false;v471Move(V684_AT(judgment?1030:1031));});}
+function v684Ending(row){if(overlay.querySelector('.v684-ending'))return;stopVnTyping(false);v554Hide();v585StopShake();locked=true;overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v600-success v684-ending';v739MarkEnding(end,row.v684Ending==='police-judgment'?'judgment':'escape');const copy=document.createElement('div');copy.className='shindo-ending-copy';const title=document.createElement('h1');title.className='v178-dogodai-title';const p=document.createElement('p');p.style.whiteSpace='pre-line';const judgment=row.v684Ending==='police-judgment';title.textContent=judgment?'심판':'탈출';p.textContent=judgment?'오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-':'살아나왔다, 이걸로 된 걸까?';copy.append(title,p);end.append(copy);overlay.append(end);v573ScheduleDay11(row,3000,()=>{end.remove();locked=false;v471Move(V684_AT(judgment?1030:1031));});}
 // Dedicated effects, independent of the old escape sound reset path.
 let v684Last=null,v684Clips=new Set(),v684Approach=null,v684Drive=null,v684CrossTimer=null,v684DriveActive=false;
 function v684StopClip(a){if(!a)return;clearInterval(a.v684Fade);a.pause();v684Clips.delete(a);}
@@ -20979,9 +21072,9 @@ function v687Art(scene){
 function v687Ending(scene){
  if(overlay.querySelector('.v687-ending'))return;
  v631StopSkip();stopGongyangBell();stopVnTyping(false);v554Hide();locked=true;overlay.classList.add('confession-blackout');
- const end=document.createElement('div');end.className='shindo-ending v205-ending v687-ending';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v687-ending';v739MarkEnding(end,'gaekgi');
  end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">객기</h1><p style="white-space:pre-line">중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.</p></div>';overlay.append(end);
- endingTimers.push(setTimeout(()=>{if(end.isConnected)end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>';},2000));
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)v739ShowCollection(end);},2000));
  endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);if(v688Kind==='comic')v688Fade(2000);},4000));
 }
 function v687RenderControl(row){

@@ -8,7 +8,7 @@
  const keys=store=>Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&gameKey.test(k));
  // V731: only an explicit completed-game replay may retain read history.
  const READ_PREFIX='shindo_skip_read_v731_', ROUND=READ_PREFIX+'round', REPLAY='replay-v731:';
- const clearGame=(store,preserveRead=false)=>{for(const k of keys(store))if(!preserveRead||!k.startsWith(READ_PREFIX))store.removeItem(k);};
+ const clearGame=(store,preserveRead=false)=>{for(const k of keys(store))if(!preserveRead||(!k.startsWith(READ_PREFIX)&&!k.startsWith("shindo_ending_collection_v739_")))store.removeItem(k);};
  function advanceRound(){
   try{const n=Number(localStorage.getItem(ROUND)),round=Number.isSafeInteger(n)&&n>=1?n:1;
    if(round<Number.MAX_SAFE_INTEGER)localStorage.setItem(ROUND,String(round+1));
