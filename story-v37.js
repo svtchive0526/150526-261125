@@ -18715,6 +18715,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V477_GENERAL_BED_START,'생활관 개인실',0],
   [V482_DAY6_GENERAL_BED_START,'생활관 개인실',0],
   [V454_INTRO,'고해소 탐색',0],
+  // V729: pre-keypad dialogue for both police participant variants.
+  ...scenes.flatMap((x,i)=>[729,751].includes(x.v660Seq)?[[i,'교주실 문 앞 · 경찰',0]]:[]),
   [V230_DAY3_PRAYER_CLEAN_START,'기도관',0,true],
   [V230_DAY3_PRAYER_WAKE_START,'기도관',0,true],
   [V241_DAY3_PRAYER_SEOKMIN_CASE3_START,'기도관',0,true],
@@ -18869,7 +18871,7 @@ function v4972EntryHook(scene){
      (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
   const prior=v4972Cursor();
   const match=v4972Entries().find(([at])=>at===index);
-  const day=v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day());
+  const day=match&&scene.v554Seq===566?v649LeaderDay():match&&[729,751].includes(scene.v660Seq)?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day());
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
   const sameRoom=match?.[3]&&prior?.place===match[1]&&prior?.day===day;
@@ -18998,6 +19000,64 @@ function v727BranchRecord(records){
   return target>=0&&record.index<target&&(!scene.eveningBranch||scene.eveningBranch===branch);
  });
 }
+// V729: use coherent pre-decision snapshots, never transplant a later state.
+function v729RetryPolicy(scene){
+ if(scene?.v524Seq===131)return {kind:'revenge',day:Number(v524State()?.day)-1};
+ if(scene?.v587Seq===903)return {kind:'shortfall',day:2};
+ if(scene===scenes[V471_FORCE_DOKSIL_END])return {kind:'plank',day:v4972Day()-1};
+ if([593,616].includes(scene?.v554Seq))return {kind:'leader-door',day:v649LeaderDay()};
+ if([297,320].includes(scene?.v587Seq))return {kind:v441PoliceContact()?'police-door':'general-door',day:v441PoliceContact()?(localStorage.getItem('shindo_v701_delayed_escape')==='1'?13:12):13};
+ if(scene?.kind==='v270-wiban-ending')return {kind:'research',day:Number(localStorage.getItem(V270_WIBAN_DAY_KEY))};
+ if(scene?.v528Seq===319)return {kind:'rapture',day:Number(v528State()?.day)};
+ return null;
+}
+function v729Json(state,key,fallback){try{return JSON.parse(state[key]||'null')??fallback}catch(_){return fallback}}
+function v729RetryRecord(records,policy){
+ if(!policy||!Number.isInteger(policy.day)||policy.day<1)return undefined;
+ const {kind,day}=policy;
+ const candidates=[];
+ for(const record of records){
+  if(record.type!=='auto')continue;
+  let state;try{state=v4973Validate(record).state}catch(_){continue;}
+  const row=scenes[record.index],actual=Number(state.shindo_current_story_day_v109)||record.day;
+  const cleanDoor=key=>{const x=v729Json(state,key,{});return !x.opened&&!(Number(x.failures)||0);};
+  const sameDay=record.day===day||actual===day;
+  const beforeAccusation=()=>{
+   if(v729Json(state,'shindo_v513_accusations',{})[day])return false;
+   if(v729Json(state,'shindo_play_history_v107',[]).some(x=>Number(x.day)===day&&/^오후 고해소 고발:/.test(String(x.label||''))))return false;
+   return !(Number(state[V316_PM_DAY_KEY])===day&&state[V316_PM_TARGET_KEY]);
+  };
+  let rank=0;
+  if(kind==='revenge'||kind==='rapture'){
+   if(sameDay&&!state[V524_ROUTE_KEY]&&!state[V528_KEY]&&beforeAccusation()&&['오후 고해소','고해소','고해소 외부'].includes(record.place)&&!row.v524Seq&&!row.v528Seq)rank=record.place==='오후 고해소'||record.place==='고해소'?2:1;
+  }else if(kind==='shortfall'){
+   // Day 2 retains the widest evidence-collection opportunities without a full restart.
+   if(record.day===2&&record.place==='도입'&&!row.v637Source)rank=2;
+   else if(record.day===1&&record.place==='도입')rank=1;
+  }else if(kind==='plank'){
+   if(sameDay&&record.index===V454_INTRO)rank=2;
+  }else if(kind==='leader-door'){
+   if(sameDay&&row.v554Seq===566&&cleanDoor(V554_KEY))rank=2;
+   else if(sameDay&&row.v554Seq===562&&cleanDoor(V554_KEY))rank=1;
+  }else if(kind==='general-door'){
+   if(sameDay&&row.v585Seq===281&&cleanDoor(V585_DOOR_RESULT))rank=2;
+   else if(sameDay&&row.v585Seq===276&&cleanDoor(V585_DOOR_RESULT))rank=1;
+  }else if(kind==='police-door'){
+   if(sameDay&&[729,751].includes(row.v660Seq)&&cleanDoor(V662_KEY))rank=2;
+   else if(sameDay&&row.v652Seq>=18&&row.v652Seq<752&&cleanDoor(V662_KEY))rank=1;
+  }else if(kind==='research'){
+   const count=Number(state.shindo_jihoon_bad_conditions_v156)||0;
+   const visits=v729Json(state,V422_MORNING_VISITS_KEY,{})['living:1'];
+   if(sameDay&&count<3&&(!Array.isArray(visits)||visits.length<3)&&!state[V270_WIBAN_DAY_KEY]&&!row.v270Wiban){
+    if(record.place==='생활관'||record.place==='생활관 내부')rank=2;
+    else if(record.place==='도입'||record.place==='생활관 개인실 · 새벽기도'||record.place==='기도관 · 새벽기도')rank=1;
+   }
+  }
+  if(rank)candidates.push({record,rank});
+ }
+ candidates.sort((a,b)=>b.rank-a.rank||Number(b.record.createdAt)-Number(a.record.createdAt));
+ return candidates[0]?.record;
+}
 // Add retry alongside each existing ending's restart without altering its timing.
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
@@ -19008,12 +19068,19 @@ function v4973AttachEndingButtons(){
   const v727Branch=original.closest('.shindo-ending')?.dataset.v727BranchRetry==='1';
   if(v727Branch)retry.textContent='분기점 다시 선택하기';
   const v720Entry=v720RetryEntry(scenes[index]);
-  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v727Branch?v727BranchRecord(records):v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null){retry.disabled=false;retry.title=v727Branch?'2일차 분기점 저장 확인 필요':'8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null)retry.disabled=false;});
+  const v729Policy=v729RetryPolicy(scenes[index]);
+  if(v729Policy?.kind==='shortfall')retry.textContent='분기점 다시 선택하기';
+  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v727Branch?v727BranchRecord(records):v729Policy?v729RetryRecord(records,v729Policy):v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null||v729Policy){retry.disabled=false;retry.title=v729Policy?'안전한 이전 자동저장 확인 필요':v727Branch?'2일차 분기점 저장 확인 필요':'8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null||v729Policy)retry.disabled=false;});
   retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{
    if(v727Branch){
     const record=v727BranchRecord(await window.SHINDO_saveArchiveV497.list());
     if(!record)throw new Error('2일차 승관 분기점 이전의 저장기록을 찾을 수 없습니다.');
     if(!v727IsBranchPoint(scenes[record.index]))alert('분기점 자동저장이 없는 이전 버전의 기록입니다. 2일차의 가장 가까운 안전한 저장 시점부터 진행합니다.');
+    await window.SHINDO_v4973Restore(record.id);return;
+   }
+   if(v729Policy){
+    const record=v729RetryRecord(await window.SHINDO_saveArchiveV497.list(),v729Policy);
+    if(!record)throw new Error('엔딩을 피할 수 있는 이전 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
     await window.SHINDO_v4973Restore(record.id);return;
    }
    if(v720Entry===null){await window.SHINDO_v4973Restore(null);return;}
