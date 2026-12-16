@@ -27,7 +27,7 @@ function placeChrome(){if(mobileChrome.matches){if(bar.parentNode!==document.bod
 placeChrome();
 mobileChrome.addEventListener?.('change',placeChrome);
 const view=document.createElement('div');view.id='sh-browserview';view.innerHTML='<div class="sh-view-inner"><div class="sh-view-head"><div class="sh-view-titles"><h2 id="sh-view-title">새 탭 열기</h2><p id="sh-view-description" class="sh-view-description"></p></div><button type="button" class="sh-return" id="sh-view-return">← 돌아가기</button></div><div class="sh-view-section" id="sh-view-section"></div><div class="sh-list" id="sh-list"></div><div class="sh-list-add-wrap" id="sh-list-add-wrap"></div></div>';main.append(view);
-const church=document.createElement('div');church.id='sh-church-layer';church.innerHTML='<iframe id="sh-church-frame" src="church/" title="카밀레교 홈페이지"></iframe>';main.append(church);
+const church=document.createElement('div');church.id='sh-church-layer';church.innerHTML='<iframe id="sh-church-frame" src="church/?v=737" title="카밀레교 홈페이지"></iframe>';main.append(church);
 const documentLayer=document.createElement('div');documentLayer.id='sh-document-layer';documentLayer.innerHTML='<img src="shindo_application.png" alt="카밀레교 신도 신청서">';main.append(documentLayer);
 const toast=document.createElement('div');toast.id='sh-toast';toast.textContent='아직 이용할 수 없습니다.';document.body.append(toast);
 // V245: No artificial loading overlay for mail clicks, church navigation or tab changes.
