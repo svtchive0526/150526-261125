@@ -18822,6 +18822,22 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
   v545ClearPopups();location.reload();
  }catch(e){v4973Restoring=false;throw e;}
 };
+// V720: Day-8 leader-question Doksil is decided before the bedroom autosaves.
+// Select the exact pre-choice confession-entry snapshot, including legacy archives.
+function v720RetryEntry(scene){
+ if(scene?.endingRoute!=='doksil-day8-leader-question')return null;
+ if(scene.v519Seq===380)return V519_AT(331);
+ if(scene.v520Seq===443)return V520_AT(389);
+ return null;
+}
+function v720RetryRecord(records,entry){
+ if(entry===null)return records[0];
+ for(const record of records){
+  if(record.type!=='auto'||record.index!==entry||record.entry!==entry||record.day!==8||record.place!=='고해소')continue;
+  try{v4973Validate(record);return record}catch(_){}
+ }
+ return undefined;
+}
 // Add retry alongside each existing ending's restart without altering its timing.
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
@@ -18829,8 +18845,14 @@ function v4973AttachEndingButtons(){
   if(v585Testing()){original.textContent='테스트 종료';original.onclick=e=>{e.stopPropagation();v585ExitTest();};continue;}
   const group=document.createElement('div');group.className='v4973-restart-group';original.replaceWith(group);group.append(original);
   const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='죽은 시점부터 다시 하기';retry.disabled=true;group.append(retry);
-  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(records[0]);retry.disabled=false}catch(_){}}).catch(()=>{});
-  retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{await window.SHINDO_v4973Restore(null)}catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false}};
+  const v720Entry=v720RetryEntry(scenes[index]);
+  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v720Entry!==null){retry.disabled=false;retry.title='8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v720Entry!==null)retry.disabled=false;});
+  retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{
+   if(v720Entry===null){await window.SHINDO_v4973Restore(null);return;}
+   const record=v720RetryRecord(await window.SHINDO_saveArchiveV497.list(),v720Entry);
+   if(!record)throw new Error('8일차 고해소 시작점 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
+   await window.SHINDO_v4973Restore(record.id);
+  }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false}};
   const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
  }
 }
