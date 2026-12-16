@@ -5628,7 +5628,7 @@ function v359AnalyzeNewSoloImage(path){
   image.onerror=()=>reject(new Error('Cannot load new solo portrait: '+path));
   image.src=path;
  })).then(async()=>{
-  try{await image.decode?.()}catch(_){}
+  if(!V721_IOS)try{await image.decode?.()}catch(_){}
   const width=image.naturalWidth,height=image.naturalHeight;
   if(!width||!height)throw new Error('Empty solo portrait image');
   const scale=Math.min(1,512/Math.max(width,height));
@@ -5662,7 +5662,8 @@ function v359AnalyzeNewSoloImage(path){
   const l1=Math.min(width,Math.ceil((left+1)/scale)+64);
   const r0=Math.max(0,Math.floor(right/scale)-64);
   const r1=Math.min(width,Math.ceil((right+1)/scale)+64);
-  const minX=scan(l0,l1,false),maxX=scan(r0,r1,true);
+  const minX=V721_IOS?left/scale:scan(l0,l1,false),maxX=V721_IOS?Math.min(width-1,(right+1)/scale-1):scan(r0,r1,true);
+  if(V721_IOS){canvas.width=0;canvas.height=0;}
   const alphaShift=(width/2-(minX+(maxX+1))/2)/height;
   const face=v365DetectFaceRatio(image);
   const headTopRatio=v366HeadTopFromFace(face,topY/ph);
@@ -6111,11 +6112,13 @@ function v360AnalyzeUnknownDuo(path){
   const cached=V661_OFFICIAL_IMAGES_BY_PATH.get(path);
   const image=cached||new Image();image.decoding='async';
   if(!cached)await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Missing duo portrait: '+path));image.src=path});
-  const w=image.naturalWidth,h=image.naturalHeight;
-  if(!w||!h)throw new Error('Empty duo portrait: '+path);
+  const iw=image.naturalWidth,ih=image.naturalHeight;
+  if(!iw||!ih)throw new Error('Empty duo portrait: '+path);
+  const scale=V721_IOS?Math.min(1,512/Math.max(iw,ih)):1;
+  const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const c=canvas.getContext('2d',{willReadFrequently:true});
-  c.drawImage(image,0,0);
+  c.drawImage(image,0,0,w,h);
   const pixels=c.getImageData(0,0,w,h).data;
   let minX=w,minY=h,maxX=-1,maxY=-1;
   for(let y=0;y<h;y++){
@@ -6125,6 +6128,7 @@ function v360AnalyzeUnknownDuo(path){
     if(y<minY)minY=y;if(y>maxY)maxY=y;
    }
   }
+  if(V721_IOS){canvas.width=0;canvas.height=0;}
   if(maxX<0)throw new Error('Fully transparent duo portrait: '+path);
   return [minY/h,(maxY+1)/h,(w/2-(minX+(maxX+1))/2)/h];
  })().catch(error=>{v360NewBoundsCache.delete(path);throw error});
@@ -7735,6 +7739,7 @@ const V354_HYUNGJE_SFX={
 };
 const v354HyungjeBuffers=new Map(),v354HyungjeLoads=new Map(),v354HyungjePlaying=new Set();
 function v354WarmHyungjeSfx(){
+ if(V721_IOS)return;
  const ctx=audioContext();
  if(!ctx||!ctx.decodeAudioData)return;
  for(const [name,cue] of Object.entries(V354_HYUNGJE_SFX)){
@@ -13068,7 +13073,7 @@ function v488EnsureBgm(){
  }).finally(()=>{if(token===v488BgmGeneration)v488BgmLoading=false});
 }
 function v488StopBgm(fadeMs=0){
- ++v488BgmGeneration;v488BgmLoading=false;
+ ++v488BgmGeneration;v488BgmLoading=false;if(V721_IOS)v488BgmBufferPromise=null;
  const track=v488BgmTrack;v488BgmTrack=null;
  if(!track)return;
  track.active=false;
@@ -16028,7 +16033,7 @@ function v559TapeBuffer(ctx){
  return v559TapeBufferPromise;
 }
 function v559TapeReset(){
- v559TapeGeneration++;v559TapePlayed.clear();
+ v559TapeGeneration++;v559TapePlayed.clear();if(V721_IOS)v559TapeBufferPromise=null;
  for(const source of v559TapeSources){try{source.stop();}catch(_){}try{source.disconnect();}catch(_){}}
  v559TapeSources.clear();
 }
@@ -16036,7 +16041,7 @@ function v559TapeSync(scene){
  const n=v612AudioSeq(scene);
  const inRoom=!!scene?.v583Recording||(Number.isInteger(n)&&n>=617&&n<=900)||!!scene?.v561LeaderFinished||!!(scene?.v554Pending&&v554State().opened&&!v554State().otherActivity)||((n>=901&&n<=914||scene?.v568Day11Pending)&&v568Explored());
  if(!inRoom){if(v559TapePlayed.size||v559TapeSources.size)v559TapeReset();return;}
- if(n===617){const ctx=audioContext();if(ctx)v559TapeBuffer(ctx).catch(()=>{});}
+ if(n===617&&!V721_IOS){const ctx=audioContext();if(ctx)v559TapeBuffer(ctx).catch(()=>{});}
  if((n!==645&&n!==897)||v559TapePlayed.has(n))return;
  const ctx=audioContext();if(!ctx)return;
  v559TapePlayed.add(n);
@@ -16067,7 +16072,7 @@ function v564FootBuffer(ctx,src=V564_FOOT_SRC){
  return v564FootBufferPromises.get(src);
 }
 function v564FootReset(){
- v564FootGeneration++;v564FootPlayed.clear();
+ v564FootGeneration++;v564FootPlayed.clear();if(V721_IOS)v564FootBufferPromises.clear();
  for(const p of v564FootPlayers){try{p.source.stop();}catch(_){}try{p.source.disconnect();p.gain.disconnect();}catch(_){}}
  v564FootPlayers.clear();
 }
@@ -16075,7 +16080,7 @@ function v564FootSync(scene){
  const n=v612AudioSeq(scene);
  const inRoom=!!scene?.v583Recording||(Number.isInteger(n)&&n>=617&&n<=900)||!!scene?.v561LeaderFinished||((n>=901&&n<=914||scene?.v568Day11Pending)&&v568Explored());
  if(!inRoom){if(v564FootPlayed.size||v564FootPlayers.size)v564FootReset();return;}
- if(n===617){const ctx=audioContext();if(ctx){v564FootBuffer(ctx).catch(()=>{});v564FootBuffer(ctx,V565_CHAIR_SRC).catch(()=>{});}}
+ if(n===617&&!V721_IOS){const ctx=audioContext();if(ctx){v564FootBuffer(ctx).catch(()=>{});v564FootBuffer(ctx,V565_CHAIR_SRC).catch(()=>{});}}
  const chair=n===888, excerpt=V564_FOOT_CUES[n];
  if((!chair&&!excerpt)||v564FootPlayed.has(n))return;
  const ctx=audioContext();if(!ctx)return;
@@ -16276,7 +16281,7 @@ function v554BeforeAdvance(scene){if(scene?.v554Seq===898){v471FadeJump(V583_PIC
 function v554PlaySfx(cue){const cfg={alarm:['lock-beeping.mp3',4,7.5],grant:['access-granted.wav',1,0],keys:['single-keypad-beep.mp3',3,0]}[cue];if(!cfg)return;const a=new Audio('story-audio/'+cfg[0]);let remaining=cfg[1];v471SfxPlayers.add(a);const clean=()=>v471SfxPlayers.delete(a);const play=()=>{if(!v471SfxPlayers.has(a))return;try{a.currentTime=cfg[2]}catch(_){}a.play().catch(clean);};a.addEventListener('ended',()=>{if(--remaining>0)play();else clean();});a.addEventListener('error',clean,{once:true});if(a.readyState>=1)play();else a.addEventListener('loadedmetadata',play,{once:true});}
 function v554ShowDoor(){v554Hide();if(v554Frame)return;const state=v554State();if(state.failures>=3){v471Move(V554_AT(v554Dead('준휘')?594:578));return;}if(state.opened){v471Move(V554_AT(617));return;}if(state.hintPending){v471Move(V554_AT(568));return;}
  if(!state.startedAt)v554Set({startedAt:Date.now(),failures:0,hintShown:false});
- const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=715';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v554Frame===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v554State()},'*');});}
 window.addEventListener('message',event=>{if(!v554Frame||scenes[index]?.v554Seq!==567||event.source!==v554Frame.querySelector('iframe')?.contentWindow)return;const msg=event.data;if(msg?.type!=='shindo-v554-door')return;const state=v554State();
  if(msg.action==='wrong'){const failures=Math.min(3,(Number(state.failures)||0)+1);v554Set({failures});if(failures===3){setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().failures===3){v554RemoveDoor();v471Move(V554_AT(v554Dead('준휘')?594:578));}},280);}else if(failures===2&&!state.hintShown){v554Set({hintShown:true,hintPending:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().hintPending){v554RemoveDoor();v471Move(V554_AT(568));}},280);}return;}
@@ -17324,7 +17329,7 @@ function v585StopAudio(){
  if(v585Music){v585Music.pause();v585Music=null}
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
-function v585RemoveDoor(){v585DoorLayer?.remove();v585DoorLayer=null;}
+function v585RemoveDoor(){if(V721_IOS&&v585DoorLayer){try{v585DoorLayer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v585DoorLayer?.remove();v585DoorLayer=null;}
 function v585Reset(){v706Stop(true);v662Cleanup();v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
@@ -17374,7 +17379,7 @@ function v585ShowDoor(){
  if(st.opened||st.failures>=3){v585DoorPending(st);return;}
  if(!st.startedAt)v585DoorSet({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=715';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v585DoorState()},'*');});
 }
 function v585DoorHint(){
@@ -18300,7 +18305,7 @@ function v587Buffer(file,ctx){if(!v587Buffers.has(file)){
  while(v587Buffers.size>2)v587Buffers.delete(v587Buffers.keys().next().value);
  }return v587Buffers.get(file);}
 function v587Preload(){
- if(v4973Restoring)return;const ctx=v588Context();if(!ctx)return;
+ if(V721_IOS||v4973Restoring)return;const ctx=v588Context();if(!ctx)return;
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  // Decode one compact bank only on entry to the late escape route, not during ordinary boot.
  void v591Sprite(ctx).catch(()=>{});
@@ -18330,7 +18335,7 @@ function v588Media(v){
  if(!v587Voices.has(v)||v.source||v.mediaPending)return;
  let a=v.media;if(v.playing&&a&&!a.paused)return;if(a?.ended&&!v.opts.loop&&!(v.remaining>1))return;v.playing=false;
  if(!a){
-  a=v.media=window.SHINDO_settings.manualMedia(new Audio('story-audio/'+v.file));a.preload='auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
+  a=v.media=window.SHINDO_settings.manualMedia(new Audio('story-audio/'+v.file));a.preload=V721_IOS?'metadata':'auto';a.volume=v.volume;a.playbackRate=v.opts.rate||1;a.loop=!!(v.opts.loop&&v.opts.start===undefined&&v.opts.end===undefined);v.remaining=v.opts.repeats||1;
   // A single audio mixer avoids the mobile HTMLAudio volume restriction; stream the long track.
   const ctx=v588Context();if(ctx&&typeof ctx.createMediaElementSource==='function'){try{const gain=ctx.createGain();gain.gain.value=v.volume;const node=window.SHINDO_settings.graphSource(ctx,a);node.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,v.file==='precedes-the-light.mp3'?'bgm':window.SHINDO_settings.category(v.file)));v.mediaNode=node;v.gain=gain;v.ctx=ctx;a.volume=1;}catch(e){console.warn('[SHINDO V591] media mixer fallback',e);}}
   const seek=()=>{if(v.mediaPrimed||!v587Voices.has(v))return;try{a.currentTime=Math.min(v.opts.start||0,Math.max(0,a.duration-.001));v.mediaPrimed=true;}catch(_){} };
@@ -18363,6 +18368,7 @@ function v588StartBuffer(v){
 function v588Flush(){for(const v of [...v587Voices]){if(v.media&&(!v.playing||v.media.paused&&!v.media.ended))v588Media(v);else if(v.buffer&&!v.source&&!v.media)v588StartBuffer(v);}}
 function v587Play(file,volume,opts={}){
  const v={file,volume,opts,source:null,gain:null,ctx:null,media:null,playing:false,mediaPending:false,interval:null,fadeTimer:null};v587Voices.add(v);
+ if(V721_IOS){v588Media(v);return v;}
  const ctx=v588Context();if(!ctx){v588Media(v);return v;}
  if(ctx.state!=='running')ctx.resume().catch(()=>{});
  // BGM stays streamed and is mixed with the already decoded short effects, with independent gain.
@@ -19032,7 +19038,7 @@ function v637Names(){
 let v637RunVoice=null,v637RunGeneration=0;
 // V639: bad-ending reload -> gunshot, serialized through the existing audio mixer.
 let v639GunSequence=null;
-function v639PreloadReload(){const ctx=v588Context();if(ctx)void v587Buffer('studio-gun-reload.mp3',ctx).catch(()=>{});}
+function v639PreloadReload(){if(V721_IOS)return;const ctx=v588Context();if(ctx)void v587Buffer('studio-gun-reload.mp3',ctx).catch(()=>{});}
 function v639StartReload(){
  if(!v639GunSequence)v639GunSequence={reload:v587Play('studio-gun-reload.mp3',.75),reloadAt:Date.now(),shot:null,shotAt:0};
  return v639GunSequence;
@@ -20441,7 +20447,7 @@ let v662Layer=null,v662Last=null,v662Sounds=new Map();
 function v662State(){return v513Read(V662_KEY,{})||{};}
 function v662Set(p){localStorage.setItem(V662_KEY,JSON.stringify({...v662State(),...p}));}
 function v662Eligible(scene){if(scene?.v685Alive)return v685Eligible(scene);if(scene?.v670Branch)return v662State().opened===true&&v670Allowed(scene,v670Roles());return v441PoliceContact()&&!v554Dead('순영')&&(scene?.v663Branch?v554Dead('승관'):!v554Dead('승관'));}
-function v662RemoveDoor(){v662Layer?.remove();v662Layer=null;}
+function v662RemoveDoor(){if(V721_IOS&&v662Layer){try{v662Layer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v662Layer?.remove();v662Layer=null;}
 function v662Door(){
  v554Hide();const st=v662State();
  if(st.opened){v662RemoveDoor();if(v662Eligible())v471Move(V662_AT(752));else if(v662Eligible(V663_ROWS[0]))v471Move(V663_AT(808));else if(v670Participants().length)v471Move(v670Find(855));else v576Pending('교주실','이 생존 조합의 후속 스크립트는 아직 등록되지 않았습니다.');return;}
@@ -20449,7 +20455,7 @@ function v662Door(){
  if(v662Layer)return;
  if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=715';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v662State()},'*');});
 }
 function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}

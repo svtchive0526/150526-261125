@@ -38,7 +38,12 @@ function currentCode(now=new Date()){
 
 let value='',opened=false,failedAttempts=0,ready=false,hintShown=false,waiting=false,clock=null;
 const $=id=>document.getElementById(id),lock=$('lock'),display=$('display');
-const sound=name=>{try{const a=new Audio('story-audio/'+name);a.play().catch(()=>{});}catch(_){}};
+// V724: iOS reuses one player per keypad cue; release when the frame closes.
+const V724_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const v724Sounds=new Map();
+const sound=name=>{try{let a;if(V724_IOS){a=v724Sounds.get(name);if(!a){a=new Audio('story-audio/'+name);a.preload='none';v724Sounds.set(name,a);}a.pause();try{a.currentTime=0}catch(_){} }else a=new Audio('story-audio/'+name);a.play().catch(()=>{});}catch(_){}};
+window.SHINDO_v724DoorCleanup=()=>{clearTimeout(clock);for(const a of v724Sounds.values()){try{a.pause();a.removeAttribute('src');a.load()}catch(_){}}v724Sounds.clear();};
+window.addEventListener('pagehide',()=>{if(V724_IOS)window.SHINDO_v724DoorCleanup();});
 function report(action){parent.postMessage({type:'shindo-v554-door',action},'*');}
 function render(){display.textContent=opened?'UNLOCKED':lock.classList.contains('error')?'ERROR':value?'•'.repeat(value.length):'—';display.setAttribute('aria-label',`입력 ${value.length}자리`);const count=$('attempt-count');count.textContent=`${failedAttempts} / 3`;count.setAttribute('aria-label',`오답 횟수 ${count.textContent}`);count.classList.toggle('exhausted',failedAttempts>=3);document.querySelectorAll('.keys button').forEach(b=>b.disabled=!ready||waiting||opened||failedAttempts>=3);}
 let awake=false;function wake(){if(!ready||waiting||opened||failedAttempts>=3)return false;awake=true;lock.classList.add("awake");$("wake").hidden=true;return true;}$("wake").onclick=()=>{if(wake())$("keys").querySelector("button")?.focus({preventScroll:true});};
