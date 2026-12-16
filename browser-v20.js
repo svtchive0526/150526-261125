@@ -144,9 +144,26 @@ function sync(){
  church.classList.toggle('active',!mode&&t.type==='church');
  documentLayer.classList.toggle('active',!mode&&t.type==='document');
  view.classList.toggle('active',!!mode);
+ for(const layer of [church,documentLayer,view]){const shown=layer.classList.contains('active');layer.style.visibility=shown?'visible':'hidden';layer.style.pointerEvents=shown?'':'none';}
  if(t.type==='mail'&&!mode){document.querySelector('#login-page')?.removeAttribute('inert');}
 }
-function select(id){const selected=tabs.find(t=>t.id===id);if(selected?.type==='document'&&!documentUnlocked()){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}sync();revealStripTab(id);scrollTopNow()}
+// V712: restore the existing mail surface after leaving a fixed iframe.
+let mailRevealEpoch=0;
+function revealMailSurface(){
+ const epoch=++mailRevealEpoch;
+ const repair=()=>{
+  if(epoch!==mailRevealEpoch||mode||tabs.find(t=>t.id===active)?.type!=='mail')return;
+  if(!document.body.classList.contains('sh-browser-unlocked')||document.querySelector('#shindo-vn.active')||document.documentElement.classList.contains('shindo-story-resuming'))return;
+  const mail=byId('mail-page'),login=byId('login-page');
+  if(!mail||!login||getComputedStyle(login).display!=='none'||getComputedStyle(mail).display==='none')return;
+  try{window.SHINDO_recoverVisibleMail?.()}catch(error){console.error('[SHINDO V712] mail recovery',error)}
+  // A layout read after the iframe layer is hidden, followed by a paint frame.
+  void mail.offsetHeight;
+  requestAnimationFrame(()=>{if(epoch===mailRevealEpoch&&!mode&&tabs.find(t=>t.id===active)?.type==='mail')void mail.getBoundingClientRect();});
+ };
+ requestAnimationFrame(repair);
+}
+function select(id){const selected=tabs.find(t=>t.id===id);if(selected?.type==='document'&&!documentUnlocked()){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}sync();revealStripTab(id);scrollTopNow();if(selected?.type==='mail')revealMailSurface()}
 function create(type){if((type==='church'&&!churchUnlocked())||(type==='document'&&!documentUnlocked())){lockedNotice();return}const label=type==='mail'?'SVTER 메일함':type==='church'?'카밀레교':'첨부파일: 카밀레 새 가족';const tab={id:++seq,type,label};tabs.push(tab);select(tab.id)}
 // V249: White, monochrome C-style portal lists for both tab views.
 const shTabIcons={
@@ -217,7 +234,8 @@ attachChurchClickSound();
 // A browser tab remains open while another tab is selected; the underlying mail DOM stays mounted.
 // Persist the browser session across refresh/lock; reset the viewport on each page transition.
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-window.addEventListener('pageshow',()=>{scrollTopNow();sync()});
+window.addEventListener('pageshow',()=>{scrollTopNow();sync();revealMailSurface()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)revealMailSurface()});
 window.addEventListener('load',()=>scrollTopNow());
 const resetOnNavigation=e=>{if(e.target.closest('#sh-browserbar,#sh-browserview'))return;const hit=e.target.closest('button,a,.folder,.mail-row,.tab-item');if(hit){setTimeout(()=>{if(!mode)scrollTopNow()},70)}};
 document.addEventListener('click',resetOnNavigation);
