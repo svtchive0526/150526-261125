@@ -10542,18 +10542,13 @@ function showJilsiEnding(){
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도<span>神道</span></div>'},5500);
  later(()=>{const button=document.createElement('button');button.className='shindo-restart';button.textContent='처음부터 다시 하기';button.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1();};end.appendChild(button)},7500);
 }
-function v335RestartAfterEnding(){localStorage.removeItem('shindo_v703_day11_fanatic_target');if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);localStorage.removeItem(V662_KEY);v577ResetPrayerWarning();v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
- localStorage.removeItem(V474_SUB_ITEMS_KEY);
- localStorage.removeItem(V421_JUNHUI_LOCKED_VISIT_DAY);
- localStorage.removeItem(V421_JEONGHAN_LOCK_DAY);
- v411StopMingyuBgm();
- stopEndingBell();stopConfessionTick();v334StopTongkwaeBgm();v336StopGyeolsokBgm();v344StopAftermathBgm();v354StopHyungjeSfx();
- localStorage.removeItem('shindo_confession_branch');localStorage.removeItem('shindo_day2_prayer');localStorage.removeItem('shindo_day2_morning');
- localStorage.removeItem('shindo_affinity_v107');localStorage.removeItem('shindo_affinity_events_v111');localStorage.removeItem('shindo_affinity_unread_v125');
- localStorage.removeItem(KEY);localStorage.removeItem('shindo_story_started_v37');localStorage.removeItem('shindo_sleep_gate_v48');localStorage.removeItem('shindo_story_v55_extended');localStorage.removeItem('shindo_story_v66_sanctuary');
- localStorage.removeItem(V298_JILSI_DAY_KEY);localStorage.removeItem(V298_JILSI_RESULT_KEY);
- ['svter_first_launch_at_v1','svter_lock_reached_v1','svter_lock_deleted_notices_v33','kamille_new_mail_received_v32','kamille_new_mail_read_v32','kamille_newmail_popup_ack_v51','shindo_church_link_unlocked_v30','shindo_attachment_unlocked_v31'].forEach(k=>localStorage.removeItem(k));
- sessionStorage.removeItem('shindo_story_started_v37');v731AdvanceRound();window.SHINDO_audioShutdownV728?.();location.reload();
+// V735: all game-over restart buttons use the existing Day 1 morning entry.
+function v335RestartAfterEnding(){
+ if(v585Testing()){v585ExitTest();return;}
+ // Preserve the legacy ending-specific cleanup before the shared restart.
+ v577ResetPrayerWarning();
+ v344StopAftermathBgm();v354StopHyungjeSfx();
+ return restartFromDay1();
 }
 function showGyeolsokEnding(){
  stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
