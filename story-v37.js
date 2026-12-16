@@ -5098,8 +5098,14 @@ function v722Trace(stage,detail=''){
  try{const key='shindo_v722_diagnostics';const rows=JSON.parse(sessionStorage.getItem(key)||'[]');rows.push({at:Date.now(),stage,detail});sessionStorage.setItem(key,JSON.stringify(rows.slice(-24)));}catch(_){}
 }
 window.SHINDO_v722Diagnostics=()=>{try{return JSON.parse(sessionStorage.getItem('shindo_v722_diagnostics')||'[]')}catch(_){return []}};
-const V719_BACKDROP_LIMIT=V719_MOBILE_MEMORY?3:8;
-const V719_PORTRAIT_LIMIT=V719_MOBILE_MEMORY?6:24;
+if(V721_IOS){
+ const style=document.createElement('style');style.textContent=`#shindo-vn,#shindo-vn *{will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}`;document.head.append(style);
+ window.addEventListener('error',e=>v722Trace('js-error',String(e.message||'resource').slice(0,160)));
+ window.addEventListener('unhandledrejection',e=>v722Trace('rejection',String(e.reason?.message||e.reason||'').slice(0,160)));
+ window.addEventListener('pagehide',e=>{if(!e.persisted){v725DoorCleanup(v554Frame);v725DoorCleanup(v585DoorLayer);v725DoorCleanup(v662Layer);}v679BackdropCache.clear();});
+}
+const V719_BACKDROP_LIMIT=V721_IOS?1:V719_MOBILE_MEMORY?3:8;
+const V719_PORTRAIT_LIMIT=V721_IOS?2:V719_MOBILE_MEMORY?6:24;
 const V719_WARM_WORKERS=V719_MOBILE_MEMORY?1:3;
 function primeBackdrop(file){
  if(!file)return Promise.resolve(true);
@@ -5111,7 +5117,7 @@ function primeBackdrop(file){
   let settled=false;
   const finish=ok=>{if(settled)return;settled=true;clearTimeout(timeout);img.onload=img.onerror=null;
    if(!ok){if(v679BackdropCache.get(file)===entry)v679BackdropCache.delete(file);}
-   else{entry.ready=true;for(const [key,value] of v679BackdropCache){if(v679BackdropCache.size<=V719_BACKDROP_LIMIT)break;if(value.ready&&key!==file)v679BackdropCache.delete(key);}}
+   else{entry.ready=true;if(V721_IOS&&v679BackdropCache.get(file)===entry)v679BackdropCache.delete(file);for(const [key,value] of v679BackdropCache){if(v679BackdropCache.size<=V719_BACKDROP_LIMIT)break;if(value.ready&&key!==file)v679BackdropCache.delete(key);}}
    resolve(ok);
   };
   const timeout=setTimeout(()=>finish(false),15000);
@@ -5548,7 +5554,7 @@ function v365DetectFaceOnPath(path){
  const task=(async()=>{
   const img=new Image();img.decoding='async';
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Face analysis image missing'));img.src=path});
-  try{await img.decode?.()}catch(_){}
+  if(!V721_IOS)try{await img.decode?.()}catch(_){}
   return v365DetectFaceRatio(img);
  })().catch(error=>{V365_NEW_FACE_CACHE.delete(path);console.warn('[SHINDO V365] Face candidate unavailable:',error);return null});
  V365_NEW_FACE_CACHE.set(path,task);
@@ -10043,12 +10049,12 @@ function v411ShowArtHold(){
  v494SetEndingArtwork('story-illustrations/ending-mingyu.png');
  illustration.style.transition='';illustration.style.opacity='1';illustration.hidden=false;
  v418PrepareMingyuSquare();
- const art=new Image();art.src=illustration.src;
+ const art=V721_IOS?illustration:new Image();if(!V721_IOS)art.src=illustration.src;
  // Unskippable: show only the illustration for the full four seconds.
  timer=setTimeout(()=>{
   if(scenes[index]?.kind!=='v411-art-hold')return;
   if(art.complete&&art.naturalWidth){v418StartMingyuMelt(art);return}
-  art.decode().catch(()=>{}).then(()=>{if(scenes[index]?.kind==='v411-art-hold')v418StartMingyuMelt(art)});
+  if(V721_IOS){art.addEventListener('load',()=>{if(scenes[index]?.kind==='v411-art-hold')v418StartMingyuMelt(art)},{once:true});}else art.decode().catch(()=>{}).then(()=>{if(scenes[index]?.kind==='v411-art-hold')v418StartMingyuMelt(art)});
  },4000);
 }
 function v411LockMingyu(dead){
@@ -16015,7 +16021,7 @@ function v554Dead(name){return window.SHINDO_isCharacterDeceased?.(name)===true|
 function v554Allowed(n,dead,missing){if(n>=640&&n<=643)return missing;if(n===646)return !dead('명호');if(n===647)return dead('명호')&&!dead('한솔');if(n===648)return dead('명호')&&dead('한솔')&&!dead('준휘');if(n===655||n===656)return !dead('한솔');if(n===657||n===658)return !dead('준휘');return true;}
 function v554Next(current){const n=scenes[current]?.v554Seq;if(!n)return null;if(n>=1636&&n<=1694||n===1928)return v612SpecialNext(n-1000);if(n===625&&v554Dead('한솔'))return V554_AT(627);if(n===635&&v612AllDead())return V612_AT(636);if(n===577)return V554_AT(567);if(n===668||n===673)return v560Entry();if(n>=674&&n<=824)return v560Next(n);if(n===898)return V583_PICKUP;if(n>=825&&n<=900)return v561Next(n);if(n>=901&&n<=914)return v568Next(n);if(n===639||n>=640&&n<=662){for(let q=n+1;q<=664;q++)if(v554Allowed(q,v554Dead,!!v554State().joshuaMissing))return V554_AT(q);}return n<673?V554_AT(n+1):V554_PENDING;}
 let v554Frame=null,v554Art=null;
-function v554RemoveDoor(){if(v554Frame){v554Frame.remove();v554Frame=null;}}
+function v554RemoveDoor(){if(v554Frame){v725DoorCleanup(v554Frame);if(V721_IOS)try{v554Frame.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}v554Frame.remove();v554Frame=null;}}
 function v554ShowArt(type){
  if(!type){v554Art?.remove();v554Art=null;return;}
  if(v554Art?.dataset.art===type)return;
@@ -16279,15 +16285,58 @@ function v554Control(scene){const n=scene.v554Seq;
 }
 function v554BeforeAdvance(scene){if(scene?.v554Seq===898){v471FadeJump(V583_PICKUP,690);return true;}if(![587,612].includes(scene?.v554Seq))return false;locked=true;box.style.transition='opacity .65s ease';box.style.opacity='0';timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(V554_AT(scene.v554Seq+1));},650);return true;}
 function v554PlaySfx(cue){const cfg={alarm:['lock-beeping.mp3',4,7.5],grant:['access-granted.wav',1,0],keys:['single-keypad-beep.mp3',3,0]}[cue];if(!cfg)return;const a=new Audio('story-audio/'+cfg[0]);let remaining=cfg[1];v471SfxPlayers.add(a);const clean=()=>v471SfxPlayers.delete(a);const play=()=>{if(!v471SfxPlayers.has(a))return;try{a.currentTime=cfg[2]}catch(_){}a.play().catch(clean);};a.addEventListener('ended',()=>{if(--remaining>0)play();else clean();});a.addEventListener('error',clean,{once:true});if(a.readyState>=1)play();else a.addEventListener('loadedmetadata',play,{once:true});}
+// V725: inline iOS keypad, using the V724 approved markup and controller.
+function v725DoorSource(layer){return layer?.v725Inline?layer:layer?.querySelector('iframe')?.contentWindow;}
+function v725DoorCleanup(layer){if(!layer)return;try{layer.v725Cleanup?.();}catch(_){} }
+function v725MountDoor(layer,state,receive){
+ layer.v725Inline=true;
+ const host=document.createElement('div');host.style.cssText='width:100%;height:100%;min-height:0;overflow:auto';layer.append(host);
+ const root=host.attachShadow({mode:'open'});
+ const style=document.createElement('style');style.textContent="\n*{box-sizing:border-box}.door-body{margin:0;background:#08090a;color:#c9c9c9;font-family:system-ui,'Malgun Gothic',sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{width:min(100%,360px);text-align:center}.caption{font-size:11px;letter-spacing:.16em;color:#888;margin:0 0 25px}.lock{width:230px;margin:auto;padding:23px 18px 30px;border-radius:22px;background:linear-gradient(125deg,#303133,#151617 28%,#090a0b 70%,#232425);border:1px solid #494a4c;box-shadow:0 22px 55px #000,inset 1px 1px 1px #7775,inset -3px -3px 10px #0009}.indicator{height:6px;width:6px;border-radius:50%;background:#606060;margin:0 auto 12px;box-shadow:0 0 4px #aaa}.display{height:43px;display:grid;place-items:center;font-size:22px;letter-spacing:5px;color:#e0e5e8;background:#090b0d;border:1px solid #282b30;border-radius:5px;overflow:hidden}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:14px;background:#0c0e0f;border:1px solid #343638;border-radius:8px;padding:4px}.keys button{height:56px;background:#101214;color:#e2e6eb;border:0;border-radius:4px;font:300 24px system-ui;cursor:pointer;touch-action:manipulation;text-shadow:0 0 9px #c4e1ff80}.keys button:hover,.keys button:focus-visible{background:#242b32;outline:1px solid #a0b0ba}.keys button:active{background:#46515a}.keys button.action{display:flex;justify-content:center;align-items:center;padding:0;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:#e2e6eb}.handle{margin:24px auto 0;height:12px;width:98px;border-radius:8px;background:linear-gradient(#454649,#222326 45%,#0d0e10);box-shadow:0 3px 4px #000}.open .indicator{background:#92c79c;box-shadow:0 0 10px #92c79c}.error .indicator{background:#d76a6a;box-shadow:0 0 10px #d76a6a}.open .handle{transform:rotate(15deg);transition:transform .4s;transform-origin:left}.status{min-height:48px;margin:20px 0 0;font-size:13px;line-height:1.5}.tools{display:flex;justify-content:center;gap:8px}.tools button{background:#171819;border:1px solid #444;color:#bbb;border-radius:5px;padding:9px 13px;cursor:pointer}.note{font-size:11px;line-height:1.6;color:#898989;margin-top:18px} @media(max-height:650px){.keys button{height:42px}.lock{padding-top:14px;padding-bottom:18px}.caption{margin-bottom:10px}.status{margin-top:10px}.handle{margin-top:15px}} @media(prefers-reduced-motion:reduce){*{transition:none!important}}.attempt-count{width:76px;margin:0 auto 12px;padding:7px 10px;border:1px solid #494a4c;border-radius:7px;background:#171819;color:#e0e5e8;font:500 14px/1.2 system-ui;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0006}.attempt-count.exhausted{color:#e18a8a;border-color:#854747}@media(max-height:650px){.attempt-count{margin-bottom:8px}}.keys button.digit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;line-height:1}.digit-number{font-size:24px;line-height:1}.digit-letters{height:10px;font:400 9px/10px system-ui;letter-spacing:.08em;color:#a5adb4;text-shadow:none}@media(max-height:650px){.digit-number{font-size:21px}.digit-letters{font-size:8px;line-height:9px;height:9px}.keys button.digit{gap:1px}}\n/* V713: tactile glass keypad, presentation only. */\n.door-body{background:radial-gradient(ellipse at 50% 38%,#36383b 0%,#17191c 55%,#090a0b 100%);padding:8px;min-height:100vh;min-height:100dvh}main{width:min(100%,360px)}.lock{position:relative;width:min(230px,100%);padding:7px 7px 9px;border:1px solid #595b60;border-radius:23px;background:linear-gradient(120deg,#4b4d50,#222428 30%,#111214 70%,#393b40);box-shadow:0 16px 40px #0009,inset 1px 1px 1px #fff3}.glass{position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,#181b20 0%,#090b0e 30%,#050608 75%,#111419);border:1px solid #08090a;padding:12px 13px 10px}.indicator{margin:0 auto 8px;background:#42484e;box-shadow:none}.display{height:30px;border:0;background:transparent;font-size:18px;letter-spacing:3px;color:#e0ebf5}.keys{margin-top:4px;padding:0;gap:2px;border:0;background:transparent}.keys button{height:46px;border-radius:8px;background:transparent;text-shadow:0 0 9px #c4e1ff80;transition:background .12s,color .12s}.keys button:hover{background:#151c23}.keys button:active,.keys button.key-flash{background:#344b60;color:white;box-shadow:inset 0 0 12px #b5dcff44}.digit-letters{color:#9aaab7}.lock-symbol{height:24px;margin:5px auto 0;color:#727b83;display:grid;place-items:center}.lock-symbol svg{width:20px;height:20px}.handle{height:62px;width:100%;margin:8px auto 0;border-radius:12px;background:linear-gradient(110deg,#393c40,#1d2023 55%,#383b3f);display:grid;place-items:center;box-shadow:inset 0 1px 2px #fff2}.handle::after{content:'';width:65px;height:49px;border-radius:8px;background:linear-gradient(115deg,#818488,#53585e 55%,#3e4247);box-shadow:0 4px 8px #0009,inset 1px 1px 2px #fff5;transition:transform .3s}.open .handle{transform:none}.open .handle::after{transform:translateY(3px)}.open .lock-symbol{color:#92e5aa}.error .lock-symbol{color:#ff7777}.open .display{color:#92e5aa}.error .display{color:#ff7777}.status{margin:9px 0 0;min-height:20px}.wake{position:absolute;inset:0;z-index:2;border:0;border-radius:17px;background:linear-gradient(145deg,#191d22,#080a0d 42%,#050608 80%,#101319);color:#626c75;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}.wake svg{width:34px;height:34px}.wake[hidden]{display:none}.lock:not(.awake) .keys,.lock:not(.awake) .display,.lock:not(.awake) .lock-symbol{visibility:hidden}.awake .keys{animation:light-on .22s ease-out}@keyframes light-on{from{opacity:0}to{opacity:1}}@media(max-height:540px){.keys button{height:34px}.glass{padding:8px 10px 5px}.handle{height:42px}.handle::after{height:32px}.display{height:24px}.status{margin-top:5px}.attempt-count{margin-bottom:5px}.digit-number{font-size:19px}.digit-letters{font-size:8px;height:8px;line-height:8px}}@media(prefers-reduced-motion:reduce){.awake .keys{animation:none}}\n\n/* V715: approved flat, taller doorlock. Presentation only. */\n.door-body{background:#151719}\n.attempt-count{box-shadow:none;background:#111315;border-color:#383a3c}\n.lock{width:min(220px,100%);padding:0;overflow:hidden;border:2px solid #4b4d4f;border-radius:23px;background:#111315;box-shadow:none}\n.glass{border:0;border-radius:0;background:#111315;padding:22px 15px 52px}\n.indicator{background:#444749;box-shadow:none;margin-bottom:18px}\n.display{height:40px;background:transparent;border:0}\n.keys{margin-top:12px;gap:5px;background:transparent}\n.keys button{height:65px;background:transparent;text-shadow:none;box-shadow:none;border-radius:6px}\n.keys button:hover{background:#191c1f}\n.keys button:active,.keys button.key-flash{background:#252b30;color:#fff;box-shadow:none}\n.digit-letters{color:#969b9f}\n.lock-symbol{margin-top:20px;color:#777b7e}\n.handle{height:76px;margin:0;border-radius:0;background:#262829;box-shadow:none}\n.handle::after{width:70px;height:50px;border-radius:9px;background:#505254;box-shadow:none}\n.wake{border-radius:0;background:#111315}\n.open .indicator,.error .indicator{box-shadow:none}\n@media(max-height:650px){.glass{padding:14px 12px 30px}.indicator{margin-bottom:10px}.display{height:30px}.keys{margin-top:7px;gap:3px}.keys button{height:49px}.lock-symbol{margin-top:12px}.handle{height:58px}.handle::after{height:40px}}\n@media(max-height:480px){.glass{padding:8px 10px 15px}.indicator{margin-bottom:5px}.display{height:24px}.keys{margin-top:3px;gap:2px}.keys button{height:36px}.lock-symbol{margin-top:6px}.handle{height:42px}.handle::after{height:30px}}\n\n.door-body{width:100%;height:100%;min-height:0;overflow:auto;box-sizing:border-box}.door-body main{margin:auto;flex-shrink:0} :host{display:block;width:100%;height:100%;min-height:0;overflow:auto}";root.append(style);
+ const body=document.createElement('div');body.className='door-body';body.innerHTML="<main><div id=\"attempt-count\" class=\"attempt-count\" role=\"status\" aria-live=\"polite\" aria-label=\"오답 횟수 0 / 3\">0 / 3</div><section class=\"lock\" id=\"lock\" aria-label=\"교주실 도어락\"><div class=\"glass\"><div class=\"indicator\"></div><div id=\"display\" class=\"display\" aria-label=\"입력한 숫자 개수\">—</div><div class=\"keys\" id=\"keys\"></div><div class=\"lock-symbol\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3M12 14v3\"/></svg></div><button type=\"button\" id=\"wake\" class=\"wake\" aria-label=\"도어락 켜기\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3M12 14v3\"/></svg></button></div><div class=\"handle\" aria-hidden=\"true\"></div></section></main>";root.append(body);
+ 
+'use strict';// Confirmed duty roster; each letter maps to its telephone keypad digit.
+const CONFIG={timeZone:'Asia/Seoul',maxLength:12,maxAttempts:3,initialsByWeekday:Object.freeze({
+  Mon:'MJH',Tue:'CHS',Wed:'JWW',Thu:'CSC',Fri:'SMH',Sat:'JSA',Sun:'LJH'
+})};
+const keypadGroups=['ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'];
+function initialsToCode(initials){
+  return [...initials].map(letter=>String(keypadGroups.findIndex(group=>group.includes(letter))+2)).join('');
+}
+const weekdayFormatter=new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.timeZone,weekday:'short'});
+function currentCode(now=new Date()){
+  return initialsToCode(CONFIG.initialsByWeekday[weekdayFormatter.format(now)]);
+}
+
+let value='',opened=false,failedAttempts=0,ready=false,hintShown=false,waiting=false,clock=null;
+const $=id=>root.getElementById(id),lock=$('lock'),display=$('display');
+// V724: iOS reuses one player per keypad cue; release when the frame closes.
+const V724_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const v724Sounds=new Map();
+const sound=name=>{try{let a;if(V724_IOS){a=v724Sounds.get(name);if(!a){a=new Audio('story-audio/'+name);a.preload='none';v724Sounds.set(name,a);}a.pause();try{a.currentTime=0}catch(_){} }else a=new Audio('story-audio/'+name);a.play().catch(()=>{});}catch(_){}};
+layer.v725Cleanup=()=>{ready=false;waiting=true;clearTimeout(clock);for(const a of v724Sounds.values()){try{a.pause();a.removeAttribute('src');a.load()}catch(_){}}v724Sounds.clear();};
+
+function report(action){if(layer.isConnected){v722Trace('door',action);receive({source:layer,data:{type:'shindo-v554-door',action}});}}
+function render(){display.textContent=opened?'UNLOCKED':lock.classList.contains('error')?'ERROR':value?'•'.repeat(value.length):'—';display.setAttribute('aria-label',`입력 ${value.length}자리`);const count=$('attempt-count');count.textContent=`${failedAttempts} / 3`;count.setAttribute('aria-label',`오답 횟수 ${count.textContent}`);count.classList.toggle('exhausted',failedAttempts>=3);root.querySelectorAll('.keys button').forEach(b=>b.disabled=!ready||waiting||opened||failedAttempts>=3);}
+let awake=false;function wake(){if(!ready||waiting||opened||failedAttempts>=3)return false;awake=true;lock.classList.add("awake");$("wake").hidden=true;return true;}$("wake").onclick=()=>{if(wake())$("keys").querySelector("button")?.focus({preventScroll:true});};
+function press(key){if(!ready||waiting||opened||failedAttempts>=3)return;if(!awake&&!wake())return;lock.classList.remove('error');if(key==='*'){value=value.slice(0,-1);sound('single-keypad-beep.mp3');}else if(key==='#'){if(!value)return;if(value===currentCode()){opened=true;lock.classList.add('open');clearTimeout(clock);render();report('success');return;}value='';failedAttempts++;lock.classList.add('error');if(failedAttempts<3)sound('error-signal.wav');if(failedAttempts>=2&&!hintShown||failedAttempts>=3){waiting=true;clearTimeout(clock);}render();report('wrong');}else if(/^\d$/.test(key)&&value.length<CONFIG.maxLength){value+=key;sound('single-keypad-beep.mp3');}render();}
+for(const k of ['1','2','3','4','5','6','7','8','9','*','0','#']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='*'||k==='#'){b.classList.add('action');b.textContent=k==='*'?'삭제':'확인';b.setAttribute('aria-label',b.textContent)}else{b.classList.add('digit');const number=document.createElement('span');number.className='digit-number';number.textContent=k;const letters=document.createElement('span');letters.className='digit-letters';letters.textContent=keypadGroups[Number(k)-2]||'';letters.setAttribute('aria-hidden','true');b.replaceChildren(number,letters);b.setAttribute('aria-label',k+(letters.textContent?' '+letters.textContent:''));}b.onclick=()=>{press(k);b.classList.add('key-flash');setTimeout(()=>b.classList.remove('key-flash'),140);};$('keys').append(b)}
+root.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(/^\d$/.test(e.key)||e.key==='*'||e.key==='#'||e.key==='Backspace'||(e.key==='Enter'&&e.target.tagName!=='BUTTON')){e.preventDefault();press(e.key==='Backspace'?'*':e.key==='Enter'?'#':e.key)}});
+function init(s){if(ready)return;failedAttempts=Math.min(3,Math.max(0,Number(s.failures)||0));hintShown=!!s.hintShown;ready=true;render();if(!hintShown)clock=setTimeout(()=>{if(opened||waiting)return;waiting=true;render();report('hint');},Math.max(0,60000-(Date.now()-Number(s.startedAt||Date.now()))));}init(state||{});render();
+
+}
+
 function v554ShowDoor(){v554Hide();if(v554Frame)return;const state=v554State();if(state.failures>=3){v471Move(V554_AT(v554Dead('준휘')?594:578));return;}if(state.opened){v471Move(V554_AT(617));return;}if(state.hintPending){v471Move(V554_AT(568));return;}
  if(!state.startedAt)v554Set({startedAt:Date.now(),failures:0,hintShown:false});
- const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());if(V721_IOS){v554Frame=layer;overlay.append(layer);v725MountDoor(layer,v554State(),v725ExploreDoorMessage);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v554Frame===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v554State()},'*');});}
-window.addEventListener('message',event=>{if(!v554Frame||scenes[index]?.v554Seq!==567||event.source!==v554Frame.querySelector('iframe')?.contentWindow)return;const msg=event.data;if(msg?.type!=='shindo-v554-door')return;const state=v554State();
+function v725ExploreDoorMessage(event){if(!v554Frame||scenes[index]?.v554Seq!==567||event.source!==v725DoorSource(v554Frame))return;const msg=event.data;if(msg?.type!=='shindo-v554-door')return;const state=v554State();
  if(msg.action==='wrong'){const failures=Math.min(3,(Number(state.failures)||0)+1);v554Set({failures});if(failures===3){setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().failures===3){v554RemoveDoor();v471Move(V554_AT(v554Dead('준휘')?594:578));}},280);}else if(failures===2&&!state.hintShown){v554Set({hintShown:true,hintPending:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().hintPending){v554RemoveDoor();v471Move(V554_AT(568));}},280);}return;}
  if(msg.action==='hint'&&!state.hintShown){v554Set({hintShown:true});v554RemoveDoor();v471Move(V554_AT(568));return;}
  if(msg.action==='success'){v554Set({opened:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().opened){v554RemoveDoor();v471Move(V554_AT(617));}},400);}
-});
+}
+window.addEventListener('message',v725ExploreDoorMessage);
 const v554Style=document.createElement('style');v554Style.textContent=`#shindo-vn .v554-ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;pointer-events:none;animation:vn-image-appear .8s ease both}#shindo-vn.v554-art-active .vn-box{background-color:rgba(0,0,0,.35)!important;z-index:5;position:relative}#shindo-vn.v554-art-active{background-color:#000!important}#shindo-vn .v554-door-layer{z-index:10020}`;document.head.append(v554Style);
 // V586: O판 artwork uses only the film dialogue layer, without the old full-box dim.
 const v586Style=document.createElement('style');
@@ -17329,7 +17378,7 @@ function v585StopAudio(){
  if(v585Music){v585Music.pause();v585Music=null}
  v585StopFeet();for(const a of v585Effects)a.pause();v585Effects.clear();v585AudioRoute=0;v585AudioScene=null;
 }
-function v585RemoveDoor(){if(V721_IOS&&v585DoorLayer){try{v585DoorLayer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v585DoorLayer?.remove();v585DoorLayer=null;}
+function v585RemoveDoor(){v725DoorCleanup(v585DoorLayer);if(V721_IOS&&v585DoorLayer){try{v585DoorLayer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v585DoorLayer?.remove();v585DoorLayer=null;}
 function v585Reset(){v706Stop(true);v662Cleanup();v653Cleanup();v650Stop(true);void v589ReleaseEscapeAudio();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;}
 function v585FadeMusic(){
  const a=v585Music;if(!a||v585MusicFade!==null)return;const start=performance.now(),volume=a.volume;
@@ -17379,6 +17428,7 @@ function v585ShowDoor(){
  if(st.opened||st.failures>=3){v585DoorPending(st);return;}
  if(!st.startedAt)v585DoorSet({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
+ if(V721_IOS){v585DoorLayer=layer;overlay.append(layer);v725MountDoor(layer,v585DoorState(),v725GeneralDoorMessage);return;}
  const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v585DoorState()},'*');});
 }
@@ -17389,15 +17439,16 @@ function v585DoorHint(){
   v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v585ShowDoor());
  });
 }
-window.addEventListener('message',event=>{
- if(scenes[index]?.v585Seq!==281||!v585DoorLayer||event.source!==v585DoorLayer.querySelector('iframe')?.contentWindow||event.data?.type!=='shindo-v554-door')return;
+function v725GeneralDoorMessage(event){
+ if(scenes[index]?.v585Seq!==281||!v585DoorLayer||event.source!==v725DoorSource(v585DoorLayer)||event.data?.type!=='shindo-v554-door')return;
  const action=event.data.action,st=v585DoorState();
  if(action==='wrong'){const failures=Math.min(3,(Number(st.failures)||0)+1);v585DoorSet({failures});
   if(failures===3){setTimeout(()=>{if(scenes[index]?.v585Seq===281)v585DoorPending(v585DoorState());},280);}
   else if(failures===2&&!st.hintShown){v585DoorSet({hintShown:true});v585DoorHint();}
  }else if(action==='hint'&&!st.hintShown){v585DoorSet({hintShown:true});v585DoorHint();}
  else if(action==='success'){v585DoorSet({opened:true});setTimeout(()=>{if(scenes[index]?.v585Seq===281)v585DoorPending(v585DoorState());},400);}
-});
+}
+window.addEventListener('message',v725GeneralDoorMessage);
 function v585Control(scene){
  const n=scene.v585Seq,after=(ms,to)=>{v554Hide();v573ScheduleDay11(scene,ms,()=>v471Move(to));};
  if(scene.v585Pending==='stay'){v471Move(V696_AT(1265));return;}
@@ -20447,7 +20498,7 @@ let v662Layer=null,v662Last=null,v662Sounds=new Map();
 function v662State(){return v513Read(V662_KEY,{})||{};}
 function v662Set(p){localStorage.setItem(V662_KEY,JSON.stringify({...v662State(),...p}));}
 function v662Eligible(scene){if(scene?.v685Alive)return v685Eligible(scene);if(scene?.v670Branch)return v662State().opened===true&&v670Allowed(scene,v670Roles());return v441PoliceContact()&&!v554Dead('순영')&&(scene?.v663Branch?v554Dead('승관'):!v554Dead('승관'));}
-function v662RemoveDoor(){if(V721_IOS&&v662Layer){try{v662Layer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v662Layer?.remove();v662Layer=null;}
+function v662RemoveDoor(){v725DoorCleanup(v662Layer);if(V721_IOS&&v662Layer){try{v662Layer.querySelector("iframe")?.contentWindow?.SHINDO_v724DoorCleanup?.();}catch(_){}}v662Layer?.remove();v662Layer=null;}
 function v662Door(){
  v554Hide();const st=v662State();
  if(st.opened){v662RemoveDoor();if(v662Eligible())v471Move(V662_AT(752));else if(v662Eligible(V663_ROWS[0]))v471Move(V663_AT(808));else if(v670Participants().length)v471Move(v670Find(855));else v576Pending('교주실','이 생존 조합의 후속 스크립트는 아직 등록되지 않았습니다.');return;}
@@ -20455,17 +20506,19 @@ function v662Door(){
  if(v662Layer)return;
  if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
+ if(V721_IOS){v662Layer=layer;overlay.append(layer);v725MountDoor(layer,v662State(),v725PoliceDoorMessage);return;}
  const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=724';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);
  frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:v662State()},'*');});
 }
 function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
-window.addEventListener('message',e=>{
- if(!scenes[index]?.v662Door||!v662Layer||e.source!==v662Layer.querySelector('iframe')?.contentWindow||e.data?.type!=='shindo-v554-door')return;
+function v725PoliceDoorMessage(e){
+ if(!scenes[index]?.v662Door||!v662Layer||e.source!==v725DoorSource(v662Layer)||e.data?.type!=='shindo-v554-door')return;
  const st=v662State();if(st.opened||st.failures>=3)return;
  if(e.data.action==='wrong'){const failures=Math.min(3,(Number(st.failures)||0)+1);v662Set({failures});if(failures===3)setTimeout(()=>{if(scenes[index]?.v662Door)v662Door();},280);else if(failures===2&&!st.hintShown){v662Set({hintShown:true});v662Hint();}}
  else if(e.data.action==='hint'&&!st.hintShown){v662Set({hintShown:true});v662Hint();}
  else if(e.data.action==='success'){v662Set({opened:true});setTimeout(()=>{if(scenes[index]?.v662Door)v662Door();},400);}
-});
+}
+window.addEventListener('message',v725PoliceDoorMessage);
 function v662Stop(k){const a=v662Sounds.get(k);if(a){a.pause();v662Sounds.delete(k);}}
 function v662Play(k,vol,loop=false){v662Stop(k);const a=new Audio('story-audio/v662-'+k+'.wav');a.volume=vol;a.loop=loop;v662Sounds.set(k,a);a.play().catch(()=>{});a.addEventListener('ended',()=>{if(v662Sounds.get(k)===a)v662Sounds.delete(k);});}
 function v662Loop(k,vol){if(!v662Sounds.has(k))v662Play(k,vol,true);else v662Sounds.get(k).volume=vol;}
