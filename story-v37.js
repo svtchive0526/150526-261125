@@ -5090,6 +5090,8 @@ function setSceneBackdropImage(file){
 const v679BackdropCache=new Map();
 // V719: cap decoded image retention on mobile, including iPad desktop-mode Safari.
 const V719_MOBILE_MEMORY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) || (window.matchMedia && window.matchMedia('(max-width:750px) and (pointer:coarse)').matches);
+// V721: iOS WebKit (including iPad desktop mode) uses on-demand image loading.
+const V721_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const V719_BACKDROP_LIMIT=V719_MOBILE_MEMORY?3:8;
 const V719_PORTRAIT_LIMIT=V719_MOBILE_MEMORY?6:24;
 const V719_WARM_WORKERS=V719_MOBILE_MEMORY?1:3;
@@ -5107,7 +5109,7 @@ function primeBackdrop(file){
    resolve(ok);
   };
   const timeout=setTimeout(()=>finish(false),15000);
-  img.onload=()=>{if(img.decode)img.decode().catch(()=>{}).then(()=>finish(true));else finish(true);};
+  img.onload=()=>{if(!V721_IOS&&img.decode)img.decode().catch(()=>{}).then(()=>finish(true));else finish(true);};
   img.onerror=()=>{console.warn('[SHINDO] Background failed to load:',file);finish(false);};
   img.src='story-backgrounds/'+file;
  });
@@ -5849,6 +5851,7 @@ const V661_OFFICIAL_IMAGES=new Map();
 const V661_OFFICIAL_IMAGES_BY_PATH=new Map();
 let v661PreloadStopped=false;
 function v661WarmAllOfficialPortraits(){
+ if(V721_IOS)return;
  const keys=new Map();
  for(const registry of [OFFICIAL_PORTRAITS,V528_NEW_PORTRAITS,V643_PORTRAITS]){
   for(const key of Object.keys(registry)){
@@ -5883,7 +5886,7 @@ function preloadOfficialPortrait(key){
      image.onerror=()=>reject(new Error('Failed official image: '+path));
      image.src=path;
     });
-    if(typeof image.decode==='function'){try{await image.decode()}catch(_){/* already loaded */}}
+    if(!V721_IOS&&typeof image.decode==='function'){try{await image.decode()}catch(_){/* already loaded */}}
     v633DecodedDimensions.set(path,[image.naturalWidth,image.naturalHeight]);
     OFFICIAL_PATH_CACHE.set(relative,path);
     if(!v692MailActive()){
@@ -6016,6 +6019,7 @@ async function v679DrainWarmQueue(){
  }finally{v679WarmRunning=false;}
 }
 function warmUpcomingPortraits(fromIndex){
+ if(V721_IOS){v679WarmQueue.length=0;return;}
  if(v661PreloadStopped||v692MailActive()||!overlay.classList.contains('active')||document.hidden||!scenes[fromIndex])return;
  const jobs=[],seen=new Set(),visited=new Set([fromIndex]);
  const add=(type,key)=>{if(!key||seen.has(type+':'+key))return;seen.add(type+':'+key);if(type==='bg'&&v679BackdropCache.has(key))return;if(type==='portrait'&&OFFICIAL_PRELOAD_CACHE.has(officialKeyToFilename(key)))return;jobs.push({type,key});};
@@ -6675,7 +6679,7 @@ function showEvidencePopup(scene){
   evidenceImage.addEventListener('error',onImageReady,{once:true});
   evidenceImage.src=v641ArtworkPath(scene.evidenceArt);
   if(evidenceImage.complete){
-   if(evidenceImage.decode)evidenceImage.decode().catch(()=>{}).then(onImageReady);
+   if(!V721_IOS&&evidenceImage.decode)evidenceImage.decode().catch(()=>{}).then(onImageReady);
    else onImageReady();
   }
  }else if(scene.v474SubItemPickup){
@@ -10703,7 +10707,7 @@ function v270ShowDayTitle(){
 const V281_WIBAN_FINAL_ART_SRC='story-illustrations/ending-wiban-art.png';
 let v281FinalPreload=null;
 function v281PreloadFinalArtwork(){
- if(v281FinalPreload)return;
+ if(V721_IOS||v281FinalPreload)return;
  v281FinalPreload=new Image();v281FinalPreload.decoding='async';
  v281FinalPreload.src=V281_WIBAN_FINAL_ART_SRC;
 }
