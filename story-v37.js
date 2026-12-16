@@ -7106,7 +7106,7 @@ const V625_SKIP_UNLOCK='shindo_skip_ending_unlocked_v625';
 const V739_COLLECTION_PREFIX='shindo_ending_collection_v739_';
 const V739_COLLECTION=[
  [['salvation','구원'],['flight','도주'],['judgment','심판'],['escape','탈출']],
- [['gyeollyeol','결렬'],['dogodai','독고다이'],['jilsi','질시'],['gyeolsok','결속'],['hyungje','형제'],['tongkwae','통쾌'],['doksil','독실'],['wiban','위반'],['mollak','몰락'],['sunjik','순직'],['revenge','복수'],['rapture','휴거'],['opan','오판'],['gunshot','총살'],['shortfall','미달'],['fanatic','광신도'],['gaekgi','객기']]
+ [['gyeolsok','결속'],['dogodai','독고다이'],['gyeollyeol','결렬'],['gaekgi','객기'],['doksil','독실'],['tongkwae','통쾌'],['wiban','위반'],['hyungje','형제'],['sunjik','순직'],['revenge','복수'],['rapture','휴거'],['jilsi','질시'],['fanatic','광신도'],['mollak','몰락'],['shortfall','미달'],['gunshot','총살'],['opan','오판']]
 ];
 const V739_COLLECTION_IDS=new Set(V739_COLLECTION.flat().map(([id])=>id));
 function v739Unlocked(id){
@@ -7118,6 +7118,10 @@ function v739MarkEnding(end,id){
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
  try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
+}
+// V740: reuse only existing route artwork; resolve late-bound constants at render time.
+function v740EndingArt(id){
+ return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png'})[id]||'';
 }
 function v739ShowCollection(end){
  if(!end)return;
@@ -7137,9 +7141,15 @@ function v739ShowCollection(end){
    card.setAttribute('role','listitem');card.setAttribute('aria-label',open?title+' 엔딩 해금':'미해금 엔딩');
    // No hidden title, description, or route hints are placed in locked cards.
    const icon=document.createElement('span');icon.className='v739-card-icon';icon.setAttribute('aria-hidden','true');
-   if(open)icon.textContent='✓';else icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg>';
-   const label=document.createElement('span');label.className='v739-card-name';label.textContent=open?title:'???';
-   card.append(icon,label);row.append(card);
+   if(!open){
+    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg>';
+    card.append(icon);
+   }else{
+    const label=document.createElement('span');label.className='v739-card-name';label.textContent=title;card.append(label);
+    const src=v740EndingArt(id);
+    if(src){const img=document.createElement('img');img.className='v740-card-art';img.alt=title+' 엔딩 일러스트';img.onload=()=>{label.hidden=true;img.hidden=false;};img.onerror=()=>{img.remove();label.hidden=false;};img.hidden=true;card.append(img);img.src=src;}
+   }
+   row.append(card);
   });
   section.append(row);
  });
@@ -7168,14 +7178,16 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v739-ending-other{grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);width:100%;overflow-x:auto;overflow-y:hidden;padding:14px 0 9px;border-top:1px solid #303030;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#646464 #171717;-webkit-overflow-scrolling:touch}
 #shindo-vn .v739-ending-other::-webkit-scrollbar{height:5px}
 #shindo-vn .v739-ending-other::-webkit-scrollbar-thumb{border-radius:5px;background:#646464}
-#shindo-vn .v739-ending-card{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #383838;border-radius:6px;background:#171717;color:#808080;box-sizing:border-box;scroll-snap-align:start}
+#shindo-vn .v739-ending-card{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #383838;border-radius:6px;background:#191919;color:#808080;box-sizing:border-box;scroll-snap-align:start;position:relative;overflow:hidden}
 #shindo-vn .v739-ending-other .v739-ending-card{min-height:70px;gap:5px}
 #shindo-vn .v739-card-icon{display:flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:19px;line-height:1;color:inherit}
 #shindo-vn .v739-card-icon svg{width:100%;height:100%}
 #shindo-vn .v739-card-name{font-size:15px;line-height:1.3;font-weight:650;white-space:nowrap}
 #shindo-vn .v739-ending-main .v739-card-name{font-size:18px}
-#shindo-vn .v739-ending-card.is-unlocked{background:#281111;border-color:#743939;color:#e6b1b1}
-#shindo-vn .v739-ending-card.is-current{background:#3a1717;border-color:#ba5353;color:#f1d4d4}
+#shindo-vn .v739-ending-card.is-unlocked{background:#191919;border-color:#383838;color:#D50000}
+#shindo-vn .v739-ending-card.is-current{background:#191919;border-color:#383838;color:#D50000}
+#shindo-vn .v740-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+#shindo-vn .v740-card-art[hidden],#shindo-vn .v739-card-name[hidden]{display:none!important}
 #shindo-vn .v739-collection-screen>.v4973-restart-group,#shindo-vn .v739-collection-screen>.shindo-restart{position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:none;max-width:100%}
 #shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{position:static!important;inset:auto!important;transform:none!important}
 @media(max-width:750px){
