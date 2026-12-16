@@ -13285,6 +13285,7 @@ function v486ShowSunjikEnding(v503Fall=false){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  overlay.classList.add('confession-blackout');
  const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';
+ end.dataset.v727BranchRetry='1';
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>'+ (v503Fall?'몰락':'순직') +'</h1><p>'+ (v503Fall?'아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.':'정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.') +'</p></div></div>';
  overlay.appendChild(end);
  const later=(cb,ms)=>endingTimers.push(setTimeout(cb,ms));
@@ -18678,6 +18679,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [DAY2_START,'도입',2],
   [v282FindCheckpointScene("day2_offering"),'공양제',2],
   [EVENING_DAY2_START,'오후 고해소',2],
+  // V727: capture the exact pre-disclosure dialogue in both evening branches.
+  ...scenes.flatMap((x,i)=>v727IsBranchPoint(x)?[[i,'승관과의 만남 · 분기점',2]]:[]),
   [v282FindCheckpointScene("day2_contact"),'승관과의 만남',2],
   [V215_DAY3_COMMON_START,'도입',3],
   [PRAYER_SCENE_START,'기도관',0],
@@ -18972,6 +18975,27 @@ function v720RetryRecord(records,entry){
  }
  return undefined;
 }
+// V727: only the two shared Sunjik/Mollak endings use this rewind policy.
+function v727IsBranchPoint(scene){
+ return scene?.eveningDay2===true&&scene.speaker==='승관'&&[1,2].includes(scene.eveningBranch)&&scene.text==='저한테만 진실을 말해주세요.';
+}
+function v727BranchRecord(records){
+ // Old archives may not contain the new automatic checkpoint. Never move an
+ // arbitrary later snapshot to an earlier index: that retains doomed state.
+ const valid=records.filter(record=>{
+  if(record.day!==2||!scenes[record.index]?.eveningDay2)return false;
+  try{const source=v4973Validate(record);return source.runtime.seungkwanTruthBranch===0&&
+   !Number(source.state.shindo_seungkwan_truth_branch_v177||0)&&source.state.shindo_police_coop_v178!=='1';}catch(_){return false;}
+ });
+ const exact=valid.find(record=>v727IsBranchPoint(scenes[record.index]));
+ if(exact)return exact;
+ const branch=eveningBranch;
+ return valid.find(record=>{
+  const scene=scenes[record.index];
+  const target=scenes.findIndex(x=>v727IsBranchPoint(x)&&x.eveningBranch===branch);
+  return target>=0&&record.index<target&&(!scene.eveningBranch||scene.eveningBranch===branch);
+ });
+}
 // Add retry alongside each existing ending's restart without altering its timing.
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
@@ -18979,9 +19003,17 @@ function v4973AttachEndingButtons(){
   if(v585Testing()){original.textContent='테스트 종료';original.onclick=e=>{e.stopPropagation();v585ExitTest();};continue;}
   const group=document.createElement('div');group.className='v4973-restart-group';original.replaceWith(group);group.append(original);
   const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='죽은 시점부터 다시 하기';retry.disabled=true;group.append(retry);
+  const v727Branch=original.closest('.shindo-ending')?.dataset.v727BranchRetry==='1';
+  if(v727Branch)retry.textContent='분기점 다시 선택하기';
   const v720Entry=v720RetryEntry(scenes[index]);
-  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v720Entry!==null){retry.disabled=false;retry.title='8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v720Entry!==null)retry.disabled=false;});
+  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v727Branch?v727BranchRecord(records):v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null){retry.disabled=false;retry.title=v727Branch?'2일차 분기점 저장 확인 필요':'8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null)retry.disabled=false;});
   retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{
+   if(v727Branch){
+    const record=v727BranchRecord(await window.SHINDO_saveArchiveV497.list());
+    if(!record)throw new Error('2일차 승관 분기점 이전의 저장기록을 찾을 수 없습니다.');
+    if(!v727IsBranchPoint(scenes[record.index]))alert('분기점 자동저장이 없는 이전 버전의 기록입니다. 2일차의 가장 가까운 안전한 저장 시점부터 진행합니다.');
+    await window.SHINDO_v4973Restore(record.id);return;
+   }
    if(v720Entry===null){await window.SHINDO_v4973Restore(null);return;}
    const record=v720RetryRecord(await window.SHINDO_saveArchiveV497.list(),v720Entry);
    if(!record)throw new Error('8일차 고해소 시작점 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
