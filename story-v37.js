@@ -18700,7 +18700,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V451_MORNING_CONFESSION_START,'오후 고해소',0],
   [V499_DAY4_MEMORY_START,'생활관 외부 · 회상',4],
   [V499_DAY4_MEMORY_START+25,'오후 고해소',4],
-  [V316_PM_START,'오후 고해소',0,true],
+  [V316_PM_START,'오후 고해소',0],
   [V291_DAY3_PM_START,'오후 고해소',0],
   [V197_DENY_TRASH_OFFSET,'쓰레기장',0],
   [V197_DENY_TRASH_CHOICE_OFFSET,'쓰레기장',0,true],
@@ -18963,18 +18963,27 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
   v545ClearPopups();window.SHINDO_audioShutdownV728?.();location.reload();
  }catch(e){v4973Restoring=false;throw e;}
 };
-// V720: Day-8 leader-question Doksil is decided before the bedroom autosaves.
-// Select the exact pre-choice confession-entry snapshot, including legacy archives.
+// V730: every authored afternoon-confession Doksil route uses its own entry snapshot.
 function v720RetryEntry(scene){
- if(scene?.endingRoute!=='doksil-day8-leader-question')return null;
- if(scene.v519Seq===380)return V519_AT(331);
- if(scene.v520Seq===443)return V520_AT(389);
+ const route=scene?.endingRoute;
+ if(route==='doksil-day2-info')return {entry:EVENING_DAY2_START,day:2};
+ if(route==='doksil-day3-info')return {entry:V291_DAY3_PM_START,day:3};
+ if(route==='doksil-day4to6-history'&&scene.v316Confession){
+  const day=Number(localStorage.getItem(V316_PM_DAY_KEY));
+  return {entry:V316_PM_START,day};
+ }
+ if(route!=='doksil-day8-leader-question')return null;
+ if(scene.v519Seq===380)return {entry:V519_AT(331),day:8};
+ if(scene.v520Seq===443)return {entry:V520_AT(389),day:8};
+ if(scene.v522Seq===62)return {entry:V522_AT(30),day:9};
+ if(scene.v553Seq===555)return {entry:V553_AT(518),day:10};
+ if(scene.v576Seq===104)return {entry:V576_AT(59),day:11};
  return null;
 }
-function v720RetryRecord(records,entry){
- if(entry===null)return records[0];
+function v720RetryRecord(records,target){
+ if(target===null)return records[0];
  for(const record of records){
-  if(record.type!=='auto'||record.index!==entry||record.entry!==entry||record.day!==8||record.place!=='고해소')continue;
+  if(record.type!=='auto'||record.index!==target.entry||record.entry!==target.entry||record.day!==target.day||!['고해소','오후 고해소','고해소 외부'].includes(record.place))continue;
   try{v4973Validate(record);return record}catch(_){}
  }
  return undefined;
@@ -19070,7 +19079,7 @@ function v4973AttachEndingButtons(){
   const v720Entry=v720RetryEntry(scenes[index]);
   const v729Policy=v729RetryPolicy(scenes[index]);
   if(v729Policy?.kind==='shortfall')retry.textContent='분기점 다시 선택하기';
-  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v727Branch?v727BranchRecord(records):v729Policy?v729RetryRecord(records,v729Policy):v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null||v729Policy){retry.disabled=false;retry.title=v729Policy?'안전한 이전 자동저장 확인 필요':v727Branch?'2일차 분기점 저장 확인 필요':'8일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null||v729Policy)retry.disabled=false;});
+  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v727Branch?v727BranchRecord(records):v729Policy?v729RetryRecord(records,v729Policy):v720RetryRecord(records,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null||v729Policy){retry.disabled=false;retry.title=v729Policy?'안전한 이전 자동저장 확인 필요':v727Branch?'2일차 분기점 저장 확인 필요':'해당 일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null||v729Policy)retry.disabled=false;});
   retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{
    if(v727Branch){
     const record=v727BranchRecord(await window.SHINDO_saveArchiveV497.list());
@@ -19085,7 +19094,7 @@ function v4973AttachEndingButtons(){
    }
    if(v720Entry===null){await window.SHINDO_v4973Restore(null);return;}
    const record=v720RetryRecord(await window.SHINDO_saveArchiveV497.list(),v720Entry);
-   if(!record)throw new Error('8일차 고해소 시작점 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
+   if(!record)throw new Error('해당 일차 고해소 시작점 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
    await window.SHINDO_v4973Restore(record.id);
   }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false}};
   const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
