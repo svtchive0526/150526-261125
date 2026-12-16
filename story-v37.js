@@ -7128,7 +7128,7 @@ function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
  const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
  const add=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;if(txt!==undefined)el.textContent=txt;modal.append(el);return el;};
- add('div','v742-kicker','ENDING ARCHIVE');add('h2','v742-title',title);
+ add('div','v742-kicker','[신도] 엔딩 도감');add('h2','v742-title',title);
  const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
  add('div','v742-stat-label','전체 플레이어 중 이 엔딩에 도달한 비율');add('div','v742-stat','--.--%');add('div','v742-track');add('div','v742-pending','정식 배포 후 공개 예정');
