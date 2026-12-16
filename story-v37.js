@@ -8831,7 +8831,9 @@ function restartFromDay1(){localStorage.removeItem('shindo_v703_day11_fanatic_ta
  const day1Start=scenes.findIndex(s=>s.kind==='transition'&&s.text==='1일차 아침');
  index=day1Start>=0?day1Start:0;
  storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');refreshInventoryVisibility();
- locked=false;save();render();
+ locked=false;save();
+ // V728: start a fresh JS document so no prior audio timers survive.
+ window.SHINDO_audioShutdownV728?.();location.reload();
 }
 window.SHINDO_restartFromDay1=restartFromDay1;
 
@@ -10530,7 +10532,7 @@ function v335RestartAfterEnding(){localStorage.removeItem('shindo_v703_day11_fan
  localStorage.removeItem(KEY);localStorage.removeItem('shindo_story_started_v37');localStorage.removeItem('shindo_sleep_gate_v48');localStorage.removeItem('shindo_story_v55_extended');localStorage.removeItem('shindo_story_v66_sanctuary');
  localStorage.removeItem(V298_JILSI_DAY_KEY);localStorage.removeItem(V298_JILSI_RESULT_KEY);
  ['svter_first_launch_at_v1','svter_lock_reached_v1','svter_lock_deleted_notices_v33','kamille_new_mail_received_v32','kamille_new_mail_read_v32','kamille_newmail_popup_ack_v51','shindo_church_link_unlocked_v30','shindo_attachment_unlocked_v31'].forEach(k=>localStorage.removeItem(k));
- sessionStorage.removeItem('shindo_story_started_v37');location.reload();
+ sessionStorage.removeItem('shindo_story_started_v37');window.SHINDO_audioShutdownV728?.();location.reload();
 }
 function showGyeolsokEnding(){
  stopEveningTick();stopVnTyping(false);stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
@@ -17513,7 +17515,7 @@ async function v585ExitTest(){
   V661_OFFICIAL_IMAGES_BY_PATH.clear();
   // Give the renderer a chance to release the decoded audio and large scene layers.
   await Promise.race([release,new Promise(resolve=>setTimeout(resolve,500))]);
-  location.reload();
+  window.SHINDO_audioShutdownV728?.();location.reload();
  }catch(e){
   console.error('[SHINDO V589] test restore failed:',e);
   try{localStorage.removeItem(V589_TEST_RESTORED);if(previous)v4973ReplaceState(previous);if(previousSession)for(const k of sessionKeys){const val=previousSession[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}}catch(err){console.error('[SHINDO V589] rollback failed:',err);}
@@ -18956,7 +18958,7 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
    sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor,state,displayedState}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
   },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
-  v545ClearPopups();location.reload();
+  v545ClearPopups();window.SHINDO_audioShutdownV728?.();location.reload();
  }catch(e){v4973Restoring=false;throw e;}
 };
 // V720: Day-8 leader-question Doksil is decided before the bedroom autosaves.
