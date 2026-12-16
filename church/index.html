@@ -5,10 +5,8 @@
 @media(max-width:1150px){.nav{gap:30px}.nav-trigger{font-size:22px}.logo{font-size:24px}.login{font-size:23px}.main-area{grid-template-columns:290px minmax(0,1fr);gap:32px}.side{padding-right:30px}.side-links button{font-size:22px}.content h1{font-size:31px}.content .body{font-size:22px}}
 @media(max-width:760px){header{height:82px;padding:20px 6%;align-items:center;justify-content:space-between}.logo{font-size:23px}.nav,.login{display:none}.mobile-toggle{display:flex;align-items:center;justify-content:center;border:0;background:none;font-size:28px;width:40px;height:40px}.mobile-menu{position:absolute;top:82px;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);padding:12px 6% 24px;border-top:1px solid #eee;box-shadow:0 12px 24px #0001}.mobile-menu.show{display:block}.mobile-menu details{border-bottom:1px solid #eee;padding:13px 0}.mobile-menu summary{font-size:19px;font-weight:750;cursor:pointer}.mobile-menu button{display:block;border:0;background:none;font-size:16px;padding:12px 14px;color:#333}.main-area{padding:42px 6% 55px;min-height:calc(100vh - 170px);display:block}.side{border-right:0;padding:0 0 30px;border-bottom:1px solid #ddd;margin-bottom:35px}.side-heading{text-align:left}.side-heading h2{font-size:24px}.side-links{flex-direction:row;gap:9px}.side-links button{height:64px;font-size:15px;letter-spacing:-.7px;padding:0 5px;border-radius:9px}.content{padding:0}.content h1{font-size:28px;letter-spacing:-1.4px;margin-bottom:27px}.content .quote{font-size:21px;margin-bottom:30px}.content .body{font-size:18px;letter-spacing:-.6px}.content .body p{margin-bottom:28px}footer{height:auto;min-height:120px;padding:26px 6%;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px}footer .motto,footer button{font-size:13px}footer .footer-links{gap:20px;flex-wrap:wrap}}
 
-/* History interruption and doctrine page */
+/* Doctrine page */
 .side-links button.active{background:#d1dce9;border:2px solid #7796e0}
-.history-loading{font-size:27px;font-weight:800;letter-spacing:-1.3px;color:#444;animation:historyBlink .7s steps(1,end) infinite}
-@keyframes historyBlink{0%,48%{opacity:1}49%,100%{opacity:.12}}
 .doctrine-title{font-size:27px;font-weight:850;letter-spacing:-1.3px;margin:0 0 8px}
 .doctrine-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;max-width:1024px}
 .doctrine-pill{display:flex;align-items:center;min-height:64px;border-radius:12px;background:#570a0d;color:white;padding:12px 24px;font-size:23px;font-weight:650;letter-spacing:-1.1px;line-height:1.2}
@@ -16,13 +14,7 @@
 .doctrine-verse{max-width:1024px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-top:41px}
 .doctrine-verse p{font-size:22px;line-height:1.45;font-weight:650;color:#555;letter-spacing:-1px;margin:0}
 .doctrine-verse small{white-space:nowrap;color:#777;font-size:14px;font-weight:650}
-#history-interruption{position:fixed;inset:0;background:rgba(0,0,0,.20);z-index:200;display:none;align-items:center;justify-content:center;pointer-events:all}
-#history-interruption.show{display:flex;animation:interruptAppear .1s steps(2,end)}
-#history-interruption .interrupt-dialog{width:min(516px,calc(100vw - 40px));min-height:156px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;border-radius:11px;box-shadow:0 18px 80px #0003;padding:22px;font-size:27px;letter-spacing:-1.4px;font-weight:850}
-#history-interruption.glitch .interrupt-dialog{animation:interruptGlitch .17s steps(2,end) 2}
-@keyframes interruptAppear{0%{opacity:.4}100%{opacity:1}}
-@keyframes interruptGlitch{0%{transform:translateX(0)}25%{transform:translateX(3px)}50%{transform:translateX(-2px)}75%{transform:translateX(1px)}100%{transform:translateX(0)}}
-@media(max-width:760px){.history-loading,.doctrine-title{font-size:21px}.doctrine-grid{grid-template-columns:1fr;gap:6px}.doctrine-pill{font-size:16px;min-height:46px;padding:10px 13px}.doctrine-pill.english{margin-bottom:6px}.doctrine-verse{margin-top:28px;display:block}.doctrine-verse p{font-size:16px}.doctrine-verse small{display:block;text-align:right;margin-top:14px}#history-interruption .interrupt-dialog{font-size:21px;min-height:125px}}
+@media(max-width:760px){.doctrine-title{font-size:21px}.doctrine-grid{grid-template-columns:1fr;gap:6px}.doctrine-pill{font-size:16px;min-height:46px;padding:10px 13px}.doctrine-pill.english{margin-bottom:6px}.doctrine-verse{margin-top:28px;display:block}.doctrine-verse p{font-size:16px}.doctrine-verse small{display:block;text-align:right;margin-top:14px}}
 
 /* Mission three-step reading page */
 .mission-lead{font-size:26px;line-height:1.55;font-weight:800;letter-spacing:-1.25px;color:#494949;margin:0 0 31px}
@@ -98,17 +90,8 @@ footer .motto,footer button{letter-spacing:-.055em}
   .signin-form h1{margin-bottom:14px}
 }
 
-/* Short full-screen analog interference on the history page. */
-#history-static{position:fixed;inset:0;z-index:199;pointer-events:none;opacity:0;visibility:hidden;overflow:hidden;background:rgba(10,10,12,.32)}
-#history-static.active{visibility:visible;opacity:1;animation:historyStaticFlash .42s steps(1,end) both}
-#history-static::before{content:"";position:absolute;inset:-35%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.12) 1px 3px,transparent 3px 5px),repeating-linear-gradient(90deg,rgba(255,0,60,.1) 0 2px,transparent 2px 7px,rgba(0,160,255,.09) 7px 9px,transparent 9px 14px);mix-blend-mode:screen;animation:historyStaticShift .09s steps(3,end) infinite}
-#history-static::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.48) 18px 19px,rgba(0,0,0,.28) 20px 24px,transparent 25px 53px);animation:historyStaticBands .13s steps(2,end) infinite}
-@keyframes historyStaticFlash{0%{opacity:0}8%{opacity:.9}17%{opacity:.23}29%{opacity:1}42%{opacity:.4}56%{opacity:.92}69%{opacity:.14}83%{opacity:.85}100%{opacity:0}}
-@keyframes historyStaticShift{0%{transform:translate(0,0) skewX(0deg)}33%{transform:translate(-9px,15px) skewX(1deg)}66%{transform:translate(13px,-7px) skewX(-1deg)}100%{transform:translate(-4px,8px)}}
-@keyframes historyStaticBands{0%{transform:translateY(-12%)}50%{transform:translateY(8%)}100%{transform:translateY(-4%)}}
-@media(prefers-reduced-motion:reduce){#history-static.active,#history-static::before,#history-static::after{animation:none}#history-static.active{opacity:.35}}
 
-/* FAQ replaces the normal History destination. */
+/* FAQ */
 .faq-lead{font-size:23px;line-height:1.4;font-weight:650;color:#484848;letter-spacing:-1.1px;margin:0 0 20px}
 .faq-card{width:min(100%,720px);background:#fff;border-radius:13px;padding:32px 40px 30px;min-height:224px}
 .faq-card h2{font-size:23px;color:#315c85;letter-spacing:-1.15px;margin:0 0 22px;font-weight:850}
@@ -117,10 +100,6 @@ footer .motto,footer button{letter-spacing:-.055em}
 .faq-controls button{width:80px;height:40px;border:0;border-radius:3px;background:#e2e2e2;display:flex;align-items:center;justify-content:center;padding:0}
 .faq-controls svg{width:29px;height:29px;fill:none;stroke:#7c7c7c;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
 .faq-controls button:disabled svg{stroke:#b8b8b8}
-#faq-transition{position:fixed;inset:0;z-index:210;background:#0b0b0b;display:none;align-items:center;justify-content:center}
-#faq-transition.show{display:flex}
-#faq-transition::after{content:'';width:24px;height:24px;border-radius:50%;border:3px solid #555;border-top-color:#eee;animation:faq-spin .45s linear infinite}
-@keyframes faq-spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.faq-lead{font-size:17px;letter-spacing:-.65px}.faq-card{padding:22px 20px;min-height:200px}.faq-card h2{font-size:19px}.faq-card p{font-size:16px}.faq-controls button{width:66px;height:38px}}
 
 /* V129 — Compact typography below the three navigation tiles only.
@@ -173,7 +152,6 @@ footer .motto,footer button{letter-spacing:-.055em}
 </style></head><body>
 <header><button class="logo" id="homeBtn" aria-label="카밀레교 메인 페이지"><img alt="카밀레교" src="kamille-logo.png"></button><nav class="nav" id="desktopNav" aria-label="주 메뉴"></nav><button class="login" data-church-auth data-page="로그인"><span class="login-square" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg></span><span class="church-auth-label">로그인</span></button><button class="mobile-toggle" id="mobileToggle" aria-label="메뉴 열기" aria-expanded="false">☰</button><div class="mobile-menu" id="mobileMenu"></div></header>
 <main class="main-area"><aside class="side"><div class="side-heading"><h2 id="sideTitle">교회 안내</h2><p id="sideDesc">카밀레교에 대해 안내드립니다.</p></div><div class="side-links" id="sideLinks"></div></aside><section class="content" id="content" aria-live="polite"></section></main>
-<div id="faq-transition" aria-label="페이지 로딩 중"></div><div id="history-static" aria-hidden="true"></div><div id="history-interruption" role="alertdialog" aria-modal="true" aria-label="역사 페이지 오류"><div class="interrupt-dialog">잠깐, 그 분을 불신하십니까?</div></div>
 <footer><div class="motto">짓밟히면 솟아오르니 이는 인내를 가르치기 위함이다.</div><div class="footer-links"><button data-page="이용약관">이용약관</button><button data-page="개인정보취급방침">개인정보취급방침</button><button data-page="이용안내">이용안내</button></div></footer>
 <script>
 const groups=[{name:'교회소개',heading:'교회 안내',description:'카밀레교에 대해 안내드립니다.',menu:['교회 안내','카밀레교의 소명','자주 묻는 질문','카밀레교의 교리'],side:['카밀레교의 소명','자주 묻는 질문','카밀레교의 교리']},{name:'목양',heading:'목양 안내',description:'카밀레교와 함께 하고 싶으신가요?',menu:['신도 등록','신도 새 모임','카밀레교 지도'],side:['신도 등록','신도 새 모임','카밀레교 지도']},{name:'찬양',heading:'찬양 안내',description:'카밀레교의 찬양에 대해 안내드립니다.',menu:['찬양 안내','예배 시간','기도회 안내','고해성사 안내'],side:['예배 시간','기도회 안내','고해성사 안내']},{name:'훈련',heading:'훈련 안내',description:'훈련에 대해 안내드립니다.',menu:['훈련 안내','교회 수련회','새 신도 환영회','교리대학'],side:['교회 수련회','새 신도 환영회','교리대학']}];
@@ -212,37 +190,6 @@ const faqItems=[
 let faqIndex=0;
 const faqHTML=`<h1>자주 묻는 질문</h1><p class="faq-lead">처음 오시는 분들이 가장 많이 물으시는 질문을 모았습니다.<br>낯설어도 걱정하지 마세요. 여러분의 질문에 답하기 위해 저희가 있습니다.</p><div class="faq-card" id="faq-card" aria-live="polite"></div><div class="faq-controls"><button id="faq-prev" type="button" aria-label="이전 질문"><svg viewBox="0 0 32 32"><path d="M21 5L7 16l14 11"/></svg></button><button id="faq-next" type="button" aria-label="다음 질문"><svg viewBox="0 0 32 32"><path d="M11 5l14 11-14 11"/></svg></button></div>`;
 function updateFAQ(){const item=faqItems[faqIndex];const card=document.getElementById('faq-card');if(!card)return;card.innerHTML=`<h2>${item.question}</h2><p>${item.answer.join('<br>')}</p>`;document.getElementById('faq-prev').disabled=faqIndex===0;document.getElementById('faq-next').disabled=faqIndex===faqItems.length-1;recordIntroView('FAQ'+(faqIndex+1));}
-// Choice is made only once per browser profile, and the event is consumed as soon as chosen.
-const FAQ_EVENT_KEY='kamille_history_easteregg_v1';
-// TEMPORARY TEST BUILD: guarantee the Easter egg once per browser without
-// changing the production 21.4% decision stored under FAQ_EVENT_KEY.
-const FAQ_TEST_KEY='kamille_history_easteregg_test100_v28';
-function shouldShowHistory(){
- if(localStorage.getItem(FAQ_TEST_KEY)!==null)return false;
- localStorage.setItem(FAQ_TEST_KEY,'seen');
- return true;
-}
-
-let historyTimers=[];
-function cancelHistory(){historyTimers.forEach(clearTimeout);historyTimers=[];const overlay=document.getElementById('history-interruption');overlay.className='';document.getElementById('history-static').classList.remove('active');document.getElementById('faq-transition').classList.remove('show');}
-function startHistory(){
- // Blink for 2.6 seconds, then brief dark glitch with warning for 0.5 seconds.
- historyTimers.push(setTimeout(()=>{
-   if(currentPage!=='카밀레교의 역사')return;
-   const staticLayer=document.getElementById('history-static');
-   staticLayer.classList.remove('active');
-   void staticLayer.offsetWidth;
-   staticLayer.classList.add('active');
-   historyTimers.push(setTimeout(()=>{
-     if(currentPage!=='카밀레교의 역사')return;
-     staticLayer.classList.remove('active');
-     const overlay=document.getElementById('history-interruption');overlay.className='show glitch';
-     historyTimers.push(setTimeout(()=>{
-       if(currentPage==='카밀레교의 역사'){document.getElementById('history-interruption').className='';document.getElementById('faq-transition').classList.add('show');historyTimers.push(setTimeout(()=>{document.getElementById('faq-transition').classList.remove('show');render('자주 묻는 질문');},300));}
-     },500));
-   },420));
- },2600));
-}
 const CHURCH_AUTH_KEY='kamille_church_logged_in';
 let churchSession=false;
 function churchLoggedIn(){try{return localStorage.getItem(CHURCH_AUTH_KEY)==='yes'}catch(e){return churchSession}}
@@ -252,10 +199,10 @@ let currentGroup=0,currentPage='교회 안내';
 const nav=document.getElementById('desktopNav'),mobile=document.getElementById('mobileMenu');
 groups.forEach((g,i)=>{const wrap=document.createElement('div');wrap.className='nav-group';wrap.innerHTML=`<button class="nav-trigger" aria-expanded="false" aria-haspopup="true">${g.name}<span class="chevron"></span></button><div class="dropdown"><div class="dropdown-title">${g.heading}</div>${(g.name==='목양'?g.menu:g.menu.slice(1)).map(x=>`<button data-page="${x}">${x}</button>`).join('')}</div>`;wrap.querySelector('.nav-trigger').addEventListener('click',e=>{e.stopPropagation();const was=wrap.classList.contains('open');closeMenus();wrap.classList.toggle('open',!was);wrap.querySelector('.nav-trigger').setAttribute('aria-expanded',String(!was))});nav.append(wrap);const details=document.createElement('details');details.innerHTML=`<summary>${g.name}</summary>${g.menu.map(x=>`<button data-page="${x}">${x}</button>`).join('')}`;if(g.name==='목양'){details.querySelector('summary').addEventListener('click',()=>{setTimeout(()=>{render('신도 등록');mobile.classList.add('show');details.open=true;document.getElementById('mobileToggle').setAttribute('aria-expanded','true')},0)})}mobile.append(details)});mobile.insertAdjacentHTML('beforeend','<button data-church-auth data-page="로그인">로그인</button>');
 function closeMenus(){document.querySelectorAll('.nav-group').forEach(n=>{n.classList.remove('open');n.querySelector('.nav-trigger').setAttribute('aria-expanded','false')})}
-function render(page,updateHash=true){if(page==='로그인'&&churchLoggedIn())page='신도 등록';syncChurchLogin();cancelHistory();if(page==='카밀레교의 역사')page='자주 묻는 질문';if(page==='자주 묻는 질문'&&shouldShowHistory())page='카밀레교의 역사';currentPage=page;if(page==='목양 안내'||page==='목양')page='신도 등록';const idx=groups.findIndex(g=>g.menu.includes(page));if(idx>=0)currentGroup=idx;const g=groups[currentGroup];document.getElementById('sideTitle').textContent=g.heading;document.getElementById('sideDesc').textContent=g.description;document.getElementById('sideLinks').innerHTML=g.side.map(x=>`<button data-page="${x}" class="${page===x?'active':''}">${x}</button>`).join('');document.querySelector('.main-area').style.display=page==='로그인'?'none':'';let loginHost=document.getElementById('churchLoginHost');if(!loginHost){loginHost=document.createElement('div');loginHost.id='churchLoginHost';document.querySelector('.main-area').after(loginHost)}loginHost.innerHTML=page==='로그인'?signinHTML(false):'';document.getElementById('content').innerHTML=page==='신도 등록'?(churchLoggedIn()?registerDoneHTML:registerLockedHTML):page==='교회 안내'?homeHTML:page==='카밀레교의 소명'?missionHTML:page==='자주 묻는 질문'?faqHTML:page==='자주 묻는 질문'?'<h1>카밀레교의 역사</h1><p class="history-loading">로딩중입니다. 잠시만 기다려주세요...</p>':page==='카밀레교의 교리'?doctrineHTML:page==='카밀레교 지도'?mapHTML:page==='신도 새 모임'?meetingHTML:groups[2].menu.includes(page)?comingHTML('찬양'):groups[3].menu.includes(page)?comingHTML('훈련'):`<h1>${page}</h1><p class="placeholder">이 페이지의 상세 내용은 추후 추가될 예정입니다.</p>`;if(page==='카밀레교의 소명'){missionIndex=0;updateMission();}if(page==='자주 묻는 질문'){faqIndex=0;updateFAQ();}if(page==='카밀레교의 역사')startHistory();if(page==='교회 안내'||page==='카밀레교의 교리')recordIntroView(page);closeMenus();mobile.classList.remove('show');document.getElementById('mobileToggle').setAttribute('aria-expanded','false');if(updateHash)history.replaceState(null,'','#'+encodeURIComponent(page));}
+function render(page,updateHash=true){if(page==='로그인'&&churchLoggedIn())page='신도 등록';syncChurchLogin();if(page==='카밀레교의 역사'){page='자주 묻는 질문';updateHash=true;}currentPage=page;if(page==='목양 안내'||page==='목양')page='신도 등록';const idx=groups.findIndex(g=>g.menu.includes(page));if(idx>=0)currentGroup=idx;const g=groups[currentGroup];document.getElementById('sideTitle').textContent=g.heading;document.getElementById('sideDesc').textContent=g.description;document.getElementById('sideLinks').innerHTML=g.side.map(x=>`<button data-page="${x}" class="${page===x?'active':''}">${x}</button>`).join('');document.querySelector('.main-area').style.display=page==='로그인'?'none':'';let loginHost=document.getElementById('churchLoginHost');if(!loginHost){loginHost=document.createElement('div');loginHost.id='churchLoginHost';document.querySelector('.main-area').after(loginHost)}loginHost.innerHTML=page==='로그인'?signinHTML(false):'';document.getElementById('content').innerHTML=page==='신도 등록'?(churchLoggedIn()?registerDoneHTML:registerLockedHTML):page==='교회 안내'?homeHTML:page==='카밀레교의 소명'?missionHTML:page==='자주 묻는 질문'?faqHTML:page==='카밀레교의 교리'?doctrineHTML:page==='카밀레교 지도'?mapHTML:page==='신도 새 모임'?meetingHTML:groups[2].menu.includes(page)?comingHTML('찬양'):groups[3].menu.includes(page)?comingHTML('훈련'):`<h1>${page}</h1><p class="placeholder">이 페이지의 상세 내용은 추후 추가될 예정입니다.</p>`;if(page==='카밀레교의 소명'){missionIndex=0;updateMission();}if(page==='자주 묻는 질문'){faqIndex=0;updateFAQ();}if(page==='교회 안내'||page==='카밀레교의 교리')recordIntroView(page);closeMenus();mobile.classList.remove('show');document.getElementById('mobileToggle').setAttribute('aria-expanded','false');if(updateHash)history.replaceState(null,'','#'+encodeURIComponent(page));}
 document.addEventListener('submit',e=>{if(e.target.id!=='churchSignIn')return;e.preventDefault();const form=e.target;const ok=form.churchId.value.trim()==='bong2bong'&&form.churchPw.value==='bongbong526**'&&form.churchCode.value.trim()==='0526';if(ok){setChurchLogin(true);render('신도 등록')}else{const msg=form.querySelector('.signin-message');msg.classList.add('error');msg.textContent='입력하신 정보가 잘못되었습니다. 다시 한 번 확인해주세요.';form.reset();form.churchId.focus()}});
 document.addEventListener('click',e=>{const prev=e.target.closest('#faq-prev'),next=e.target.closest('#faq-next');if(!prev&&!next)return;faqIndex=Math.max(0,Math.min(faqItems.length-1,faqIndex+(next?1:-1)));updateFAQ();});
 document.addEventListener('click',e=>{const prev=e.target.closest('#missionPrev'),next=e.target.closest('#missionNext');if(prev||next){missionIndex=Math.max(0,Math.min(2,missionIndex+(next?1:-1)));updateMission();return;}});
 document.addEventListener('click',e=>{const arrow=e.target.closest('.registration-prev,.registration-next');if(arrow){const panels=document.getElementById('registrationPanels');if(!panels)return;const next=arrow.classList.contains('registration-next')?1:0;panels.dataset.panelIndex=String(next);document.querySelector('.registration-prev').disabled=next===0;document.querySelector('.registration-next').disabled=next===1;return;}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){if(b.hasAttribute('data-church-auth')&&churchLoggedIn()){setChurchLogin(false);render('교회 안내');return}render(b.dataset.page);return}if(!e.target.closest('.nav-group'))closeMenus()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});document.querySelectorAll('.nav-group').forEach((el,i)=>{if(groups[i].name==='목양'){el.querySelector('.nav-trigger').addEventListener('click',()=>render('신도 등록'))}});document.getElementById('homeBtn').addEventListener('click',()=>render('교회 안내'));document.getElementById('mobileToggle').addEventListener('click',()=>{const show=mobile.classList.toggle('show');document.getElementById('mobileToggle').setAttribute('aria-expanded',String(show))});window.addEventListener('storage',e=>{if(e.key===CHURCH_AUTH_KEY||e.key===null){churchSession=false;syncChurchLogin();if(currentPage==='신도 등록'||currentPage==='로그인')render(currentPage,false);}});window.addEventListener('pageshow',()=>{syncChurchLogin();if(currentPage==='신도 등록'||currentPage==='로그인')render(currentPage,false);});window.addEventListener('hashchange',()=>{const page=decodeURIComponent(location.hash.slice(1));if(page)render(page,false)});const initial=decodeURIComponent(location.hash.slice(1));render(groups.some(g=>g.menu.includes(initial))||['로그인','이용약관','개인정보취급방침','이용안내'].includes(initial)?initial:'교회 안내',false);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){if(b.hasAttribute('data-church-auth')&&churchLoggedIn()){setChurchLogin(false);render('교회 안내');return}render(b.dataset.page);return}if(!e.target.closest('.nav-group'))closeMenus()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});document.querySelectorAll('.nav-group').forEach((el,i)=>{if(groups[i].name==='목양'){el.querySelector('.nav-trigger').addEventListener('click',()=>render('신도 등록'))}});document.getElementById('homeBtn').addEventListener('click',()=>render('교회 안내'));document.getElementById('mobileToggle').addEventListener('click',()=>{const show=mobile.classList.toggle('show');document.getElementById('mobileToggle').setAttribute('aria-expanded',String(show))});window.addEventListener('storage',e=>{if(e.key===CHURCH_AUTH_KEY||e.key===null){churchSession=false;syncChurchLogin();if(currentPage==='신도 등록'||currentPage==='로그인')render(currentPage,false);}});window.addEventListener('pageshow',()=>{syncChurchLogin();if(currentPage==='신도 등록'||currentPage==='로그인')render(currentPage,false);});window.addEventListener('hashchange',()=>{const page=decodeURIComponent(location.hash.slice(1));if(page)render(page,false)});const initial=decodeURIComponent(location.hash.slice(1));render(groups.some(g=>g.menu.includes(initial))||['로그인','이용약관','개인정보취급방침','이용안내','카밀레교의 역사'].includes(initial)?initial:'교회 안내',false);
 </script><script src="../sleep-gate-v48.js"></script></body></html>
