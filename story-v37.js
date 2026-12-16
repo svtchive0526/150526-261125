@@ -4996,15 +4996,17 @@ const style=document.createElement('style');style.textContent=`
     text-align:center;
   }
   #shindo-vn:not(.v489-original-dialogue) .vn-text{
-    left:26px;
-    top:calc(100dvh - 149px); /* 695 at 844px */
+    left:25px;
+    top:calc(100dvh - 150px); /* V734: 694 at 844px */
     width:340px;
     font-size:inherit; /* 18px from .vn-box, except inline scene scaling */
     line-height:1.3;
     text-align:left;
   }
   #shindo-vn.v491-multiline:not(.v489-original-dialogue) .vn-text{
+    left:26px;
     top:calc(100dvh - 162px); /* 682 at 844px */
+    width:312px;
   }
 }
 
@@ -5015,7 +5017,7 @@ const style=document.createElement('style');style.textContent=`
 }
 @media(max-width:750px){
   #shindo-vn:not(.v489-original-dialogue) .vn-box::after{
-    left:min(383px,calc(100vw - 28px));top:calc(100dvh - 143px);
+    left:min(338px,calc(100vw - 28px));top:calc(100dvh - 148px); /* V734: 338, 696 at 390 × 844px */
     width:28px;font-size:13px;
   }
   #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
@@ -7038,6 +7040,17 @@ function beginVnTyping(onComplete=null,onProgress=null){
    with scene fontScale and inline <strong> markup. The row state is NOT recalculated
    during 30ms typewriter ticks, avoiding vertical movement as words appear. */
 function v491SetFullDialogueLineLayout(){
+ // V734: mobile single and multiline widths now differ. Always start
+ // from the single-line width so the preceding dialogue cannot bias wrapping.
+ const mobile=window.matchMedia?.('(max-width:750px)')?.matches&&!overlay.classList.contains('v489-original-dialogue');
+ if(mobile)overlay.classList.remove('v491-multiline');
+ let lines=v734MeasureDialogueLines();
+ overlay.classList.toggle('v491-multiline',lines>=2);
+ // The narrower final multiline layout may produce additional rows.
+ if(mobile&&lines>=2)lines=v734MeasureDialogueLines();
+ overlay.dataset.v491LineCount=String(lines);
+}
+function v734MeasureDialogueLines(){
  const style=getComputedStyle(content);
  const lineHeight=parseFloat(style.lineHeight);
  let lines=1;
@@ -7057,9 +7070,7 @@ function v491SetFullDialogueLineLayout(){
  }
  // Explicit newlines (including blanks) always count.
  const explicitLines=String(content.textContent||'').split('\n').length;
- lines=Math.max(lines,explicitLines);
- overlay.classList.toggle('v491-multiline',lines>=2);
- overlay.dataset.v491LineCount=String(lines);
+ return Math.max(lines,explicitLines);
 }
 function startConfessionQuestionTransition(){
  // Dialogue stays visible and legible; only the portrait fades.
