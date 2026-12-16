@@ -6,7 +6,14 @@
  const BOOT='shindo_v417_boot_target', DB='shindo_save_archive_v497';
  const gameKey=/^(?:shindo[_-]|svter[_-]|kamille[_-]|sh[_-]browser[_-])/i; // Original V417 game scope.
  const keys=store=>Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&gameKey.test(k));
- const clearGame=store=>{for(const k of keys(store))store.removeItem(k);};
+ // V731: only an explicit completed-game replay may retain read history.
+ const READ_PREFIX='shindo_skip_read_v731_', ROUND=READ_PREFIX+'round', REPLAY='replay-v731:';
+ const clearGame=(store,preserveRead=false)=>{for(const k of keys(store))if(!preserveRead||!k.startsWith(READ_PREFIX))store.removeItem(k);};
+ function advanceRound(){
+  try{const n=Number(localStorage.getItem(ROUND)),round=Number.isSafeInteger(n)&&n>=1?n:1;
+   if(round<Number.MAX_SAFE_INTEGER)localStorage.setItem(ROUND,String(round+1));
+  }catch(_){}
+ }
  const nonce=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
  const needsReset=()=>!!localStorage.getItem(PENDING)||!!(FORCE_EPOCH&&localStorage.getItem(EPOCH)!==FORCE_EPOCH);
  const resetURL=title=>{const url=new URL('shindo-reset-v498.html',location.href);if(title)url.searchParams.set('title','1');return url.href;};
@@ -54,7 +61,9 @@
       // Delete the archive before clearing the small state. A blocked or failed
       // IDB deletion does not acknowledge the reset or discard local progress.
       await deleteArchive(status);
-      clearGame(localStorage);clearGame(sessionStorage);
+      const replay=typeof pending==='string'&&pending.startsWith(REPLAY)&&(!FORCE_EPOCH||localStorage.getItem(EPOCH)===FORCE_EPOCH);
+      clearGame(localStorage,replay);clearGame(sessionStorage);
+      if(replay)advanceRound();
       const generation=nonce();
       localStorage.setItem(GENERATION,generation);
       if(FORCE_EPOCH)localStorage.setItem(EPOCH,FORCE_EPOCH);
@@ -73,8 +82,8 @@
   retry.addEventListener('click',run);run();return;
  }
  // Main document: this script must precede all other application scripts.
- window.SHINDO_requestFullResetV498=()=>{
-  localStorage.setItem(PENDING,nonce());
+ window.SHINDO_requestFullResetV498=(mode)=>{
+  localStorage.setItem(PENDING,(mode==='replay-v731'?REPLAY:'')+nonce());
   navigate(true);
  };
  try{
