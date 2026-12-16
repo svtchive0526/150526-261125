@@ -7123,6 +7123,19 @@ function v739MarkEnding(end,id){
 function v740EndingArt(id){
  return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,dogodai:'story-illustrations/ending-jeonghan-v504.png',gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png'})[id]||'';
 }
+const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이다.", "flight": "가까스로 도주했다. 나도, 조슈아도.", "judgment": "오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-", "escape": "살아나왔다, 이걸로 된 걸까?", "gyeolsok": "거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.\n그 속에서 행복하기만 하다면.", "dogodai": "내민 손을 제때 잡는 것도 능력이다.", "gyeollyeol": "설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.\n\n들켰다. 다음에는 신중하기를.", "gaekgi": "중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.", "doksil": "신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.", "tongkwae": "사람이 하고 싶은 말은 하고 살아야지!\n물론 그러다 죽을 수도 있긴 하지만.", "wiban": "공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.", "hyungje": "보고 있어? 내가 네 복수를 했어.\n다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…", "sunjik": "정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.", "revenge": "등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.", "rapture": "인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?", "jilsi": "밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.", "fanatic": "도덕과 판단을 포기했다.\n무감각하다.\n행복하다.", "mollak": "아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.", "shortfall": "우리의 믿음을 허물기에 당신은 한참 부족합니다.", "gunshot": "잘 도망쳤어야지.", "opan": "탈출로 위치를 헷갈리면 어떡하니 봉봉아…"};
+function v742EndingDetail(id,title,card,end){
+ if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
+ const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
+ const add=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;if(txt!==undefined)el.textContent=txt;modal.append(el);return el;};
+ add('div','v742-kicker','ENDING ARCHIVE');add('h2','v742-title',title);
+ const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
+ add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
+ add('div','v742-stat-label','전체 플레이어 중 이 엔딩에 도달한 비율');add('div','v742-stat','--.--%');add('div','v742-track');add('div','v742-pending','정식 배포 후 공개 예정');
+ const close=add('button','v742-close','닫기');close.type='button';close.onclick=e=>{e.stopPropagation();modal.close();};
+ modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
+ end.append(modal);modal.showModal();close.focus();
+}
 function v739ShowCollection(end){
  if(!end)return;
  const current=end.dataset.v739EndingId;
@@ -7145,6 +7158,7 @@ function v739ShowCollection(end){
     icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg>';
     card.append(icon);
    }else{
+    card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-haspopup','dialog');card.onclick=e=>{e.stopPropagation();v742EndingDetail(id,title,card,end);};card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();v742EndingDetail(id,title,card,end);}};
     const label=document.createElement('span');label.className='v739-card-name';label.textContent=title;card.append(label);
     const src=v740EndingArt(id);
     if(src){const img=document.createElement('img');img.className='v740-card-art';img.alt=title+' 엔딩 일러스트';img.onload=()=>{label.hidden=true;img.hidden=false;};img.onerror=()=>{img.remove();label.hidden=false;};img.hidden=true;card.append(img);img.src=src;}
@@ -7168,6 +7182,19 @@ function v739ShowCollection(end){
 }
 const v739CollectionStyle=document.createElement('style');
 v739CollectionStyle.textContent=`
+#shindo-vn .v739-ending-card.is-unlocked{cursor:pointer}
+#shindo-vn .v739-ending-card:focus-visible{outline:2px solid #aaa;outline-offset:-3px}
+#shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
+#shindo-vn .v742-detail::backdrop{background:rgba(0,0,0,.8)}
+#shindo-vn .v742-kicker,#shindo-vn .v742-stat-label,#shindo-vn .v742-pending{font-size:13px;color:#aaa}
+#shindo-vn .v742-title{font-size:30px;color:#D50000;margin:12px 0 18px}
+#shindo-vn .v742-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:0 auto 16px}
+#shindo-vn .v742-desc{white-space:pre-line;font-size:15px;line-height:1.65;margin:12px 0 22px;color:#ddd}
+#shindo-vn .v742-stat-label{border-top:1px solid #444;padding-top:18px}
+#shindo-vn .v742-stat{font-size:30px;font-weight:700;color:#D50000;margin:10px 0;font-variant-numeric:tabular-nums}
+#shindo-vn .v742-track{height:4px;background:#444;border-radius:4px;margin:12px 0}
+#shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:22px;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
+
 #shindo-vn .shindo-ending.v739-collection-screen{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:28px!important;padding:24px 22px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#080808!important}
 #shindo-vn .v739-collection{display:flex;flex-direction:column;gap:20px;width:min(100%,1460px);min-width:0;flex:none;animation:vn-image-appear .7s ease both;box-sizing:border-box;color:#eee;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em}
 #shindo-vn .v739-collection-head{display:flex;flex-direction:column;align-items:center;gap:8px}
