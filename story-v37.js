@@ -5226,6 +5226,29 @@ const speakerTag=document.createElement('div');speakerTag.className='vn-speaker'
 function v628SpeakerLabel(value){return String(value??'').replace(/[（(\[【]\s*회상\s*[）)\]】]/g,'').replace(/(?:\s*[·・:：|/–—-]\s*)?회상(?=\s*$)/g,'').replace(/^\s*회상\s*(?:[·・:：|/–—-]\s*)?/,'').trim();}
 const areaSkipButton=document.createElement('button');areaSkipButton.type='button';areaSkipButton.className='shindo-area-skip';areaSkipButton.textContent='≫ 구역 스킵';areaSkipButton.hidden=true;areaSkipButton.setAttribute('aria-label','현재 구역 스킵');box.appendChild(areaSkipButton);
 
+// V723: move the existing transcript entry to a compact in-game shortcut.
+const v723LogButton=document.createElement('button');
+v723LogButton.id='shindo-v723-log';v723LogButton.type='button';v723LogButton.hidden=true;
+v723LogButton.setAttribute('aria-label','대화 스크립트 불러오기');v723LogButton.title='대화 스크립트 불러오기';
+v723LogButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M6 9h11M6 13h8"/></svg>';
+overlay.append(v723LogButton);
+const v723LogStyle=document.createElement('style');v723LogStyle.textContent=`
+#shindo-v723-log{position:absolute;top:max(13px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));z-index:70;width:40px;height:40px;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.45);border:1px solid rgba(200,200,200,.45);border-radius:6px;color:#ddd;cursor:pointer;touch-action:manipulation}
+#shindo-v723-log svg{width:21px;height:21px;pointer-events:none}
+#shindo-v723-log[hidden],#shindo-vn:not(.active) #shindo-v723-log,#shindo-vn:has(.shindo-ending,.v454-lock-layer,.v471-transition-mask) #shindo-v723-log{display:none!important}
+#shindo-v723-log:focus-visible{outline:2px solid #ddd;outline-offset:2px}
+#shindo-phone-panel .v723-old-log-entry{display:none!important}
+@media(max-width:750px){#shindo-v723-log{width:34px;height:34px}#shindo-v723-log svg{width:18px;height:18px}}
+`;document.head.append(v723LogStyle);
+function v723FindLogEntry(){return Array.from(phoneDrawer.querySelectorAll('.inv-save-actions button')).find(b=>/^(?:대화\s*스크립트|스크립트\s*대화|대화\s*기록)(?:\s*불러오기)?$/.test(b.textContent.trim()));}
+function v723MarkLogEntry(){const b=v723FindLogEntry();if(b)b.classList.add('v723-old-log-entry');}
+new MutationObserver(v723MarkLogEntry).observe(phoneDrawer,{childList:true,subtree:true});
+function v723SyncLog(){const scene=scenes[index];v723LogButton.hidden=!overlay.classList.contains('active')||phoneDrawer.classList.contains('is-open')||!scene||!['line','dialogue','narration'].includes(scene.kind)||!!(scene.v454Explore||scene.v637Protected||scene.v662Door||scene.v672Mail==='play'||scene.v554Seq>=567&&scene.v554Seq<=577||scene.v585Seq===281)||!!v4972ManualRestriction(scene);}
+v723LogButton.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();}});
+v723LogButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();v631StopSkip();if(v723LogButton.hidden)return;const tab=phoneDrawer.querySelector('[data-tab="saves"]');if(!tab)return;phoneToggle.click();tab.click();const entry=v723FindLogEntry();if(entry&&!entry.disabled){entry.click();}else{console.warn('[V723] Existing transcript entry unavailable');}v723SyncLog();});
+new MutationObserver(v723SyncLog).observe(phoneDrawer,{attributes:true,attributeFilter:['class']});
+new MutationObserver(v723SyncLog).observe(overlay,{attributes:true,attributeFilter:['class']});
+
 let currentPortrait='',revealed=false;
 const portraits={};
 const DEFAULT_PORTRAIT_PROFILE={scale:1,x:'-50%',y:'0px',bottom:'',height:'',maxWidth:''};
@@ -7758,7 +7781,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
