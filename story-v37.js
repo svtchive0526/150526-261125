@@ -18632,6 +18632,11 @@ const v587Style=document.createElement('style');v587Style.textContent=`#shindo-s
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   // V733: pre-decision checkpoints for all general-route GUNSAL branches,
+   // plus both police mail variants before the timer is mounted.
+   [V587_AT(470),'본당 · 탈출 분기점',13],[V594_AT(512),'본당 · 탈출 분기점',13],[V597_AT(598),'본당 외부 · 탈출 분기점',13],
+   [V672_MAIL_START,'교주실 · 메일 전송 준비',0],[V685_AT(1039),'교주실 · 메일 전송 준비',0],
+   [V672_MAIL_START+1,'교주실 · 메일 전송 시작',0],[V685_AT(1042),'교주실 · 메일 전송 시작',0],
    [V662_AT(753),'교주실',12],[V663_AT(809),'교주실',12],[V670_AT(857),'교주실',12],
    ...Object.entries(V610_DAWN_START).flatMap(([d,start])=>scenes.slice(start,start+V312_DAY4_JOSHUA_END-V312_DAY4_JOSHUA_START).flatMap((x,i,a)=>i===0||x.backdrop!==a[i-1].backdrop?[[start+i,({'bg-bongbong-room.jpg':'생활관 개인실','bg-living-corridor.jpg':'생활관 복도','bg-village-front.png':'마을길','bg-prayer-hall-exterior.jpg':'기도관 외부','bg-prayer-hall-interior.jpg':'기도관 · 새벽기도'})[x.backdrop]||'새벽기도',Number(d)]]:[])),
    ...[[635,'중앙광장'],[637,'마을길'],[645,'쓰레기장'],[653,'숲 속'],[681,'산 속 도로']].map(([n,p])=>[V600_AT(n),p,13]),
@@ -18882,7 +18887,7 @@ function v4972EntryHook(scene){
      (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
   const prior=v4972Cursor();
   const match=v4972Entries().find(([at])=>at===index);
-  const day=match&&scene.v554Seq===566?v649LeaderDay():match&&[729,751].includes(scene.v660Seq)?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day());
+  const day=match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day());
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
   const sameRoom=match?.[3]&&prior?.place===match[1]&&prior?.day===day;
@@ -19022,6 +19027,8 @@ function v727BranchRecord(records){
 }
 // V729: use coherent pre-decision snapshots, never transplant a later state.
 function v729RetryPolicy(scene){
+ if([491,529,634].includes(scene?.v587Seq))return {kind:'gunsal',day:13,ending:scene.v587Seq};
+ if(scene?.v695Failure&&scene.v652Seq===1264)return {kind:'gunsal-mail',day:v726GameDay(scene),alive:!v554Dead('순영')};
  if(scene?.v524Seq===131)return {kind:'revenge',day:Number(v524State()?.day)-1};
  if(scene?.v587Seq===903)return {kind:'shortfall',day:2};
  if(scene===scenes[V471_FORCE_DOKSIL_END])return {kind:'plank',day:v4972Day()-1};
@@ -19032,8 +19039,65 @@ function v729RetryPolicy(scene){
  return null;
 }
 function v729Json(state,key,fallback){try{return JSON.parse(state[key]||'null')??fallback}catch(_){return fallback}}
+// V733: select only genuine pre-choice / pre-timer records. Never mutate a
+// later snapshot's index or strip a committed branch from its saved state.
+function v733GeneralRank(record,row,state,ending){
+ if(record.day!==13||state.shindo_seungkwan_truth_branch_v177==='1')return 0;
+ const target={491:1,529:2,634:3}[ending];if(!target)return 0;
+ const door=state[V585_DOOR_RESULT]===undefined?{}:v729Json(state,V585_DOOR_RESULT,null);
+ if(!door||typeof door!=='object'||Array.isArray(door))return 0;
+ const visits=Array.isArray(door.searchVisited)?new Set(door.searchVisited.filter(n=>V587_SEARCH.some(x=>x[1]===n))).size:0;
+ const clean=!door.escapeHide&&!door.stairsExit&&!door.finalExit;
+ // Older archives lack the exact selection checkpoint. Only permit known
+ // earlier stages which still allow a different answer at the fatal choice.
+ if(row.v585Seq===281&&clean&&!door.opened&&(Number(door.failures)||0)<3)return 1;
+ if(door.opened!==true)return 0;
+ const n=row.v587Seq;
+ if(n===321&&clean)return 10;
+ if(visits!==V587_SEARCH.length)return 0;
+ if(n>=449&&n<=470&&clean)return 1000+n;
+ if(target>=2&&n>=492&&n<=512&&door.escapeHide==='stairs'&&!door.stairsExit&&!door.finalExit)return 2000+n;
+ if(target>=3&&n>=530&&n<=598&&door.escapeHide==='stairs'&&door.stairsExit==='office'&&!door.finalExit)return 3000+n;
+ return 0;
+}
+function v733MailRank(record,row,state,policy){
+ if(state.shindo_seungkwan_truth_branch_v177!=='1')return 0;
+ const day=state.shindo_v701_delayed_escape==='1'?13:12;
+ if(day!==policy.day)return 0;
+ const door=state[V662_KEY]===undefined?{}:v729Json(state,V662_KEY,null);if(!door||typeof door!=='object'||Array.isArray(door))return 0;
+ // A started timer, completed result, or any prior attempt must not be
+ // reloaded by the automatic death-retry button.
+ if(['v672MailState','v672MailResult','v685MailState','v685MailResult'].some(k=>door[k]!=null))return 0;
+ if(!door.opened){
+  return [729,751].includes(row.v660Seq)&&(Number(door.failures)||0)<3?1:0;
+ }
+ if(door.opened!==true)return 0;
+ const play=policy.alive?V685_AT(1042):V672_MAIL_START+1;
+ if(record.index===play&&row.v672Mail==='play'&&!!row.v685Alive===policy.alive&&(!policy.alive||door.mailChoice===0))return 3000;
+ if(row.v672Mail==='intro'&&!!row.v685Alive===policy.alive&&(!policy.alive||door.mailChoice===0))return 2000+row.v652Seq/10000;
+ // Older saves can precede the player-mail choice and even the keypad.
+ // The original room-entry snapshots carry the correct participant state.
+ if(policy.alive&&[V662_AT(753),V663_AT(809)].includes(record.index)&&door.mailChoice===undefined)return 1000;
+ if(!policy.alive&&record.index===V670_AT(857))return 1000;
+ return 0;
+}
+function v733RetryRecord(records,policy){
+ const candidates=[];
+ for(const record of records){
+  let before;try{before=v4973Validate(record).state;}catch(_){continue;}
+  const row=scenes[record.index];if(!row)continue;
+  const ranker=state=>policy.kind==='gunsal'?v733GeneralRank(record,row,state,policy.ending):v733MailRank(record,row,state,policy);
+  // Validate both the pre-render replay and displayed save state, so a
+  // manually saved failed/timed stage cannot look like a safe checkpoint.
+  const rank=Math.min(ranker(before),ranker(record.state));
+  if(rank>0)candidates.push({record,rank});
+ }
+ candidates.sort((a,b)=>b.rank-a.rank||Number(b.record.type==='auto')-Number(a.record.type==='auto')||Number(b.record.id)-Number(a.record.id));
+ return candidates[0]?.record;
+}
 function v729RetryRecord(records,policy){
  if(!policy||!Number.isInteger(policy.day)||policy.day<1)return undefined;
+ if(policy.kind==='gunsal'||policy.kind==='gunsal-mail')return v733RetryRecord(records,policy);
  const {kind,day}=policy;
  const candidates=[];
  for(const record of records){
@@ -19101,6 +19165,8 @@ function v4973AttachEndingButtons(){
    if(v729Policy){
     const record=v729RetryRecord(await window.SHINDO_saveArchiveV497.list(),v729Policy);
     if(!record)throw new Error('엔딩을 피할 수 있는 이전 자동저장을 찾을 수 없습니다. 저장 목록에서 이전 시점을 선택해 주세요.');
+    if(v729Policy.kind==='gunsal'&&scenes[record.index]?.v587Seq!==({491:470,529:512,634:598}[v729Policy.ending]))alert('분기점 자동저장을 찾을 수 없습니다. 선택을 변경할 수 있는 가장 가까운 이전 시점부터 진행합니다.');
+    if(v729Policy.kind==='gunsal-mail'&&scenes[record.index]?.v672Mail!=='play')alert('메일 시작점 자동저장을 찾을 수 없습니다. 메일 전송을 다시 시도할 수 있는 이전 시점부터 진행합니다.');
     await window.SHINDO_v4973Restore(record.id);return;
    }
    if(v720Entry===null){await window.SHINDO_v4973Restore(null);return;}
