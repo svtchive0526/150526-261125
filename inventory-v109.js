@@ -706,6 +706,13 @@
 
  // V497-2: read-only archive + manual save. Restore and transcript arrive in later stages.
  let v4972UiToken=0,v4972Busy=false,v4972Notice='',v4974LogOpen=false,v4974DayFilter='all',v4974LogError=false;
+ // V780: use the V726 in-game calendar (Day 1 = Monday), never the device date.
+ function v780SaveLabel(record){
+  const day=Number(record.day);
+  const weekdays=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+  const valid=Number.isInteger(day)&&day>=1;
+  return (valid?day+'일차':'일차 미확인')+'/'+(valid?weekdays[(day-1)%7]:'요일 미확인')+'/'+(record.place||'장소 미확인');
+ }
  function saves(){
   const token=++v4972UiToken;
   if(v4974LogOpen){v4974ShowTranscript(token);return;}
@@ -726,7 +733,7 @@
    if(active!=='saves'||token!==v4972UiToken||!list.isConnected)return;
    if(!records.length){list.append(make('p','inv-muted','아직 저장기록이 없습니다.'));return;}
    for(const r of records){const card=make('button','inv-card inv-history');card.type='button';card.style.cssText='width:100%;text-align:left;color:inherit';card.disabled=v4972Busy;card.onclick=async()=>{if(v4972Busy||!window.confirm('해당 시점으로 돌아가시겠습니까? 이후의 플레이 및 저장기록은 삭제됩니다.'))return;v4972Busy=true;card.disabled=true;try{await window.SHINDO_v4973Restore(r.id)}catch(e){v4972Notice=e.message||'복원에 실패했습니다.';v4972Busy=false;if(active==='saves')render()}};
-    card.append(make('span','inv-muted',r.type==='auto'?'자동저장':'직접저장'),make('strong','',r.day+'일차 · '+r.place),make('span','inv-muted',r.type==='auto'?'장소 시작 지점':(Number.isInteger(r.step)&&r.step>0?'스크립트 '+r.step+'번':'스크립트 순번 미확인')),make('span','inv-time',new Date(r.createdAt).toLocaleString('ko-KR')));list.append(card);}
+    card.append(make('span','inv-muted',r.type==='auto'?'자동저장':'직접저장'),make('strong','',v780SaveLabel(r)),make('span','inv-muted',r.type==='auto'?'장소 시작 지점':(Number.isInteger(r.step)&&r.step>0?'스크립트 '+r.step+'번':'스크립트 순번 미확인')),make('span','inv-time',new Date(r.createdAt).toLocaleString('ko-KR')));list.append(card);}
   }).catch(()=>{if(list.isConnected)list.textContent='저장기록을 불러오지 못했습니다.'});
  }
  function v4974ShowTranscript(token){

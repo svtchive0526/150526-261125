@@ -4367,11 +4367,11 @@ function v289StartForestCue(){
 const V362_DAY1_BACKDROP_ANCHORS=[
  ['봉고차가 천천히 속도를 줄인다.','bg-van-interior.png'],
  ['와, 공기 죽여준다.','bg-forest-path.png'],
- ['(…고요 속에 걷다 보니 어느덧 마을 입구 앞이다.)','bg-village-front.png'],
- ['(정신을 차리고 보니 어느덧 본당 앞이었다.)','bg-sanctuary-front.png'],
- ['(본당은 제법 그럴싸한 교회의 모습을 하고 있네... 아닌가, 성당인가.)','bg-sanctuary-inside.png'],
+ ['…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다.','bg-village-front.png'],
+ ['정신을 차리고 보니 어느덧 본당 앞이었다.','bg-sanctuary-front.png'],
+ ['본당은 제법 그럴싸한 교회의 모습을 하고 있었다...','bg-sanctuary-inside.png'],
  ['본당을 나설 때쯤엔 온몸이 녹초가 되어있었다.','bg-confession-outside.png'],
- ['고해소 내부로 입장한다. 문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다.','bg-confession-inside.png']
+ ['고해소로 들어왔다.','bg-confession-inside.png']
 ];
 const V362_DAY1_BACKDROP_SEGMENTS=V362_DAY1_BACKDROP_ANCHORS.map(([text,file])=>{
  const index=scenes.findIndex(scene=>scene.text===text);
@@ -4380,10 +4380,11 @@ const V362_DAY1_BACKDROP_SEGMENTS=V362_DAY1_BACKDROP_ANCHORS.map(([text,file])=>
 });
 const V362_DAY1_LAST_INDEX=scenes.findIndex((scene,index)=>index>=V362_DAY1_BACKDROP_SEGMENTS[0].start&&scene.kind==='ending'&&scene.branch===2)+1;
 function v362Day1Backdrop(sceneNumber){
- if(!V362_DAY1_BACKDROP_SEGMENTS.every(p=>p.start>0)||V362_DAY1_LAST_INDEX<1)return null;
+ if(V362_DAY1_LAST_INDEX<1)return null;
  if(sceneNumber<V362_DAY1_BACKDROP_SEGMENTS[0].start||sceneNumber>V362_DAY1_LAST_INDEX)return null;
  let file=null;
  for(const segment of V362_DAY1_BACKDROP_SEGMENTS){
+  if(segment.start<1)continue;
   if(sceneNumber<segment.start)break;
   file=segment.file;
  }
@@ -4435,7 +4436,7 @@ function getSceneBackdrop(sceneNumber,scene){
  if(scene&&scene.branch===1&&squareStart>=0&&sceneNumber-1>=squareStart&&(squareEnd<0||sceneNumber-1<squareEnd))return 'bg-central-square.jpg';
  if(scene?.v554Seq||scene?.v583Recording)return scene.backdrop||'';
  if(scene&&scene.backdrop)return scene.backdrop;
- const day1File=v362Day1Backdrop(sceneNumber);
+ const day1File=v362Day1Backdrop(scene?.v752Day1Origin!==undefined?scene.v752Day1Origin+1:sceneNumber);
  if(day1File!==null)return day1File;
  for(const range of sceneBackdropRanges){
   if(sceneNumber>=range.start && sceneNumber<=range.end)return range.file;
