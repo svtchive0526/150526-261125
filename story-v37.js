@@ -7969,7 +7969,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -22124,6 +22124,21 @@ function v775Sync(scene){if(!overlay.classList.contains('active')||overlay.query
 overlay.addEventListener('pointerdown',()=>{if(v775Wanted)v775Play();});
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v775Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
 window.addEventListener('pagehide',()=>v775Stop(true));
+// V776: fallback afternoon exploration theme; independent of existing scene effects.
+var v776Audio=null,v776Fade=null,v776Wanted=false,v776Pending=false,v776Target=0;
+function v776Eligible(scene,at){
+ if(!scene||scene.endingRoute)return false;
+ if(scene.v769Patrol)return true;
+ return V216_DAY2_ACTIVITY_SEGMENTS.slice(0,10).some(([start,end])=>at>=start&&at<end)&&!['trash-return','patrol-return'].includes(scene.v178Hold);
+}
+function v776Special(scene){return !!(v488BgmSceneAllowed(scene)||v650Group||v304ChanBgm||v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice||v558LeaderTrack||v585Music||v587Bgm||v688Track||v207EscapeMusic||v528Tracks.size);}
+function v776Ramp(to,done){clearInterval(v776Fade);v776Target=to;const a=v776Audio;if(!a)return;const from=a.volume,start=performance.now();v776Fade=setInterval(()=>{if(v776Audio!==a)return;const q=Math.min(1,(performance.now()-start)/1200);a.volume=from+(to-from)*q;if(q===1){clearInterval(v776Fade);v776Fade=null;done?.();}},30);}
+function v776Stop(immediate=false){v776Wanted=false;const a=v776Audio;if(!a)return;if(immediate){clearInterval(v776Fade);v776Fade=null;a.pause();v776Audio=null;v776Pending=false;v776Target=0;return;}if(v776Target===0&&v776Fade!==null)return;v776Ramp(0,()=>{if(v776Audio===a&&!v776Wanted){a.pause();v776Audio=null;v776Pending=false;}});}
+function v776Play(){if(!v776Wanted)return;if(!v776Audio){v776Audio=new Audio('story-audio/sonican-ambient-tension.mp3');v776Audio.loop=true;v776Audio.volume=0;v776Target=0;}const a=v776Audio;if(v776Pending)return;if(!a.paused){if(v776Target!==.15)v776Ramp(.15);return;}v776Pending=true;Promise.resolve(a.play()).then(()=>{if(v776Audio!==a||!v776Wanted){a.pause();return;}v776Ramp(.15);}).catch(()=>{}).finally(()=>{if(v776Audio===a)v776Pending=false;});}
+function v776Sync(scene){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending')){v776Stop(true);return;}if(v776Special(scene)||v770Wanted||v771Wanted||v772Wanted||v773Wanted||v774Wanted||v775Wanted){v776Stop(true);return;}if(!v776Eligible(scene,index)){v776Stop();return;}v776Wanted=true;v776Play();}
+overlay.addEventListener('pointerdown',()=>{if(v776Wanted)v776Play();});
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v776Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
+window.addEventListener('pagehide',()=>v776Stop(true));
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
