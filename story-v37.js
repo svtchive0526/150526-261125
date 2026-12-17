@@ -171,7 +171,7 @@ const scenes=[
  {kind:'line',text:'일단 자야겠다.'},
  {kind:'transition',text:'1일차 아침'},
  {kind:'line',text:'봉고차가 천천히 속도를 줄인다.',sound:'stop'},
- {kind:'line',text:'엔진 소리가 낮아지고 덜컹거림이 멎는다. 몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다.'},
+ {kind:'line',text:"엔진 소리가 낮아지고 덜컹거림이 멎는다."},
  {kind:'line',text:'시동이 꺼졌다. 도착한 모양이다.'},
  {kind:'line',text:'…얼마나 잤지?'},
  {kind:'line',text:'하필 이런 데서 졸다니.',v544VanStart:true},
@@ -183,18 +183,18 @@ const scenes=[
  {kind:'line',text:'그런 판에 <카밀레교>라는 취재 아이템이 굴러왔다. 이게 웬 떡이냐.'},
  {kind:'line',text:'그야말로 하늘이 내려준 선물이 아닐 수 없다.'},
  {kind:'line',text:'그래서 미친 척하고 이곳, <카밀레교>의 본거지까지 찾아오게 된 거다.'},
- {kind:'dialogue',speaker:'주인공',inner:true,text:'(회사에 요청해서 내가 벌어둔 시간은 13일….)',boldWord:'13일'},
- {kind:'dialogue',speaker:'주인공',inner:true,text:'(그걸 넘어가면 내 밥벌이가 위험할지도 몰라.)'},
- {kind:'dialogue',speaker:'주인공',inner:true,text:'(그 안에 최대한 빨리, 많이 정보를 모아서 탈출하자.)'},
- {kind:'dialogue',speaker:'주인공',inner:true,text:'(물론 그 전에 탈출할 수 있다면 더 좋고.)'},
+ {kind:'dialogue',speaker:'주인공',inner:true,text:"회사에 요청해서 내가 벌어둔 시간은 13일….",boldWord:'13일'},
+ {kind:'dialogue',speaker:'주인공',inner:true,text:"그걸 넘어가면 내 밥벌이가 위험할지도 몰라."},
+ {kind:'dialogue',speaker:'주인공',inner:true,text:"그 안에 최대한 빨리, 많이 정보를 모아서 탈출하자."},
+ {kind:'dialogue',speaker:'주인공',inner:true,text:"물론 그 전에 탈출할 수 있다면 더 좋고."},
  {kind:'line',text:'와, 공기 죽여준다.',sound:'forest'},
  {kind:'line',text:'주변이 전부 산이다. 이런 데라면 쥐도 새도 모르게 사라지기 딱 좋겠지…',sound:'forest'},
  {kind:"dialogue",speaker:"승철",text:"좋은 계절입니다.",inner:false,portrait:"seungcheol-body1-default"},
- {kind:"dialogue",speaker:"주인공",text:"(나를 픽업해 온 사람이다. 눈썹이 짙고 몸이 다부지다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(중요하게는, 잘생겼다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"나를 픽업해 온 사람이다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"중요하게는, 잘생겼다.",inner:true},
  {kind:"dialogue",speaker:"주인공",text:"네… 풍경이 참 멋있네요.",inner:false},
  {kind:"dialogue",speaker:"승철",text:"그렇죠? 바깥 세상과는 다르게, 여기 있으면 마음이 온화해져요. 평화롭죠.",inner:false,portrait:"seungcheol-body1-smile"},
- {kind:"dialogue",speaker:"주인공",text:"(명심하자 김봉봉. 잘생겨도 사이비는 사이비다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"명심하자 김봉봉. 잘생겨도 사이비는 사이비다.",inner:true},
  {kind:"dialogue",speaker:"승철",text:"소개가 늦었네요. 제 이름은 최승철입니다.",inner:false,portrait:"seungcheol-body2-default",reveal:true},
  {kind:"dialogue",speaker:"주인공",text:"김봉봉입니다. 앞으로 잘 부탁드리겠습니다!",inner:false},
  {kind:"dialogue",speaker:"승철",text:"새 신자는 늘 환영이죠.",inner:false,portrait:"seungcheol-body1-smile"},
@@ -203,58 +203,58 @@ const scenes=[
  {kind:"sfx",sound:"footsteps_fast"},
  {kind:"dialogue",speaker:"지훈",text:"아, 죄송합니다. 오다가 길을 잃는 바람에.",inner:false,portrait:"jihoon-body1-flustered"},
  {kind:"dialogue",speaker:"승철",text:"야 너는 평생 여기 살아놓고 아직도 길을 잃냐?",inner:false,portrait:"seungcheol-body1-flustered"},
- {kind:"dialogue",speaker:"주인공",text:"(투닥대는 두 사람은 제법 친해 보인다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"투닥대는 두 사람은 제법 친해 보였다.",inner:true},
  {kind:"sfx",sound:"footsteps",clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(좁은 산길을 따라 10분쯤 걸었을까. 저 앞에 제법 번듯한 건축물들이 보이기 시작한다.)",inner:true,clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(여전히. 사이비 마을이라곤 생각되지 않을 정도로 깔끔하고 평범하다.)",inner:true,clearPortrait:true},
+ {kind:"dialogue",speaker:"주인공",text:"좁은 산길을 따라 10분쯤 걸었을까.",inner:true,clearPortrait:true},
+ {kind:"dialogue",speaker:"주인공",text:"사이비 마을이라곤 생각되지 않을 정도로...",inner:true,clearPortrait:true},
  {kind:"dialogue",speaker:"지훈",text:"생활관으로 가시기 전에, 저희 교주님을 먼저 만나뵐 겁니다.",portrait:"jihoon-body1-default"},
  {kind:"dialogue",speaker:"주인공",text:"교주…님이요?"},
  {kind:"dialogue",speaker:"지훈",text:"가벼운 면담 후 입소가 절차라서요. 신청서는 챙겨오셨죠?",portrait:"jihoon-body1-default"},
  {kind:"dialogue",speaker:"주인공",text:"…….네, 챙겨왔죠"},
- {kind:"dialogue",speaker:"주인공",text:"(어두운 내 표정을 알아챈 걸까. 그가 황급히 말을 덧붙인다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"어두운 내 표정을 알아챈 걸까.",inner:true},
  {kind:"dialogue",speaker:"지훈",text:"어려울 거 없고요, 가셔서 기본 목회 듣는 게 전부입니다. 그리 오래 걸리지도 않아요.",portrait:"jihoon-body1-default"},
  {kind:"dialogue",speaker:"지훈",text:"기본 생활 수칙은 미리 설명드리겠습니다. 제 담당이라서요. 아, 제 이름은 이지훈입니다.",portrait:"jihoon-body2-eyesmile",revealJihoon:true},
- {kind:"dialogue",speaker:"주인공",text:"(참 빨리도 알려준다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(지훈이 설명한 생활 수칙은 다음과 같았다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(아침 식사는 7-9시, 점심 식사는 11-1시, 저녁 식사는 6-8시. 이 외 시간에는 식사가 제공되지 않는다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"참 빨리도 알려준다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"지훈이 설명한 생활 수칙은 다음과 같았다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"아침 식사는 7-9시, 점심 식사는 11-1시,",inner:true},
  {kind:"dialogue",speaker:"주인공",text:"아, 받아적어야지... 저, 메모지 하나만 주시겠어요?"},
- {kind:"dialogue",speaker:"주인공",text:"(색이 왜이래?)",inner:true,illustration:"memo-01"},
- {kind:"dialogue",speaker:"주인공",text:"아, 잠시만요 (받아적기 시작한다.)",illustration:"memo-02",pencil:true},
- {kind:"dialogue",speaker:"주인공",text:"(소등은 밤 11시. 소등 후에는 야간 순찰 담당자 외에는 외출 금지.)",inner:true,illustration:"memo-03",pencil:true},
- {kind:"dialogue",speaker:"주인공",text:"(세탁 및 청소 일정과 당번은 매달 1일에 발표하며 주별로 변경된다.)",inner:true,illustration:"memo-04",pencil:true},
- {kind:"dialogue",speaker:"주인공",text:"(그 외에도 종교활동에 충실할 것, 불온자를 발견시 반드시 사제에게 전달할 것.)",inner:true,illustration:"memo-05",pencil:true},
+ {kind:"dialogue",speaker:"주인공",text:"색이... 되게 로세같다.",inner:true,illustration:"memo-01"},
+ {kind:"dialogue",speaker:"주인공",text:"아, 잠시만요",illustration:"memo-02",pencil:true},
+ {kind:"dialogue",speaker:"주인공",text:"소등은 밤 11시. 소등 후에는 야간 순찰 담당자 외에는 외출 금지.",inner:true,illustration:"memo-03",pencil:true},
+ {kind:"dialogue",speaker:"주인공",text:"세탁 및 청소 일정과 당번은 매달 1일에 발표하며 주별로 변경된다.",inner:true,illustration:"memo-04",pencil:true},
+ {kind:"dialogue",speaker:"주인공",text:"그 외에도 종교활동에 충실할 것.",inner:true,illustration:"memo-05",pencil:true},
  {kind:"narration",text:"그리고 마지막은 잠시 뜸을 들이더니, 아주 중요하다는 듯이 강조했다."},
  {kind:"dialogue",speaker:"지훈",text:"우리는 가족입니다. 서로를 배려합시다.",portrait:"jihoon-body1-smile"},
- {kind:"dialogue",speaker:"주인공",text:"(오케이, 이지훈. 규칙을 철저하게 수호하는 사람 같다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(이 단체를 지키는 데에, 더 나아가 카밀레교에 그만큼 진심인 거겠지.)",inner:true,clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(…고요 속에 걷다 보니 어느덧 마을 입구 앞이다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(심장이 쿵쾅거린다. 해낼 수 있을까? 과연 내가 혈혈단신으로, 이단의 소굴에서…)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"오케이, 이지훈.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"이 단체를 지키는 데에,",inner:true,clearPortrait:true},
+ {kind:"dialogue",speaker:"주인공",text:"…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"심장이 쿵쾅거렸다.",inner:true},
  {kind:"image",illustration:"mail-01",duration:6000},
- {kind:"dialogue",speaker:"주인공",text:"(아냐, 김봉봉. 해낸다. 해낼 수 있다. 해내야만 한다.)",inner:true,clearPortrait:true},
+ {kind:"dialogue",speaker:"주인공",text:"아냐, 김봉봉. 해낸다. 해낼 수 있다. 해내야만 한다.",inner:true,clearPortrait:true},
  {kind:"narration",text:"마음을 다잡고 승철과 지훈의 안내를 따랐다.",sound:"footsteps",clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(정신을 차리고 보니 어느덧 본당 앞이었다.)",inner:true,clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(승철과 지훈은 내게 행운을 빌었다. 아니, 교인들이 그러하듯 축복을 빌었다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(당신의 생활에 행복과 안식이 있기를... 이라.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(듣기엔 참 좋은 말이다. 그 뒤로 어떤 내막이 숨어있을지는 모르지만 말이다.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(자, 이제 카밀레교의 교주를 만나볼 차례다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"정신을 차리고 보니 어느덧 본당 앞이었다.",inner:true,clearPortrait:true},
+ {kind:"dialogue",speaker:"주인공",text:"승철과 지훈은 내게 행운을 빌었다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"당신의 생활에 행복과 안식이 있기를... 이라.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"듣기엔 참 좋은 말이다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"자, 이제 카밀레교의 교주를 만나볼 차례군.",inner:true},
  {kind:"narration",text:"숨을 크게 들이마시고, 본당 문을 열어젖혔다.",enterSanctuary:true},
- {kind:"dialogue",speaker:"주인공",text:"(본당은 제법 그럴싸한 교회의 모습을 하고 있네... 아닌가, 성당인가.)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(특이한 점이라면 사방에 캐모마일 꽃이 장식되어 있었다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"본당은 제법 그럴싸한 교회의 모습을 하고 있었다...",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"특이한 점이라면...",inner:true},
  {kind:"event",eventFootsteps:true,silentFootsteps:true},
- {kind:"dialogue",speaker:"주인공",text:"(교주다.)",inner:true,portrait:"elder-default"},
- {kind:"dialogue",speaker:"주인공",text:"(짜 맞춘 것도 아니고 '사이비 교주'스럽게 생긴 노인이군...)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(회백색의 머리에 수북한 하얀 수염이라...)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(기껏 늘어놓는 '설교'가 정말 형편없군...)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(죄다 홈페이지 짜깁기잖아? '살아있는 복음'이니 '영적 성장'이니…)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"교주다.",inner:true,portrait:"elder-default"},
+ {kind:"dialogue",speaker:"주인공",text:"짜 맞춘 것도 아니고 '사이비 교주'스럽게 생긴 노인이군...",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"회백색의 머리에 수북한 하얀 수염이라...",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"기껏 늘어놓는 '설교'가 정말 형편없군...",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"죄다 홈페이지 짜깁기잖아?",inner:true},
  {kind:"narration",text:"흐름에 관한 이야기가 무의미하게 이어졌다. 하품을 참느라 고역이었다."},
- {kind:"dialogue",speaker:"주인공",text:"(이 노인이 정말 수백 수천의 신도를 이끄는 자라고?)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"이 노인이 정말...",inner:true},
  {kind:"narration",text:"그때였다. 교주의 입에서 처음으로 구미가 당기는 말이 나온 게."},
- {kind:"dialogue",speaker:"교주",text:"…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고, 죄 사함을 받아 맑은 흐름으로 돌아갑니다.",portrait:"elder-default",boldWord:"공양"},
- {kind:"narration",text:"최대한 침착하게 '공양'의 선출 방식을 물어봤다. 돌아오는 대답은 모호하기 그지없었다."},
+ {kind:"dialogue",speaker:"교주",text:"…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고,",portrait:"elder-default",boldWord:"공양"},
+ {kind:"narration",text:"최대한 침착하게 '공양'의 선출 방식을 물어봤다."},
  {kind:"dialogue",speaker:"교주",text:"성실히 흐르는 이에게는 걱정할 일이 없습니다.",portrait:"elder-default"},
- {kind:"dialogue",speaker:"교주",text:"다만 흐름에서 탈락하는 불온한 자는 고해를 통해 드러나니, 마음속에 감추는 것이 없도록 하십시오.",portrait:"elder-default",bellOnce:true},
- {kind:"dialogue",speaker:"주인공",text:"(그래, 뭐. 들어온 지 반나절도 안 된 신입에게 '인신 공양'을 털어놓을 리 없겠지.)",inner:true,boldWord:"인신 공양"},
- {kind:"dialogue",speaker:"주인공",text:"(그런 건 내가 알아내야만 한다.)",inner:true},
+ {kind:"dialogue",speaker:"교주",text:"다만 흐름에서 탈락하는 불온자는 고해를 통해 드러나니,",portrait:"elder-default",bellOnce:true},
+ {kind:"dialogue",speaker:"주인공",text:"그래, 뭐. 들어온 지 반나절도 안 된 신입에게...",inner:true,boldWord:"인신 공양"},
+ {kind:"dialogue",speaker:"주인공",text:"그런 건 내가 알아내야만 한다.",inner:true},
  {kind:"narration",text:"그 뒤로는 면접 아닌 면접이 이어졌다. 준비해간 이야기를 늘어놓았다."},
  {kind:"narration",text:"21세기 대한민국에서 밥 벌어먹고 살기 여간 힘들고 팍팍한 게 아니라서..."},
  {kind:"narration",text:"종교로 귀의하고 싶었다는 이야기… 다행히도 믿는 눈치였다."},
@@ -263,45 +263,45 @@ const scenes=[
  {kind:"dialogue",speaker:"교주",text:"원우 사제님은 이 중요한 업무를 맡은 고해성사 담당 사제입니다.",portrait:"elder-default",maskWonwoo:true},
  {kind:"dialogue",speaker:"교주",text:"죄를 토해내고 꾸짖음이 필요하시다면 사제님을 찾아가세요.",portrait:"elder-default"},
  {kind:"narration",text:"본당을 나설 때쯤엔 온몸이 녹초가 되어있었다.",leaveSanctuary:true,clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"(이렇게 피곤한데 고해성사까지 해야 한다니...)",inner:true},
- {kind:"dialogue",speaker:"주인공",text:"(해가 벌써 서녘에 뉘엿거리네... 고해소로 가봐야겠다.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"이렇게 피곤한데 고해성사까지 해야 한다니...",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"해가 벌써 서녘에 뉘엿거리네...",inner:true},
  {kind:"narration",text:"고해소는 본당 옆에 있는 작은 경당이었다."},
  {kind:"narration",text:"하얀 벽 탓에 모르고 보면 동화 속 예배당으로 착각할 만했다."},
- {kind:"narration",text:"문 옆에는 고해 시간을 적은 안내판이 걸려 있고, 그 아래 명패에는 상주 사제의 이름이 적혀 있었다. 가까이 가서 읽어본다.",sound:"nameplate",illustration:"confession-signboard"},
+ {kind:"narration",text:"문 옆에 고해 시간을 적은 안내판이 걸려 있다.",sound:"nameplate",illustration:"confession-signboard"},
  {kind:"dialogue",speaker:"주인공",text:"…전원우.",illustration:"confession-signboard"},
- {kind:"narration",text:"고해소 내부로 입장한다. 문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다.",sound:"confessionDoor",enterConfession:true},
+ {kind:"narration",text:"고해소로 들어왔다.",sound:"confessionDoor",enterConfession:true},
  {kind:"dialogue",speaker:"원우",text:"고해소는 신성한 장소입니다. 거짓을 고하지 않을 것임을 맹세하십니까?",portrait:"wonwoo-body2-eyes-closed",clockTickLouder:true},
  {kind:"narration",text:"뭔가… 기존에 알던 고해성사와는 느낌이 다르다. 좀 더, 조여오는 기분.",tickSpeed:1,tickVolume:.52},
  {kind:"narration",text:"마치 심문받는 것만 같다."},
  {kind:"dialogue",speaker:"주인공",text:"…예. 맹세합니다.",tickSpeed:1,tickVolume:.27},
- {kind:"dialogue",speaker:"주인공",text:"(기자 신분으로 여기에 잠입한 것부터가 거짓이지만, 뭐. 알 리가 있나.)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"기자 신분으로 여기에 잠입한 것부터가 거짓이지만,",inner:true},
  {kind:"dialogue",speaker:"원우",text:"김봉봉 신도님은 바깥에서 어떤 일을 하셨습니까?",tickSpeed:1,delayedConfessionBlackout:true},
- {kind:"dialogue",speaker:"주인공",text:"(젠장, 첫 질문부터 무서운 거잖아...)",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"젠장, 첫 질문부터 무서운 거잖아...",inner:true},
  {kind:"choice"},
  {kind:"narration",text:"동료들의 이중적이고 자극적인 것만 쫓는 태도에 신물 나 오게 되었다고 대답했다.",branch:1,tickSpeed:1},
- {kind:"dialogue",speaker:"주인공",text:"(벽 너머의 사제는 내 말을 믿어주는 걸까?)",inner:true,branch:1},
+ {kind:"dialogue",speaker:"주인공",text:"벽 너머의 사제는 내 말을 믿어주는 걸까?",inner:true,branch:1},
  {kind:"narration",text:"알기 힘들다. 날카롭고 무서운 질문이 연이어 날아 왔다.",branch:1},
  {kind:"narration",text:"하지만, 이곳의 비밀을 밝혀내기 위해서는 모든 것을 철저하게 숨기고 또 연기해야 한다.",branch:1},
  {kind:"narration",text:"고해성사가 끝난 듯 하다. 무사히 잘 넘겼을까?",branch:1},
- {kind:"dialogue",speaker:"원우",text:"이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다. 당신의 생활에 행복과 안식이 있기를.",portrait:"wonwoo-body1-smile",branch:1},
+ {kind:"dialogue",speaker:"원우",text:"이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다.",portrait:"wonwoo-body1-smile",branch:1},
  {kind:"narration",text:"다행히 의심은 피했다. 이제 생활관으로 넘어가 하루를 마무리하자.",branch:1,stopTick:true,backdrop:"bg-living-quarters-exterior.png"},
  {kind:"dialogue",speaker:"주인공",text:"첫날부터 힘들다...",branch:1,backdrop:"bg-bongbong-room.jpg",clearPortrait:true,v213Day1Bedtime:true,v213BedtimeEntry:true},
  {kind:"sleep-transition",text:"2일차",branch:1,day:2},
  {kind:"dialogue",speaker:"주인공",text:"어, 지금 몇 시지..?",branch:1,backdrop:"bg-bongbong-room.jpg",wakeFadeIn:true},
  {kind:"narration",text:"고해소의 사제라면 신도들의 모든 정보를 알고 있으리라.",branch:2,tickSpeed:1},
- {kind:"dialogue",speaker:"주인공",text:"(그를 내 편으로 포섭한다면 이곳에서 살아남기 수월할지도 모른다.)",inner:true,branch:2},
+ {kind:"dialogue",speaker:"주인공",text:"그를 내 편으로 포섭한다면...",inner:true,branch:2},
  {kind:"narration",text:"나는 그에게 이곳에 들어온 목적을 솔직하게 털어놓았다.",branch:2},
  {kind:"narration",text:"그 과정에서 카밀레교에 대한 부정적인 발언들도 가감 없이 쏟아냈다.",branch:2},
  {kind:"dialogue",speaker:"원우",text:"그렇군요… 그럴 수 있습니다, 단체 생활이란 그런 것이지요…",portrait:"wonwoo-body2-eyes-closed",tickSpeed:1,branch:2},
  {kind:"dialogue",speaker:"원우",text:"신도님께서 고민이 많으시겠습니다.",portrait:"wonwoo-body2-eye-smile",branch:2},
  {kind:"dialogue",speaker:"주인공",text:"네 네, 그렇지요.. 이해해주셔서 감사합니다.",branch:2},
- {kind:"dialogue",speaker:"주인공",text:"(잘 넘어간건가?)",inner:true,branch:2,stopTick:true},
- {kind:"narration",text:"(그렇게 잠든 다음 날. 김봉봉은 공양자로 선정되어 신도들의 이끌려 공양실로 향하게 된다.)",branch:2,blackout:true,fade:true},
+ {kind:"dialogue",speaker:"주인공",text:"잘 넘어간건가?",inner:true,branch:2,stopTick:true},
+ {kind:"narration",text:"그렇게 잠든 다음 날.",branch:2,blackout:true,fade:true},
  {kind:"narration",text:"뎅- 종소리가 울릴 때 원우는 누군가에게 말한다.",branch:2,bellLoop:true},
  {kind:"dialogue",speaker:"원우",text:"오늘도 한 명의 어린 양이 주님 곁으로 갔습니다.",largeText:true,redText:true,portrait:"wonwoo-body2-default",branch:2},
  {kind:"dialogue",speaker:"원우",text:"걱정 마십시오 교주님.",largeText:true,redText:true,portrait:"wonwoo-body2-eyes-closed",branch:2,bellStop:true},
  {kind:"dialogue",speaker:"원우",text:"우리는 굳건하고 흔들리지 않을 것입니다. 제가 그리 만들 것입니다.",largeText:true,redText:true,portrait:"wonwoo-body2-default",branch:2},
- {kind:"dialogue",speaker:"주인공",text:"(그가 카밀레교의 누구보다도 신실한 신도였다니...)",inner:true,branch:2,bellLoud:true},
+ {kind:"dialogue",speaker:"주인공",text:"그가 카밀레교의 누구보다도 신실한 신도였다니...",inner:true,branch:2,bellLoud:true},
  {kind:"ending",branch:2},
  {"kind":"dialogue","speaker":"??","text":"봉봉 씨! 새벽기도 안 가세요?","branch":1,"wakeShake":true,"portraitPlaceholder":true,"backdrop":"bg-bongbong-room.jpg"},
  {"kind":"dialogue","speaker":"주인공","text":"맞다, 여기 새벽기도가 있지…","branch":1,"backdrop":"bg-bongbong-room.jpg"},
@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -21550,54 +21550,52 @@ function v750BlurEllipses(){
 // V752: split nine Day 1 lines without renumbering any existing scene or save.
 const V752_DAY1_SPLITS = [
  [
-  "엔진 소리가 낮아지고 덜컹거림이 멎는다. 몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다.",
+  5,
   "엔진 소리가 낮아지고 덜컹거림이 멎는다.",
   "몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다."
  ],
  [
-  "(아침 식사는 7-9시, 점심 식사는 11-1시, 저녁 식사는 6-8시. 이 외 시간에는 식사가 제공되지 않는다.)",
+  50,
   "아침 식사는 7-9시, 점심 식사는 11-1시,",
   "저녁 식사는 6-8시. 이 외 시간에는 식사가 제공되지 않는다."
  ],
  [
-  "…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고, 죄 사함을 받아 맑은 흐름으로 돌아갑니다.",
+  83,
   "…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고,",
   "죄 사함을 받아 맑은 흐름으로 돌아갑니다."
  ],
  [
-  "최대한 침착하게 '공양'의 선출 방식을 물어봤다. 돌아오는 대답은 모호하기 그지없었다.",
+  84,
   "최대한 침착하게 '공양'의 선출 방식을 물어봤다.",
   "돌아오는 대답은 모호하기 그지없었다."
  ],
  [
-  "다만 흐름에서 탈락하는 불온한 자는 고해를 통해 드러나니, 마음속에 감추는 것이 없도록 하십시오.",
+  86,
   "다만 흐름에서 탈락하는 불온자는 고해를 통해 드러나니,",
   "마음속에 감추는 것이 없도록 하십시오."
  ],
  [
-  "문 옆에는 고해 시간을 적은 안내판이 걸려 있고, 그 아래 명패에는 상주 사제의 이름이 적혀 있었다. 가까이 가서 읽어본다.",
+  101,
   "문 옆에 고해 시간을 적은 안내판이 걸려 있다.",
   "그 아래 명패에는 상주 사제의 이름이 적혀 있었다."
  ],
  [
-  "고해소 내부로 입장한다. 문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다.",
+  103,
   "고해소로 들어왔다.",
   "문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다."
  ],
  [
-  "이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다. 당신의 생활에 행복과 안식이 있기를.",
+  117,
   "이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다.",
   "당신의 생활에 행복과 안식이 있기를."
  ],
  [
-  "(그렇게 잠든 다음 날. 김봉봉은 공양자로 선정되어 신도들의 이끌려 공양실로 향하게 된다.)",
+  130,
   "그렇게 잠든 다음 날.",
   "김봉봉은 공양자로 선정되어 신도들에게 이끌려 공양실로 향했다."
  ]
 ];
-for(const [oldText,firstText,secondText] of V752_DAY1_SPLITS){
- const at=scenes.findIndex((row,i)=>i<DAY2_START&&row.text===oldText);
- if(at<0)throw new Error('V752 missing Day 1 line: '+oldText);
+for(const [at,firstText,secondText] of V752_DAY1_SPLITS){
  const row=scenes[at], continuation={...row,text:secondText,v752Day1Origin:at,backdrop:getSceneBackdrop(at+1,row),v279NextIndex:row.v279NextIndex??at+1};
  // Entry cues run only once, on the original scene. Persistent visual flags stay.
  for(const flag of ['sound','enterConfession','bellOnce','fade','boldWord'])delete continuation[flag];
@@ -21608,219 +21606,217 @@ for(const [oldText,firstText,secondText] of V752_DAY1_SPLITS){
 // V753: Day 1 parentheses removal and dialogue continuations; preserve existing indices.
 const V753_DAY1_EDITS = [
  [
-  "(회사에 요청해서 내가 벌어둔 시간은 13일….)",
+  17,
   "회사에 요청해서 내가 벌어둔 시간은 13일…."
  ],
  [
-  "(그걸 넘어가면 내 밥벌이가 위험할지도 몰라.)",
+  18,
   "그걸 넘어가면 내 밥벌이가 위험할지도 몰라."
  ],
  [
-  "(그 안에 최대한 빨리, 많이 정보를 모아서 탈출하자.)",
+  19,
   "그 안에 최대한 빨리, 많이 정보를 모아서 탈출하자."
  ],
  [
-  "(물론 그 전에 탈출할 수 있다면 더 좋고.)",
+  20,
   "물론 그 전에 탈출할 수 있다면 더 좋고."
  ],
  [
-  "(나를 픽업해 온 사람이다. 눈썹이 짙고 몸이 다부지다.)",
+  24,
   "나를 픽업해 온 사람이다.",
   "눈썹이 짙고 몸이 다부지다."
  ],
  [
-  "(중요하게는, 잘생겼다.)",
+  25,
   "중요하게는, 잘생겼다."
  ],
  [
-  "(명심하자 김봉봉. 잘생겨도 사이비는 사이비다.)",
+  28,
   "명심하자 김봉봉. 잘생겨도 사이비는 사이비다."
  ],
  [
-  "(투닥대는 두 사람은 제법 친해 보인다.)",
+  37,
   "투닥대는 두 사람은 제법 친해 보였다."
  ],
  [
-  "(좁은 산길을 따라 10분쯤 걸었을까. 저 앞에 제법 번듯한 건축물들이 보이기 시작한다.)",
+  39,
   "좁은 산길을 따라 10분쯤 걸었을까.",
   "저 앞에 제법 번듯한 건축물들이 보이기 시작했다."
  ],
  [
-  "(여전히. 사이비 마을이라곤 생각되지 않을 정도로 깔끔하고 평범하다.)",
+  40,
   "사이비 마을이라곤 생각되지 않을 정도로...",
   "깔끔하고 평범해 보였다."
  ],
  [
-  "(어두운 내 표정을 알아챈 걸까. 그가 황급히 말을 덧붙인다.)",
+  45,
   "어두운 내 표정을 알아챈 걸까.",
   "그가 황급히 말을 덧붙였다."
  ],
  [
-  "(참 빨리도 알려준다.)",
+  48,
   "참 빨리도 알려준다."
  ],
  [
-  "(지훈이 설명한 생활 수칙은 다음과 같았다.)",
+  49,
   "지훈이 설명한 생활 수칙은 다음과 같았다."
  ],
  [
-  "(색이 왜이래?)",
+  52,
   "색이... 되게 로세같다."
  ],
  [
-  "아, 잠시만요 (받아적기 시작한다.)",
+  53,
   "아, 잠시만요"
  ],
  [
-  "(소등은 밤 11시. 소등 후에는 야간 순찰 담당자 외에는 외출 금지.)",
+  54,
   "소등은 밤 11시. 소등 후에는 야간 순찰 담당자 외에는 외출 금지."
  ],
  [
-  "(세탁 및 청소 일정과 당번은 매달 1일에 발표하며 주별로 변경된다.)",
+  55,
   "세탁 및 청소 일정과 당번은 매달 1일에 발표하며 주별로 변경된다."
  ],
  [
-  "(그 외에도 종교활동에 충실할 것, 불온자를 발견시 반드시 사제에게 전달할 것.)",
+  56,
   "그 외에도 종교활동에 충실할 것.",
   "불온자를 발견시 반드시 사제에게 전달할 것."
  ],
  [
-  "(오케이, 이지훈. 규칙을 철저하게 수호하는 사람 같다.)",
+  59,
   "오케이, 이지훈.",
   "규칙을 철저하게 수호하는 사람 같다."
  ],
  [
-  "(이 단체를 지키는 데에, 더 나아가 카밀레교에 그만큼 진심인 거겠지.)",
+  60,
   "이 단체를 지키는 데에,",
   "더 나아가 카밀레교에 그만큼 진심인 거겠지."
  ],
  [
-  "(…고요 속에 걷다 보니 어느덧 마을 입구 앞이다.)",
+  61,
   "…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다."
  ],
  [
-  "(심장이 쿵쾅거린다. 해낼 수 있을까? 과연 내가 혈혈단신으로, 이단의 소굴에서…)",
+  62,
   "심장이 쿵쾅거렸다.",
   "해낼 수 있을까?",
   "과연 내가 혈혈단신으로, 이단의 소굴에서…"
  ],
  [
-  "(아냐, 김봉봉. 해낸다. 해낼 수 있다. 해내야만 한다.)",
+  64,
   "아냐, 김봉봉. 해낸다. 해낼 수 있다. 해내야만 한다."
  ],
  [
-  "(정신을 차리고 보니 어느덧 본당 앞이었다.)",
+  66,
   "정신을 차리고 보니 어느덧 본당 앞이었다."
  ],
  [
-  "(승철과 지훈은 내게 행운을 빌었다. 아니, 교인들이 그러하듯 축복을 빌었다.)",
+  67,
   "승철과 지훈은 내게 행운을 빌었다.",
   "아니, 교인들이 그러하듯 축복을 빌었다."
  ],
  [
-  "(당신의 생활에 행복과 안식이 있기를... 이라.)",
+  68,
   "당신의 생활에 행복과 안식이 있기를... 이라."
  ],
  [
-  "(듣기엔 참 좋은 말이다. 그 뒤로 어떤 내막이 숨어있을지는 모르지만 말이다.)",
+  69,
   "듣기엔 참 좋은 말이다.",
   "그 뒤로 어떤 내막이 숨어있을지는 모르지만."
  ],
  [
-  "(자, 이제 카밀레교의 교주를 만나볼 차례다.)",
+  70,
   "자, 이제 카밀레교의 교주를 만나볼 차례군."
  ],
  [
-  "(본당은 제법 그럴싸한 교회의 모습을 하고 있네... 아닌가, 성당인가.)",
+  72,
   "본당은 제법 그럴싸한 교회의 모습을 하고 있었다...",
   "아닌가, 성당인가."
  ],
  [
-  "(특이한 점이라면 사방에 캐모마일 꽃이 장식되어 있었다.)",
+  73,
   "특이한 점이라면...",
   "사방에 캐모마일 꽃이 장식되어 있었다."
  ],
  [
-  "(교주다.)",
+  75,
   "교주다."
  ],
  [
-  "(짜 맞춘 것도 아니고 '사이비 교주'스럽게 생긴 노인이군...)",
+  76,
   "짜 맞춘 것도 아니고 '사이비 교주'스럽게 생긴 노인이군..."
  ],
  [
-  "(회백색의 머리에 수북한 하얀 수염이라...)",
+  77,
   "회백색의 머리에 수북한 하얀 수염이라..."
  ],
  [
-  "(기껏 늘어놓는 '설교'가 정말 형편없군...)",
+  78,
   "기껏 늘어놓는 '설교'가 정말 형편없군..."
  ],
  [
-  "(죄다 홈페이지 짜깁기잖아? '살아있는 복음'이니 '영적 성장'이니…)",
+  79,
   "죄다 홈페이지 짜깁기잖아?",
   "'살아있는 복음'이니 '영적 성장'이니…"
  ],
  [
-  "(이 노인이 정말 수백 수천의 신도를 이끄는 자라고?)",
+  81,
   "이 노인이 정말...",
   "수백 수천의 신도를 이끄는 자라고?"
  ],
  [
-  "(그래, 뭐. 들어온 지 반나절도 안 된 신입에게 '인신 공양'을 털어놓을 리 없겠지.)",
+  87,
   "그래, 뭐. 들어온 지 반나절도 안 된 신입에게...",
   "'인신 공양'을 털어놓을 리 없겠지."
  ],
  [
-  "(그런 건 내가 알아내야만 한다.)",
+  88,
   "그런 건 내가 알아내야만 한다."
  ],
  [
-  "(이렇게 피곤한데 고해성사까지 해야 한다니...)",
+  97,
   "이렇게 피곤한데 고해성사까지 해야 한다니..."
  ],
  [
-  "(해가 벌써 서녘에 뉘엿거리네... 고해소로 가봐야겠다.)",
+  98,
   "해가 벌써 서녘에 뉘엿거리네...",
   "고해소로 갈 시간이다."
  ],
  [
-  "(기자 신분으로 여기에 잠입한 것부터가 거짓이지만, 뭐. 알 리가 있나.)",
+  108,
   "기자 신분으로 여기에 잠입한 것부터가 거짓이지만,",
   "뭐. 알 리가 있나."
  ],
  [
-  "(젠장, 첫 질문부터 무서운 거잖아...)",
+  110,
   "젠장, 첫 질문부터 무서운 거잖아..."
  ],
  [
-  "(벽 너머의 사제는 내 말을 믿어주는 걸까?)",
+  113,
   "벽 너머의 사제는 내 말을 믿어주는 걸까?"
  ],
  [
-  "(그를 내 편으로 포섭한다면 이곳에서 살아남기 수월할지도 모른다.)",
+  123,
   "그를 내 편으로 포섭한다면...",
   "이곳에서 살아남기 수월할지도 모른다."
  ],
  [
-  "(잘 넘어간건가?)",
+  129,
   "잘 넘어간건가?"
  ],
  [
-  "(그가 카밀레교의 누구보다도 신실한 신도였다니...)",
+  135,
   "그가 카밀레교의 누구보다도 신실한 신도였다니..."
  ]
 ];
-for(const [oldText,...parts] of V753_DAY1_EDITS){
- const at=scenes.findIndex((row,i)=>i<DAY2_START&&row.text===oldText);
- if(at<0)throw new Error('V753 missing Day 1 line: '+oldText);
+for(const [at,...parts] of V753_DAY1_EDITS){
  const row=scenes[at], original={...row}, next=row.v279NextIndex??at+1;
  row.text=parts[0];
  if(original.boldWord && !parts[0].includes(original.boldWord))delete row.boldWord;
  if(parts.length===1)continue;
  row.v279NextIndex=scenes.length;
  for(let n=1;n<parts.length;n++){
-  const continuation={...original,text:parts[n],v752Day1Origin:at,backdrop:getSceneBackdrop(at,original),v279NextIndex:n===parts.length-1?next:scenes.length+1};
+  const continuation={...original,text:parts[n],v752Day1Origin:at,backdrop:getSceneBackdrop(at+1,original),v279NextIndex:n===parts.length-1?next:scenes.length+1};
   for(const flag of ['sound','enterConfession','bellOnce','fade','pencil','bellLoud','stopTick'])delete continuation[flag];
   if(original.boldWord&&!parts[n].includes(original.boldWord))delete continuation.boldWord;
   scenes.push(continuation);
