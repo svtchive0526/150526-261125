@@ -7973,6 +7973,7 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ v759CaptureOpening(index);
  if(v757Prepare(scenes[index]))return;
  const v750Scene=scenes[index];
  overlay.classList.toggle('v750-cat-shade',!!v750Scene?.v750CatShade);
@@ -21843,14 +21844,34 @@ for(let day=3;day<=12;day++){
  }
 }
 function v757Enter(day){
- if(day<3||day>6||!V757_ROWS[day]||!v441PoliceContact())return false;
+ if(day<3||day>12||!V757_ROWS[day]||!v441PoliceContact())return false;
  const state=v757State(),entry=state[day-1];
- if(!entry?.items?.length||state[day]?.report)return false;
+ if(state[day]?.report)return false;
+ const milestone=((day>=3&&day<=6)||(day>=9&&day<=11))&&!state.milestoneDone&&Number(state[day]?.openingCount)>=6;
+ if(!milestone&&(day>6||!entry?.items?.length))return false;
  const people=v684People();if(!people.length)return false;
- state[day]={...state[day],report:{actor:people[Math.floor(Math.random()*people.length)],resume:index}};
- v757Write(state);v471Move(V757_ROWS[day]);return true;
+ state[day]={...state[day],report:{actor:people[Math.floor(Math.random()*people.length)],resume:index,...(milestone?{milestone:true}:{})}};
+ if(milestone)state.milestoneDone=true;
+ v757Write(state);v471Move(milestone?V759_ROWS[day]:V757_ROWS[day]);return true;
+}
+// V759: capture evidence at the authored day opening, not at the offering.
+const V759_ROWS={};
+const V759_TEXT=['쓸 만한 증거를 추가로 찾았다고 00에게 보고했다.','무작정 좋아할 줄 알았는데...','의외로 표정이 진지해보인다.','00은 그러다 자칫 위험해지면 곤란하다며,','가장 중요한 건...','‘다 같이 안전하게 나가는 것’이라고 강조했다.','내 안전은 내가 알아서 챙길 테지만…','경찰 입장에서는 보수적으로 굴 수밖에 없겠지.','노선을 잘 정해야겠어.'];
+for(let day=3;day<=12;day++){
+ V759_ROWS[day]=scenes.length;
+ for(const [n,text] of V759_TEXT.entries())scenes.push({kind:n>=6?'dialogue':'narration',...(n>=6?{speaker:'주인공'}:{}),text,v759Report:n+1,v486Story:true,storyDay:day,activityType:'공양제 직후',backdrop:'bg-central-square.jpg',clearPortrait:true,...(n===5?{boldWord:'‘다 같이 안전하게 나가는 것’'}:n===8?{boldWord:text}:{})});
+}
+function v759CaptureOpening(at){
+ const day=v751DayOpening(at);if(day<3||day>12||!v441PoliceContact())return;
+ const state=v757State();if(Number.isInteger(state[day]?.openingCount))return;
+ state[day]={...state[day],openingCount:v582EndingCount()};v757Write(state);
 }
 function v757Prepare(row){
+ if(row?.v759Report){
+  const actor=v757State()[row.storyDay]?.report?.actor;
+  if(actor&&(row.v759Report===1||row.v759Report===4))row.text=V759_TEXT[row.v759Report-1].replace('00',actor);
+  return false;
+ }
  if(row?.v757Report){
   const report=v757State()[row.storyDay]?.report;
   if(row.v757Report===1&&report)row.text='어젯밤에 쓸 만한 걸 찾았다고 '+report.actor+'에게 속삭였다.';
@@ -21863,8 +21884,8 @@ function v757Prepare(row){
  return false;
 }
 function v757Next(at){
- const row=scenes[at];if(!row?.v757Report)return null;
- if(row.v757Report<4)return at+1;
+ const row=scenes[at];if(!row?.v757Report&&!row?.v759Report)return null;
+ if(row.v759Report?row.v759Report<9:row.v757Report<4)return at+1;
  const resume=v757State()[row.storyDay]?.report?.resume;
  return Number.isInteger(resume)&&scenes[resume]?resume:null;
 }
