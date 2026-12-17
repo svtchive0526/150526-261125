@@ -22238,6 +22238,8 @@ window.addEventListener('pagehide',()=>v774Stop(true));
 var v775Audio=null,v775Fade=null,v775Wanted=false,v775Pending=false,v775Target=0;
 function v775Eligible(scene,at){
  if(!scene||scene.endingRoute)return false;
+ // V783: dawn prayer BGM begins on day 3, including restored/reused scenes.
+ if(Number(localStorage.getItem('shindo_current_story_day_v109')||1)<3)return false;
  if(scene.prayer===1&&scene.branch===1)return true;
  if(!/^bg-prayer-hall-(interior|exterior)\.jpg$/.test(getSceneBackdrop(at+1,scene)))return false;
  return scene.activityType==='새벽기도'||(at>=V215_DAY3_JOSHUA_START&&at<V215_DAY3_NORMAL_START)||(at>=V312_DAY4_JOSHUA_START&&at<=V312_DAY4_JOSHUA_END)||(at>=V452_DAY5_PRAYER_ATTEND_START&&at<V452_DAY5_PRAYER_SKIP_START)||(at>=V478_DAY6_ATTEND_START&&at<V478_DAY6_SKIP_START)||(at>=V484_DAY7_ATTEND_START&&at<V484_DAY7_SKIP_START)||(scene.v513Seq>=8&&scene.v513Seq<=12);
