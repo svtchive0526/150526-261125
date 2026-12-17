@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -7975,6 +7975,7 @@ function v631RenderCore(){
  if(v4973Restoring)return;
  v759CaptureOpening(index);
  if(v757Prepare(scenes[index]))return;
+ if(scenes[index]?.v765Day4Common)localStorage.setItem('shindo_current_story_day_v109','4');
  const v750Scene=scenes[index];
  overlay.classList.toggle('v750-cat-shade',!!v750Scene?.v750CatShade);
  if(v750Scene?.v750Second){
@@ -8631,8 +8632,8 @@ if(scene.kind==='day2-morning-choice'){
   if(scene.kind==='v411-s01-end'){v411LockMingyu(true);v411ShowMorningContinuation();return}
   if(scene.kind==='v411-s02-end'){v411LockMingyu(false);showLivingEnd();return}
  }else overlay.classList.remove('v411-mingyu-art');
- if(scene.kind==='v469-day4-offering-end'){v312StopBeforeOffering();return;}
- if(scene.kind==='v406-day4-offering-end'){v312StopBeforeOffering();return;}
+ if(['v469-day4-offering-end','v406-day4-offering-end'].includes(scene.kind)){v471Move(V765_DAY4_COMMON_START);return;}
+ if(scene.kind==='v765-day4-morning-choice'){v312StopBeforeOffering();return;}
  if(scene.kind==='evening-choice'){startEveningTick();showEveningChoice();return}
  if(scene.kind==='evening-end'){stopEveningTick();showEveningEnd();return}
  if(scene.kind==='seungkwan-choice'){showSeungkwanChoice();return}
@@ -18969,6 +18970,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [scenes.findIndex((x,i)=>i>MAIN_SCENE_START&&x.mainBranch===2),'본당 도서실',0,true],
   [V312_DAY4_ROUTE_START,'도입',4],
   [V469_DAY4_OFFERING_START,'공양제',4],
+  [V765_DAY4_COMMON_START,'마을길',4],
   [V452_DAY5_INTRO_START,'도입',5],
   [V452_DAY5_OFFERING_START,'공양제',5],
   [V478_DAY6_INTRO_START,'도입',6],
@@ -21949,6 +21951,55 @@ scenes.push(
 const V764_NIGHT_END=scenes.length-1;
 delete scenes[V293_DAY4_TITLE-1].v293FadeToDay4;
 function v764Next(at){if(at===V293_DAY4_TITLE-1)return V764_NIGHT_START;if(at>=V764_NIGHT_START&&at<V764_NIGHT_END)return at+1;return null;}
+
+// V765: Day 4 common village-road conversation, after all post-offering reports.
+const V765_DAY4_COMMON_START=scenes.length;
+const V765_DAY4_COMMON_ROWS=[
+ {"kind":"dialogue","text":"하아암...","speaker":"주인공"},
+ {"kind":"dialogue","text":"어우 피곤해.","speaker":"주인공"},
+ {"kind":"narration","text":"어제 잠을 설쳐서인지 몸 여기저기가 쑤신다."},
+ {"kind":"narration","text":"오전 활동을 뭘 해야 할지 고민하며 걷던 차에,"},
+ {"kind":"narration","text":"앞서가던 신도들의 말소리가 들렸다."},
+ {"kind":"dialogue","text":"나 어제 귀신 봤다?","speaker":"신도A"},
+ {"kind":"dialogue","text":"귀신? 무슨 말도 안 되는 소리래.","speaker":"신도B"},
+ {"kind":"dialogue","text":"여기가 어디라고 그런 게 들어와.","speaker":"신도B"},
+ {"kind":"dialogue","text":"아니 진짜 봤다니까?","speaker":"신도A"},
+ {"kind":"dialogue","text":"사제복을 입고 있길래...","speaker":"신도A"},
+ {"kind":"dialogue","text":"우리 사제님 중 한 분인 줄 알았는데,","speaker":"신도A"},
+ {"kind":"dialogue","text":"...근데 우리 사제님들 중에 그런 머리색을 한 사람이 없었어.","speaker":"신도A"},
+ {"kind":"dialogue","text":"…뭐, 염색이라도 했어?","speaker":"신도B"},
+ {"kind":"dialogue","text":"우리 사제님들 다 검은 머리잖아.","speaker":"신도B"},
+ {"kind":"dialogue","text":"염색한 것처럼 막 밝진 않았는데….","speaker":"신도A"},
+ {"kind":"dialogue","text":"아니 내가 놀라서 잠깐 커튼 쳤다가 다시 열어보니까,","speaker":"신도A"},
+ {"kind":"dialogue","text":"그새 없어졌다니까? 진짜 완전 몇 초 만에!","speaker":"신도A"},
+ {"kind":"dialogue","text":"그냥 건물 안으로 들어간 거겠지….","speaker":"신도B"},
+ {"kind":"dialogue","text":"아냐! 중앙광장 한가운데 서 있었다니까?","speaker":"신도A"},
+ {"kind":"dialogue","text":"거기서 본당을 가든,","speaker":"신도A"},
+ {"kind":"dialogue","text":"생활관으로 오든 한참은 걸어야 하잖아!","speaker":"신도A"},
+ {"kind":"dialogue","text":"혹시 그 사제, 신발 신고 있었어요?","speaker":"신도C"},
+ {"kind":"dialogue","text":"신발이요?","speaker":"신도A"},
+ {"kind":"dialogue","text":"저도 어젯밤에 본 거 같아서…","speaker":"신도C"},
+ {"kind":"dialogue","text":"맨발로 걸어 다니는 사제요!","speaker":"신도C"},
+ {"kind":"dialogue","text":"그러고 보니 맨발이었던 거 같기도 하고…?","speaker":"신도A"},
+ {"kind":"narration","text":"내가 어제 본 그 사람 말하는건가?"},
+ {"kind":"dialogue","text":"근데 맨발은 아니었는데.","speaker":"주인공"},
+ {"kind":"dialogue","text":"하지만 저들이 본 사제는...","speaker":"주인공"},
+ {"kind":"dialogue","text":"내가 본 사제와 같은 사람인 듯하다.","speaker":"주인공"},
+ {"kind":"dialogue","text":"목격담이 이 정도로 많다면…","speaker":"주인공"},
+ {"kind":"dialogue","text":"한 번 조사해봐도 좋을 듯한데.","speaker":"주인공"},
+ {"kind":"narration","text":"앞서 걸던 신도들은 억울하게 공양된 사제다,"},
+ {"kind":"narration","text":"아니다 믿음이 강했던 사제다 어쩐다…"},
+ {"kind":"narration","text":"이미 귀신으로 단정 짓고는,"},
+ {"kind":"narration","text":"이런저런 이야기를 하며 멀어져갔다."},
+ {"kind":"dialogue","text":"일단 오늘 밤에 창밖을 한 번 더 확인해보자.","speaker":"주인공"},
+ {"kind":"dialogue","text":"조사를 할 거면 사람인지 아닌지부터 알아야 하니까.","speaker":"주인공"},
+ {"kind":"dialogue","text":"…절대 무서워서 미루는 게 아니다.","speaker":"주인공"},
+ {"kind":"dialogue","text":"확인이 우선이라 미루는 거다.","speaker":"주인공"}
+];
+for(const row of V765_DAY4_COMMON_ROWS)scenes.push({...row,v765Day4Common:true,v486Story:true,storyDay:4,activityType:'공양제 직후',backdrop:'bg-village-front.png',clearPortrait:true});
+const V765_DAY4_MORNING_MENU=scenes.length;
+scenes.push({kind:'v765-day4-morning-choice',text:'',v765Day4Common:true,v486Story:true,storyDay:4,activityType:'오전활동',backdrop:'bg-village-front.png',clearPortrait:true});
+function v765Next(at){return at>=V765_DAY4_COMMON_START&&at<V765_DAY4_MORNING_MENU?at+1:null;}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
