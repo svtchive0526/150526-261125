@@ -4999,7 +4999,7 @@ const style=document.createElement('style');style.textContent=`
   #shindo-vn:not(.v489-original-dialogue) .vn-text{
     left:25px;
     top:calc(100dvh - 150px); /* V734: 694 at 844px */
-    width:340px;
+    width:330px;
     font-size:inherit; /* 18px from .vn-box, except inline scene scaling */
     line-height:1.3;
     text-align:left;
@@ -5007,7 +5007,7 @@ const style=document.createElement('style');style.textContent=`
   #shindo-vn.v491-multiline:not(.v489-original-dialogue) .vn-text{
     left:26px;
     top:calc(100dvh - 162px); /* 682 at 844px */
-    width:312px;
+    width:330px;
   }
 }
 
@@ -5020,6 +5020,7 @@ const style=document.createElement('style');style.textContent=`
   #shindo-vn:not(.v489-original-dialogue) .vn-box::after{
     left:min(338px,calc(100vw - 28px));top:calc(100dvh - 148px); /* V734: 338, 696 at 390 × 844px */
     width:28px;font-size:13px;
+    display:none!important; /* V755: mobile dialogue advance arrow hidden */
   }
   #shindo-vn:not(.v489-original-dialogue) .vn-speaker{
     left:21px;top:calc(100dvh - 236px);width:80px;font-size:21px;
