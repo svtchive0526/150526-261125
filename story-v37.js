@@ -12518,7 +12518,7 @@ window.addEventListener('message',event=>{
  const frame=v454LockLayer.querySelector('iframe');if(event.source!==frame?.contentWindow)return;
  if(event.data?.type==='shindo-v454-lockpick'&&event.data?.result==='success'){
   // Door unlock is the exact 05:00 start point, never the earlier menu choice.
-  v454BeginTimer();v454Jump(V454_INSIDE_START);
+  v762RecordExplore();v454BeginTimer();v454Jump(V454_INSIDE_START);
  }
 });
 // V466 drawer dial lock reuses the preserved original 3-digit lock implementation.
@@ -21841,8 +21841,9 @@ for(let day=3;day<=12;day++){
 }
 function v757Enter(day){
  if(day<3||day>12||!V757_ROWS[day]||!v441PoliceContact())return false;
+ if(v762Enter(day))return true;
  const state=v757State(),entry=state[day-1];
- if(state[day]?.report)return false;
+ if(state[day]?.report||state[day]?.confessionReport)return false;
  const milestone=((day>=3&&day<=6)||(day>=9&&day<=11))&&!state.milestoneDone&&Number(state[day]?.openingCount)>=6;
  if(!milestone&&(day>6||!entry?.items?.length))return false;
  const people=v684People();if(!people.length)return false;
@@ -21863,6 +21864,7 @@ function v759CaptureOpening(at){
  state[day]={...state[day],openingCount:v582EndingCount()};v757Write(state);
 }
 function v757Prepare(row){
+ if(row?.v762Report){v762Prepare(row);return false;}
  if(row?.v759Report){
   const actor=v757State()[row.storyDay]?.report?.actor;
   if(actor&&(row.v759Report===1||row.v759Report===4))row.text=V759_TEXT[row.v759Report-1].replace('00',actor);
@@ -21880,11 +21882,46 @@ function v757Prepare(row){
  return false;
 }
 function v757Next(at){
+ if(scenes[at]?.v762Report)return v762Next(at);
  const row=scenes[at];if(!row?.v757Report&&!row?.v759Report)return null;
  if(row.v759Report?row.v759Report<9:row.v757Report<4)return at+1;
  const resume=v757State()[row.storyDay]?.report?.resume;
  return Number.isInteger(resume)&&scenes[resume]?resume:null;
 }
+
+// V762 — confession exploration follow-up, independently once per outcome.
+const V762_ROWS={}, V762_COMMON=['공양제가 끝난 직후, 주위에 00이 보였다.','어젯밤 고해소에 다녀왔다고 00에게 속삭였다.','내 용기를 가상히 여기면서도...','내심 뭘 가져왔는지 궁금한 눈치였다.'];
+const V762_FAIL=['정황 증거만 좀 모았다고 털어놓으니 아쉬운 얼굴을 보였다.','최대한 야간순찰자들의 눈을 돌려놓을 테니,','오늘 저녁에 다시 다녀와 봐도 좋겠다는 말을 들었다.','얼마나 효과가 있을진 모르겠지만…','일단 알겠다고 말했다.'];
+const V762_SUCCESS=['오래된 카톡 내역을 찾았어요.','전원우의 고해성사 고발과 행적 보고를 보여주자...','00이 나지막한 감탄사를 내뱉었다.','와. 이거 엄청난데요?','중간책에게 직접 명령을 내린,','교주의 물증으로 쓸 수 있다는 말을 들었다.','그 밖에 폰 갤러리에는...','이곳의 오래된 사진 몇 장, 메모장에는 옛 기도문 정도가 전부다.','일단 잘 숨겨두겠다고 말했다.'];
+const V762_PORTRAITS={'정한':'jeonghan/정한_바디1_미소','석민':'seokmin/석민_바디2_놀람','순영':'soonyoung/순영_바디2_미소','승관':'seungkwan/승관_바디3_놀람'};
+for(let day=6;day<=12;day++)for(const outcome of ['fail','success']){
+ const texts=[...V762_COMMON,...(outcome==='success'?V762_SUCCESS:V762_FAIL)];
+ V762_ROWS[day+':'+outcome]=scenes.length;
+ for(const [n,text] of texts.entries())scenes.push({kind:outcome==='success'&&(n===4||n===7)?'dialogue':'narration',...(outcome==='success'&&n===4?{speaker:'주인공'}:{}),text,v762Report:true,v762Outcome:outcome,v762Line:n,v762Last:n===texts.length-1,v486Story:true,storyDay:day,activityType:'공양제 직후',backdrop:'bg-central-square.jpg',clearPortrait:true,...(outcome==='success'&&n===9?{boldWord:'교주의 물증'}:{})});
+}
+function v762RecordExplore(){
+ if(!v441PoliceContact())return;
+ const day=Number(localStorage.getItem('shindo_current_story_day_v109'));
+ if(day<5||day>11)return;
+ const state=v757State();state[day]={...state[day],confessionExplored:true};v757Write(state);
+}
+function v762Enter(day){
+ if(day!==6&&(day<9||day>12))return false;
+ const state=v757State(),prev=state[day-1];
+ if(!prev?.confessionExplored||state[day]?.confessionReport)return false;
+ const outcome=prev.items?.includes('burner-phone')?'success':hasEvidenceItem('burner-phone')?null:'fail';
+ if(!outcome||state['confessionDone_'+outcome]||!V762_ROWS[day+':'+outcome])return false;
+ const people=v684People();if(!people.length)return false;
+ state[day]={...state[day],confessionReport:{actor:people[Math.floor(Math.random()*people.length)],outcome,resume:index}};
+ state['confessionDone_'+outcome]=true;v757Write(state);v471Move(V762_ROWS[day+':'+outcome]);return true;
+}
+function v762Prepare(row){
+ const actor=v757State()[row.storyDay]?.confessionReport?.actor;if(!actor)return;
+ const texts=[...V762_COMMON,...(row.v762Outcome==='success'?V762_SUCCESS:V762_FAIL)];
+ row.text=texts[row.v762Line].replaceAll('00',actor);
+ if(row.v762Outcome==='success'&&row.v762Line===7){row.speaker=actor;row.portrait=V762_PORTRAITS[actor];row.text=['정한','석민'].includes(actor)?'와. 이거 엄청난데요?':'와. 이거 엄청난데?';}
+}
+function v762Next(at){const row=scenes[at];if(!row.v762Last)return at+1;const resume=v757State()[row.storyDay]?.confessionReport?.resume;return Number.isInteger(resume)&&scenes[resume]?resume:null;}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
