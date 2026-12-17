@@ -19352,28 +19352,45 @@ function v729RetryRecord(records,policy){
  return candidates[0]?.record;
 }
 // Add retry alongside each existing ending's restart without altering its timing.
+async function v778ChooseSave(group){
+ if(overlay.querySelector('.v778-save-picker'))return;
+ const panel=document.createElement('div');panel.className='v778-save-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','시점 선택하여 다시 하기');
+ const heading=document.createElement('h3');heading.textContent='시점 선택하여 다시 하기';panel.append(heading);
+ const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=e=>{e.stopPropagation();panel.remove();};panel.append(close);
+ const list=document.createElement('div');list.className='v778-save-list';list.textContent='저장 목록을 불러오는 중…';panel.append(list);panel.addEventListener('click',e=>e.stopPropagation());overlay.append(panel);
+ try{const records=await window.SHINDO_saveArchiveV497.list();if(!panel.isConnected)return;list.replaceChildren();
+ for(const type of ['auto','manual']){const title=document.createElement('h4');title.textContent=type==='auto'?'자동저장':'직접저장';list.append(title);const rows=records.filter(r=>r.type===type).sort((a,b)=>Number(b.createdAt)-Number(a.createdAt));if(!rows.length){const empty=document.createElement('p');empty.textContent='저장 기록 없음';list.append(empty);}
+ for(const r of rows){const btn=document.createElement('button');btn.type='button';btn.textContent=r.day+'일차 · '+(r.place||'장소 미확인')+(r.step?' · '+r.step+'번째 대사':'')+' · '+new Date(r.createdAt).toLocaleString('ko-KR');try{v4973Validate(r);}catch(_){btn.disabled=true;btn.textContent+=' (복원 불가)';}btn.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;if(!confirm('선택한 시점으로 돌아갑니다. 이후 저장 기록은 삭제됩니다. 계속할까요?'))return;const buttons=[...panel.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{await window.SHINDO_v4973Restore(r.id);}catch(err){alert(err.message||'복원에 실패했습니다.');buttons.forEach((b,i)=>b.disabled=states[i]);}};list.append(btn);}}
+ }catch(err){list.textContent=err.message||'저장 목록을 불러오지 못했습니다.';}
+}
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
   if(original.dataset.v4973Bound)continue;original.dataset.v4973Bound='1';
   if(v585Testing()){original.textContent='테스트 종료';original.onclick=e=>{e.stopPropagation();v585ExitTest();};continue;}
   const group=document.createElement('div');group.className='v4973-restart-group';original.replaceWith(group);group.append(original);
-  const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='일차 도입부터 다시 하기';retry.disabled=true;group.append(retry);
+  const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='죽은 시점부터 다시 하기';retry.disabled=true;group.append(retry);
+  const pick=document.createElement('button');pick.type='button';pick.className='shindo-restart v4973-retry';pick.textContent='시점 선택하여 다시 하기';group.insertBefore(pick,retry);
+  pick.onclick=e=>{e.stopPropagation();if(!v4973Restoring)v778ChooseSave(group);};
   const v727Branch=original.closest('.shindo-ending')?.dataset.v727BranchRetry==='1';
-  if(v727Branch)retry.textContent='분기점 다시 선택하기';
+  
   const v720Entry=v720RetryEntry(scenes[index]);
   const v729Policy=v729RetryPolicy(scenes[index]);
-  if(v729Policy?.kind==='shortfall')retry.textContent='분기점 다시 선택하기';
+  
   window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v751EndingRetry(records,v727Branch,v729Policy,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null||v729Policy){retry.disabled=false;retry.title=v729Policy?'안전한 이전 자동저장 확인 필요':v727Branch?'2일차 분기점 저장 확인 필요':'해당 일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null||v729Policy)retry.disabled=false;});
-  retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;try{
+  retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;pick.disabled=true;try{
    const record=v751EndingRetry(await window.SHINDO_saveArchiveV497.list(),v727Branch,v729Policy,v720Entry);
    if(!record)throw new Error('복원할 수 있는 일차 도입 자동저장을 찾을 수 없습니다. 저장 목록을 확인해 주세요.');
    if(v751DayOpening(record.index)===record.day)alert(record.day+'일차 도입부터 다시 진행합니다.');
    await window.SHINDO_v4973Restore(record.id);
-  }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false}};
-  const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
+  }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false;pick.disabled=false}};
+  const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;pick.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;pick.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
  }
 }
 const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textContent=`
+#shindo-vn .v778-save-picker{position:absolute;z-index:99999;inset:8% max(12px,calc((100% - 560px)/2));background:#191919;color:white;border:1px solid #777;padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;box-sizing:border-box}
+#shindo-vn .v778-save-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+#shindo-vn .v778-save-picker button{background:#292929;color:white;border:1px solid #777;padding:10px;cursor:pointer;font:inherit;white-space:normal}
+#shindo-vn .v778-save-picker button:disabled{opacity:.45;cursor:default}
 #shindo-vn .v4973-restart-group{position:absolute;top:calc(50% + 115px);left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;justify-content:center;max-width:96vw}
 #shindo-vn .v4973-restart-group .shindo-restart{position:static;transform:none;white-space:nowrap}
 #shindo-vn .v4973-restart-group .shindo-restart:disabled{opacity:.45;cursor:default}
