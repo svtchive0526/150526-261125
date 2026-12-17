@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -3764,7 +3764,7 @@ function v419ShowDay5Title(){
   if(index!==V419_DAY5_TITLE||!overlay.classList.contains('active'))return;
   center.style.display='none';
   overlay.classList.remove('v293-day4-title');
-  locked=false;index=V452_DAY5_INTRO_START;save();render();
+  locked=false;index=V767_DAWN[5];save();render();
  },2300);
 }
 
@@ -12161,7 +12161,7 @@ function v475ShowDay6Title(){
    center.style.display='none';center.style.transition='';center.style.opacity='';
    overlay.classList.remove('confession-blackout','v293-day4-title');
    storyBackdrop.style.opacity='1';
-   locked=false;index=V478_DAY6_INTRO_START;save();render();
+   locked=false;index=V767_DAWN[6];save();render();
   },550);
  },2300);
 }
@@ -18971,9 +18971,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V312_DAY4_ROUTE_START,'도입',4],
   [V469_DAY4_OFFERING_START,'공양제',4],
   [V765_DAY4_COMMON_START,'마을길',4],
-  [V452_DAY5_INTRO_START,'도입',5],
   [V452_DAY5_OFFERING_START,'공양제',5],
-  [V478_DAY6_INTRO_START,'도입',6],
   [V469_DAY6_OFFERING_START,'공양제',6],
   [V484_DAY7_INTRO_START,'도입',7],
   [V484_DAY7_OFFERING_START,'공양제',7],
@@ -19020,12 +19018,12 @@ function v4972Entries(){return v4972EntryCache??=( [
 // V751: archive automatic saves only at authored day openings. Keep the
 // place cursor independent so manual save labels and steps remain unchanged.
 function v751DayOpening(at){
- const openings=[[0,1],[DAY2_START,2],[V215_DAY3_COMMON_START,3],[V312_DAY4_ROUTE_START,4],[V452_DAY5_INTRO_START,5],[V478_DAY6_INTRO_START,6],[V484_DAY7_INTRO_START,7],[V513_AT(1),8],[V522_AT(1),9],[V525_AT(132),10],[V571_AT(1),11],[V582_AT(11),12],[V698_AT(1272),13],[V585_AT(158),13],[V637_AT(833),13]];
+ const openings=[[0,1],[DAY2_START,2],[V215_DAY3_COMMON_START,3],[V312_DAY4_ROUTE_START,4],[V767_DAWN[5],5],[V767_DAWN[6],6],[V484_DAY7_INTRO_START,7],[V513_AT(1),8],[V522_AT(1),9],[V525_AT(132),10],[V571_AT(1),11],[V582_AT(11),12],[V698_AT(1272),13],[V585_AT(158),13],[V637_AT(833),13]];
  return openings.find(([entry])=>entry===at)?.[1]||0;
 }
 function v751DayRetry(records,day){
  if(!Number.isInteger(day)||day<1)return undefined;
- return records.filter(r=>r.type==='auto'&&r.day<=day&&v751DayOpening(r.index)===r.day).sort((a,b)=>b.day-a.day||Number(b.createdAt)-Number(a.createdAt)).find(r=>{try{v4973Validate(r);return true}catch(_){return false}});
+ return records.filter(r=>r.type==='auto'&&r.day<=day&&(v751DayOpening(r.index)===r.day||(r.day===5&&r.index===V452_DAY5_INTRO_START)||(r.day===6&&r.index===V478_DAY6_INTRO_START))).sort((a,b)=>b.day-a.day||Number(b.createdAt)-Number(a.createdAt)).find(r=>{try{v4973Validate(r);return true}catch(_){return false}});
 }
 function v751EndingRetry(records,branch,policy,entry){
  const legacy=branch?v727BranchRecord(records):policy?v729RetryRecord(records,policy):v720RetryRecord(records,entry);
@@ -22002,6 +22000,12 @@ for(const row of V765_DAY4_COMMON_ROWS)scenes.push({...row,v765Day4Common:true,v
 const V765_DAY4_MORNING_MENU=scenes.length;
 scenes.push({kind:'v765-day4-morning-choice',text:'',v765Day4Common:true,v486Story:true,storyDay:4,activityType:'오전활동',backdrop:'bg-village-front.png',clearPortrait:true});
 function v765Next(at){return at>=V765_DAY4_COMMON_START&&at<V765_DAY4_MORNING_MENU?at+1:null;}
+
+// V767: common pre-introduction dawn scenes; existing scene indices preserved.
+const V767_ROWS={"5": [{"kind": "dialogue", "text": "…지금이 몇 시야.", "speaker": "주인공"}, {"kind": "narration", "text": "낮에 귀신 얘기를 들어서 그런가,"}, {"kind": "narration", "text": "새벽에 절로 눈이 떠졌다."}, {"kind": "narration", "text": "...혹시나 싶은 마음에"}, {"kind": "narration", "text": "몸을 일으켜 창밖을 내다봤지만,"}, {"kind": "narration", "text": "광장은 개미 그림자 하나 없이 고요하기만 했다."}, {"kind": "dialogue", "text": "…설마 진짜 귀신이었을까?", "speaker": "주인공"}, {"kind": "dialogue", "text": "일단 더 자야지...", "speaker": "주인공"}], "6": [{"kind": "narration", "text": "한 번 망가진 수면 패턴은 좀처럼 돌아오질 않았다."}, {"kind": "dialogue", "text": "…솔직히 이런 곳에서 푹 자는 것부터가 대단한 거긴 하지만.", "speaker": "주인공"}, {"kind": "narration", "text": "다시 잠들려고 눈을 감자마자,"}, {"kind": "narration", "text": "애써 잊고 있던 귀신 사제가 떠올라 곤혹스러웠다."}, {"kind": "dialogue", "text": "꼭 이런 건 잠들기 전에 갑자기 생각나더라!", "speaker": "주인공"}, {"kind": "dialogue", "text": "원래 이런 건 확인하기 전까지는...", "speaker": "주인공"}, {"kind": "dialogue", "text": "영원히 생각나는 법이니까…", "speaker": "주인공"}, {"kind": "narration", "text": "눈을 질끈 감고 몸을 일으켜 창밖을 내다봤다."}, {"kind": "dialogue", "text": "어라? 저기…", "speaker": "주인공"}, {"kind": "narration", "text": "사제 한 명이 중앙광장을 걸어가는 게 보였다."}, {"kind": "narration", "text": "발걸음이나 머리 색이나,"}, {"kind": "narration", "text": "그때 그 사람..? 혹은 귀신은 아니다."}, {"kind": "dialogue", "text": "검은 머리네. 여기 사제 중 한 명이야.", "speaker": "주인공", "boldAll": true}, {"kind": "narration", "text": "귀신은 아니구나 싶어 마음이 놓이려던 찰나,"}, {"kind": "narration", "text": "진짜 사제가 다가간 나무 아래에서..."}, {"kind": "narration", "text": "사람의 다리 같은 형체가 보였다."}, {"kind": "narration", "text": "똑같은 사제복을 입은 사람의 다리가.", "boldAll": true}, {"kind": "narration", "text": "나무에 가려져 잘 보이진 않았지만,"}, {"kind": "narration", "text": "두 사제가 나란히 걷는 듯했다."}, {"kind": "dialogue", "text": "이런 늦은 시간에 어딜 가는 거지?", "speaker": "주인공"}, {"kind": "narration", "text": "둘은 본당 쪽으로 사라졌다.", "boldWord": "본당 쪽"}, {"kind": "dialogue", "text": "머리 색을 확인할 수만 있다면 좋을 텐데…", "speaker": "주인공"}, {"kind": "narration", "text": "자꾸 애매하게 한 끗씩 빗나간다."}, {"kind": "narration", "text": "찝찝한 마음만 남았다."}, {"kind": "narration", "text": "이젠 진짜 때가 됐다."}, {"kind": "dialogue", "text": "더 미루고 싶었지만… 미룰 수 없다.", "speaker": "주인공"}, {"kind": "dialogue", "text": "야간순찰에 자원해 본당에 가보자.", "speaker": "주인공", "boldAll": true}]};
+const V767_DAWN={},V767_END={};
+for(const day of [5,6]){V767_DAWN[day]=scenes.length;for(const row of V767_ROWS[day])scenes.push({...row,v767Dawn:true,v486Story:true,storyDay:day,activityType:"새벽",backdrop:"bg-bongbong-room.jpg",clearPortrait:true});V767_END[day]=scenes.length-1;}
+function v767Next(at){for(const day of [5,6])if(at>=V767_DAWN[day]&&at<=V767_END[day])return at===V767_END[day]?(day===5?V452_DAY5_INTRO_START:V478_DAY6_INTRO_START):at+1;return null;}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
