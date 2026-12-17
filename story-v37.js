@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -9846,11 +9846,12 @@ function showV178Holding(type){
    }
    const targets={
     '쓰레기장':hasEvidenceItem('escape-route')?V197_DENY_TRASH_CHOICE_OFFSET:V197_DENY_TRASH_OFFSET,
-    '야간순찰 자원':V201_PATROL_START,
+    '야간순찰 자원':activityDay===6?V769_PATROL_START:V201_PATROL_START,
     '탈출 시도':V205_ESCAPE_START,
     '그냥 자자':V208_SLEEP_START
    };
    const target=targets[selected.name];
+   if(selected.name==='야간순찰 자원'&&activityDay===6)window.SHINDO_applyAffinityEvent?.('afternoon','야간순찰 자원',activityDay);
    if(Number.isInteger(target)){
     if(selected.name==='탈출 시도'&&activityDay===2)v207StartEscapeMusic();
     else v207StopEscapeMusic();
@@ -11341,6 +11342,7 @@ function next(userAdvance=false){
   localStorage.setItem('shindo_yellow_key_owned','1');
   v454Jump(V454_MAIN_MENU);return;
  }
+ if(scenes[index]?.v769PatrolLast){v480EndDay6Activity();return;}
  const nextIndex=v279NextIndexFor(index);
  if(!Number.isInteger(nextIndex)||nextIndex<0||nextIndex>=scenes.length){finish();return}
  // V677: play only on actual advance from the successful mail dialogue.
@@ -22016,6 +22018,13 @@ for(const row of [
 ])scenes.push({...row,v768Day6Reminder:true,v486Story:true,storyDay:6,activityType:'오후활동',backdrop:'bg-living-quarters-exterior.png',clearPortrait:true});
 function v768Next(at){return at>=V768_DAY6_PM_START&&at<V768_DAY6_PM_START+3?(at===V768_DAY6_PM_START+2?V480_DAY6_AFTERNOON_CHECKPOINT:at+1):null;}
 
+// V769: Day 6 exclusive patrol story, append-only.
+const V769_PATROL_START=scenes.length;
+const V769_ROWS=[{"kind": "dialogue", "text": "그래. 본당으로 가보자.", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공"}, {"kind": "dialogue", "text": "그 귀신인지 뭔지 싶은 사제는..", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공"}, {"kind": "dialogue", "text": "언제나 본당으로 향했으니까.", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공"}, {"kind": "dialogue", "text": "일단 사람인 것 같아 보이면 후려 패자.", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공", "boldAll": true}, {"kind": "dialogue", "text": "귀신은 몰라도...", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공"}, {"kind": "dialogue", "text": "사람은 때려서 내쫓을 수 있으니까.", "backdrop": "bg-living-corridor.jpg", "speaker": "주인공"}, {"kind": "narration", "text": "사람 하나 없는 본당은 서늘하고 으스스했다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "dialogue", "text": "그래도 야간 순찰로 온 거니까 당당하게 다닐 수 있네…", "backdrop": "bg-sanctuary-inside.png", "speaker": "주인공"}, {"kind": "narration", "text": "이런 데서 구석지고 어두운 데로 숨어 다닐 걸 생각하니,", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "narration", "text": "상상만으로도 심장이 벌렁거렸다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "narration", "text": "본당 1층은 평소와 같았다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "narration", "text": "사람도 없고, 별다를 것도 없다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "narration", "text": "위층을 살피기 위해 계단을 오르던 중, 말소리가 들렸다.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "dialogue", "text": "저게 누구지?", "backdrop": "bg-sanctuary-stairs.jpg", "speaker": "주인공"}, {"kind": "narration", "text": "복도 끝에는 흰 사제복을 입은 사람이 서있었다.", "backdrop": "bg-sanctuary-stairs.jpg", "boldWord": "흰 사제복을 입은 사람"}, {"kind": "narration", "text": "혹시 몰라 몸을 낮추고 벽에 딱 달라붙인 뒤,", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "고개만 살짝 내밀었다.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "dialogue", "text": "여기서 흰 사제복을 입는 건…", "backdrop": "bg-sanctuary-stairs.jpg", "speaker": "주인공"}, {"kind": "dialogue", "text": "교주 한 명뿐인데.", "backdrop": "bg-sanctuary-stairs.jpg", "speaker": "주인공", "boldAll": true}, {"kind": "narration", "text": "그런데 뭔가 분위기가 이상하다.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "교주는 연신 누군가에게 굽실거리며 인사를 하고 있다.", "backdrop": "bg-sanctuary-stairs.jpg", "boldAll": true}, {"kind": "narration", "text": "그것도 절절매는 얼굴로.", "backdrop": "bg-sanctuary-stairs.jpg", "boldAll": true}, {"kind": "dialogue", "text": "인사를 받는 건 사제복을 입은 사람…", "backdrop": "bg-sanctuary-stairs.jpg", "speaker": "주인공", "boldAll": true}, {"kind": "narration", "text": "아니, 중앙광장에서 봤던 그 귀신 사제다.", "backdrop": "bg-sanctuary-stairs.jpg", "boldWord": "귀신 사제"}, {"kind": "narration", "text": "다른 신도들의 말대로...", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "다른 사제들보다 밝은색의 머리카락이었다.", "backdrop": "bg-sanctuary-stairs.jpg", "boldWord": "밝은색의 머리카락"}, {"kind": "narration", "text": "…맨발인 건 헛것을 본 거 같았고.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "멀어서 정확한 얼굴이 안 보이는 게 흠이다…", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "게다가 대부분은 뒷모습이라,", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "머리 색만 아니라면 긴가민가할 정도였다.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "narration", "text": "교주는 계속 초면의 사제를 향해 굽실거리더니...", "backdrop": "bg-sanctuary-stairs.jpg", "boldAll": true}, {"kind": "narration", "text": "반대편의 계단으로 향해 걸어 내려갔다.", "backdrop": "bg-sanctuary-stairs.jpg"}, {"kind": "dialogue", "text": "교주가 사제에게 굽실거릴 이유가 있나?", "backdrop": "bg-sanctuary-stairs.jpg", "speaker": "주인공"}, {"kind": "narration", "text": "일단 자연스럽게 순찰자인 척 아래로 내려갔다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "narration", "text": "갑작스러운 새로운 사제의 등장에 머리가 혼란스러웠다.", "backdrop": "bg-sanctuary-inside.png"}, {"kind": "dialogue", "text": "교주가 사제에게 굽실거린다니.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "자연스러울 게 하나도 없는 그림이다.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "그렇다면 그 사제가 더 상급자라는 뜻인데…", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공", "boldAll": true}, {"kind": "dialogue", "text": "그게 말이 되나?", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "그런 사람이 일부러 밤에만 조용히 다니는 것도 수상해.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "…아니면 뭐 여기에서만 있는 신성한 존재, 뭐 그런 걸까?", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "그런 거라면 숨길 만하고, 교주가 굽실거릴 만도 한데.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "근데 이건 너무 설정이….", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "교주에게 들키면 안 될 비밀이라도 있는 걸까.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "일단 더 조사해보자.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}, {"kind": "dialogue", "text": "그 교주가 숨기고 있는 무언가가 있는 것 같으니까.", "backdrop": "bg-sanctuary-front.png", "speaker": "주인공"}];
+for(const row of V769_ROWS)scenes.push({...row,v769Patrol:true,v486Story:true,storyDay:6,activityType:'오후활동',clearPortrait:true});
+const V769_PATROL_END=scenes.length-1;
+scenes[V769_PATROL_END].v769PatrolLast=true;
+function v769Next(at){return at>=V769_PATROL_START&&at<V769_PATROL_END?at+1:null;}
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
