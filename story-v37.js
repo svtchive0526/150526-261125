@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -12965,7 +12965,7 @@ function v480EnterDay6Afternoon(day=6){
  localStorage.setItem(V480_DAY6_PM_KEY,day===8?'8':day===7?'7':'1');
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
- locked=false;index=day===8?v520AfternoonEntry(v441PoliceContact()):day===7?V510_AT(109):V480_DAY6_AFTERNOON_CHECKPOINT;save();render();
+ locked=false;index=day===8?v520AfternoonEntry(v441PoliceContact()):day===7?V510_AT(109):V768_DAY6_PM_START;save();render();
 }
 function v480ShowDay6Afternoon(){
  localStorage.setItem('shindo_current_story_day_v109',String(v510ReuseDay()));
@@ -22006,6 +22006,15 @@ const V767_ROWS={"5": [{"kind": "dialogue", "text": "…지금이 몇 시야.", 
 const V767_DAWN={},V767_END={};
 for(const day of [5,6]){V767_DAWN[day]=scenes.length;for(const row of V767_ROWS[day])scenes.push({...row,v767Dawn:true,v486Story:true,storyDay:day,activityType:"새벽",backdrop:"bg-bongbong-room.jpg",clearPortrait:true});V767_END[day]=scenes.length-1;}
 function v767Next(at){for(const day of [5,6])if(at>=V767_DAWN[day]&&at<=V767_END[day])return at===V767_END[day]?(day===5?V452_DAY5_INTRO_START:V478_DAY6_INTRO_START):at+1;return null;}
+
+// V768: common Day 6 reminder before afternoon choices, append-only.
+const V768_DAY6_PM_START=scenes.length;
+for(const row of [
+ {kind:'dialogue',speaker:'주인공',text:'야간순찰에 자원해 본당에 가보자.',recall:true},
+ {kind:'narration',text:'…새벽의 생각이 다시금 떠올랐다.'},
+ {kind:'dialogue',speaker:'주인공',text:'어디를 가볼까?'}
+])scenes.push({...row,v768Day6Reminder:true,v486Story:true,storyDay:6,activityType:'오후활동',backdrop:'bg-living-quarters-exterior.png',clearPortrait:true});
+function v768Next(at){return at>=V768_DAY6_PM_START&&at<V768_DAY6_PM_START+3?(at===V768_DAY6_PM_START+2?V480_DAY6_AFTERNOON_CHECKPOINT:at+1):null;}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
