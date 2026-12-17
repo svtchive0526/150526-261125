@@ -6628,6 +6628,7 @@ function setArtSceneArtwork(scene){
  if(scene.artAudio)playArtAudio(scene.artAudio);
 }
 function collectEvidence(id){
+ if(v782Day()<2)return;
  const key='shindo_evidence_items_v105';let existing=[];
  try{existing=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(existing))existing=[]}catch(e){}
  if(!existing.includes(id)){existing.push(id);localStorage.setItem(key,JSON.stringify(existing));v757RecordPickup(id);window.SHINDO_addPlayRecord?.('증거품','증거품 획득: '+id);document.dispatchEvent(new Event('shindo-inventory-change'))}
@@ -6637,6 +6638,7 @@ function v474HasNotebook(){
  try{const items=JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]');return Array.isArray(items)&&items.includes('old-notebook')}catch(_){return false}
 }
 function v474CollectSubItem(id){
+ if(v782Day()<2)return;
  let existing=[];
  try{existing=JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]');if(!Array.isArray(existing))existing=[]}catch(_){}
  if(!existing.includes(id)){
@@ -6649,6 +6651,31 @@ function v474CollectSubItem(id){
 // V779: ordinary collectibles use the existing sub-item ledger, never the ending-evidence ledger.
 const V779_ITEMS={"counseling-log":{"name":"상담일지","image":"counseling-log","description":"신도들의 상담일지다.\n대부분 신앙과 교리에 대한 상담이다."},"movie-poster-file":{"name":"포스터가 수집된 파일","image":"movie-poster-file","description":"각종 영화 포스터가 수집된 파일이다.\n파일 표지에 분홍색과 민트색이 어우러진 빈티지 스타일의 토스트 그림의 스티커가 붙어있다."},"vintage-sticker":{"name":"빈티지 스타일의 스티커","image":"vintage-sticker","description":"토스트 그림의 스티커 두장이다.\n분홍색과 민트색이 어우러진 빈티지 스타일의 그림이다."},"picture-diary":{"name":"그림일기","image":null,"description":"굉장히 오래 되어보이는 그림일기다.\n앞 부분과 뒷부분은 통채로 찢겨져 나가 표지조차 남아있지 않다."},"burner-phone-messages":{"name":"공기계의 문자 내역","image":"burner-phone","description":"더 과거의 내역을 뒤져보니...\n원우 사제가 교주에게 직접 건의한다는 내용의 문자가 있다."},"priest-ordination-video":{"name":"사제 서임식 후의 영상","image":null,"description":"교주의 방에서 숨어있다가 발견한 영상물이다.\n10대쯤 되어보이는 남자아이의 인터뷰 영상이다."}};
 const V779_PENDING='shindo_v779_pending_item';
+const V782_VISIT='shindo_v782_visit',V782_NOTE='shindo_v782_notebook';
+function v782Day(){return Number(localStorage.getItem('shindo_current_story_day_v109')||1);}
+function v782TrackVisit(scene){
+ const day=v782Day();if(day<2||v585Testing())return;
+ const id=v779LocationItem(scene,index,day);if(id&&!v779Has(id))localStorage.setItem(V782_VISIT,JSON.stringify({id,day}));
+}
+function v782BeforeAdvance(scene,userAdvance){
+ const day=v782Day();if(day<2||v585Testing()||!scene)return false;
+ let id=null,visit=null;
+ try{visit=JSON.parse(localStorage.getItem(V782_VISIT)||'null')}catch(_){}
+ const ni=v279NextIndexFor(index),following=scenes[ni];
+ const line=x=>x&&['line','dialogue','narration'].includes(x.kind);
+ if(visit?.day===day&&line(scene)&&(/(?:end|finish|return)/i.test(following?.kind||'')||following?.v178Hold==='trash-return'||following?.v750End||(!following)))id=visit.id;
+ if(scene.v466DrawerLast&&hasEvidenceItem('burner-phone'))id='burner-phone-messages';
+ if((scene.v554Seq===900)&&hasEvidenceItem('leader-room-recording'))id='priest-ordination-video';
+ if((scene.v471FloorKeyLast||scene.v471ForceLast)&&localStorage.getItem(V782_NOTE)===String(day))id='old-notebook';
+ const pending=v779Pending();if(pending?.kind==='end'&&pending.index===index)return v779ShowOrdinary(pending.id,'end',scene,()=>next(userAdvance),true);
+ if(!id)return false;
+ if(v779Has(id)){if(visit?.id===id)localStorage.removeItem(V782_VISIT);return false;}
+ if(!v779PreparePickup(id,'end'))return false;
+ if(visit?.id===id)localStorage.removeItem(V782_VISIT);
+ if(id==='old-notebook')localStorage.removeItem(V782_NOTE);
+ return v779ShowOrdinary(id,'end',scene,()=>next(userAdvance),true);
+}
+V779_ITEMS['old-notebook']={name:'누군가의 낡은 수첩',image:'old-notebook',description:'스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도.'};
 const V779_PAIRS=Object.freeze({'burner-phone':'burner-phone-messages','leader-room-recording':'priest-ordination-video'});
 function v779Has(id){
  try{const items=JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]');return Array.isArray(items)&&items.includes(id)}catch(_){return false}
@@ -6657,6 +6684,7 @@ function v779Pending(){
  try{return JSON.parse(localStorage.getItem(V779_PENDING)||'null')}catch(_){return null}
 }
 function v779PreparePickup(id,kind){
+ if(v782Day()<2)return false;
  const before=v779Pending();
  if(before?.id===id&&before.index===index&&before.kind===kind)return true;
  if(v779Has(id))return false;
@@ -6671,7 +6699,7 @@ function v779PendingFor(id,kind){
 function v779LocationItem(scene,at,day){
  if(!scene||!['line','dialogue','narration'].includes(scene.kind)||scene.recall||scene.v287Recall||scene.v587Recall||scene.v299MemorySlot!==undefined||scene.endingRoute)return null;
  // The first compulsory interior visit on Day 1 counts as the first visit to the sanctuary.
- if(v544LogicalIndex(at)===72)return 'counseling-log';
+
  if(day<2||day>13)return null;
  if(day===13&&!(scene.mainHall||scene.artHall||scene.livingHall||scene.activityType==='오전활동'))return null;
  const file=getSceneBackdrop(at+1,scene);
@@ -6723,7 +6751,7 @@ function showEvidencePopup(scene,options={}){
  locked=true;if(!options.preserveUI){box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';}
  if(scene.v583RecordingPickup)v583FinalizeRecording();
  if(scene.v474SubItemPickup||scene.v779GeneralPickup)v474CollectSubItem(scene.evidenceId);
- else{collectEvidence(scene.evidenceId);v779CompanionOnAcquire(scene);}
+ else{collectEvidence(scene.evidenceId);}
  if(scene.v256EscapePackage){
   localStorage.setItem('shindo_escape_package_owned','1');
   // V257: cooperation package != illegally searched room. Preserve old burglary saves.
@@ -6859,7 +6887,7 @@ function showEvidencePopup(scene,options={}){
    setTimeout(()=>{if(!pop.isConnected||scenes[index]!==scene)return;pop.remove();locked=false;next()},360);
   }else{
    pop.remove();locked=false;
-   if(v779ShowCompanion(scene,()=>next()))return;
+
    next();
    if(scene.v256EscapePackage){requestAnimationFrame(()=>storyBackdrop.classList.remove('shindo-v256-faded'));}
   }
@@ -8717,6 +8745,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='art-choice'){stopArtAudio();showArtChoice();return}
  if(scene.kind==='art-end'){stopArtAudio();showArtEnd();return}
  if(scene.kind==='evidence-popup'){
+  if(v782Day()<2){locked=false;next();return;}
   if(scene.eveningDay2&&hasEvidenceItem(scene.evidenceId)){
    locked=false;index++;save();render();return;
   }
@@ -8996,7 +9025,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   if(scene.follow){locked=true;timer=setTimeout(()=>{locked=false;next()},1600)}
   else locked=!!scene.delayedConfessionBlackout||!!scene.recall||!!scene.v299JilsiArt;
  };
- if(!scene.follow&&!v335TypingComplete&&v779VisitPickup(scene,v779StartLine))return;
+ v782TrackVisit(scene);
  v779StartLine();
  // V570: WIBAN bell is independent of dialogue progression.
 }
@@ -11211,6 +11240,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(v782BeforeAdvance(scenes[index],userAdvance))return;
  if(v587BeforeAdvance(scenes[index]))return;
  if(v585BeforeAdvance(scenes[index]))return;
  if(v554BeforeAdvance(scenes[index]))return;
@@ -11387,8 +11417,8 @@ function next(userAdvance=false){
  if(scenes[index]?.v473FloorRevisitLast){v454Jump(V471_FLOOR_WITH_KEY);return;}
  if(scenes[index]?.v474NotebookFound){
   // No duplicate pickup on revisits; both discovery paths share the sub ledger.
-  if(v474HasNotebook())v454Jump(index+1);
-  else v454Jump(scenes[index].v474NotebookForce?V474_NOTEBOOK_FORCE_POPUP:V474_NOTEBOOK_KEY_POPUP);
+  if(!v474HasNotebook()&&v782Day()>=2)localStorage.setItem(V782_NOTE, String(v782Day()));
+  v454Jump(index+1);
   return;
  }
  if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
@@ -12926,7 +12956,7 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
  render();if(v4973Resume){
   // Manual saves describe an already displayed scene. Replaying its rendering
   // reconstructs UI, then the exact displayed snapshot wins over replay writes.
-  if(v4973Resume.displayedState&&index===v4973Resume.index){const v779ReplayPending=v779Pending();v4973ReplaceState(v4973Resume.displayedState);if(v779ReplayPending?.kind==='visit'&&v779ReplayPending.index===index){localStorage.setItem(V779_PENDING,JSON.stringify(v779ReplayPending));v474CollectSubItem(v779ReplayPending.id);}v556SyncHansolIdentity();v608RecoverJoshua(scenes[index]);document.dispatchEvent(new Event('shindo-inventory-change'));}
+  if(v4973Resume.displayedState&&index===v4973Resume.index){const v779ReplayPending=v779Pending();v4973ReplaceState(v4973Resume.displayedState);if(['visit','end'].includes(v779ReplayPending?.kind)&&v779ReplayPending.index===index){localStorage.setItem(V779_PENDING,JSON.stringify(v779ReplayPending));v474CollectSubItem(v779ReplayPending.id);}v556SyncHansolIdentity();v608RecoverJoshua(scenes[index]);document.dispatchEvent(new Event('shindo-inventory-change'));}
   sessionStorage.removeItem(V4973_RESUME);
  }};
 // V478: authored Day-6 dawn, shared offering and next morning choice.
