@@ -7969,7 +7969,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v770Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -22041,6 +22041,22 @@ function v770Sync(scene){if(!overlay.classList.contains('active')||overlay.query
 overlay.addEventListener('pointerdown',()=>{if(v770Wanted)v770Play();});
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v770Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
 window.addEventListener('pagehide',()=>v770Stop(true));
+// V771: prayer hall activity theme; independent of existing scene effects.
+var v771Audio=null,v771Fade=null,v771Wanted=false,v771Pending=false,v771Target=0;
+function v771Eligible(scene,at){
+ if(!scene||scene.endingRoute||scene.v454Explore||scene.v587Seq||scene.v585Seq||scene.v652Seq||scene.v554Seq||scene.v583Recording||scene.v528Seq||scene.v524Seq||scene.v270Wiban||scene.v411Mingyu||scene.v653Seq)return false;
+ const file=getSceneBackdrop(at+1,scene);
+ if(!/^bg-prayer-hall-(interior|exterior)\.jpg$/.test(file))return false;
+ return !!(scene.prayerRoom||scene.v750Second||/^(오전활동(?: 2회차)?|오후활동|기도관(?: .*)?)$/.test(scene.activityType||''));
+}
+function v771Special(scene){return !!(v488BgmSceneAllowed(scene)||v650Group||v304ChanBgm||v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice||v558LeaderTrack||v585Music||v587Bgm||v688Track||v207EscapeMusic||v528Tracks.size);}
+function v771Ramp(to,done){clearInterval(v771Fade);v771Target=to;const a=v771Audio;if(!a)return;const from=a.volume,start=performance.now();v771Fade=setInterval(()=>{if(v771Audio!==a)return;const q=Math.min(1,(performance.now()-start)/1200);a.volume=from+(to-from)*q;if(q===1){clearInterval(v771Fade);v771Fade=null;done?.();}},30);}
+function v771Stop(immediate=false){v771Wanted=false;const a=v771Audio;if(!a)return;if(immediate){clearInterval(v771Fade);v771Fade=null;a.pause();v771Audio=null;v771Pending=false;v771Target=0;return;}if(v771Target===0&&v771Fade!==null)return;v771Ramp(0,()=>{if(v771Audio===a&&!v771Wanted){a.pause();v771Audio=null;v771Pending=false;}});}
+function v771Play(){if(!v771Wanted)return;if(!v771Audio){v771Audio=new Audio('story-audio/harumachimusic-the-foggy.mp3');v771Audio.loop=true;v771Audio.volume=0;v771Target=0;}const a=v771Audio;if(v771Pending)return;if(!a.paused){if(v771Target!==.15)v771Ramp(.15);return;}v771Pending=true;Promise.resolve(a.play()).then(()=>{if(v771Audio!==a||!v771Wanted){a.pause();return;}v771Ramp(.15);}).catch(()=>{}).finally(()=>{if(v771Audio===a)v771Pending=false;});}
+function v771Sync(scene){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending')){v771Stop(true);return;}if(v771Special(scene)||v770Wanted){v771Stop(true);return;}if(!v771Eligible(scene,index)){v771Stop();return;}v771Wanted=true;v771Play();}
+overlay.addEventListener('pointerdown',()=>{if(v771Wanted)v771Play();});
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v771Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
+window.addEventListener('pagehide',()=>v771Stop(true));
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
