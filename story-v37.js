@@ -16459,6 +16459,38 @@ function v554Control(scene){const n=scene.v554Seq;
 function v554BeforeAdvance(scene){if(scene?.v554Seq===898){v471FadeJump(V583_PICKUP,690);return true;}if(![587,612].includes(scene?.v554Seq))return false;locked=true;box.style.transition='opacity .65s ease';box.style.opacity='0';timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(V554_AT(scene.v554Seq+1));},650);return true;}
 function v554PlaySfx(cue){const cfg={alarm:['lock-beeping.mp3',4,7.5],grant:['access-granted.wav',1,0],keys:['single-keypad-beep.mp3',3,0]}[cue];if(!cfg)return;const a=new Audio('story-audio/'+cfg[0]);let remaining=cfg[1];v471SfxPlayers.add(a);const clean=()=>v471SfxPlayers.delete(a);const play=()=>{if(!v471SfxPlayers.has(a))return;try{a.currentTime=cfg[2]}catch(_){}a.play().catch(clean);};a.addEventListener('ended',()=>{if(--remaining>0)play();else clean();});a.addEventListener('error',clean,{once:true});if(a.readyState>=1)play();else a.addEventListener('loadedmetadata',play,{once:true});}
 // V725: inline iOS keypad, using the V724 approved markup and controller.
+// V748: shared door header for iframe and inline keypad; note viewing does not reset the keypad.
+function v748DoorHeader(layer){
+ const day=v726GameDay();
+ const header=document.createElement('div');header.className='v748-door-header';
+ const label=document.createElement('span');label.textContent=day+'일차 '+v726Weekday(day);
+ const button=document.createElement('button');button.type='button';button.textContent='쪽지 보기';
+ header.append(label,button);layer.append(header);
+ button.addEventListener('click',e=>{
+  e.stopPropagation();if(layer.querySelector('.v748-note-modal'))return;
+  const keypad=Array.from(layer.children).filter(el=>el!==header);keypad.forEach(el=>el.inert=true);header.inert=true;
+  const modal=document.createElement('div');modal.className='v748-note-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','완성된쪽지');
+  const panel=document.createElement('div');panel.className='v748-note-panel';
+  const image=document.createElement('img');image.alt='완성된쪽지 앞면';image.src=v641ArtworkPath('complete-note');
+  const controls=document.createElement('div');controls.className='v748-note-controls';
+  const flip=document.createElement('button');flip.type='button';flip.textContent='뒷면 보기';
+  const close=document.createElement('button');close.type='button';close.textContent='닫기';
+  let back=false;flip.onclick=()=>{back=!back;image.src=v641ArtworkPath(back?'complete-note-back':'complete-note');image.alt='완성된쪽지 '+(back?'뒷면':'앞면');flip.textContent=back?'앞면 보기':'뒷면 보기';};
+  const dismiss=()=>{modal.remove();keypad.forEach(el=>el.inert=false);header.inert=false;button.focus({preventScroll:true});};
+  close.onclick=dismiss;modal.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===modal)dismiss();});
+  modal.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();dismiss();}else if(ev.key==='Tab'){ev.preventDefault();(document.activeElement===flip?close:flip).focus();}});
+  controls.append(flip,close);panel.append(image,controls);modal.append(panel);layer.append(modal);close.focus({preventScroll:true});
+ });
+}
+const v748DoorStyle=document.createElement('style');v748DoorStyle.textContent=`
+#shindo-vn .v748-door-header{position:absolute;top:max(13px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;z-index:2;color:#eee;font:500 14px Pretendard,sans-serif;pointer-events:none}
+#shindo-vn .v748-door-header button,#shindo-vn .v748-note-controls button{pointer-events:auto;border:1px solid #666;border-radius:999px;background:#303030;color:#fff;padding:9px 16px;font:500 14px Pretendard,sans-serif;cursor:pointer;touch-action:manipulation}
+#shindo-vn .v748-note-modal{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:16px;box-sizing:border-box}
+#shindo-vn .v748-note-panel{width:min(100%,650px);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto}
+#shindo-vn .v748-note-panel img{display:block;max-width:100%;max-height:calc(100dvh - 100px);object-fit:contain;min-height:0}
+#shindo-vn .v748-note-controls{display:flex;justify-content:center;gap:10px;flex-shrink:0}
+@media(max-width:750px){#shindo-vn .v748-door-header{font-size:13px}#shindo-vn .v748-door-header button{font-size:13px;padding:7px 12px}}
+`;document.head.append(v748DoorStyle);
 function v725DoorSource(layer){return layer?.v725Inline?layer:layer?.querySelector('iframe')?.contentWindow;}
 function v725DoorCleanup(layer){if(!layer)return;try{layer.v725Cleanup?.();}catch(_){} }
 function v725MountDoor(layer,state,receive){
@@ -16501,8 +16533,8 @@ function init(s){if(ready)return;failedAttempts=Math.min(3,Math.max(0,Number(s.f
 
 function v554ShowDoor(){v554Hide();if(v554Frame)return;const state=v554State();if(state.failures>=3){v471Move(V554_AT(v554Dead('준휘')?594:578));return;}if(state.opened){v471Move(V554_AT(617));return;}if(state.hintPending){v471Move(V554_AT(568));return;}
  if(!state.startedAt)v554Set({startedAt:Date.now(),failures:0,hintShown:false});
- const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());if(V721_IOS){v554Frame=layer;overlay.append(layer);v725MountDoor(layer,{...v554State(),gameDay:v726GameDay()},v725ExploreDoorMessage);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());if(V721_IOS){v554Frame=layer;overlay.append(layer);v725MountDoor(layer,{...v554State(),gameDay:v726GameDay()},v725ExploreDoorMessage);v748DoorHeader(layer);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);v748DoorHeader(layer);
  frame.addEventListener('load',()=>{if(v554Frame===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v554State(),gameDay:v726GameDay()}},'*');});}
 function v725ExploreDoorMessage(event){if(!v554Frame||scenes[index]?.v554Seq!==567||event.source!==v725DoorSource(v554Frame))return;const msg=event.data;if(msg?.type!=='shindo-v554-door')return;const state=v554State();
  if(msg.action==='wrong'){const failures=Math.min(3,(Number(state.failures)||0)+1);v554Set({failures});if(failures===3){setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().failures===3){v554RemoveDoor();v471Move(V554_AT(v554Dead('준휘')?594:578));}},280);}else if(failures===2&&!state.hintShown){v554Set({hintShown:true,hintPending:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().hintPending){v554RemoveDoor();v471Move(V554_AT(568));}},280);}return;}
@@ -17601,8 +17633,8 @@ function v585ShowDoor(){
  if(st.opened||st.failures>=3){v585DoorPending(st);return;}
  if(!st.startedAt)v585DoorSet({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- if(V721_IOS){v585DoorLayer=layer;overlay.append(layer);v725MountDoor(layer,{...v585DoorState(),gameDay:v726GameDay()},v725GeneralDoorMessage);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);
+ if(V721_IOS){v585DoorLayer=layer;overlay.append(layer);v725MountDoor(layer,{...v585DoorState(),gameDay:v726GameDay()},v725GeneralDoorMessage);v748DoorHeader(layer);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);v748DoorHeader(layer);
  frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v585DoorState(),gameDay:v726GameDay()}},'*');});
 }
 function v585DoorHint(){
@@ -20853,8 +20885,8 @@ function v662Door(){
  if(v662Layer)return;
  if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- if(V721_IOS){v662Layer=layer;overlay.append(layer);v725MountDoor(layer,{...v662State(),gameDay:v726GameDay()},v725PoliceDoorMessage);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);
+ if(V721_IOS){v662Layer=layer;overlay.append(layer);v725MountDoor(layer,{...v662State(),gameDay:v726GameDay()},v725PoliceDoorMessage);v748DoorHeader(layer);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);v748DoorHeader(layer);
  frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v662State(),gameDay:v726GameDay()}},'*');});
 }
 function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
