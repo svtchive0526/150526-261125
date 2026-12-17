@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -21922,6 +21922,33 @@ function v762Prepare(row){
  if(row.v762Outcome==='success'&&row.v762Line===7){row.speaker=actor;row.portrait=V762_PORTRAITS[actor];row.text=['정한','석민'].includes(actor)?'와. 이거 엄청난데요?':'와. 이거 엄청난데?';}
 }
 function v762Next(at){const row=scenes[at];if(!row.v762Last)return at+1;const resume=v757State()[row.storyDay]?.confessionReport?.resume;return Number.isInteger(resume)&&scenes[resume]?resume:null;}
+
+// V764: common Day 3 sleepless night, append-only.
+const V764_NIGHT_START=scenes.length;
+scenes.push(
+ v293Bed("dialogue","이곳에 온 뒤로 너무 많은 일을 겪어서일까.",{"speaker": "주인공"}),
+ v293Bed("narration","자꾸 잠들려다가도 깨기를 반복했다.",{}),
+ v293Bed("dialogue","미치겠네…",{"speaker": "주인공"}),
+ v293Bed("dialogue","좀 자둬야 내일을 버틸 텐데.",{"speaker": "주인공"}),
+ v293Bed("narration","물이라도 한잔 마실까 싶어 몸을 일으켰는데,",{}),
+ v293Bed("narration","갑자기 창밖 무언가에 시선이 확 꽂혔다.",{}),
+ v293Bed("dialogue","엥? 사제복을 입은 사람...?",{"speaker": "주인공", "boldWord": "사제복"}),
+ v293Bed("dialogue","하지만…저 뒷모습은 처음 보는데?",{"speaker": "주인공", "boldAll": true}),
+ v293Bed("dialogue","저런 사람이 있었던가?",{"speaker": "주인공"}),
+ v293Bed("narration","들키지 않게 몸을 낮춘 채,",{}),
+ v293Bed("narration","의문의 사제를 가만히 지켜봤다.",{}),
+ v293Bed("narration","중앙광장에 덩그러니 서 있던 사제는...",{}),
+ v293Bed("narration","느릿하게 발걸음을 옮겼다.",{}),
+ v293Bed("narration","아주 잠깐이라도 고개를 돌리길 바랐지만,",{}),
+ v293Bed("narration","사제는 주변에 눈길도 주지 않고...",{}),
+ v293Bed("narration","본당 쪽으로 사라졌다.",{"boldWord": "본당 쪽"}),
+ v293Bed("dialogue","숨겨진 사제라니.",{"speaker": "주인공"}),
+ v293Bed("dialogue","얼굴이라도 확인해두면 좋을 텐데.",{"speaker": "주인공"}),
+ v293Bed("narration","아쉬운 마음을 뒤로 하고 다시 침대에 누웠다.",{"v293FadeToDay4": true})
+);
+const V764_NIGHT_END=scenes.length-1;
+delete scenes[V293_DAY4_TITLE-1].v293FadeToDay4;
+function v764Next(at){if(at===V293_DAY4_TITLE-1)return V764_NIGHT_START;if(at>=V764_NIGHT_START&&at<V764_NIGHT_END)return at+1;return null;}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
