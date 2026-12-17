@@ -21878,6 +21878,8 @@ function v757Prepare(row){
   return false;
  }
  if(row?.kind==='v218-gongyang-end')return v757Enter(row.v218GongyangDay);
+ // V766: Day-4 Seokmin dialogue replaces the police evidence reports.
+ if(row?.kind==='v469-day4-offering-end'&&v441PoliceContact())return false;
  if(['v469-day4-offering-end','v406-day4-offering-end'].includes(row?.kind))return v757Enter(4);
  if(row?.kind==='v452-day5-offering-end')return v757Enter(5);
  if(row?.kind==='v484-day7-morning-choice'||row?.v510Seq===27)return v757Enter(7);
