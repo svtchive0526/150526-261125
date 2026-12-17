@@ -22028,6 +22028,7 @@ function v769Next(at){return at>=V769_PATROL_START&&at<V769_PATROL_END?at+1:null
 // V770: sanctuary activity theme; independent of existing scene effects.
 var v770Audio=null,v770Fade=null,v770Wanted=false,v770Pending=false,v770Target=0;
 function v770Eligible(scene,at){
+ if(scene?.v769Patrol)return false; // V777: keep exploration theme throughout special patrol.
  if(!scene||scene.endingRoute||scene.v454Explore||scene.v587Seq||scene.v585Seq||scene.v652Seq||scene.v554Seq||scene.v583Recording||scene.v528Seq||scene.v524Seq||scene.v270Wiban||scene.v411Mingyu||scene.v653Seq)return false;
  const file=getSceneBackdrop(at+1,scene);
  if(!/^bg-sanctuary-(inside|office|library|stairs|front)\.(png|jpg)$/.test(file))return false;
