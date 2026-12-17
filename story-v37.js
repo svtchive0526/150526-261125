@@ -4529,7 +4529,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .vn-duo img.is-shadow{filter:brightness(0)!important}
 #shindo-vn.is-recall .vn-portrait{filter:grayscale(1) brightness(.75)!important}
 #shindo-vn.is-recall .vn-box{filter:grayscale(1)}
-#shindo-vn.is-recall .vn-text{color:#b9b9b9!important}
+#shindo-vn.is-recall .vn-text{color:#ffffff!important}
 /* V381: symmetrical visible-center spacing: desktop 27%, mobile 45%. */
 @media(max-width:650px){#shindo-vn .vn-duo img{height:min(32vh,375px);width:auto;max-width:47vw;bottom:clamp(165px,21vh,230px)}#shindo-vn .vn-duo .duo-left{left:27.5%}#shindo-vn .vn-duo .duo-right{left:72.5%}}
 
@@ -4574,7 +4574,7 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn.sanctuary::before{content:none!important}
 #shindo-vn.sanctuary .vn-box,#shindo-vn.sanctuary .vn-portrait,#shindo-vn.sanctuary .vn-illustration,#shindo-vn.sanctuary .vn-hint{z-index:2}
 #shindo-vn.sanctuary-leaving{transition:background 1.5s ease}
-#shindo-vn .vn-text.vn-inner{font-style:italic;color:#e3e3e3}
+#shindo-vn .vn-text.vn-inner{font-style:italic;color:#ffffff}
 @media(max-width:750px){#shindo-vn .vn-portrait{height:min(60vh,620px);bottom:170px}#shindo-vn .vn-speaker{top:-17px;left:12px;font-size:13px;padding:4px 13px}#shindo-vn .vn-box{padding-top:29px}}
 
 #shindo-vn .vn-illustration{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(92vw,960px);max-height:70vh;object-fit:contain;z-index:1;pointer-events:none}
