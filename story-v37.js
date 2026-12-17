@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -4160,6 +4160,7 @@ function v292ContinueAfterMorning(){
   const scene=scenes[index];
   if(!scene)return false;
   const day=Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0);
+  if(((day===2&&!v219IsDay3Activity())||(day>=3&&day<=6&&v219IsDay3Activity()))&&v750Start(day,scene))return true;
   if(day===2 && !v219IsDay3Activity()){
     // Day 2 already had this same direct transition: preserve its scene/branches.
     enterEveningDay2();return true;
@@ -7971,6 +7972,12 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ const v750Scene=scenes[index];
+ overlay.classList.toggle('v750-cat-shade',!!v750Scene?.v750CatShade);
+ if(v750Scene?.v750Second){
+  localStorage.setItem('shindo_current_story_day_v109',String(v750Scene.storyDay));
+  if(v750Scene.v750LibraryHint&&v750LibraryHintHidden()){v471Move(index+1);return;}
+ }
  if(v711PreparePatrol(index))return;
  // V709: retain the retired dialogue index for existing saves; do not display it.
  if(scenes[index]?.v709SkipRemovedLine){v471Move(index+1);return;}
@@ -8370,6 +8377,8 @@ const fadingOutOfSquare=scene.kind==='day2-morning-choice'&&currentSceneBackdrop
   storyUnderlay.classList.add('visible');storyUnderlay.style.opacity='1';
  }else if(!scene.v344Hyungje)overlay.classList.remove('v344-black-scene','v344-art-scene');
 applySceneBackdrop(index,scene);
+ if(scene.kind==='v750-menu'||scene.kind==='v750-prayer'){v750ShowMenu(scene);return;}
+ if(scene.kind==='v750-end'){v292ContinueAfterMorning();return;}
  if(scene.v298Jilsi||scene.v299Chan){stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}else if(scene.eveningDay2){if(scene.eveningLocation==='dark'&&!scene.v178){eveningLivingEntered=false;startEveningTick()}else if(scene.eveningLocation==='living'&&!scene.v178)enterEveningLiving();else stopEveningTick()}else{stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}
  if(scene.v316Confession){
   if(scene.v316TickStart)v316StartTick(1000);
@@ -8857,6 +8866,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   }
  if(scene.v507ColorPhrase){const raw=content.textContent,phrase=scene.v507ColorPhrase,at=raw.indexOf(phrase);if(at>=0){const span=document.createElement('span');span.style.color='#E32C2C';if(scene.v507BoldPhrase){const b=document.createElement('strong');b.textContent=scene.v507BoldPhrase;span.append(b,document.createTextNode(phrase.slice(b.textContent.length)));}else span.textContent=phrase;content.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));}}
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target){node.style.fontSize=Number(scene.boldScale)<1?String(scene.boldScale)+'em':'';node.style.fontWeight='800';}}}
+ if(scene.v750Blur)v750BlurEllipses();
  if(['line','dialogue','narration'].includes(scene.kind)){v4974RecordLine(scene);v631RenderedIndex=index;}
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  // V679: warm from the final rendered scene, including choice screens.
@@ -19063,7 +19073,7 @@ function v4972EntryHook(scene){
      (scene.v316Confession&&scene.v316Days&&!scene.v316Days.includes(Number(localStorage.getItem(V316_PM_DAY_KEY))||4))||
      (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
   const prior=v4972Cursor();
-  const match=v4972Entries().find(([at])=>at===index);
+  const match=scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v4972Entries().find(([at])=>at===index);
   const day=match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day());
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
@@ -21425,6 +21435,110 @@ function v706Sync(scene){
 // Retry only on a user gesture after browser autoplay rejection.
 overlay.addEventListener('pointerdown',()=>{if(v706Wanted)v706Play();});
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v706Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
+
+// V750 — second morning activity, days 2–6 only.
+// Separate from the first-round location/branch visit counters and rewards.
+const V750_STATE_KEY='shindo_morning_second_choices_v750';
+const V750_ROUTES=[
+{"id":"prayer-questions","room":"기도관","backdrop":"bg-prayer-hall-interior.jpg","people":["찬","한솔"],"label":"질문이 많은 신도와 사제 간의 대화를 엿듣는다.","rows":[{"kind":"narration","text":"남은 할 거리가 있는 척 미적거리며 대화를 엿들었다."},{"kind":"dialogue","text":"사제님, 질문이 있습니다.","speaker":"찬","portrait":"chan/찬_바디3_기본","clearPortrait":false},{"kind":"dialogue","text":"그냥 둘이 있을 때는 형이라고 해.","speaker":"한솔","portrait":"hansol/한솔_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"아니 형, 그래서 공양제 송덕문은 더 안 쓰냐니까?","speaker":"찬","portrait":"chan/찬_바디1_기본","clearPortrait":false,"boldWord":"공양제 송덕문"},{"kind":"dialogue","text":"내가 쓸 수 있어.","speaker":"찬","portrait":"chan/찬_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"혹시 몰라서 본당 도서관도 다 뒤져봤어.","speaker":"찬","portrait":"chan/찬_바디2_의지가득","clearPortrait":false},{"kind":"dialogue","text":"옛날 자료 많더라. 정리 한번 해야겠던데?","speaker":"찬","portrait":"chan/찬_바디3_미소","clearPortrait":false},{"kind":"dialogue","text":"뭐… 옛날 관습을 굳이?","speaker":"한솔","portrait":"hansol/한솔_바디2_고민","clearPortrait":false},{"kind":"dialogue","text":"지금 교주도 그걸 원하진 않을걸.","speaker":"한솔","portrait":"hansol/한솔_바디2_귀찮음","clearPortrait":false,"boldWord":"지금 교주"},{"kind":"dialogue","text":"그른가….","speaker":"찬","portrait":"chan/찬_바디3_뾰로통","clearPortrait":false},{"kind":"dialogue","text":"그래도 왜, 명호 사제님도 있고,","speaker":"찬","portrait":"chan/찬_바디3_기본","clearPortrait":false},{"kind":"dialogue","text":"준휘 사제님도 있고. 다들 필요 없으시대?","speaker":"찬","portrait":"chan/찬_바디3_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"송덕문?","speaker":"주인공"},{"kind":"dialogue","text":"죽은 자를 위한 헌사…","speaker":"주인공"},{"kind":"dialogue","text":"여기에서 쓴다면 종교적 찬양이 되겠지.","speaker":"주인공"},{"kind":"narration","text":"저 신도는 유달리 열성적이다."},{"kind":"narration","text":"사제들과 친하게 지내면 분명 저 사람의 눈에 띌 거 같다."},{"kind":"dialogue","text":"게다가 ‘지금 교주’라니.","speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"교주가 한번 바뀌었던 모양이다.","speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"지금 교주도 충분히 나이가 많이 들어 보이던데.","speaker":"주인공"},{"kind":"dialogue","text":"교주가 달라져도 이렇게 집단이 유지되는 게 신기하다고 해야 할까.","speaker":"주인공"},{"kind":"narration","text":"…계속 여기 있다간 엿듣는 게 들키겠다."},{"kind":"narration","text":"다음 할 일을 찾아 나서자."}]},
+{"id":"prayer-chat","room":"기도관","backdrop":"bg-prayer-hall-interior.jpg","people":["석민","승철"],"label":"소소하게 대화하는 신도 둘의 대화를 엿듣는다.","rows":[{"kind":"narration","text":"남은 할 거리가 있는 척 미적거리며 대화를 엿들었다."},{"kind":"dialogue","text":"아~ 야간순찰 진짜 피곤하다.","speaker":"석민","portrait":"seokmin/석민_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"누가 대신 해줬으면 싶기도 하고.","speaker":"석민","portrait":"seokmin/석민_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"그런 사람 있으면 넙죽 감사합니다, 하지.","speaker":"승철","portrait":"seungcheol/승철_바디1_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"와. 불경하단 소리 들을 줄 알았는데 의외네요.","speaker":"석민","portrait":"seokmin/석민_바디2_당황","clearPortrait":false},{"kind":"dialogue","text":"이거 원우 사제님한테 말하면 안 됩니다, 진짜!","speaker":"석민","portrait":"seokmin/석민_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"야 내가 이지훈이냐?","speaker":"승철","portrait":"seungcheol/승철_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"난 좀 널널해.","speaker":"승철","portrait":"seungcheol/승철_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"그래도 여기 좀 적응이 되나 봐?","speaker":"승철","portrait":"seungcheol/승철_바디2_미소","clearPortrait":false},{"kind":"dialogue","text":"형이랑 지훈이 형이 이것저것 챙겨주니까. 다 덕분이지.","speaker":"석민","portrait":"seokmin/석민_바디1_윙크","clearPortrait":false},{"kind":"dialogue","text":"너 처음 들어올 때만 해도..","speaker":"승철","portrait":"seungcheol/승철_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"이런 놈이 버티려나 싶었는데…","speaker":"승철","portrait":"seungcheol/승철_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"아이 이런 놈이라뇨.","speaker":"석민","portrait":"seokmin/석민_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"갈수록 성실해지고 보기 좋다?","speaker":"승철","portrait":"seungcheol/승철_바디1_눈웃음","clearPortrait":false,"boldAll":true},{"kind":"dialogue","text":"바깥 물도 슬슬 빠져가네.","speaker":"승철","portrait":"seungcheol/승철_바디1_미소","clearPortrait":false,"boldAll":true},{"kind":"dialogue","text":"난 내보내 준다 해도 못 나가겠다 이젠.","speaker":"승철","portrait":"seungcheol/승철_바디2_기본","clearPortrait":false},{"kind":"narration","text":"역시 신도들의 대화는 평범한 외부 사람들과 다를 게 없다."},{"kind":"dialogue","text":"다들 비슷한 나이대라 친할 줄이야 알았는데…","speaker":"주인공"},{"kind":"dialogue","text":"제법 결속력이 있는 관계인 것 같다.","speaker":"주인공"},{"kind":"dialogue","text":"어쨌든 신도들도 사람이다.","speaker":"주인공"},{"kind":"dialogue","text":"야간순찰을 귀찮아하고, 고해성사도 두려워하는구나.","speaker":"주인공"},{"kind":"narration","text":"…계속 여기 있다간 엿듣는 게 들키겠다."},{"kind":"narration","text":"다음 할 일을 찾아 나서자."}]},
+{"id":"art","room":"예술당","backdrop":"bg-art-hall-interior.jpg","people":["순영","명호"],"label":"","rows":[{"kind":"narration","text":"남은 할 거리가 있는 척 미적거리며 대화를 엿들었다."},{"kind":"dialogue","text":"근데 사제님은 꽃 그림만 그리고 있자니 지루하지 않아요?","speaker":"순영","portrait":"soonyoung/순영_바디1_의아","clearPortrait":false},{"kind":"dialogue","text":"그건 매일 호랑이 그림만 그리시는...","speaker":"명호","portrait":"minghao/명호_바디3_감은눈","clearPortrait":false},{"kind":"dialogue","text":"신도님이 할 얘기는 아니지 않을까요.","speaker":"명호","portrait":"minghao/명호_바디3_기본","clearPortrait":false},{"kind":"dialogue","text":"아 이건 좀 다른데!","speaker":"순영","portrait":"soonyoung/순영_바디2_미소","clearPortrait":false},{"kind":"dialogue","text":"아닌가? 같나?","speaker":"순영","portrait":"soonyoung/순영_바디2_의아","clearPortrait":false},{"kind":"dialogue","text":"그럼 저는 호랑이를 믿나 봐요 촤하하.","speaker":"순영","portrait":"soonyoung/순영_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"…방금은 못 들은 걸로 할게요.","speaker":"명호","portrait":"minghao/명호_바디2_감은눈","clearPortrait":false},{"kind":"dialogue","text":"아니 뭐 못할 얘기를 한 것도 아니고.","speaker":"순영","portrait":"soonyoung/순영_바디2_질색","clearPortrait":false},{"kind":"dialogue","text":"아! 사제님 이 그림은 바로 옆 집무실에 가져다 놓으면 될까요?","speaker":"순영","portrait":"soonyoung/순영_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"네.","speaker":"명호","portrait":"minghao/명호_바디1_감은눈","clearPortrait":false},{"kind":"dialogue","text":"아, 저번처럼 아무거나 건드리시면 안됩니다.","speaker":"명호","portrait":"minghao/명호_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"아니 그때 다기 엎은 건 정말 실수였다니까 글쎄…","speaker":"순영","portrait":"soonyoung/순영_바디1_당황","clearPortrait":false},{"kind":"dialogue","text":"뭐 그리 물건이 많아요?","speaker":"순영","portrait":"soonyoung/순영_바디1_의아","clearPortrait":false},{"kind":"dialogue","text":"이렇게 물욕 많은 사제님 처음 봅니다.","speaker":"순영","portrait":"soonyoung/순영_바디2_미소","clearPortrait":false},{"kind":"dialogue","text":"그게 얼마인지 알면…","speaker":"명호","portrait":"minghao/명호_바디3_당황","clearPortrait":false},{"kind":"dialogue","text":"하, 됐습니다. 주세요. 제가 할게요.","speaker":"명호","portrait":"minghao/명호_바디3_감은눈","clearPortrait":false},{"kind":"narration","text":"…계속 여기 있다간 엿듣는 게 들키겠다."},{"kind":"narration","text":"다음 할 일을 찾아 나서자."}]},
+{"id":"living","room":"생활관","backdrop":"bg-living-quarters-interior.png","people":["민규","지훈","정한"],"label":"","rows":[{"kind":"narration","text":"남은 할 거리가 있는 척 미적거리며 대화를 엿들었다."},{"kind":"dialogue","text":"세탁 거리는 이게 진짜 끝 맞지?","speaker":"민규","portrait":"mingyu/민규_바디1_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"아니 정한이 형은 세탁물 돌려주러 가면 왜 자꾸 방에 없어?","speaker":"민규","portrait":"mingyu/민규_바디1_부탁","clearPortrait":false},{"kind":"dialogue","text":"맞아 윤정한. 너 방에 잘 없더라?","speaker":"지훈","portrait":"jihoon/지훈_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"어딜 자꾸 돌아다녀.","speaker":"지훈","portrait":"jihoon/지훈_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"경고 주는 거야? 아 무서워~","speaker":"정한","portrait":"jeonghan/정한_바디1_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"아니 나는 몰라도 문준휘한테 들키면-","speaker":"지훈","portrait":"jihoon/지훈_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"그래서 초코바 먹을 사람?","speaker":"정한","portrait":"jeonghan/정한_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"난 먹을래!","speaker":"민규","portrait":"mingyu/민규_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"이런 건 또 어디서… 어휴 됐다, 말을 말지.","speaker":"지훈","portrait":"jihoon/지훈_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"단 거 먹고 기분 풀어~","speaker":"정한","portrait":"jeonghan/정한_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"다들 힘들잖아.","speaker":"정한","portrait":"jeonghan/정한_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"아니 뭐 공양제도 금방 끝나겠지….","speaker":"민규","portrait":"mingyu/민규_바디1_삐짐","clearPortrait":false},{"kind":"dialogue","text":"그래도 닌 몇 번 경험해봤잖으면서.","speaker":"지훈","portrait":"jihoon/지훈_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"그렇긴 한데… 아 모르겠다,","speaker":"민규","portrait":"mingyu/민규_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"이번엔 왜 이렇게 유달리 살벌하지?","speaker":"민규","portrait":"mingyu/민규_바디1_부탁","clearPortrait":false,"boldAll":true},{"kind":"dialogue","text":"어렸을 때, 막 한 열 살땐가. 길게 한 적 있었는데.","speaker":"민규","portrait":"mingyu/민규_바디1_부탁","clearPortrait":false},{"kind":"dialogue","text":"그때 엄마가 그랬거든,","speaker":"민규","portrait":"mingyu/민규_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"이거 끝나면 다 같이 여행 갈 수 있다구.","speaker":"민규","portrait":"mingyu/민규_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"너무 오래 전 일이라 가물가물하네.","speaker":"민규","portrait":"mingyu/민규_바디1_삐짐","clearPortrait":false},{"kind":"dialogue","text":"지훈이 형은 기억 없어?","speaker":"민규","portrait":"mingyu/민규_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"글쎄다, 나는 그때 억지로 나와 있을 때였을지도….","speaker":"지훈","portrait":"jihoon/지훈_바디2_기본","clearPortrait":false,"boldAll":true},{"kind":"dialogue","text":"아 맞다. 형 그런 적 있었지?","speaker":"민규","portrait":"mingyu/민규_바디1_부탁","clearPortrait":false},{"kind":"narration","text":"…계속 여기 있다간 엿듣는 게 들키겠다."},{"kind":"narration","text":"다음 할 일을 찾아 나서자."}]},
+{"id":"main","room":"본당","backdrop":"bg-sanctuary-library.jpg","people":["승관","조슈아"],"label":"","rows":[{"kind":"narration","text":"본당 도서실 앞에서 원서를 여러 권 든 사람과..."},{"kind":"narration","text":"각종 신문철, 서류 더미를 든 사람이 대화하는 게 보였다."},{"kind":"narration","text":"할 거리가 있는 척 미적거리며 그들의 대화를 엿들었다."},{"kind":"dialogue","text":"아이구 슈아 형! 맨날 바빠.","speaker":"승관","portrait":"seungkwan/승관_바디3_고민","clearPortrait":false},{"kind":"dialogue","text":"사무실 분들은 본인이 오셔서 대여해가시지,","speaker":"승관","portrait":"seungkwan/승관_바디2_고민","clearPortrait":false},{"kind":"dialogue","text":"왜 맨날 형을 시키구 그런대.","speaker":"승관","portrait":"seungkwan/승관_바디2_고민","clearPortrait":false},{"kind":"dialogue","text":"아하하… 아냐 다 내가 좋아서 하는 거야.","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","clearPortrait":false},{"kind":"dialogue","text":"그나저나 도서실만 오면 승관이를 만나네.","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_기본(신도)","clearPortrait":false},{"kind":"dialogue","text":"뭐 찾는 책이라도 있어?","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","clearPortrait":false},{"kind":"dialogue","text":"아니 꼭 그으…런 건 아니구,","speaker":"승관","portrait":"seungkwan/승관_바디2_삐질삐질","clearPortrait":false},{"kind":"dialogue","text":"승관이야말로 누가 시켜서 그러는 거 아냐?","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_기본(신도)","clearPortrait":false},{"kind":"dialogue","text":"맨날 정한이랑 같이 다니더니….","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","clearPortrait":false},{"kind":"dialogue","text":"아이 정한이 형이 날 시킨다고?","speaker":"승관","portrait":"seungkwan/승관_바디2_놀람","clearPortrait":false},{"kind":"dialogue","text":"그 형이 퍽이나 책에 관심 있겠다.","speaker":"승관","portrait":"seungkwan/승관_바디2_미소","clearPortrait":false},{"kind":"narration","text":"엿듣던 등 뒤가 서늘하다."},{"kind":"narration","text":"튀어나온 기둥 뒤로 얼른 몸을 숨기기가 무섭게"},{"kind":"narration","text":"사제 하나가 나를 스쳐 급히 걸어간다."},{"kind":"dialogue","text":"와, 방금 안 숨었으면 들킬 뻔했다.","speaker":"주인공"},{"kind":"dialogue","text":"Hey Josh! 안 그래도 찾고 있었…","speaker":"한솔","portrait":"hansol/한솔_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"아. 한솔아.","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","clearPortrait":false},{"kind":"dialogue","text":"보다시피 얘기 중이라서.","speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_기본(신도)","clearPortrait":false},{"kind":"dialogue","text":"어… 그, 이따 얘기해.","speaker":"한솔","portrait":"hansol/한솔_바디2_미소","clearPortrait":false},{"kind":"narration","text":"한솔은 어물쩍거리더니 결국 자리를 떴다."},{"kind":"dialogue","text":"분명히 하고 싶은 이야기가 있는 얼굴이었는데.","speaker":"주인공"},{"kind":"dialogue","text":"조슈아는 일반 신도처럼 보이는데...","speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"사제들과도 스스럼없이 친한 사이일까?","speaker":"주인공","boldAll":true},{"kind":"narration","text":"얼마 안 가 조슈아와 승관이 본당을 떠났다."},{"kind":"narration","text":"나도 나가려던 차에 도서실 문이 열렸다."},{"kind":"narration","text":"...사서 사제가 고개를 내밀었다."},{"kind":"narration","text":"기둥 뒤 묘한 자세로 숨어있는 나와 눈이 마주쳤다."},{"kind":"dialogue","text":"...","speaker":"주인공"},{"kind":"narration","text":"사서 사제는 곧 도서실 문을 닫을 건데,"},{"kind":"narration","text":"도대체 빌릴 게 있느냐는 눈빛으로 날 쳐다봤다."},{"kind":"narration","text":"얼떨결에 도서실로 들어섰다."},{"kind":"dialogue","text":"아 그 뭐… 어린 왕자? 있으면 빌릴게요!","speaker":"주인공"},{"kind":"narration","text":"결국 책을 한 권 빌려 나와버렸다…"},{"kind":"dialogue","text":"도서실에 뭔가 있나?","speaker":"주인공","v750LibraryHint":true},{"kind":"dialogue","text":"밤낮으로 와 봐야 할지도 모르겠다.","speaker":"주인공","v750LibraryHint":true}]},
+{"id":"confession","room":"고해소","backdrop":"bg-confession-outside.png","people":["원우","준휘"],"label":"","rows":[{"kind":"narration","text":"산책하는 척 미적거리며 주변을 살필 때였다."},{"kind":"narration","text":"사제 둘이 사이좋게 대화하며 걸어오는 게 보였다."},{"kind":"narration","text":"근처 텃밭의 잡초를 뽑는 척하며 그들의 대화를 몰래 엿들었다."},{"kind":"narration","text":"멀어서 잘 들리진 않았다."},{"kind":"dialogue","text":"준휘 너는… 놀러 오기나 하고… 일은 언제…","speaker":"원우","portrait":"wonwoo/원우_바디2_어이없음","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"나? 나 완전 잘하지! …가 잘한다고 앞으로도…","speaker":"준휘","portrait":"junhui/준휘_바디2_미소","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"그거야 …가 원래 말을 …","speaker":"원우","portrait":"wonwoo/원우_바디2_눈감음","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"허어? … 이른다?!","speaker":"준휘","portrait":"junhui/준휘_바디2_의심","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"안 그래도 교육자들… 최승철이랑 이지훈이랑…","speaker":"준휘","portrait":"junhui/준휘_바디2_기본","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"특히 밤에… 그러면 준휘 네가 즉결처형해.","speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"아. 공양자로 넘기지 말고?","speaker":"준휘","portrait":"junhui/준휘_바디1_기본","clearPortrait":false},{"kind":"dialogue","text":"응. 굳이… 앞으로 공양이야 매일 할 텐데.","speaker":"원우","portrait":"wonwoo/원우_바디2_기본","clearPortrait":false,"v750Blur":true},{"kind":"dialogue","text":"그건 그래. 중요한 시기니까.","speaker":"준휘","portrait":"junhui/준휘_바디1_미소","clearPortrait":false},{"kind":"dialogue","text":"…소름이 돋는다.","speaker":"주인공"},{"kind":"dialogue","text":"어쨌거나 이게 금방 끝나진 않겠구나.","speaker":"주인공"},{"kind":"narration","text":"금속 부딪히는 소리가 났다."},{"kind":"narration","text":"전원우가 주머니에서 고해소 열쇠를 꺼내고 있었다."},{"kind":"narration","text":"살벌하게 생긴, 도무지 본뜰 수 없게 생긴 열쇠다."},{"kind":"dialogue","text":"만약 고해소에 들어가 보고 싶다면..","speaker":"주인공"},{"kind":"dialogue","text":"자물쇠를 딸 만한 무언가를 갖고 가야 할 텐데…","speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"자물쇠를 딸 수 있을 만한 무언가가 여기 어디 있을까?","speaker":"주인공","boldAll":true},{"kind":"dialogue","text":"어라. 방금 저 사제랑 눈이 마주친 거 같은데.","speaker":"주인공"},{"kind":"dialogue","text":"전원우 말고, 그 옆에 있던.","speaker":"주인공"},{"kind":"dialogue","text":"…몹시 눈치가 빠른 사람 같다.","speaker":"주인공"},{"kind":"narration","text":"저 사람 앞에서는 어지간한 거짓말은 안 통할 느낌이다."}]},
+{"id":"offering","room":"공양실","backdrop":"bg-gongyang-outside.jpg","people":["원우","준휘"],"label":"","rows":[{"kind":"narration","text":"공양실은 어지간해선 와볼 일 없는 방향이다."},{"kind":"narration","text":"산책하는 척 미적거리며 주변을 살필 때였다."},{"kind":"narration","text":"사제 둘이 대화하며 걸어오는 게 보였다."},{"kind":"narration","text":"원우 사제는 팔에 서류 봉투를 끼고 있었다."},{"kind":"dialogue","text":"소각로 청소 조만간 해야겠는데?","speaker":"원우","portrait":"wonwoo/원우_바디2_기본","clearPortrait":false,"boldWord":"소각로 청소"},{"kind":"dialogue","text":"가끔 안 탄 게 남아있기도 하더라.","speaker":"원우","portrait":"wonwoo/원우_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"믿을 만한 사람 시키는 게 좋을지도.","speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"그냥 내가 할게~","speaker":"준휘","portrait":"junhui/준휘_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"그러다가 새벽 기도때 눈 뜨고 졸지 말고.","speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"아잇. 언제부터 알았어!","speaker":"준휘","portrait":"junhui/준휘_바디2_미소","clearPortrait":false},{"kind":"dialogue","text":"그래도 명색이 사제인데 졸면 되겠냐.","speaker":"원우","portrait":"wonwoo/원우_바디2_기본","clearPortrait":false},{"kind":"dialogue","text":"혼난다~.","speaker":"원우","portrait":"wonwoo/원우_바디2_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"어, 원우야. 너 츄르 있어?","speaker":"준휘","portrait":"junhui/준휘_바디3_미소","clearPortrait":false},{"kind":"dialogue","text":"웬 츄르?","speaker":"주인공"},{"kind":"narration","text":"그때였다."},{"kind":"narration","text":"둘의 표정이 동시에 풀어진 건."},{"kind":"dialogue","text":"어, 지금 이 소리는 분명…","speaker":"주인공","duo":["limbo/림보_냥","psycho/싸이코_냥"],"v750CatShade":true},{"kind":"dialogue","text":"냐-옹. 냥!","speaker":"고양이들","duo":["limbo/림보_냥","psycho/싸이코_냥"]},{"kind":"dialogue","text":"림보야~","speaker":"준휘","portrait":"junhui/준휘_바디3_눈웃음","clearPortrait":false},{"kind":"dialogue","text":"싸이코도 같이 있네.","speaker":"원우","portrait":"wonwoo/원우_바디2_미소","clearPortrait":false},{"kind":"narration","text":"…정말 믿기지 않는 고양이 이름들이다."},{"kind":"narration","text":"거기다 시꺼먼 사제복을 입은 사제 둘이.."},{"kind":"narration","text":"고양이 두 마리랑 놀아주는 모습이라니."},{"kind":"narration","text":"심지어 손엔 강아지풀까지 쥐고 있다."},{"kind":"dialogue","text":"아주 야무지게 놀아주네.","speaker":"주인공"},{"kind":"narration","text":"이만하면 볼 만큼 본 듯하다."},{"kind":"narration","text":"슬슬 다음 할 일을 찾아가 보자."}]}
+];
+const V750_DAYS=Object.create(null);
+const V750_SQUARE='bg-central-square.jpg';
+const v750Style=document.createElement('style');
+v750Style.textContent='#shindo-vn .vn-text .v750-blur{display:inline-block;filter:blur(2.5px)}#shindo-vn.v750-cat-shade .vn-duo img{filter:brightness(.4)!important}';
+document.head.appendChild(v750Style);
+function v750Read(){
+ try{const value=JSON.parse(localStorage.getItem(V750_STATE_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch(_){return {};}
+}
+function v750Available(day,state=v750Read()){
+ const used=new Set(Object.entries(state).filter(([d])=>+d<day).map(([,id])=>id));
+ return V750_ROUTES.filter(route=>!used.has(route.id));
+}
+function v750LibraryHintHidden(){return hasEvidenceItem('destroyed-document-2')&&hasEvidenceItem('believer-register');}
+function v750Row(day,backdrop,extra){return {v750Second:true,v486Story:true,storyDay:day,activityType:'오전활동 2회차',backdrop,clearPortrait:true,...extra};}
+// Append separate, stable scene indices for each playable day. Never reuse an old line's index.
+for(let day=2;day<=6;day++){
+ const plan=V750_DAYS[day]={intro:scenes.length,entries:Object.create(null)};
+ for(const text of ['또 어디로 가보지...','어디로 가야 정보를 얻을 수 있을까?','오늘은...']){
+  scenes.push(v750Row(day,V750_SQUARE,{kind:'dialogue',speaker:'주인공',text,...(scenes.length===plan.intro?{v750Entry:'중앙광장 · 오전활동 2회차'}:{})}));
+ }
+ plan.menu=scenes.length;scenes.push(v750Row(day,V750_SQUARE,{kind:'v750-menu',text:''}));
+ plan.prayer=scenes.length;scenes.push(v750Row(day,'bg-prayer-hall-interior.jpg',{kind:'v750-prayer',text:''}));
+ for(const route of V750_ROUTES){
+  plan.entries[route.id]=scenes.length;
+  route.rows.forEach((row,n)=>scenes.push(v750Row(day,route.backdrop,{...row,v750Route:route.id,...(n===0?{v750Entry:route.room+' · 오전활동 2회차'}:{})})));
+  scenes.push(v750Row(day,route.backdrop,{kind:'v750-end',text:'',v750Route:route.id}));
+ }
+}
+function v750Next(at){
+ const row=scenes[at];return row?.v750Second&&['narration','dialogue'].includes(row.kind)?at+1:null;
+}
+function v750Start(day,scene){
+ if(!V750_DAYS[day]||scene?.v750Second||v750Read()[day]||!v750Available(day).length)return false;
+ stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopArtAudio();
+ currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+ v471Move(V750_DAYS[day].intro);return true;
+}
+function v750Reward(route){
+ const before=v298GetAffinityMap(),locks=v513Read('shindo_affinity_locks_v222',{});
+ for(const name of route.people){
+  if(locks?.[name]===true||window.SHINDO_isAffinityLocked?.(name)===true||(name==='준휘'&&v223JunhuiIsLocked())||v514Unavailable(name))continue;
+  const score=Math.max(0,Math.min(100,Number(before[name])||0));
+  const after=Math.min(100,score+5);
+  if(typeof window.SHINDO_setAffinity==='function')window.SHINDO_setAffinity(name,after);
+  else {const map=v298GetAffinityMap();map[name]=after;localStorage.setItem('shindo_affinity_v107',JSON.stringify(map));}
+ }
+ document.dispatchEvent(new Event('shindo-inventory-change'));
+}
+function v750Select(day,id,at){
+ if(index!==at||!V750_DAYS[day]||v750Read()[day])return false;
+ const route=v750Available(day).find(r=>r.id===id);if(!route)return false;
+ const state=v750Read();state[day]=id;
+ // Commit once, synchronously, before moving to the checkpoint for this location.
+ localStorage.setItem(V750_STATE_KEY,JSON.stringify(state));
+ v750Reward(route);
+ window.SHINDO_addPlayRecord?.('선택',day+'일차 오전활동 2회차: '+route.room+(route.label?' > '+route.label:''),day);
+ v471Move(V750_DAYS[day].entries[id]);return true;
+}
+function v750ShowMenu(scene){
+ const day=scene.storyDay,plan=V750_DAYS[day],at=index,available=v750Available(day),prayer=scene.kind==='v750-prayer';
+ const selected=v750Read()[day];
+ if(selected&&plan.entries[selected]!==undefined){v471Move(plan.entries[selected]);return;}
+ if(!available.length){v292ContinueAfterMorning();return;}
+ const choices=prayer?available.filter(r=>r.room==='기도관').map(r=>[r.label,r.id]):['기도관','예술당','생활관','본당','고해소','공양실'].flatMap(room=>{
+  const routes=available.filter(r=>r.room===room);
+  return routes.length?[[room,room==='기도관'?'prayer':routes[0].id]]:[];
+ });
+ if(prayer&&!choices.length){v471Move(plan.menu);return;}
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ const menu=overlay.querySelector('.shindo-choices')||(()=>{const e=document.createElement('div');e.className='shindo-choices';overlay.appendChild(e);return e;})();
+ menu.classList.remove('shindo-prayer-grid','shindo-art-grid','shindo-morning-grid');
+ if(!prayer)menu.classList.add('shindo-morning-grid');
+ menu.replaceChildren();
+ const title=document.createElement('h2');title.textContent=prayer?'어떤 대화를 엿들을까?':day+'일차 오전활동 (2회차)';menu.appendChild(title);
+ const options=document.createElement('div');options.className='shindo-morning-options';if(prayer)options.style.gridTemplateColumns='minmax(0,1fr)';menu.appendChild(options);
+ for(const [label,id] of choices){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.onclick=e=>{e.stopPropagation();if(index!==at)return;if(id==='prayer'){if(v750Available(day).some(r=>r.room==='기도관'))v471Move(plan.prayer);}else v750Select(day,id,at);};
+  options.appendChild(b);
+ }
+ menu.style.display='flex';
+}
+function v750BlurEllipses(){
+ const parts=content.textContent.split(/(…|\.{3,})/g);
+ const children=parts.map((part,i)=>{
+  if(i%2===0)return document.createTextNode(part);
+  const span=document.createElement('span');span.className='v750-blur';span.textContent=part;return span;
+ });
+ content.replaceChildren(...children);
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
