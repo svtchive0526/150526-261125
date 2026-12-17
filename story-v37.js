@@ -7969,7 +7969,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -22092,6 +22092,22 @@ function v773Sync(scene){if(!overlay.classList.contains('active')||overlay.query
 overlay.addEventListener('pointerdown',()=>{if(v773Wanted)v773Play();});
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v773Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
 window.addEventListener('pagehide',()=>v773Stop(true));
+// V774: gongyang hall activity theme; independent of existing scene effects.
+var v774Audio=null,v774Fade=null,v774Wanted=false,v774Pending=false,v774Target=0;
+function v774Eligible(scene,at){
+ if(!scene||scene.endingRoute||scene.v454Explore||scene.v587Seq||scene.v585Seq||scene.v652Seq||scene.v554Seq||scene.v583Recording||scene.v528Seq||scene.v524Seq||scene.v270Wiban||scene.v411Mingyu||scene.v653Seq)return false;
+ const file=getSceneBackdrop(at+1,scene);
+ if(!/^bg-gongyang-(interior|outside)\.jpg$/.test(file))return false;
+ return !!(scene.gongyangHall||scene.v750Second||/^(오전활동(?: 2회차)?|오후활동|공양실(?: .*)?)$/.test(scene.activityType||''));
+}
+function v774Special(scene){return !!(v488BgmSceneAllowed(scene)||v650Group||v304ChanBgm||v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice||v558LeaderTrack||v585Music||v587Bgm||v688Track||v207EscapeMusic||v528Tracks.size);}
+function v774Ramp(to,done){clearInterval(v774Fade);v774Target=to;const a=v774Audio;if(!a)return;const from=a.volume,start=performance.now();v774Fade=setInterval(()=>{if(v774Audio!==a)return;const q=Math.min(1,(performance.now()-start)/1200);a.volume=from+(to-from)*q;if(q===1){clearInterval(v774Fade);v774Fade=null;done?.();}},30);}
+function v774Stop(immediate=false){v774Wanted=false;const a=v774Audio;if(!a)return;if(immediate){clearInterval(v774Fade);v774Fade=null;a.pause();v774Audio=null;v774Pending=false;v774Target=0;return;}if(v774Target===0&&v774Fade!==null)return;v774Ramp(0,()=>{if(v774Audio===a&&!v774Wanted){a.pause();v774Audio=null;v774Pending=false;}});}
+function v774Play(){if(!v774Wanted)return;if(!v774Audio){v774Audio=new Audio('story-audio/sonican-folk-music.mp3');v774Audio.loop=true;v774Audio.volume=0;v774Target=0;}const a=v774Audio;if(v774Pending)return;if(!a.paused){if(v774Target!==.15)v774Ramp(.15);return;}v774Pending=true;Promise.resolve(a.play()).then(()=>{if(v774Audio!==a||!v774Wanted){a.pause();return;}v774Ramp(.15);}).catch(()=>{}).finally(()=>{if(v774Audio===a)v774Pending=false;});}
+function v774Sync(scene){if(!overlay.classList.contains('active')||overlay.querySelector('.shindo-ending')){v774Stop(true);return;}if(v774Special(scene)||v770Wanted||v771Wanted||v772Wanted||v773Wanted){v774Stop(true);return;}if(!v774Eligible(scene,index)){v774Stop();return;}v774Wanted=true;v774Play();}
+overlay.addEventListener('pointerdown',()=>{if(v774Wanted)v774Play();});
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v774Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
+window.addEventListener('pagehide',()=>v774Stop(true));
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
