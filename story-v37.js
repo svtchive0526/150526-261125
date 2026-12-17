@@ -8400,7 +8400,7 @@ if(!insideSquareStory && !scene.v298Jilsi && !v336GyeolsokBellSegment && !scene.
 }
 if(v544LogicalIndex(index)>=DAY2_START){stopConfessionTick();stopSanctuaryTick()}
 if(scene.prayer&&day2Prayer&&scene.prayer!==day2Prayer){index++;save();render();return}
-if(scene.branch&&selectedBranch&&scene.branch!==selectedBranch){index++;save();render();return}
+if(scene.branch&&selectedBranch&&scene.branch!==selectedBranch){index=scene.v752Day1Origin!==undefined?scene.v279NextIndex:index+1;save();render();return}
  if(scene.prayerBranch&&prayerBranch&&scene.prayerBranch!==prayerBranch){index++;save();render();return}
  if(scene.artBranch&&artBranch&&scene.artBranch!==artBranch){index++;save();render();return}
  if(scene.livingBranch&&livingBranch&&scene.livingBranch!==livingBranch){index++;save();render();return}
@@ -15540,7 +15540,7 @@ scenes.push(
  {kind:'line',text:'이런 기자가 대체 어디 있단 말이냐.',v544VanContinuation:true,backdrop:'bg-van-interior.png',clearPortrait:true,v279NextIndex:V544_VAN_ORIGIN+1}
 );
 scenes[V544_VAN_ORIGIN].v279NextIndex=V544_VAN_EXTRA;
-function v544LogicalIndex(at){return scenes[at]?.v544VanContinuation?V544_VAN_ORIGIN:at;}
+function v544LogicalIndex(at){return scenes[at]?.v752Day1Origin??(scenes[at]?.v544VanContinuation?V544_VAN_ORIGIN:at);}
 
 // V550: Day 10 police-route post-offering script (CSV 364–517). Append only; preserve existing save indices.
 const V550_START=scenes.length,V550_AT=n=>V550_START+n-364;
@@ -21542,6 +21542,64 @@ function v750BlurEllipses(){
   const span=document.createElement('span');span.className='v750-blur';span.textContent=part;return span;
  });
  content.replaceChildren(...children);
+}
+
+// V752: split nine Day 1 lines without renumbering any existing scene or save.
+const V752_DAY1_SPLITS = [
+ [
+  "엔진 소리가 낮아지고 덜컹거림이 멎는다. 몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다.",
+  "엔진 소리가 낮아지고 덜컹거림이 멎는다.",
+  "몸이 앞으로 살짝 쏠렸다가 제자리로 돌아왔다."
+ ],
+ [
+  "(아침 식사는 7-9시, 점심 식사는 11-1시, 저녁 식사는 6-8시. 이 외 시간에는 식사가 제공되지 않는다.)",
+  "아침 식사는 7-9시, 점심 식사는 11-1시,",
+  "저녁 식사는 6-8시. 이 외 시간에는 식사가 제공되지 않는다."
+ ],
+ [
+  "…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고, 죄 사함을 받아 맑은 흐름으로 돌아갑니다.",
+  "…그러므로 우리는 '공양'을 통해 탁한 것을 덜어내고,",
+  "죄 사함을 받아 맑은 흐름으로 돌아갑니다."
+ ],
+ [
+  "최대한 침착하게 '공양'의 선출 방식을 물어봤다. 돌아오는 대답은 모호하기 그지없었다.",
+  "최대한 침착하게 '공양'의 선출 방식을 물어봤다.",
+  "돌아오는 대답은 모호하기 그지없었다."
+ ],
+ [
+  "다만 흐름에서 탈락하는 불온한 자는 고해를 통해 드러나니, 마음속에 감추는 것이 없도록 하십시오.",
+  "다만 흐름에서 탈락하는 불온자는 고해를 통해 드러나니,",
+  "마음속에 감추는 것이 없도록 하십시오."
+ ],
+ [
+  "문 옆에는 고해 시간을 적은 안내판이 걸려 있고, 그 아래 명패에는 상주 사제의 이름이 적혀 있었다. 가까이 가서 읽어본다.",
+  "문 옆에 고해 시간을 적은 안내판이 걸려 있다.",
+  "그 아래 명패에는 상주 사제의 이름이 적혀 있었다."
+ ],
+ [
+  "고해소 내부로 입장한다. 문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다.",
+  "고해소로 들어왔다.",
+  "문이 닫히자, 나긋하되 중압감 있는 목소리가 좁은 공간에 울린다."
+ ],
+ [
+  "이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다. 당신의 생활에 행복과 안식이 있기를.",
+  "이로써 당신의 죄는 모두 토해져, 신께 닿아 사해졌습니다.",
+  "당신의 생활에 행복과 안식이 있기를."
+ ],
+ [
+  "(그렇게 잠든 다음 날. 김봉봉은 공양자로 선정되어 신도들의 이끌려 공양실로 향하게 된다.)",
+  "그렇게 잠든 다음 날.",
+  "김봉봉은 공양자로 선정되어 신도들에게 이끌려 공양실로 향했다."
+ ]
+];
+for(const [oldText,firstText,secondText] of V752_DAY1_SPLITS){
+ const at=scenes.findIndex((row,i)=>i<DAY2_START&&row.text===oldText);
+ if(at<0)throw new Error('V752 missing Day 1 line: '+oldText);
+ const row=scenes[at], continuation={...row,text:secondText,v752Day1Origin:at,backdrop:getSceneBackdrop(at+1,row),v279NextIndex:row.v279NextIndex??at+1};
+ // Entry cues run only once, on the original scene. Persistent visual flags stay.
+ for(const flag of ['sound','enterConfession','bellOnce','fade','boldWord'])delete continuation[flag];
+ row.text=firstText;row.v279NextIndex=scenes.length;
+ scenes.push(continuation);
 }
 
 v589CompleteTestRestore();
