@@ -82,9 +82,97 @@
   retry.addEventListener('click',run);run();return;
  }
  // Main document: this script must precede all other application scripts.
- window.SHINDO_requestFullResetV498=(mode)=>{
+ // V746 — a shared, non-destructive confirmation before player-triggered reset/restart.
+ // The startup epoch/reset page never goes through this UI.
+ let confirmation=null,approvedReset=false;
+ const replayClicks=new WeakSet();
+ function askConfirmation(kind,trigger,action){
+  if(confirmation)return;
+  const reset=kind==='reset';
+  const dialog=document.createElement('dialog');
+  dialog.className='shindo-confirm-v746';
+  dialog.setAttribute('aria-labelledby','shindo-v746-heading');
+  dialog.setAttribute('aria-describedby','shindo-v746-description');
+  const style=document.createElement('style');
+  style.textContent=`
+.shindo-confirm-v746{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:28px 24px;border:1px solid #444;border-radius:16px;background:#191919;color:#fff;text-align:center;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em;z-index:2147483647;box-shadow:0 16px 48px #0008}
+.shindo-confirm-v746::backdrop{background:rgba(0,0,0,.75)}
+.shindo-confirm-v746 h2{margin:0;font-size:21px;line-height:1.4;font-weight:700;color:#fff}
+.shindo-confirm-v746 p{margin:16px 0 24px;white-space:pre-line;font-size:14px;line-height:1.55;color:#bbb}
+.shindo-confirm-v746-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shindo-confirm-v746-actions button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:42px;border:0;border-radius:999px;padding:0 12px;margin:0;font:600 15px Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em;color:#fff;cursor:pointer;background:#333}
+.shindo-confirm-v746-actions button[data-confirm]{background:#D50000}
+.shindo-confirm-v746-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.shindo-confirm-v746-fallback{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.75)}
+@media(max-width:380px){.shindo-confirm-v746{padding:24px 18px}.shindo-confirm-v746 h2{font-size:18px}}
+`;
+  const heading=document.createElement('h2');heading.id='shindo-v746-heading';heading.textContent=reset?'정말 초기화하시겠습니까?':'정말 처음부터 다시 하시겠습니까?';
+  const desc=document.createElement('p');desc.id='shindo-v746-description';desc.textContent=reset?'모든 플레이 기록이 삭제됩니다.\n삭제된 기록은 복구할 수 없습니다.':'현재 진행 중인 이야기가 종료되며,\n1일차부터 다시 시작합니다.';
+  const actions=document.createElement('div');actions.className='shindo-confirm-v746-actions';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';
+  const accept=document.createElement('button');accept.type='button';accept.dataset.confirm='1';accept.textContent=reset?'초기화':'다시 시작';
+  let fallback=null;
+  function finish(yes){
+   if(confirmation!==dialog)return;
+   confirmation=null;
+   if(typeof dialog.close==='function'&&dialog.open)dialog.close();
+   dialog.remove();style.remove();fallback?.remove();
+   if(yes)action();
+   else if(trigger?.isConnected)trigger.focus({preventScroll:true});
+  }
+  cancel.onclick=()=>finish(false);accept.onclick=()=>finish(true);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+  dialog.addEventListener('click',e=>e.stopPropagation());
+  actions.append(cancel,accept);dialog.append(heading,desc,actions);
+  document.head.append(style);document.body.append(dialog);confirmation=dialog;
+  try{dialog.showModal();}catch(_){
+   fallback=document.createElement('div');fallback.className='shindo-confirm-v746-fallback';document.body.insertBefore(fallback,dialog);
+   dialog.setAttribute('open','');dialog.setAttribute('aria-modal','true');
+  }
+  cancel.focus({preventScroll:true});
+ }
+ function requestApprovedReset(){
+  approvedReset=true;
+  try{window.SHINDO_requestFullResetV498();}finally{approvedReset=false;}
+ }
+ // Intercept before the original ending handler (including its archive prune).
+ // Re-dispatch only after confirmation so all existing cleanup and retry rules stay intact.
+ window.addEventListener('click',event=>{
+  if(confirmation){
+   if(!confirmation.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+   return;
+  }
+  const button=event.target.closest?.('button,[role="button"],input[type="button"],input[type="submit"]');
+  if(!button||button.disabled||button.getAttribute('aria-disabled')==='true'||replayClicks.has(button))return;
+  const label=String(button.textContent||button.value||button.getAttribute('aria-label')||'').replace(/\s+/g,'').replace(/^\[|\]$/g,'');
+  const reset=label==='전체초기화';
+  const restart=button.matches('.shindo-restart:not(.v4973-retry)')&&!!button.closest('.shindo-ending')&&['처음부터다시하기','1일차부터다시시작','게임다시하기'].includes(label);
+  if(!reset&&!restart)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  askConfirmation(reset?'reset':'restart',button,()=>{
+   if(reset){requestApprovedReset();return;}
+   if(!button.isConnected||button.disabled)return;
+   replayClicks.add(button);
+   try{button.click();}finally{replayClicks.delete(button);}
+  });
+ },true);
+ // Block gameplay keyboard handlers while the confirmation owns the screen.
+ window.addEventListener('keydown',event=>{
+  if(!confirmation)return;
+  event.stopImmediatePropagation();
+  if(event.key==='Escape'){event.preventDefault();confirmation.querySelector('button').click();return;}
+  if(event.key==='Tab'){
+   event.preventDefault();const buttons=Array.from(confirmation.querySelectorAll('button'));
+   const at=buttons.indexOf(document.activeElement);buttons[(at+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus();
+  }else if(!confirmation.contains(event.target))event.preventDefault();
+ },true);
+ function executeReset(mode){
   localStorage.setItem(PENDING,(mode==='replay-v731'?REPLAY:'')+nonce());
   navigate(true);
+ }
+ window.SHINDO_requestFullResetV498=(mode)=>{
+  if(approvedReset||mode==='replay-v731'){executeReset(mode);return;}
+  askConfirmation('reset',document.activeElement,()=>executeReset(mode));
  };
  try{
   // V590: diagnostic/safe entry must not trigger a historical forced reset.
