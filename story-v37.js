@@ -21264,7 +21264,7 @@ scenes.push(...V698_ROWS);
 function v698Actor(contact=v441PoliceContact(),people=v684People()){return contact?['정한','순영','석민','승관'].find(x=>people.includes(x)):undefined;}
 function v698Next(n,actor=v698Actor()){if(n>=1300)return v699Next(n);if(n===1277||n===1299)return null;if(n===1291&&!actor)return V698_AT(1298);return V698_AT(n+1);}
 function v698Prepare(row){
- const n=row.v585Seq;if(n<1292||n>1297)return false;
+ const n=row.v585Seq;if(!Number.isInteger(n)||n<1292||n>1297)return false;
  const actor=v698Actor();if(!actor){v471Move(V698_AT(1298));return true;}
  if(n===1293)row.text=actor+'이 다가와 내게 말을 걸었다.';
  if(n===1297)row.text='그렇게 말을 남기곤 '+actor+'은 저 멀리로 사라졌다.';
