@@ -11455,7 +11455,12 @@ function next(userAdvance=false){
  // V461: play two post-door lines before displaying the original investigation menu.
  if(scenes[index]?.v454DoorCue&&scenes[index]?.v454Explore){index=V461_POST_DOOR_START;save();render();return;}
  if(scenes[index]?.v461PostDoorLast){index=V454_MAIN_MENU;save();render();return;}
- if(scenes[index]?.v454ReturnDesk){locked=false;index=V454_DESK_MENU;save();render();return;}
+ if(scenes[index]?.v454ReturnDesk){
+  const part=index===V454_LEDGER_START-1?'calendar':index===V454_SCRAP_START-1?'ledger':index===V461_POST_DOOR_START-1?'scrap':null;
+  if(part)v789MarkSearch(part);
+  if(v789AutoLeave())return;
+  locked=false;index=V454_DESK_MENU;save();render();return;
+ }
  // V471: possession, NOT the drawer-choice visit, controls the wooden-floor branch.
  if(scenes[index]?.v471FloorSplit){
   if(localStorage.getItem(V471_KEY_FLAG)!=='1')localStorage.setItem(V473_FLOOR_NO_KEY_SEEN,'1');
@@ -11468,7 +11473,7 @@ function next(userAdvance=false){
   v454Jump(index+1);
   return;
  }
- if(scenes[index]?.v471FloorKeyLast){v454Jump(V454_MAIN_MENU);return;}
+ if(scenes[index]?.v471FloorKeyLast){v789MarkSearch('floor');if(v789AutoLeave())return;v454Jump(V454_MAIN_MENU);return;}
  if(index===V471_PATROL_VILLAGE){
   const day=v481CurrentConfessionDay();
   const repeat=day>=6&&v481HasPriorJunhuiEncounter(day);
@@ -11494,6 +11499,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v466DrawerLast){
   // V470: the yellow key is a narrative prop, not an inventory item.
   localStorage.setItem('shindo_yellow_key_owned','1');
+  if(v789AutoLeave())return;
   v454Jump(V454_MAIN_MENU);return;
  }
  if(scenes[index]?.v769PatrolLast){v480EndDay6Activity();return;}
@@ -12462,12 +12468,31 @@ function v475ShowLeaveFor(scene){
  const allowed=timedInterior&&!forced&&scene.kind!=='v454-lock';
  v475LeaveButton.hidden=!allowed;
 }
-v475LeaveButton.addEventListener('click',e=>{
- e.stopPropagation();e.preventDefault();
- if(v475LeaveButton.hidden||!scenes[index]?.v454Explore||!localStorage.getItem(V454_DEADLINE_KEY))return;
+// V789: session-local completion, recorded only after the final dialogue/pickup.
+const V789_SEARCH_KEY='shindo_v789_confession_search';
+function v789SearchState(){
+ const deadline=localStorage.getItem(V454_DEADLINE_KEY);
+ try{const state=JSON.parse(localStorage.getItem(V789_SEARCH_KEY)||'null');
+  if(deadline&&state?.deadline===deadline&&Array.isArray(state.parts))return state;
+ }catch(_){}
+ return {deadline,parts:[]};
+}
+function v789MarkSearch(part){
+ const state=v789SearchState();if(!state.deadline)return;
+ if(!state.parts.includes(part)){state.parts.push(part);localStorage.setItem(V789_SEARCH_KEY,JSON.stringify(state));}
+}
+function v789AutoLeave(){
+ const state=v789SearchState();
+ if(!state.deadline||!['calendar','ledger','scrap','floor'].every(part=>state.parts.includes(part)))return false;
+ // A previously collected phone/key also satisfies the now-hidden drawer choice.
+ if(!hasEvidenceItem('burner-phone')||localStorage.getItem(V471_KEY_FLAG)!=='1')return false;
+ return v789LeaveConfession();
+}
+function v789LeaveConfession(){
+ if(!scenes[index]?.v454Explore||!localStorage.getItem(V454_DEADLINE_KEY))return false;
  // Don't bypass the existing forced-entry consequence or a clock that just expired.
- if(localStorage.getItem('shindo_v471_floor_forced')==='1')return;
- if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY))){v454Timeout();return}
+ if(localStorage.getItem('shindo_v471_floor_forced')==='1')return false;
+ if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY))){v454Timeout();return true}
  const exitIsDay6=v480Day6Active();
  v4974Choice('고해소 탐색: 고해소 나가기');
  v475LeaveButton.hidden=true;
@@ -12475,6 +12500,11 @@ v475LeaveButton.addEventListener('click',e=>{
  stopVnTyping(false);
  // Day 5 retains the original departure; Day 6 has its own authored dialogue.
  v471FadeJump(exitIsDay6?V482_DAY6_EXIT_START:V475_EXIT_START,650);
+ return true;
+}
+v475LeaveButton.addEventListener('click',e=>{
+ e.stopPropagation();e.preventDefault();
+ if(!v475LeaveButton.hidden)v789LeaveConfession();
 });
 function v454Clock(){
  if(!v454ClockElement){v454ClockElement=document.createElement('div');v454ClockElement.className='v454-countdown';v454ClockElement.setAttribute('aria-label','남은 탐색 시간');v454ClockElement.innerHTML='<span class="v454-countdown-label">제한시간</span><span class="v454-countdown-value">05:00</span>';v495ExploreHud.prepend(v454ClockElement)}
@@ -12489,7 +12519,7 @@ function v454StopTimer(fadeBgm=false){
  if(fadeBgm)v473FadeOutConfessionBgm();else v462StopConfessionBgm();
  if(v454TimerId!==null){clearInterval(v454TimerId);v454TimerId=null}
  if(v454ClockElement)v454ClockElement.remove();v454ClockElement=null;
- v454StopLock();localStorage.removeItem(V454_DEADLINE_KEY);
+ v454StopLock();localStorage.removeItem(V454_DEADLINE_KEY);localStorage.removeItem(V789_SEARCH_KEY);
  storyBackdrop.classList.remove('v454-explore-dim');
  if(v454DoorAudio){v454DoorAudio.pause();v454DoorAudio=null}
 }
