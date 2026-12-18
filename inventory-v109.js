@@ -108,9 +108,9 @@
   "counseling-log":{"name":"상담일지","image":"counseling-log","description":"신도들의 상담일지다.\n대부분 신앙과 교리에 대한 상담이다."},
   "movie-poster-file":{"name":"포스터가 수집된 파일","image":"movie-poster-file","description":"각종 영화 포스터가 수집된 파일이다.\n파일 표지에 분홍색과 민트색이 어우러진 빈티지 스타일의 토스트 그림의 스티커가 붙어있다."},
   "vintage-sticker":{"name":"빈티지 스타일의 스티커","image":"vintage-sticker","description":"토스트 그림의 스티커 두장이다.\n분홍색과 민트색이 어우러진 빈티지 스타일의 그림이다."},
-  "picture-diary":{"name":"그림일기","image":null,"description":"굉장히 오래 되어보이는 그림일기다.\n앞 부분과 뒷부분은 통채로 찢겨져 나가 표지조차 남아있지 않다."},
+  "picture-diary":{"name":"그림일기","image":"picture-diary.webp","description":"굉장히 오래 되어보이는 그림일기다.\n앞 부분과 뒷부분은 통채로 찢겨져 나가 표지조차 남아있지 않다."},
   "burner-phone-messages":{"name":"공기계의 문자 내역","image":"burner-phone","description":"더 과거의 내역을 뒤져보니...\n원우 사제가 교주에게 직접 건의한다는 내용의 문자가 있다."},
-  "priest-ordination-video":{"name":"사제 서임식 후의 영상","image":null,"description":"교주의 방에서 숨어있다가 발견한 영상물이다.\n10대쯤 되어보이는 남자아이의 인터뷰 영상이다."},
+  "priest-ordination-video":{"name":"사제 서임식 후의 영상","image":"priest-ordination-video.webp","description":"교주의 방에서 숨어있다가 발견한 영상물이다.\n10대쯤 되어보이는 남자아이의 인터뷰 영상이다."},
   'old-notebook':{image:'old-notebook',name:'누군가의 낡은 수첩',description:"스프링으로 제본된 손바닥만한 낡은 수첩이다.\n나도 초등학생 쯤에는 이런 걸 썼던 것 같기도."}};
  function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(_){return fallback}}
  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
@@ -600,7 +600,7 @@
   card.append(kicker,title);
   if(info.image){
    const img=make('img','inv-evidence-detail-art');
-   img.src='story-illustrations/'+info.image+'.png?v=641';img.alt=info.name+' 이미지';
+   img.src='story-illustrations/'+info.image+(info.image.endsWith('.webp')?'':'.png?v=641');img.alt=info.name+' 이미지';
    img.addEventListener('error',()=>img.remove(),{once:true});
    card.append(img);
    if(id==='complete-note'){const back=make('img','inv-evidence-detail-art');back.src='story-illustrations/complete-note-back.png?v=641';back.alt='완성된쪽지 뒷면';back.addEventListener('error',()=>back.remove(),{once:true});card.append(back);}
@@ -634,7 +634,7 @@
    card.setAttribute('aria-label',info.name+' 상세 정보 보기');
    if(info.image){
     const img=make('img','inv-evidence-art');
-    img.src='story-illustrations/'+info.image+'.png?v=641';img.alt=info.name+' 이미지';img.loading='lazy';
+    img.src='story-illustrations/'+info.image+(info.image.endsWith('.webp')?'':'.png?v=641');img.alt=info.name+' 이미지';img.loading='lazy';
     // Hide a broken image without replacing the verified item name/description.
     img.addEventListener('error',()=>img.remove(),{once:true});
     card.append(img);
