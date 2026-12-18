@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -4204,7 +4204,7 @@ function v451StartMorningConfessionBridge(day){
   const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
   currentPortrait='';portrait.hidden=true;illustration.hidden=true;
   areaSkipButton.hidden=true;
-  locked=false;index=V451_MORNING_CONFESSION_START+(v575SkipSharedApproach(day)?5:0);save();render();return true;
+  locked=false;index=v794ApproachStart(day);save();render();return true;
 }
 
 function v298GetAffinityMap(){
@@ -7668,7 +7668,7 @@ function v556HansolEncounter(scene){
 function v556SyncHansolIdentity(){hansolRevealed=window.SHINDO_isHansolMetV556?.()===true;}
 // V608: recover Joshua's identity from the active save, not affinity or an unrelated hall visit.
 function v608JoshuaNamedEncounter(scene){
- if(!scene||scene.v750Second)return false;
+ if(!scene||scene.v750Second||scene.v794PoliceApproach)return false;
  if(scene.revealJoshua===true)return true;
  if(scene.kind!=='dialogue'||scene.speaker!=='조슈아'||scene.maskSpeaker||scene.recall||scene.inner)return false;
  // Keep the original dawn introduction masked until the actual name is given.
@@ -8242,6 +8242,9 @@ function v631RenderCore(){
     localStorage.getItem('shindo_current_story_day_v109')==='3'){
   index=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START;save();render();return;
  }
+ // V794: migrate only Day-6 police saves paused on the superseded bridge.
+ if(v794OldBridge(index,v421MorningDay())){index=V794_DAY6_POLICE_START;save();render();return;}
+ v794Prepare(scenes[index]);
  // V575: migrate old saves inside any of the five shared lines on Days 11–13.
  if(index>=V451_MORNING_CONFESSION_START && index<V451_MORNING_CONFESSION_START+5 && v575SkipSharedApproach(v421MorningDay())){
   index=V451_MORNING_CONFESSION_START+5;save();render();return;
@@ -22523,6 +22526,49 @@ function v788Guide(id){
   });
  };
 })();
+
+
+// V794 — Day 6 police-contact approach, after both morning activities.
+// Keep scene IDs stable, and never disclose a name simply by overhearing it.
+const V794_DAY6_POLICE_START=scenes.length;
+scenes.push(
+ {"kind":"narration","text":"고해소로 향하던 길에 저 멀리 익숙한 얼굴이 보였다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"dialogue","text":"석민… 어라?","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"narration","text":"손을 흔들어 인사하려던 찰나,","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"narration","text":"석민은 누군가와 열성적으로 대화를 나누는 걸 알아차렸다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"dialogue","text":"그래, 경찰들도 여기서 사회생활은 해야지.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"narration","text":"라고 생각했는데, 자세히 보니 기묘한 구석이 눈에 걸렸다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"narration","text":"웃다가 심각해지다가, 표정이 마구 변하는 게…","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"dialogue","text":"자꾸 그래서… 아무래도 처음이니까.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디2_당황"},
+ {"kind":"dialogue","text":"이렇게까지는.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"석민","portrait":"seokmin/석민_바디2_초조"},
+ {"kind":"dialogue","text":"…무서워할 필요 없어.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_기본(신도)","maskSpeaker":true,"v486Shade":95},
+ {"kind":"dialogue","text":"그것도 자연스러운 이치니까….","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","maskSpeaker":true,"v486Shade":95},
+ {"kind":"dialogue","text":"음… 정 그러면 같이 저녁 기도 갈래?","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_미소","maskSpeaker":true,"v486Shade":95},
+ {"kind":"dialogue","text":"마음이 좀 더 평온해질 거야.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"조슈아","portrait":"joshua/조슈아_바디(신도)_걱정(신도)","maskSpeaker":true,"v486Shade":95},
+ {"kind":"narration","text":"저 사람은 누군데 석민에게 저런 말을 하지.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"boldAll":true,"v794JoshuaThought":true},
+ {"kind":"narration","text":"시선이 석민의 손으로 내려갔다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"narration","text":"…성경을 꽉 붙드느라 하얘진 손마디.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true},
+ {"kind":"dialogue","text":"정말 문제없는 게 맞겠지?","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"dialogue","text":"아, 이러다 늦겠다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-village-front.png","clearPortrait":true,"speaker":"주인공"},
+ {"kind":"narration","text":"어쩔 수 없이 고해소로 걸음을 재촉했다.","v794PoliceApproach":true,"v486Story":true,"storyDay":6,"activityType":"고해소 이동","backdrop":"bg-confession-outside.png","clearPortrait":true}
+);
+const V794_DAY6_POLICE_END=scenes.length;
+function v794ApproachStart(day){
+ return day===6&&v441PoliceContact()?V794_DAY6_POLICE_START:V451_MORNING_CONFESSION_START+(v575SkipSharedApproach(day)?5:0);
+}
+function v794OldBridge(at,day){
+ return day===6&&v441PoliceContact()&&((at>=V451_MORNING_CONFESSION_START&&at<V451_MORNING_CONFESSION_START+5)||(at>=V479_DAY6_APPROACH_START&&at<V479_DAY6_APPROACH_START+3));
+}
+function v794Prepare(scene){
+ if(!scene?.v794PoliceApproach)return;
+ const known=v608RecoverJoshua();
+ if(scene.speaker==='조슈아'){scene.maskSpeaker=!known;scene.v486Shade=known?null:95;}
+ if(scene.v794JoshuaThought)scene.text=known?'조슈아와 석민이… 친했던가?':'저 사람은 누군데 석민에게 저런 말을 하지.';
+}
+function v794Next(at){
+ if(at<V794_DAY6_POLICE_START||at>=V794_DAY6_POLICE_END)return null;
+ return at===V794_DAY6_POLICE_END-1?V451_MORNING_CONFESSION_START+5:at+1;
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
