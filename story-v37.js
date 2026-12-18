@@ -4171,9 +4171,9 @@ function v292ContinueAfterMorning(){
     v291EnterDay3Afternoon();return true;
   }
   // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
-  if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return true;}
+  if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else if(v298ShouldOfferJilsi(7))v299StartChanSequence(7);else v471Move(V510_AT(28));return true;}
   if(day===12){v584Exit();return true;}
-  if(day===9){v522StartConfession();return true;}
+  if(day===9){if(v298ShouldOfferJilsi(9))v299StartChanSequence(9);else v522StartConfession();return true;}
   if(day===10){if(v298ShouldOfferJilsi(day))v451StartMorningConfessionBridge(day);else v553StartConfession();return true;}
   if(day===8&&!v441PoliceContact()){v471Move(V516_AT(310));return true;}
   if(day===8){const n=v515Route(v441PoliceContact(),v514Unavailable('순영'),v514Unavailable('정한'));if(n){v471Move(V515_AT(n));return true;}}
@@ -4213,7 +4213,7 @@ function v298GetAffinityMap(){
 // V299: Require each eligible priest to meet 80 individually; Joshua is excluded.
 function v298ShouldOfferJilsi(day){
  const d=Math.max(1,Math.floor(Number(day)||0));
- if(d<3||d>10)return false;
+ if(d<3||d>10||(d===7&&v441PoliceContact()))return false;
  const active=v299ActivePriests();if(active.length===0 || !active.every(name=>Number(v298GetAffinityMap()[name])>=80))return false;
  return !localStorage.getItem(V298_JILSI_RESULT_KEY) && !localStorage.getItem(V298_JILSI_DAY_KEY);
 }
@@ -4224,7 +4224,9 @@ function v298ContinueRegularAfternoon(day){
  localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
  if(d===3){v291EnterDay3Afternoon();return;}
  if(d===10){v553StartConfession();return;}
- if(d===5||d===6){v316AfternoonStart(d);return;}
+ if(d===7){v471Move(V510_AT(28));return;}
+ if(d===9){v522StartConfession();return;}
+ if(d>=4&&d<=6){v316AfternoonStart(d);return;}
  if(d===8){if(v441PoliceContact())v519StartConfession();else v520StartConfession();return;}
  const target=scenes.findIndex(s=>s.v292AfternoonConfessionalStart===true && s.v292AfternoonConfessionalDay===d);
  if(target>=0){stopEveningTick();localStorage.removeItem(V219_MODE_KEY);const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;locked=false;index=target;save();render();return}
@@ -8610,7 +8612,7 @@ if(scene.kind==='day2-morning-choice'){
   return;
  }
  if(scene.kind==='v451-morning-confession-end'){
-  if(v421MorningDay()===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else v471Move(V510_AT(28));return;}
+  if(v421MorningDay()===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else if(v298ShouldOfferJilsi(7))v299StartChanSequence(7);else v471Move(V510_AT(28));return;}
   if(v421MorningDay()===4){index=V499_DAY4_MEMORY_START;save();render();return;}
   v451ContinueAfterApproach(v421MorningDay());return;
  }
@@ -12617,6 +12619,7 @@ function v471StartPatrol(){
 function v471FinishForce(){
  if(Date.now()>=Number(localStorage.getItem(V454_DEADLINE_KEY)||0)){v471StartPatrol();return}
  v454StopTimer(true);
+ localStorage.setItem('shindo_v788_force_return','1');
  if(v480Day6Active()&&[6,7,8].includes(v510ReuseDay())){v480EndDay6Activity('forced');return;}
  v471FadeJump(V471_FORCE_BED);
 }
@@ -15560,11 +15563,12 @@ function v528ExitDay(scene){
  if([372,385].includes(scene?.v519Seq)||[435,448].includes(scene?.v520Seq))return 8;
  if([56,65].includes(scene?.v522Seq))return 9;
  if([553,559].includes(scene?.v553Seq))return 10;
+ if([101,106].includes(scene?.v576Seq)&&localStorage.getItem(V316_PM_BRANCH_KEY)==='S01'&&localStorage.getItem('shindo_v703_day11_fanatic_target'))return 11;
  return null;
 }
 function v528TryEnter(scene){
  const day=v528ExitDay(scene);if(!day||v524State()||v528State())return false;
- const target=v513Accusations()[day]||'';
+ const target=day===11?localStorage.getItem('shindo_v703_day11_fanatic_target'):v513Accusations()[day]||'';
  if(!v528Eligible(day,target,Number(v298GetAffinityMap()['한솔']),n=>window.SHINDO_isCharacterDeceased?.(n)===true,n=>v513Read('shindo_character_status_v299',{})[n]==='실종'))return false;
  localStorage.setItem(V528_KEY,JSON.stringify({day,target,police:v441PoliceContact(),offeringDone:false}));
  localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
@@ -22316,6 +22320,140 @@ function v776Sync(scene){if(!overlay.classList.contains('active')||overlay.query
 overlay.addEventListener('pointerdown',()=>{if(v776Wanted)v776Play();});
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v776Stop(true);}).observe(overlay,{attributes:true,attributeFilter:['class']});
 window.addEventListener('pagehide',()=>v776Stop(true));
+// V788. Collection is global. Progress is computed from the current run only.
+function v788Guide(id){
+ const get=k=>localStorage.getItem(k),day=v4972Day(),pol=v441PoliceContact(),aff=v298GetAffinityMap(),score=n=>Number(aff[n])||0;
+ const records=v513Read('shindo_play_history_v107',[]),logs=Array.isArray(records)?records:[],did=(s,d)=>logs.some(r=>(!d||Number(r.day)===d)&&String(r.label).includes(s));
+ const count=v582EndingCount(),people=v684People(),n=people.length,dead=v554Dead,door=v585DoorState(),mail=v662State(),result=mail.v685MailResult||mail.v672MailResult;
+ const t=day===11?get('shindo_v703_day11_fanatic_target'):v513Accusations()[day],branch=get(V316_PM_BRANCH_KEY),a=get(V316_PM_TARGET_KEY),duo=['준휘','한솔'].includes(a);
+ const now=overlay.querySelector('[data-v739-ending-id]')?.dataset.v739EndingId===id;
+ const out=[],section=x=>out.push(x),rule=(s,ok,value='')=>out.push([s,!!ok,String(value)]),range=(l,h)=>rule(l+(h===l?'':'~'+h)+'일차',day>=l&&day<=h,day+'일차');
+ function affinity(name,v,cmp='이상'){rule(name+' 친밀도 '+v+' '+cmp,cmp==='미만'?score(name)<v:cmp==='이하'?score(name)<=v:score(name)>=v,score(name))}
+ function police(coop=true){rule('2일차 승관에게 기자 신분을 말한다.',pol);if(coop)rule('경찰의 협력 제안을 승낙한다.',get('shindo_police_coop_v178')==='1')}
+ function general(){rule('2일차 승관에게 기자 신분을 말하지 않는다.',get('shindo_seungkwan_truth_branch_v177')==='2')}
+ function evidence(){rule('엔딩아이템 6개 이상 수집',count>=6,count+' / 10')}
+ function attempt(){rule('12일차에 바로 탈출하거나 하루 더 머물고 13일차에 탈출을 시도한다.',!!(scenes[index]?.v652Seq||scenes[index]?.v587Seq||scenes[index]?.v585Seq>=158&&scenes[index]?.v585Seq<=281||now))}
+ function failedDoor(){section('교주실 도어락');rule('10~11일차 야간순찰 중 교주실 탐색 또는 최종 탈출에서 비밀번호를 3회 틀린다.',[mail,door,v554State()].some(s=>s.failures>=3));rule('준휘 '+(id==='doksil'?'사망':'생존'),dead('준휘')===(id==='doksil'))}
+ function route(){rule('준휘 생존 시 10초 안에 [쓰레기장에 있다.] 선택. 사망 시 자동 통과',dead('준휘')||did('쓰레기장에 있다.')||!!door.startedAt);rule('교주실 도어락을 3회 이내에 연다.',door.opened)}
+ function team(){police();rule('참여 가능한 경찰 '+(id==='judgment'?'4명':'1~3명')+' 유지',id==='judgment'?n===4:n>0&&n<4,n+' / 4');section('정한·순영·석민·승관 중 친밀도가 잠기거나 구출에 실패한 석민은 제외합니다. 증거 개수 제한은 없습니다.');attempt();rule('교주실 도어락을 3회 이내에 연다.',mail.opened);rule('순영 생존 시 [내가 메일을 보낸다.] 선택. 맡겼다면 [그냥 내가 하자.]로 변경',dead('순영')||mail.mailChoice===0||mail.v687Decision===0);rule('100초 안에 메일 전송 완료. 전송에 15초가 걸립니다.',result?.success);rule('경찰과 함께 탈출 성공',now||scenes[index]?.v684Escape)}
+ section('진입 조건');
+ switch(id){
+ case 'salvation':case 'flight':
+ general();
+ if(id==='salvation'){rule('엔딩아이템 10개 모두 수집',count===10,count+' / 10');affinity('조슈아',90)}
+ else{evidence();rule('6~9개 수집 또는 10개 수집 시 조슈아 친밀도 90 미만',count>=6&&(count<10||score('조슈아')<90),'친밀도 '+score('조슈아'))}
+ attempt();section('탈출 순서 · 선택마다 10초 이내');route();
+ rule('교주실의 네 곳을 모두 조사한다.',v587Visited().length===4,v587Visited().length+' / 4');
+ rule('계단으로 숨는다.',door.escapeHide==='stairs');rule('사무실에 숨는다.',door.stairsExit==='office');rule('탈출로를 뚫는다.',door.finalExit==='exit');rule('최종 탈출 성공',now||scenes[index]?.v587Seq>=694&&scenes[index]?.v587Seq<=696);break;
+ case 'judgment':case 'escape':team();break;
+ case 'shortfall':general();rule('엔딩아이템 5개 이하',count<6,count+' / 10');attempt();break;
+ case 'opan':general();evidence();attempt();rule('준휘 생존',!dead('준휘'));rule('탈출로 질문에서 [본당에 있다.] 또는 [생활관 뒤에 있다.] 선택, 혹은 10초 초과',did('본당에 있다.')||did('생활관 뒤에 있다.')||now);break;
+ case 'gunshot':section('방법 1 · 일반루트');general();evidence();attempt();route();section('아래 중 하나만 해당해도 진입');
+ rule('교주실 조사 중 선택 제한시간 10초 초과',scenes[index]?.v587Seq===491&&!door.escapeHide);
+ rule('[옆방에 숨는다.] 선택 또는 10초 초과',door.escapeHide==='room');
+ rule('계단에 숨은 뒤 [유리창을 깨고 나간다.] 선택 또는 10초 초과',door.stairsExit==='window');
+ rule('사무실에 숨은 뒤 [정문을 넘는다.] 선택 또는 10초 초과',door.finalExit==='gate');
+ section('방법 2 · 경찰루트');police();rule('경찰이 한 명 이상 참여',n>0);rule('최종 탈출 중 도어락 해제',mail.opened);rule('직접 메일을 보내되 100초 안에 전송을 마치지 못한다.',result?.success===false);break;
+ case 'gaekgi':police();rule('순영 생존',!dead('순영'));attempt();rule('교주실 도어락 해제',mail.opened);rule('순영이 메일을 보낸다.',mail.mailChoice===1);rule('에이 이 정도는 하겠지.',mail.v687Decision===1);break;
+ case 'dogodai':police(false);rule('2일차 [협력 거절] 선택',get('shindo_police_coop_v178')==='2');break;
+ case 'hyungje':case 'gyeolsok':range(4,6);rule('오후 고해소에서 [고발한다.] 선택',branch==='S01'&&+get(V316_PM_DAY_KEY)<=6);
+ section('이름이 공개된 인물 중 13초 안에 선택하세요. 시간 초과 시 무작위로 결정됩니다.');
+ if(id==='hyungje'){affinity('명호',60);rule('준휘 또는 한솔 고발',duo)}
+ else{section('다음 두 방법 중 하나');rule('준휘·한솔 이외의 인물 고발',!!a&&!duo&&+get(V316_PM_DAY_KEY)<=6);rule('명호 친밀도 60 미만일 때 준휘 또는 한솔 고발',duo&&score('명호')<60,'명호 '+score('명호'))}break;
+ case 'tongkwae':range(4,11);rule('오후 고해소에서 [눈앞에 있는 이를 고발한다.]로 원우를 직접 고발한다.',branch==='S03');break;
+ case 'wiban':rule('지훈 생존',!v514Unavailable('지훈'));rule('2일차부터 오전활동 [생활관 → 방에서 자료 정리]를 서로 다른 날에 3회 선택한다.',+get('shindo_jihoon_bad_conditions_v156')>=3,(+get('shindo_jihoon_bad_conditions_v156')||0)+' / 3');section('이후 고해성사에서 어느 답을 골라도 결과는 같습니다.');break;
+ case 'gyeollyeol':section('방법 1 · 2일차');general();rule('오후활동 [탈출 시도]',did('탈출 시도',2));rule('[처음이라 길을 잃었다고 차분하게 둘러댄다.] 선택 또는 10초 초과',did('탈출 시도: 처음',2)||did('탈출 시도: 제한시간',2));section('방법 2 · 5일차 이후 고해소 탐색');rule('탈출패키지 획득',hasEscapePackage());rule('5분이 지나 준휘에게 발각된다.',(v513Read(V481_JUNHUI_REPEAT_DAYS_KEY,null)||v481RecoverJunhuiEncounterDays()).length>0);rule('첫 발각 시 [야밤에 너무 답답해서 몰래 나와봤다고 빌어본다.] 선택 또는 6일차 이후 다시 발각',did('야밤에 너무 답답')||(v513Read(V481_JUNHUI_REPEAT_DAYS_KEY,null)||v481RecoverJunhuiEncounterDays()).length>1);failedDoor();break;
+ case 'doksil':section('고해성사 · 아래 중 한 번만 선택');rule('2일차 [정보를 수집해보자]',get('shindo_evening_branch_day2_v173')==='1');rule('3일차 [정보를 수집해보자]',get(V291_DAY3_PM_BRANCH_KEY)==='1');
+ section('다음은 [고발하지 않는다.] 이후의 선택입니다. 10·11일차는 고발 후에도 질문이 이어집니다.');
+ for(const [d,q] of [[6,'카밀레교의 역사에 대해 물어본다.'],[8,'교주에 대해 묻는다.'],[9,'네. 있어요. 왜 자꾸 같은 질문만 하시는거죠?'],[10,'되묻는다. 사제님께서 저에게 하실 질문이 있는 게 아닙니까?'],[11,'도전한다. 슬슬 전원우에게서도 정보를 얻어낼 때가 됐다.']])rule(d+'일차 ['+q+']',did(q,d));
+ section('고해소 탐색 · 5일차 이후');rule('탈출패키지 획득',hasEscapePackage());rule('나무 바닥에서 [힘으로 연다.] 선택',get('shindo_v471_floor_forced')==='1'||did('힘으로 연다.'));rule('제한시간 5분 내 복귀',get('shindo_v788_force_return')==='1');failedDoor();break;
+ case 'sunjik':case 'mollak':police();range(7,7);
+ if(id==='sunjik'){section('두 방법 중 하나');rule('오전활동에서 기도관 이외의 장소 방문',get('shindo_v509_missed_prayer')==='1');rule('기도관에서 석민에게 [일단 거짓말로 둘러댄다.] 선택',did('일단 거짓말로 둘러댄다.',7))}
+ else{rule('오전 기도관에서 석민에게 [당장 정신차리라고 말한다.] 선택',did('당장 정신차리라고 말한다.',7));affinity('정한',50,'미만')}break;
+ case 'revenge':police();rule('승관 생존',!dead('승관'));affinity('승관',70,'이하');section('7~10일차 고발 → 다음 날 공양제');for(const name of V524_POLICE)rule(name+' 사망 또는 마지막 고발 대상',dead(name)||t===name&&day<=10);
+ rule('정한·순영·석민 중 두 명이 사망한 뒤 남은 한 명을 직접 고발한다.',v524State()||day>=7&&day<=10&&v524Eligible(t,pol,score('승관'),dead));section('공양제에서 세 명 모두 사망하면 진입합니다. 진입 후 승관 친밀도는 재검사하지 않습니다.');break;
+ case 'rapture':range(7,11);rule('한솔 생존',!dead('한솔'));affinity('한솔',80);for(const name of ['준휘','명호'])rule(name+' 사망 또는 당일 고발',dead(name)||t===name);rule('조슈아 실종 또는 당일 고발',v513Read('shindo_character_status_v299',{})['조슈아']==='실종'||t==='조슈아');rule('복수 분기가 예약되거나 진행 중이지 않음',!v524State());rule('7~10일차 고해소 종료 또는 11일차에 인물을 고발한 뒤 고해소 종료',v528State()||now);section('11일차에는 [고발한다.]로 대상을 정해야 합니다. 고해소를 나가는 즉시 판정합니다.');break;
+ case 'jilsi':rule('오전활동 종료 시 일반 3~10일차, 경찰 3~6·8~10일차',day>=3&&day<=10&&!(day===7&&pol));rule('찬의 부사제 질문에 아직 답하지 않음',!get(V298_JILSI_RESULT_KEY)&&!get(V298_JILSI_DAY_KEY));section('생존하고 실종되지 않은 사제 전원 · 조슈아 제외');for(const name of v299ActivePriests())affinity(name,80);rule('[글쎄요, 저는 그런 건 관심 없어서…] 선택 또는 10초 초과',get(V298_JILSI_RESULT_KEY)==='2');break;
+ case 'fanatic':police();rule('복수 전용 스토리 진행 중이 아님',v524State()?.phase!=='active');section('방법 1 · 7~11일차 마지막 경찰 고발 또는 12일차까지 전원 사망');for(const name of V653_POLICE)rule(name+' 사망 또는 공양 예정',dead(name)||t===name&&day>=7&&day<=11);section('방법 2 · 최종 탈출 시도');rule('참여 가능한 경찰 0명. 친밀도 잠금·구출 실패 상태인 석민은 제외',n===0,n+'명');attempt();break;
+ }
+ return out;
+}
+(()=>{
+ const style=document.createElement('style');
+ style.textContent=`
+ #shindo-phone-panel .inv-shell .inv-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #shindo-phone-panel .inv-shell .inv-tabs .inv-tab{padding-inline:1px;word-break:keep-all}
+ @media(max-width:370px),(min-width:751px) and (max-width:1050px){#shindo-phone-panel .inv-shell .inv-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ #shindo-phone-panel .h788{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #shindo-phone-panel .h788.main{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #666;padding-bottom:16px;margin-bottom:16px}
+ #shindo-phone-panel .h788 button,.hint788 button{border-radius:7px;border:1px solid #444;background:#222;color:white;min-height:44px;padding:6px 2px;font:600 14px Pretendard,sans-serif;cursor:pointer;touch-action:manipulation}
+ #shindo-phone-panel .h788.main button{min-height:54px}
+ #shindo-phone-panel .h788.main button.known{color:#D50000;background:#191919}
+ #shindo-phone-panel .h788 button:hover,.hint788 button:hover{border-color:#bbb}
+ dialog.hint788{box-sizing:border-box;width:min(430px,92vw);max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:#141414;color:white;border:1px solid #424242;border-radius:14px;padding:20px;margin:auto;font:15px/1.55 Pretendard,sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+ .hint788::backdrop{background:rgba(0,0,0,.78)}
+ .hint788 header,.hint788 footer,.hint788 .condition{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .hint788 header{font-size:23px;font-weight:700;color:#D50000;margin-bottom:12px}
+ .hint788 header button{min-width:44px;background:none;border:none;font-size:24px}
+ .hint788 figure{display:grid;place-items:center;margin:0;width:100%;aspect-ratio:16/9;background:#191919;color:#777;border-radius:6px;overflow:hidden;font-weight:600;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+ .hint788 figure img{width:100%;height:100%;object-fit:contain}
+ .hint788 figure.known{color:#D50000}
+ .hint788 .group{font-size:13px;color:#bbb;border-top:1px solid #383838;margin:16px 0 8px;padding-top:12px}
+ .hint788 .condition{color:#777;padding:5px 0}
+ .hint788 .done{color:#fff}
+ .hint788 .condition span{color:inherit}
+ .hint788 .condition span+span{white-space:nowrap;font-variant-numeric:tabular-nums}
+ .hint788 footer{margin-top:20px}
+ .hint788 footer button{flex:1}
+ .hint788 .accept{background:#d50000;border-color:#d50000}
+ .hint788 h2{font-size:19px;color:white;margin:4px 0 10px}
+ .hint788 p{color:#ccc;margin:8px 0}
+ .hint788 small{display:block;font-size:12px;color:#aaa;margin-top:12px}
+ `;document.head.append(style);
+ const add=(parent,tag,text='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el};
+ function button(root,title,fn){const b=add(root,'button',title);b.type='button';b.onclick=e=>{e.stopPropagation();fn()};return b}
+ function modal(label){
+  const m=add(document.body,'dialog','','hint788');m.setAttribute('aria-label',label);
+  for(const type of ['click','pointerdown','keydown','keyup'])m.addEventListener(type,e=>e.stopPropagation());
+  m.onclose=()=>{clearInterval(m.refresh);m.remove()};
+  return m;
+ }
+ const key='shindo_phone_hints_consent_v788';
+ window.SHINDO_warn788=select=>{
+  if(localStorage.getItem(key)==='1')return select();
+  const m=modal('힌트 열람 확인');add(m,'h2','힌트를 열람하시겠습니까?');add(m,'p','모든 엔딩의 상세한 분기 조건이 포함되어 있습니다. 게임의 주요 스토리와 결말이 노출될 수 있습니다.');
+  const f=add(m,'footer');button(f,'돌아가기',()=>m.close());button(f,'열람하기',()=>{localStorage.setItem(key,'1');m.close();select()}).className='accept';m.showModal();
+ };
+ function detail(id,title){
+  const open=v739Unlocked(id),label=open?title:'??',m=modal(label+' 힌트'),header=add(m,'header');
+  add(header,'span',label);button(header,'×',()=>m.close()).setAttribute('aria-label','닫기');
+  const art=add(m,'figure',open?title:'미해금상태',open?'known':'');
+  if(open){const src=v740EndingArt(id);if(src){const img=new Image();img.alt=title+' 엔딩 일러스트';img.onload=()=>art.replaceChildren(img);img.src=src}}
+  add(m,'small','현재 플레이 기준 · 흰색은 충족, 회색은 미충족');
+  const list=add(m,'div');let prev='';
+  function refresh(){
+   const rows=v788Guide(id),snapshot=JSON.stringify(rows);if(prev===snapshot)return;prev=snapshot;
+   list.replaceChildren();
+   for(const r of rows){
+    if(typeof r==='string'){add(list,'div',r,'group');continue}
+    const [s,ok,value]=r,line=add(list,'div','','condition'+(ok?' done':''));
+    line.setAttribute('aria-label',(ok?'충족. ':'미충족. ')+s+' '+value);add(line,'span',s);if(value)add(line,'span',value);
+   }
+  }
+  refresh();button(add(m,'footer'),'닫기',()=>m.close());m.showModal();m.scrollTop=0;
+  m.refresh=setInterval(()=>{if(!phoneDrawer.classList.contains('is-open'))m.close();else if(m.open&&!document.hidden)refresh()},750);
+ }
+ window.SHINDO_hints788=root=>{
+  V739_COLLECTION.forEach((group,i)=>{
+   const grid=add(root,'div','',i?'h788':'h788 main');
+   group.forEach(([id,title],j)=>{
+    const open=v739Unlocked(id),b=button(grid,open?title:'??',()=>detail(id,title));
+    b.setAttribute('aria-haspopup','dialog');if(open)b.className='known';else b.setAttribute('aria-label','미해금 엔딩 '+(i?j+5:j+1)+' 힌트');
+   });
+  });
+ };
+})();
+
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.

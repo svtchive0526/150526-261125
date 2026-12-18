@@ -528,7 +528,7 @@
  `;
  style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="hints" role="tab">힌트</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -758,8 +758,9 @@
  document.addEventListener('shindo-v4974-transcript-error',()=>{v4974LogError=true});
  document.addEventListener('shindo-v4972-save-change' ,()=>{if(active==='saves'&&!v4972Busy&&!v4974LogOpen)render()});
  document.addEventListener('shindo-v4972-save-error',event=>{v4972Notice=event.detail;if(active==='saves')render()});
- function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();if(!drawer.classList.contains('is-open')){++v4972UiToken;if(content.childElementCount)content.replaceChildren();return;}content.replaceChildren();({evidence,sub:subItems,people,history,saves})[active]()}
- panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();active=b.dataset.tab;v4974LogOpen=false;render()}));
+ function render(){closeEvidenceDetail(false);panel.querySelectorAll('.inv-tab').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===active))});refreshUnreadIndicators();if(!drawer.classList.contains('is-open')){++v4972UiToken;if(content.childElementCount)content.replaceChildren();return;}content.replaceChildren();({evidence,sub:subItems,people,history,saves,hints:()=>window.SHINDO_hints788(content)})[active]()}
+ panel.querySelectorAll('.inv-tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const selectTab=()=>{active=b.dataset.tab;v4974LogOpen=false;render();content.scrollTop=0};
+  if(b.dataset.tab==='hints')window.SHINDO_warn788(selectTab);else selectTab()}));
  document.addEventListener('shindo-inventory-change',()=>{if(active==='saves'&&v4974LogOpen)return;render()});
  document.getElementById('shindo-phone-toggle')?.addEventListener('click',()=>{closeEvidenceDetail(false);render()});
  document.getElementById('shindo-phone-putaway')?.addEventListener('click',()=>closeEvidenceDetail(false));
