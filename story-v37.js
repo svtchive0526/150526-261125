@@ -7628,7 +7628,7 @@ function v556HansolEncounter(scene){
 function v556SyncHansolIdentity(){hansolRevealed=window.SHINDO_isHansolMetV556?.()===true;}
 // V608: recover Joshua's identity from the active save, not affinity or an unrelated hall visit.
 function v608JoshuaNamedEncounter(scene){
- if(!scene)return false;
+ if(!scene||scene.v750Second)return false;
  if(scene.revealJoshua===true)return true;
  if(scene.kind!=='dialogue'||scene.speaker!=='조슈아'||scene.maskSpeaker||scene.recall||scene.inner)return false;
  // Keep the original dawn introduction masked until the actual name is given.
@@ -8864,7 +8864,7 @@ if(scene.kind==='image'){
  timer=setTimeout(()=>{locked=false;next()},scene.duration||3000);return;
 }
 
-if(scene.kind==='dialogue'&&scene.speaker==='원우'&&!scene.maskSpeaker)window.SHINDO_markCharacterMet?.('원우');
+if(!scene.v750Second&&scene.kind==='dialogue'&&scene.speaker==='원우'&&!scene.maskSpeaker)window.SHINDO_markCharacterMet?.('원우');
 // V502: render any authored multi-character duo scene, not only a few legacy branches.
 const duoVisible=scene.duo?setSpecialPortraits(scene):false;
  if(scene.v486Trio){v486ShowTrio(!!scene.v486TrioSilhouette);currentPortrait='';portrait.hidden=true;}
@@ -8971,6 +8971,12 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   }
  if(scene.v507ColorPhrase){const raw=content.textContent,phrase=scene.v507ColorPhrase,at=raw.indexOf(phrase);if(at>=0){const span=document.createElement('span');span.style.color='#E32C2C';if(scene.v507BoldPhrase){const b=document.createElement('strong');b.textContent=scene.v507BoldPhrase;span.append(b,document.createTextNode(phrase.slice(b.textContent.length)));}else span.textContent=phrase;content.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));}}
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target){node.style.fontSize=Number(scene.boldScale)<1?String(scene.boldScale)+'em':'';node.style.fontWeight='800';}}}
+ // V786: eavesdropping never identifies a character; preserve portrait and text styling.
+ if(scene.v750Second){
+  if(scene.kind==='dialogue'&&!scene.inner&&scene.speaker!=='주인공')v744SetSpeaker(v316Unlocked(scene.speaker)?scene.speaker:'??');
+  const walker=document.createTreeWalker(content,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())walker.currentNode.nodeValue=v786MaskNames(walker.currentNode.nodeValue);
+ }
  // V785: second morning confession dialogue remains unblurred.
  if(['line','dialogue','narration'].includes(scene.kind)){v4974RecordLine(scene);v631RenderedIndex=index;}
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
@@ -21595,6 +21601,10 @@ function v750Available(day,state=v750Read()){
  return V750_ROUTES.filter(route=>!used.has(route.id));
 }
 function v750LibraryHintHidden(){return hasEvidenceItem('destroyed-document-2')&&hasEvidenceItem('believer-register');}
+function v786MaskNames(text){
+ const aliases={최승철:'승철',윤정한:'정한',홍지수:'조슈아',조슈아:'조슈아',슈아:'조슈아',문준휘:'준휘',권순영:'순영',전원우:'원우',이지훈:'지훈',서명호:'명호',김민규:'민규',이석민:'석민',부승관:'승관',최한솔:'한솔',이찬:'찬',승철:'승철',정한:'정한',준휘:'준휘',순영:'순영',원우:'원우',지훈:'지훈',명호:'명호',민규:'민규',석민:'석민',승관:'승관',한솔:'한솔'};
+ return String(text).replace(/최승철|윤정한|홍지수|조슈아|슈아|문준휘|권순영|전원우|이지훈|서명호|김민규|이석민|부승관|최한솔|이찬|승철|정한|준휘|순영|원우|지훈|명호|민규|석민|승관|한솔|찬(?![양란송미])/g,name=>v316Unlocked(aliases[name]||name)?name:'??');
+}
 function v750Row(day,backdrop,extra){return {v750Second:true,v486Story:true,storyDay:day,activityType:'오전활동 2회차',backdrop,clearPortrait:true,...extra};}
 // Append separate, stable scene indices for each playable day. Never reuse an old line's index.
 for(let day=2;day<=6;day++){
