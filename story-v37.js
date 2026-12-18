@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -3205,7 +3205,7 @@ function v299StartChanSequence(day){
  stopEveningTick();localStorage.removeItem(V219_MODE_KEY);
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  areaSkipButton.hidden=true;portrait.hidden=true;currentPortrait='';illustration.hidden=true;
- locked=false;index=V299_CHAN_COMMON_START;save();render();
+ locked=false;index=v795JilsiIntroStart(d);save();render();
 }
 function v299ApplyMemorySlot(scene){
  if(!Object.prototype.hasOwnProperty.call(scene,'v299MemorySlot'))return;
@@ -8245,6 +8245,9 @@ function v631RenderCore(){
  // V794: migrate only Day-6 police saves paused on the superseded bridge.
  if(v794OldBridge(index,v421MorningDay())){index=V794_DAY6_POLICE_START;save();render();return;}
  v794Prepare(scenes[index]);
+ // V795: resume superseded Day-6 police introduction at its corresponding new line.
+ const v795Restore=v795OldIntroRedirect(index,v421MorningDay());
+ if(v795Restore!==null){index=v795Restore;save();render();return;}
  // V575: migrate old saves inside any of the five shared lines on Days 11–13.
  if(index>=V451_MORNING_CONFESSION_START && index<V451_MORNING_CONFESSION_START+5 && v575SkipSharedApproach(v421MorningDay())){
   index=V451_MORNING_CONFESSION_START+5;save();render();return;
@@ -19241,6 +19244,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V478_DAY6_ATTEND_START,'기도관 · 새벽기도',6],
   [V484_DAY7_ATTEND_START,'기도관 · 새벽기도',7],
   [V299_CHAN_COMMON_START,'중앙광장 · 찬과의 만남',0],
+  [V795_JILSI_INTRO_START,'중앙광장 · 찬과의 만남',6],
   [scenes.findIndex((x,i)=>i>=V484_DAY7_POLICE_START&&i<V484_DAY7_NO_POLICE_START&&x.backdrop==='bg-village-front.png'),'승관과의 만남',7],
   [scenes.findIndex((x,i)=>i>=V411_MINGYU_S01_START&&i<V411_MINGYU_S02_START&&x.backdrop==='bg-confession-inside.png'),'오후 고해소',0],
   [V411_MINGYU_BGM_START_INDEX,'도입',0],
@@ -22568,6 +22572,40 @@ function v794Prepare(scene){
 function v794Next(at){
  if(at<V794_DAY6_POLICE_START||at>=V794_DAY6_POLICE_END)return null;
  return at===V794_DAY6_POLICE_END-1?V451_MORNING_CONFESSION_START+5:at+1;
+}
+
+// V795 — Day 6 police-contact only: revised Jilsi introduction.
+// Reuse the original recall slots, BGM, pose cues and common continuation.
+const V795_JILSI_INTRO_START=scenes.length;
+scenes.push(
+ v299Chan('narration','고해소로 걸어가고 있는 도중,',{clearPortrait:true}),
+ v299Chan('narration','문득 이런 생각이 들었다.',{clearPortrait:true}),
+ v299Chan('dialogue','내가 이 곳에서 최대한 살아남기 위해선...',{speaker:'주인공',clearPortrait:true}),
+ v299Chan('dialogue','사제들을 가까이 하는게 맞겠지.',{speaker:'주인공',boldAll:true,clearPortrait:true}),
+ v299Chan('dialogue','그게 내 작전이었으니까.',{speaker:'주인공',boldAll:true,clearPortrait:true}),
+ v299Chan('dialogue','',{v299MemorySlot:0,v304HideRecallKicker:true}),
+ v299Chan('dialogue','',{v299MemorySlot:1,v304HideRecallKicker:true}),
+ v299Chan('narration','작전은 순조로웠다.',{clearPortrait:true}),
+ v299Chan('narration','사제들은 나를 점점 믿고 중요한 일을 맡기기 시작했다.',{clearPortrait:true}),
+ v299Chan('dialogue','아니야. 이 생각은 나중에 하고...',{speaker:'주인공',clearPortrait:true}),
+ v299Chan('dialogue','일단 가던 길 그대로 고해소를 가야...',{speaker:'주인공',clearPortrait:true}),
+ v299Chan('narration','그때, 급히 뛰어오는 발소리가 들렸다.',{sound:'footsteps_fast',portrait:'chan-body1-smile',livingSilhouette:true}),
+ v299Chan('narration','찬이 앞을 막아섰다.',{portrait:'chan-body1-smile'})
+);
+const V795_JILSI_INTRO_END=scenes.length;
+function v795JilsiIntroStart(day){
+ return day===6&&v441PoliceContact()?V795_JILSI_INTRO_START:V299_CHAN_COMMON_START;
+}
+function v795OldIntroRedirect(at,day){
+ if(day!==6||!v441PoliceContact()||Number(localStorage.getItem(V299_CHAN_EVENT_DAY))!==6)return null;
+ const offset=at-V299_CHAN_COMMON_START;
+ // Old checkpoint indices stay valid. Preserve previously read progress.
+ const map=[0,4,5,6,7,8,9,10,12];
+ return offset>=0&&offset<map.length?V795_JILSI_INTRO_START+map[offset]:null;
+}
+function v795Next(at){
+ if(at<V795_JILSI_INTRO_START||at>=V795_JILSI_INTRO_END)return null;
+ return at===V795_JILSI_INTRO_END-1?V299_CHAN_COMMON_START+9:at+1;
 }
 
 v589CompleteTestRestore();
