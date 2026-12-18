@@ -12426,17 +12426,6 @@ v454TimerStyle.textContent=`
 @media (max-width:750px){#shindo-vn .vn-illustration.v464-record-illustration{width:84vw;max-height:55vh}}
 /* V465: calendar sheets remain fully visible with side breathing room on mobile. */
 @media (max-width:750px){#shindo-vn .vn-illustration.v465-calendar-illustration{width:84vw;max-height:48vh;object-fit:contain}}
-@media (max-width:750px){#shindo-vn .v454-countdown{right:clamp(12px,3.5vw,22px);bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom));min-width:132px;padding:6px 9px 8px}
- /* V460: choice menus cover the mobile timer visually only; the deadline and interval keep running. */
- #shindo-vn .v454-countdown.v460-choice-screen{visibility:hidden!important;opacity:0!important}
- /* V470: top-center countdown only during the MOBILE drawer dial lock. */
- #shindo-vn .v454-countdown.v470-drawer-screen{
-  /* V475: keep the dial countdown top-center, on its own row below Exit. */
-  top:calc(72px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;
-  transform:translateX(-50%);min-width:132px;max-width:92vw;
-  padding:6px 9px 8px;text-align:center
- }
-}
 
 #shindo-vn .v454-lock-layer{position:fixed;inset:0;z-index:10020;background:#000;display:grid;place-items:center}
 #shindo-vn .v454-lock-frame{width:100%;height:100%;border:0;background:#000}
@@ -12454,11 +12443,19 @@ v454TimerStyle.textContent=`
 #shindo-vn .v495-explore-hud .v475-leave-confession{position:static;inset:auto;flex-shrink:0;pointer-events:auto;white-space:nowrap}
 #shindo-vn.v489-original-dialogue .v495-explore-hud{right:calc(clamp(24px,9vw,180px) + 110px);bottom:calc(clamp(35px,5vh,70px) + 14vh + 76px)}
 @media(min-width:751px){#shindo-vn .vn-illustration.v464-record-illustration:not([hidden]) ~ .v495-explore-hud .v454-countdown,#shindo-vn .vn-illustration.v465-calendar-illustration:not([hidden]) ~ .v495-explore-hud .v454-countdown{text-shadow:none!important}}
+/* V792: keep exploration controls in a separate row below the original header. */
 @media(max-width:750px){
- #shindo-vn .v495-explore-hud{right:max(0px,calc(100vw - 415px),env(safe-area-inset-right));bottom:calc(248px + 7px);gap:8px}
- #shindo-vn.v489-original-dialogue .v495-explore-hud{right:calc(21px + env(safe-area-inset-right));bottom:calc(clamp(198px,25vh,242px) + env(safe-area-inset-bottom))}
- #shindo-vn .v495-explore-hud:has(.v470-drawer-screen),#shindo-vn.v489-original-dialogue .v495-explore-hud:has(.v470-drawer-screen){top:calc(18px + env(safe-area-inset-top));bottom:auto;right:calc(21px + env(safe-area-inset-right))}
+ #shindo-vn .v495-explore-hud,#shindo-vn.v489-original-dialogue .v495-explore-hud{
+  top:calc(max(13px,env(safe-area-inset-top)) + 48px);bottom:auto;
+  left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));
+  width:auto;max-width:none;min-height:50px;justify-content:space-between;align-items:center;gap:8px
+ }
+ #shindo-vn .v495-explore-hud .v454-countdown{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left}
+ #shindo-vn .v495-explore-hud .v454-countdown-label{font-size:13px;line-height:1.25;color:#D50000}
+ #shindo-vn .v495-explore-hud .v454-countdown-value{font-size:28px;line-height:1.16;color:#D50000}
+ #shindo-vn .v495-explore-hud .v475-leave-confession{margin-left:auto;border-radius:999px;min-height:44px;padding:8px 14px}
 }
+
 #shindo-vn .v471-transition-mask{position:absolute;inset:0;z-index:10080;pointer-events:none;background:#000;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art{position:absolute;inset:0;z-index:10090;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .65s ease}
 #shindo-vn .v471-junhui-art.is-visible{opacity:1}
@@ -12543,11 +12540,6 @@ function v454Tick(){
  if(!Number.isFinite(deadline)||deadline<=0){v454Timeout();return false}
  const now=Date.now(),remaining=Math.max(0,Math.ceil((deadline-now)/1000));
  const clock=v454Clock();
- // V460: both interior choice menus temporarily conceal only the mobile timer UI.
- // The wall-clock deadline, timeout, and persisted time continue while the timer is hidden.
- clock.classList.toggle('v460-choice-screen',['v454-main-choice','v454-desk-choice','v471-floor-choice'].includes(scenes[index]?.kind));
- // V470: only the drawer dial moves the mobile clock to the top center.
- clock.classList.toggle('v470-drawer-screen',scenes[index]?.kind==='v466-drawer-lock');
  clock.querySelector('.v454-countdown-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
  if(now>=deadline){v454Timeout();return false}
  // V461: silent countdown. No per-second clock sound is emitted here.
@@ -17903,6 +17895,7 @@ async function v585ExitTest(){
   clearTimeout(timer);timer=null;v573CancelDay11Transition();v471RemoveFade();stopVnTyping(false);
   endingTimers.forEach(clearTimeout);endingTimers.length=0;
   v545ClearPopups();v554RemoveDoor();stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();v471StopSfx();v585StopAudio();v585StopShake();v585RemoveDoor();v585EndingScene=null;
+  v454StopTimer();
   const release=v589ReleaseEscapeAudio();
   v4973ReplaceState(backup.state);
   for(const k of sessionKeys){const val=backup.session[k];if(val===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,val);}
@@ -18002,6 +17995,42 @@ function v613InstallLeaderTest(panel,after){
  const update=()=>{section.querySelector('#v613-launch').disabled=v585Testing();section.querySelector('#v613-exit').hidden=!v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
+// V792: start inside the real timed exploration without requiring the lockpick.
+function v792StartConfessionTest(){
+ if(v585Testing()||v4973Restoring){alert('현재 테스트를 먼저 종료해 주세요.');return;}
+ try{
+  const state=v4973RawState(),session=Object.fromEntries([V4973_RESUME,'svter_v4972_cursor'].map(k=>[k,sessionStorage.getItem(k)]));
+  localStorage.setItem(V585_TEST,JSON.stringify({state,session,mode:'confession-v792'}));
+  localStorage.removeItem(V589_TEST_RESTORED);
+  v454StopTimer();v471StopSfx();
+  v4973ReplaceState({});
+  for(const k of Object.keys(session))sessionStorage.removeItem(k);
+  localStorage.setItem(V453_DAY5_PM_KEY,'1');
+  localStorage.setItem('shindo_current_story_day_v109','5');
+  localStorage.setItem('shindo_scene_index_migrated_v176','1');
+  localStorage.setItem(KEY,String(V454_MAIN_MENU));
+  localStorage.setItem('shindo_story_started_v37','1');
+  localStorage.setItem('shindo_sleep_gate_v48','0');
+  clearTimeout(timer);timer=null;v573CancelDay11Transition();v631StopSkip();v545ClearPopups();
+  endingTimers.forEach(clearTimeout);endingTimers.length=0;
+  document.getElementById('shindo-feedback')?.classList.remove('sf-open');
+  document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';
+  overlay.querySelectorAll('.shindo-ending,.shindo-evidence-overlay').forEach(e=>e.remove());
+  v471RemoveFade();box.style.opacity='';box.style.transition='';
+  document.dispatchEvent(new Event('shindo-inventory-change'));
+  window.SHINDO_startStory();
+ }catch(err){console.error('[V792] confession test setup',err);if(v585Testing())v585ExitTest();else alert('테스트 시작에 실패했습니다.');}
+}
+function v792InstallConfessionTest(panel,after){
+ if(panel.querySelector('#v792-confession-test'))return;
+ const section=document.createElement('section');section.id='v792-confession-test';section.style.cssText=after.style.cssText;
+ section.innerHTML='<strong>고해소 탐색 테스트</strong><small>5일차 · 문 잠금 해제 이후, 제한시간 5분 및 탐색 선택지부터 시작</small><button type="button" id="v792-launch">고해소 탐색 테스트 시작</button><button type="button" id="v792-exit">테스트 종료 · 기존 진행 복원</button><small>테스트 중 일반 저장 및 대화 기록 저장은 차단됩니다.</small>';
+ after.after(section);
+ const launch=section.querySelector('#v792-launch'),exit=section.querySelector('#v792-exit');
+ launch.onclick=v792StartConfessionTest;exit.onclick=()=>{if(v585Testing())v585ExitTest();};
+ const update=()=>{launch.disabled=v585Testing();exit.hidden=!v585Testing();};
+ new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
+}
 function v585InstallFeedback(){
  const panel=document.getElementById('shindo-feedback');if(!panel||panel.querySelector('#v585-test-panel'))return;
  const section=document.createElement('section');section.id='v585-test-panel';
@@ -18010,7 +18039,7 @@ function v585InstallFeedback(){
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
- v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);v654InstallTest(panel,section);v660InstallTest(panel,section);
+ v613InstallLeaderTest(panel,section);v637InstallTest(panel,section);v643InstallTest(panel,section);v654InstallTest(panel,section);v660InstallTest(panel,section);v792InstallConfessionTest(panel,section);
  const update=()=>{section.querySelector('#v585-exit').hidden=!v585Testing();section.querySelector('#v585-launch').disabled=v585Testing();};
  new MutationObserver(update).observe(panel,{attributes:true,attributeFilter:['class']});update();
 }
