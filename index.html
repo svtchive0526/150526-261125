@@ -1787,19 +1787,30 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="browser-v20.js?v=737"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=786"></script><script src="inventory-v109.js?v=780"></script><script>
+</script><script src="browser-v20.js?v=737"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=787"></script><script src="inventory-v109.js?v=780"></script><script>
 (()=>{
  const popup=document.createElement('div');popup.id='v749-sleep-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-labelledby','v749-sleep-copy');
  popup.innerHTML='<div class="v737-mail-popup"><p id="v749-sleep-copy">소집까지 얼마 남지 않았다.<br>이만 잘 시간이다.</p><button type="button">잠드시겠습니까?</button></div>';
  document.body.appendChild(popup);
  const action=popup.querySelector('button');let deadline=0,timer=0;
  const key='shindo_sleep_gate_v48';
- function eligible(){const b=document.getElementById('shindo-sleep-button');return b&&!b.hidden&&getComputedStyle(b).display!=='none'&&getComputedStyle(b).visibility!=='hidden'&&b.getClientRects().length>0&&!document.querySelector('#shindo-vn.active')&&document.visibilityState!=='hidden';}
+ function eligible(){
+  // V787: the mail popup is never visible during the story. Test cheap
+  // state first so dialogue/choice mutations cannot force a layout read.
+  if(document.getElementById('shindo-vn')?.classList.contains('active')||document.visibilityState==='hidden')return false;
+  const b=document.getElementById('shindo-sleep-button');if(!b||b.hidden)return false;
+  const style=getComputedStyle(b);return style.display!=='none'&&style.visibility!=='hidden'&&b.getClientRects().length>0;
+ }
  function sync(){const b=document.getElementById('shindo-sleep-button');if(b){if(b.tabIndex!==-1)b.tabIndex=-1;if(b.getAttribute('aria-hidden')!=='true')b.setAttribute('aria-hidden','true');}const show=!!eligible()&&Date.now()>=deadline;const was=popup.classList.contains('show');if(show!==was)popup.classList.toggle('show',show);if(show&&!was)action.focus({preventScroll:true});}
  window.SHINDO_v749SleepDelay=()=>{if(deadline&&Date.now()<deadline)return;deadline=Date.now()+5000;clearTimeout(timer);sync();timer=setTimeout(sync,5000);};
  action.addEventListener('click',()=>{if(!eligible()||Date.now()<deadline)return;popup.classList.remove('show');document.getElementById('shindo-sleep-button')?.click();sync();});
  document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);
- new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+ new MutationObserver(()=>{
+  // The active story's internal mutations cannot change mail eligibility.
+  // Still synchronize on entry if the popup was open and on every exit.
+  if(document.getElementById('shindo-vn')?.classList.contains('active')&&!popup.classList.contains('show'))return;
+  sync();
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
  sync();
 })();
 </script><script src="sleep-gate-v48.js?v=617"></script><script src="mail-login-persist-v268.js?v=619"></script><script>(()=>{const n=document.querySelector('#v616-memo'),g=document.querySelector('#v616-memo-grip'),p=document.querySelector('#v616-memo-paper'),r=document.querySelector('#v616-memo-restore');let drag=null;function clamp(){const pad=8;let x=Math.max(pad,Math.min(n.offsetLeft,innerWidth-n.offsetWidth-pad)),y=Math.max(pad,Math.min(n.offsetTop,innerHeight-n.offsetHeight-pad));n.style.left=x+'px';n.style.top=y+'px';n.style.right='auto'}p.onclick=()=>{let v=n.classList.toggle('open');p.setAttribute('aria-expanded',v);document.querySelector('#v616-memo-arrow').textContent=v?'⌃':'⌄';};n.addEventListener('transitionend',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});g.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;clamp();drag={x:e.clientX,y:e.clientY,l:n.offsetLeft,t:n.offsetTop};g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};g.onpointermove=e=>{if(!drag)return;n.style.left=drag.l+e.clientX-drag.x+'px';n.style.top=drag.t+e.clientY-drag.y+'px';clamp()};g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>{drag=null;g.style.cursor='grab'};document.querySelector('#v616-memo-close').onclick=()=>{n.hidden=true;r.hidden=false};r.onclick=()=>{n.hidden=false;r.hidden=true;clamp()};addEventListener('resize',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});})();</script></body></html>

@@ -4431,9 +4431,12 @@ function getSceneBackdrop(sceneNumber,scene){
  if(scene&&scene.prayerRoom)return 'bg-prayer-hall-interior.jpg';
  // Keep the Day 2 square photograph throughout the common square sequence;
  // the old numeric ranges had gaps that made the photo disappear mid-scene.
- const squareStart=scenes.findIndex(x=>x.square===true&&String(x.text||'').includes('중앙광장으로 가볼까'));
- const squareEnd=scenes.findIndex((x,i)=>i>squareStart&&x.kind==='day2-morning-choice');
- if(scene&&scene.branch===1&&squareStart>=0&&sceneNumber-1>=squareStart&&(squareEnd<0||sceneNumber-1<squareEnd))return 'bg-central-square.jpg';
+ // V787: only branch 1 can use these anchors; other scenes must not scan the story array.
+ if(scene?.branch===1){
+  const squareStart=scenes.findIndex(x=>x.square===true&&String(x.text||'').includes('중앙광장으로 가볼까'));
+  const squareEnd=scenes.findIndex((x,i)=>i>squareStart&&x.kind==='day2-morning-choice');
+  if(squareStart>=0&&sceneNumber-1>=squareStart&&(squareEnd<0||sceneNumber-1<squareEnd))return 'bg-central-square.jpg';
+ }
  if(scene?.v554Seq||scene?.v583Recording)return scene.backdrop||'';
  if(scene&&scene.backdrop)return scene.backdrop;
  const day1File=v362Day1Backdrop(scene?.v752Day1Origin!==undefined?scene.v752Day1Origin+1:sceneNumber);
@@ -5098,11 +5101,29 @@ const V719_MOBILE_MEMORY = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent|
 // V721: iOS WebKit (including iPad desktop mode) uses on-demand image loading.
 const V721_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // V722: local-only diagnostic breadcrumbs, no story state or remote logging.
+// V787: keep the iOS diagnostic ring in memory; do not synchronously
+// parse/write sessionStorage on each dialogue or backdrop transition.
+const V787_TRACE_KEY='shindo_v722_diagnostics';
+let v787TraceRows=null,v787TraceTimer=null;
+function v787ReadTrace(){
+ if(v787TraceRows===null){try{const value=JSON.parse(sessionStorage.getItem(V787_TRACE_KEY)||'[]');v787TraceRows=Array.isArray(value)?value.slice(-24):[];}catch(_){v787TraceRows=[];}}
+ return v787TraceRows;
+}
+function v787FlushTrace(){
+ if(v787TraceTimer!==null){clearTimeout(v787TraceTimer);v787TraceTimer=null;}
+ if(v787TraceRows!==null)try{sessionStorage.setItem(V787_TRACE_KEY,JSON.stringify(v787TraceRows));}catch(_){}
+}
 function v722Trace(stage,detail=''){
  if(!V721_IOS)return;
- try{const key='shindo_v722_diagnostics';const rows=JSON.parse(sessionStorage.getItem(key)||'[]');rows.push({at:Date.now(),stage,detail});sessionStorage.setItem(key,JSON.stringify(rows.slice(-24)));}catch(_){}
+ const rows=v787ReadTrace();rows.push({at:Date.now(),stage,detail});if(rows.length>24)rows.shift();
+ if(stage==='js-error'||stage==='rejection'){v787FlushTrace();return;}
+ if(v787TraceTimer===null)v787TraceTimer=setTimeout(v787FlushTrace,750);
 }
-window.SHINDO_v722Diagnostics=()=>{try{return JSON.parse(sessionStorage.getItem('shindo_v722_diagnostics')||'[]')}catch(_){return []}};
+window.SHINDO_v722Diagnostics=()=>{try{return v787ReadTrace().map(row=>({...row}));}catch(_){return []}};
+if(V721_IOS){
+ window.addEventListener('pagehide',v787FlushTrace);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)v787FlushTrace();});
+}
 if(V721_IOS){
  const style=document.createElement('style');style.textContent=`#shindo-vn,#shindo-vn *{will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}`;document.head.append(style);
  window.addEventListener('error',e=>v722Trace('js-error',String(e.message||'resource').slice(0,160)));
@@ -5236,7 +5257,7 @@ const speakerTag=document.createElement('div');speakerTag.className='vn-speaker'
 // V744: synchronously select film artwork for every speaker update, including older browsers.
 function v744SetSpeaker(value){
  const label=String(value??'').trim();
- speakerTag.textContent=label;
+ if(speakerTag.textContent!==label)speakerTag.textContent=label;
  box.classList.toggle('v744-nameless',!label);
 }
 v744SetSpeaker('');
@@ -5260,7 +5281,7 @@ function v726GameDay(scene=scenes[index]){
 }
 function v726Weekday(day){return V726_WEEKDAYS[(day-1)%7];}
 const v726DayLabel=document.createElement('span');v726DayLabel.id='shindo-v726-day';v726DayLabel.hidden=true;overlay.append(v726DayLabel);
-function v726SyncDay(){const day=v726GameDay();v726DayLabel.textContent=day+'일차 '+v726Weekday(day);v726DayLabel.hidden=v723LogButton.hidden;}
+function v726SyncDay(){const day=v726GameDay(),label=day+'일차 '+v726Weekday(day);if(v726DayLabel.textContent!==label)v726DayLabel.textContent=label;if(v726DayLabel.hidden!==v723LogButton.hidden)v726DayLabel.hidden=v723LogButton.hidden;}
 
 const v723LogStyle=document.createElement('style');v723LogStyle.textContent=`
 #shindo-v723-log{position:absolute;top:max(13px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));z-index:70;width:40px;height:40px;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.45);border:1px solid rgba(200,200,200,.45);border-radius:6px;color:#ddd;cursor:pointer;touch-action:manipulation}
@@ -5276,7 +5297,7 @@ const v723LogStyle=document.createElement('style');v723LogStyle.textContent=`
 function v723FindLogEntry(){return Array.from(phoneDrawer.querySelectorAll('.inv-save-actions button')).find(b=>/^(?:대화\s*스크립트|스크립트\s*대화|대화\s*기록)(?:\s*불러오기)?$/.test(b.textContent.trim()));}
 function v723MarkLogEntry(){const b=v723FindLogEntry();if(b)b.classList.add('v723-old-log-entry');}
 new MutationObserver(v723MarkLogEntry).observe(phoneDrawer,{childList:true,subtree:true});
-function v723SyncLog(){const scene=scenes[index];v723LogButton.hidden=!overlay.classList.contains('active')||phoneDrawer.classList.contains('is-open')||!scene||!['line','dialogue','narration'].includes(scene.kind)||!!(scene.v454Explore||scene.v637Protected||scene.v662Door||scene.v672Mail==='play'||scene.v554Seq>=567&&scene.v554Seq<=577||scene.v585Seq===281)||!!v4972ManualRestriction(scene);v726SyncDay();}
+function v723SyncLog(){const scene=scenes[index];const hidden=!overlay.classList.contains('active')||phoneDrawer.classList.contains('is-open')||!scene||!['line','dialogue','narration'].includes(scene.kind)||!!(scene.v454Explore||scene.v637Protected||scene.v662Door||scene.v672Mail==='play'||scene.v554Seq>=567&&scene.v554Seq<=577||scene.v585Seq===281)||!!v4972ManualRestriction(scene);if(v723LogButton.hidden!==hidden)v723LogButton.hidden=hidden;v726SyncDay();}
 v723LogButton.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.stopPropagation();}});
 v723LogButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();v631StopSkip();if(v723LogButton.hidden)return;const tab=phoneDrawer.querySelector('[data-tab="saves"]');if(!tab)return;phoneToggle.click();tab.click();const entry=v723FindLogEntry();if(entry&&!entry.disabled){entry.click();}else{console.warn('[V723] Existing transcript entry unavailable');}v723SyncLog();});
 new MutationObserver(v723SyncLog).observe(phoneDrawer,{attributes:true,attributeFilter:['class']});
@@ -7134,6 +7155,10 @@ function beginVnTyping(onComplete=null,onProgress=null){
  function frame(stamp){
   if(vnTypingTimer===null)return;
   if(lastStamp===null){lastStamp=stamp}
+  // V787: coalesce iOS high-refresh ticks without changing elapsed-time typing
+  // speed, bold text, reveal-on-tap, or the scene's completion callback.
+  // At 60 Hz, allow every frame (with tolerance for minor scheduler jitter).
+  else if(V721_IOS&&stamp-lastStamp<14){vnTypingTimer=requestAnimationFrame(frame);return;}
   // Catch up after slow frames without blocking the UI or changing the overall typing rate.
   remainder+=Math.max(0,Math.min(stamp-lastStamp,250));lastStamp=stamp;
   const delay=window.SHINDO_settings.typingDelay();
@@ -7155,8 +7180,10 @@ function v491SetFullDialogueLineLayout(){
  if(mobile)overlay.classList.remove('v491-multiline');
  let lines=v734MeasureDialogueLines();
  overlay.classList.toggle('v491-multiline',lines>=2);
- // The narrower final multiline layout may produce additional rows.
- if(mobile&&lines>=2)lines=v734MeasureDialogueLines();
+ // V787: V755 fixed BOTH mobile film layouts at 330px. Moving the
+ // same-width text vertically does not change wrapping; reuse the measured rows.
+ // Other layouts keep their original measurement path.
+ if(mobile&&lines>=2&&!V721_IOS)lines=v734MeasureDialogueLines();
  overlay.dataset.v491LineCount=String(lines);
 }
 function v734MeasureDialogueLines(){
@@ -7736,7 +7763,7 @@ function v631StopSkip(){
 function v631SyncSkipButton(){
  const allowed=v631SkipAllowed();
  if(v631Skip&&(!allowed||v631Skip.scope!==v631Scope()))v631StopSkip();
- areaSkipButton.hidden=!allowed;
+ if(areaSkipButton.hidden===allowed)areaSkipButton.hidden=!allowed;
 }
 function v631ScheduleSkip(){
  if(!v631Skip||v631SkipTimer!==null)return;
@@ -9174,8 +9201,20 @@ function v295ReadCurrentStoryState(){
   const key=localStorage.key(i);if(v295IsStoryStateKey(key))state[key]=localStorage.getItem(key);
  }return state;
 }
+let v787CheckpointIndex=null,v787CheckpointCount=0;
 function v295CaptureExactCheckpoint(){
- const matches=Object.keys(V282_CHECKPOINT_LABELS).filter(id=>id!=='reset'&&v282FindCheckpointScene(id)===index);
+ // V787: authored checkpoint anchors are stable during play. Build the
+ // reverse index lazily after initialization; invalidate if scenes are appended.
+ if(!v787CheckpointIndex||v787CheckpointCount!==scenes.length){
+  v787CheckpointIndex=new Map();v787CheckpointCount=scenes.length;
+  for(const id of Object.keys(V282_CHECKPOINT_LABELS)){
+   if(id==='reset')continue;
+   const at=v282FindCheckpointScene(id);
+   if(!v787CheckpointIndex.has(at))v787CheckpointIndex.set(at,[]);
+   v787CheckpointIndex.get(at).push(id);
+  }
+ }
+ const matches=v787CheckpointIndex.get(index)||[];
  if(!matches.length)return;
  const map=v295ReadCheckpointMap(),state=v295ReadCurrentStoryState();
  let changed=false;
@@ -19510,7 +19549,7 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 #shindo-vn .v4973-restart-group .shindo-restart:disabled{opacity:.45;cursor:default}
 @media(max-width:750px){#shindo-vn .v4973-restart-group{flex-direction:column;gap:8px}#shindo-vn .v4973-restart-group .shindo-restart{width:100%;font-size:14px;padding:12px 18px}}
 `;document.head.append(v4973EndingStyle);
-new MutationObserver(()=>{v4973AttachEndingButtons();}).observe(overlay,{childList:true,subtree:true});
+new MutationObserver(()=>{if(overlay.querySelector('.shindo-ending'))v4973AttachEndingButtons();}).observe(overlay,{childList:true,subtree:true});
 
 const V637_START=scenes.length,V637_AT=n=>V637_START+n-823;
 scenes.push(
