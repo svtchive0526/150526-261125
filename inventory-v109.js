@@ -528,7 +528,7 @@
  `;
  style.textContent+=`\n#shindo-phone-panel .inv-transcript-heading{font-size:14px;text-align:center;margin:18px 0 10px;color:#ccc} #shindo-phone-panel .inv-transcript-line{font-size:13px;line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere} #shindo-phone-panel .inv-transcript-speaker{font-weight:700;color:#bbb} #shindo-phone-panel .inv-transcript-filter{min-width:0;background:#393939;color:#eee;border:1px solid #777;border-radius:6px;font:inherit;font-size:13px}\n`;
  document.head.appendChild(style);
- panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">기록 보관함</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">플레이 기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="hints" role="tab">힌트</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
+ panel.innerHTML='<div class="inv-shell"><div><div class="inv-title">인벤토리</div></div><div class="inv-tabs" role="tablist"><button class="inv-tab" data-tab="evidence" role="tab">증거</button><button class="inv-tab" data-tab="sub" role="tab">아이템</button><button class="inv-tab" data-tab="people" role="tab">친밀도</button><button class="inv-tab" data-tab="history" role="tab">실행기록</button><button class="inv-tab" data-tab="saves" role="tab">저장기록</button><button class="inv-tab" data-tab="hints" role="tab">힌트</button></div><div class="inv-content" id="shindo-inv-content" role="tabpanel"></div></div>';
  const content=panel.querySelector('.inv-content');let active='evidence';
  function make(tag,klass,txt){const el=document.createElement(tag);if(klass)el.className=klass;if(txt!==undefined)el.textContent=txt;return el}
  function empty(message){content.appendChild(make('p','inv-muted',message))}
@@ -697,7 +697,7 @@
    const card=make('div','inv-card inv-history');
    const day=knownDay(r);
    const title=(day?day+'일차 ':'일차 미확인 · ')+(r.label||'기록');
-   card.append(make('strong','',title),make('span','inv-muted',r.type||'플레이 기록'));
+   card.append(make('strong','',title),make('span','inv-muted',r.type||'실행기록'));
    if(r.date){let date=r.date;try{date=new Date(r.date).toLocaleString('ko-KR')}catch(_){}card.append(make('span','inv-time',date))}
    content.append(card)
   });

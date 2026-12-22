@@ -22706,7 +22706,7 @@ const V805_HINT_CONDITIONS=Object.freeze({
  @media(max-width:370px),(min-width:751px) and (max-width:1050px){#shindo-phone-panel .inv-shell .inv-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
  #shindo-phone-panel .h805{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
  #shindo-phone-panel .h805.main{border-bottom:1px solid #666;padding-bottom:16px;margin-bottom:16px}
- #shindo-phone-panel .h805-card{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;align-items:center;background:#333;border-radius:9px;padding:10px;min-width:0;color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-.04em;text-align:left}
+ #shindo-phone-panel .h805-card{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;align-items:center;background:#2C2C2C;border-radius:9px;padding:10px;min-width:0;color:#fff;font-family:Pretendard,sans-serif;letter-spacing:-.04em;text-align:left}
  #shindo-phone-panel .h805-art{position:relative;display:grid;place-items:center;aspect-ratio:3/2;margin:0;min-width:0;background:#191919;color:#555;border-radius:7px;overflow:hidden;text-align:center;font-size:clamp(13px,2.5vw,22px);font-weight:700}
  #shindo-phone-panel .h805-art.known{color:#D50000}
  #shindo-phone-panel .h805-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#191919}
@@ -22719,7 +22719,7 @@ const V805_HINT_CONDITIONS=Object.freeze({
  #shindo-phone-panel .h805-desc{margin:0;color:#fff;font-size:13px;line-height:1.45;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
  #shindo-phone-panel .h805-conditions{box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:5px;margin-top:3px;min-width:0;color:#888888;font-size:12px;line-height:1.5}
  #shindo-phone-panel .h805-condition{flex:none;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:#888888}
- #shindo-phone-panel .h805-conditions.is-scrollable{max-height:41px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#666 #333;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+ #shindo-phone-panel .h805-conditions.is-scrollable{max-height:41px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#666 #2C2C2C;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
  #shindo-phone-panel .h805-conditions.is-scrollable::-webkit-scrollbar{width:4px}
  #shindo-phone-panel .h805-conditions.is-scrollable::-webkit-scrollbar-thumb{background:#666;border-radius:4px}
  @media(max-width:480px){#shindo-phone-panel .h805-card{gap:9px;padding:8px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
