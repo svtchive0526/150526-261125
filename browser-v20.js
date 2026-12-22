@@ -64,20 +64,33 @@ const STORAGE_KEY='shindo_browser_tabs_v21';
 // The church shortcut is unlocked only by the link in the welcome mail.
 const CHURCH_UNLOCK_KEY='shindo_church_link_unlocked_v30';
 const DOCUMENT_UNLOCK_KEY='shindo_attachment_unlocked_v31';
-const documentUnlocked=()=>localStorage.getItem(DOCUMENT_UNLOCK_KEY)==='1';
+// V810: distinct attachment types share the original document viewer.
+const BRACELET_UNLOCK_KEY='shindo_attachment_bracelet_unlocked_v810';
+const isDocumentType=type=>type==='document'||type==='bracelet';
+const attachmentInfo={
+ document:{title:'첨부파일: 카밀레 새 가족',address:'mail.svter.com/download:카밀레 새 가족',src:'shindo_application.png',alt:'카밀레교 신도 신청서',unlockKey:DOCUMENT_UNLOCK_KEY},
+ bracelet:{title:'첨부파일: 동생의 팔찌 사진',address:'mail.svter.com/download:동생의 팔찌 사진',src:'shindo_reporter_bracelet.webp',alt:'동생의 팔찌 사진',unlockKey:BRACELET_UNLOCK_KEY}
+};
+const documentUnlocked=(type='document')=>isDocumentType(type)&&localStorage.getItem(attachmentInfo[type].unlockKey)==='1';
+let renderedAttachment='document';
+function showAttachment(type){
+ if(!isDocumentType(type)||renderedAttachment===type)return;
+ const img=documentLayer.querySelector('img');if(!img)return;
+ const info=attachmentInfo[type];img.alt=info.alt;img.src=info.src;renderedAttachment=type;
+}
 const churchUnlocked=()=>localStorage.getItem(CHURCH_UNLOCK_KEY)==='1';
 function lockedNotice(){toast.textContent='해금되지 않았습니다';toast.style.display='block';clearTimeout(window.__shToastTimer);window.__shToastTimer=setTimeout(()=>toast.style.display='none',2200)}
 const initialTab={id:1,type:'mail',label:'SVTER 메일함',address:'mail.svter.com/mailinventory'};
 let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch(e){}
-let tabs=Array.isArray(saved?.tabs)?saved.tabs.filter(t=>t&&['mail','church','document'].includes(t.type)&&Number.isInteger(t.id)&& (t.type!=='church'||churchUnlocked())&&(t.type!=='document'||documentUnlocked())):[initialTab];
+let tabs=Array.isArray(saved?.tabs)?saved.tabs.filter(t=>t&&['mail','church','document','bracelet'].includes(t.type)&&Number.isInteger(t.id)&& (t.type!=='church'||churchUnlocked())&&(!isDocumentType(t.type)||documentUnlocked(t.type))):[initialTab];
 let active=tabs.some(t=>t.id===saved?.active)?saved.active:(tabs[0]?.id??null);
 let seq=Math.max(1,...tabs.map(t=>t.id)),mode='',previous=active;
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({tabs,active}))}catch(e){}}
 function scrollTopNow(){if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo({top:0,left:0,behavior:'instant'});document.documentElement.scrollTop=0;document.body.scrollTop=0;for(const el of [main,view,documentLayer,church])if(el)el.scrollTop=0;}
 
 const byId=id=>document.getElementById(id);
-const titleOf=t=>t.type==='mail'?'SVTER 메일함':t.type==='church'?'카밀레교':t.type==='document'?'첨부파일: 카밀레 새 가족':'새 탭 열기';
-const urlOf=t=>t.type==='mail'?mailAddress():t.type==='church'?churchAddress():t.type==='document'?'mail.svter.com/download:카밀레 새 가족':'새 탭 열기';
+const titleOf=t=>t.type==='mail'?'SVTER 메일함':t.type==='church'?'카밀레교':isDocumentType(t.type)?attachmentInfo[t.type].title:'새 탭 열기';
+const urlOf=t=>t.type==='mail'?mailAddress():t.type==='church'?churchAddress():isDocumentType(t.type)?attachmentInfo[t.type].address:'새 탭 열기';
 function mailAddress(){const panel=byId('mail-panel');if(!panel||!panel.classList.contains('active'))return 'mail.svter.com/mailinventory';if(panel.querySelector('.send-confirm'))return 'mail.svter.com/send';if(panel.querySelector('.compose-area'))return panel.querySelector('#compose-to')?.readOnly?'mail.svter.com/myself-send':'mail.svter.com/send-edit';const detail=panel.querySelector('[data-detail-kind]');if(detail)return 'mail.svter.com/'+(detail.dataset.detailKind==='sent'?'outbox':'inbox')+String(Number(detail.dataset.detailIndex)+1).padStart(2,'0');return 'mail.svter.com/mailinventory'}
 function churchAddress(){try{const doc=byId('sh-church-frame').contentDocument;const hash=byId('sh-church-frame').contentWindow.location.hash;const p=decodeURIComponent(hash.replace(/^#/,''));const m={'카밀레교의 소명':'info01','카밀레교의 역사':'info02','자주 묻는 질문':'info02','카밀레교의 교리':'info03','신도 등록':'newfam01','신도 새 모임':'newfam02','카밀레교 지도':'newfam03','예배 시간':'cele01','기도회 안내':'cele02','고해성사 안내':'cele03','교회 수련회':'training01','새 신도 환영회':'training02','교리대학':'training03'};return 'www.KamilleChurch.net/'+(m[p]||'home')}catch(e){return 'www.KamilleChurch.net/home'}}
 // V251 — Show every real saved browser tab on the PC top strip, not only
@@ -141,7 +154,7 @@ function snapshotPage(tab=currentTab()){
  if(tab.type==='church'){
   const page=currentChurchPage();return page?{key:'church:'+page,page}:null;
  }
- if(tab.type==='document')return {key:'document'};
+ if(isDocumentType(tab.type))return {key:tab.type};
  return null;
 }
 function navEnabled(el,on){
@@ -179,7 +192,7 @@ function restorePage(tab,page){
    if(typeof frame.contentWindow?.render!=='function')return false;
    frame.contentWindow.render(page.page);return true;
   }
-  return tab.type==='document'&&documentUnlocked();
+  return isDocumentType(tab.type)&&documentUnlocked(tab.type);
  }finally{restoringPage=false;}
 }
 function restoreSelectedTab(){
@@ -207,7 +220,8 @@ function refreshPage(){
  rememberPage();
  const page=snapshotPage(tab);
  if(tab.type==='mail'&&!page)window.SHINDO_mailNavigation?.refreshLogin();
- else if(tab.type==='document'&&documentUnlocked()){
+ else if(isDocumentType(tab.type)&&documentUnlocked(tab.type)){
+  showAttachment(tab.type);
   const img=documentLayer.querySelector('img');
   if(img){const url=new URL(img.src);url.searchParams.set('sh-refresh',String(Date.now()));img.src=url.href;}
  }else if(tab.type==='church'&&page&&churchUnlocked()){
@@ -259,7 +273,8 @@ function sync(){
  utilityTab.querySelector('.sh-utility-favicon').textContent=mode==='tabs'?'▤':'＋';
  byId('sh-tab-b').textContent=mode==='new'?'새 탭 열기':mode==='tabs'?'현재 열려있는 탭':t.type==='new'?'새 탭 열기':urlOf(t);
  church.classList.toggle('active',!mode&&t.type==='church');
- documentLayer.classList.toggle('active',!mode&&t.type==='document');
+ if(!mode&&isDocumentType(t.type))showAttachment(t.type);
+ documentLayer.classList.toggle('active',!mode&&isDocumentType(t.type));
  view.classList.toggle('active',!!mode);
  for(const layer of [church,documentLayer,view]){const shown=layer.classList.contains('active');layer.style.visibility=shown?'visible':'hidden';layer.style.pointerEvents=shown?'':'none';}
  if(t.type==='mail'&&!mode){document.querySelector('#login-page')?.removeAttribute('inert');}
@@ -281,8 +296,8 @@ function revealMailSurface(){
  };
  requestAnimationFrame(repair);
 }
-function select(id,forceRestore=false){const selected=tabs.find(t=>t.id===id);if(selected?.type==='document'&&!documentUnlocked()){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}const switching=forceRestore||active!==id;if(!forceRestore)rememberPage();active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}if(switching)restoreSelectedTab();rememberPage();sync();revealStripTab(id);scrollTopNow();if(selected?.type==='mail')revealMailSurface()}
-function create(type){if((type==='church'&&!churchUnlocked())||(type==='document'&&!documentUnlocked())){lockedNotice();return}const label=type==='mail'?'SVTER 메일함':type==='church'?'카밀레교':'첨부파일: 카밀레 새 가족';const tab={id:++seq,type,label};tabs.push(tab);select(tab.id)}
+function select(id,forceRestore=false){const selected=tabs.find(t=>t.id===id);if(isDocumentType(selected?.type)&&!documentUnlocked(selected.type)){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}const switching=forceRestore||active!==id;if(!forceRestore)rememberPage();active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}if(switching)restoreSelectedTab();rememberPage();sync();revealStripTab(id);scrollTopNow();if(selected?.type==='mail')revealMailSurface()}
+function create(type){if((type==='church'&&!churchUnlocked())||(isDocumentType(type)&&!documentUnlocked(type))){lockedNotice();return}const label=titleOf({type});const tab={id:++seq,type,label};tabs.push(tab);select(tab.id)}
 // V249: White, monochrome C-style portal lists for both tab views.
 const shTabIcons={
  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>',
@@ -295,12 +310,12 @@ function tile(t,forNew){
  if(current)row.classList.add('sh-listrow-current');
  const primary=document.createElement('button');primary.type='button';primary.className='sh-list-primary';
  primary.setAttribute('aria-label',titleOf(t)+(forNew?' 새 탭에서 열기':' 탭으로 이동'));
- const icon=document.createElement('span');icon.className='sh-list-icon';icon.innerHTML=shTabIcons[t.type]||shTabIcons.mail;
+ const icon=document.createElement('span');icon.className='sh-list-icon';icon.innerHTML=shTabIcons[isDocumentType(t.type)?'document':t.type]||shTabIcons.mail;
  const copy=document.createElement('span');copy.className='sh-list-copy';
  const title=document.createElement('span');title.className='sh-list-title';title.textContent=titleOf(t);
  if(current){const status=document.createElement('span');status.className='sh-list-current-label';status.textContent='현재 탭';title.append(status)}
  const address=document.createElement('span');address.className='sh-list-address';
- address.textContent=forNew?({mail:'mail.svter.com',church:'www.KamilleChurch.net',document:'mail.svter.com/download'}[t.type]||''):urlOf(t);
+ address.textContent=forNew?({mail:'mail.svter.com',church:'www.KamilleChurch.net',document:'mail.svter.com/download',bracelet:'mail.svter.com/download'}[t.type]||''):urlOf(t);
  copy.append(title,address);
  const arrow=document.createElement('span');arrow.className='sh-list-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent=forNew?'↗':'›';
  primary.append(icon,copy,arrow);
@@ -335,7 +350,7 @@ function closeTab(id){
  else if(tabs.length)select(active,closedActive);
  else openNew();
 }
-function openNew(){rememberPage();previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility')}
+function openNew(){rememberPage();previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'},{type:'bracelet'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility')}
 function openTabs(){rememberPage();previous=active;mode='tabs';scrollTopNow();byId('sh-view-title').textContent='현재 열려 있는 탭';byId('sh-view-description').textContent='열려 있는 페이지를 선택하거나 탭을 닫을 수 있어요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='열려 있는 페이지 · '+tabs.length+'개';const list=byId('sh-list');list.replaceChildren();tabs.forEach(t=>list.append(tile(t,false)));shAddNewTabRow();sync();revealStripTab('utility')}
 // Closing the temporary utility tab or clicking the underlying real tab returns
 // to the original page. The underlying tab's X still closes that real tab.
@@ -346,7 +361,7 @@ utilityTab.tabIndex=0;
 utilityTab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(mode==='tabs')openTabs();else openNew();}});
 byId('sh-plus').addEventListener('click',openNew);byId('sh-count').addEventListener('click',openTabs);byId('sh-view-return').addEventListener('click',returnToRealTab);byId('sh-menu').addEventListener('click',()=>window.SHINDO_openSettings());
 // The mail attachment and church links navigate inside the fictional browser, not away from the game.
-document.addEventListener('click',e=>{const attachment=e.target.closest('.pending-attachment');if(attachment){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem(DOCUMENT_UNLOCK_KEY,'1');create('document');return}const link=e.target.closest('a.church-site-link');if(link){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem(CHURCH_UNLOCK_KEY,'1');create('church');return}},true);
+document.addEventListener('click',e=>{const attachment=e.target.closest('.pending-attachment,.bracelet-attachment');if(attachment){e.preventDefault();e.stopImmediatePropagation();const type=attachment.classList.contains('bracelet-attachment')?'bracelet':'document';localStorage.setItem(attachmentInfo[type].unlockKey,'1');create(type);return}const link=e.target.closest('a.church-site-link');if(link){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem(CHURCH_UNLOCK_KEY,'1');create('church');return}},true);
 // Keep the visible address in sync with the existing mail panel and church navigation.
 const observer=new MutationObserver(()=>{if(!mode)requestAnimationFrame(()=>{rememberPage();sync()})});observer.observe(byId('mail-panel'),{childList:true,subtree:true});
 byId('sh-church-frame').addEventListener('load',()=>{attachChurchClickSound();attachChurchNavigation();if(currentTab()?.type==='church'&&!mode){restoreSelectedTab();rememberPage();}sync();try{byId('sh-church-frame').contentWindow.addEventListener('hashchange',sync);byId('sh-church-frame').contentDocument.addEventListener('click',()=>setTimeout(sync,50))}catch(e){}});

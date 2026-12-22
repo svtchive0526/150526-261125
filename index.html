@@ -528,7 +528,7 @@ if("scrollRestoration" in history)history.scrollRestoration="manual";
 // Apply the resume state before the browser paints the opening overlay.
 try{
  const store=localStorage;
- if(store.getItem('svter_lock_reached_v1')==='1'||store.getItem('kamille_new_mail_received_v32')||store.getItem('shindo_church_link_unlocked_v30')==='1'||store.getItem('shindo_attachment_unlocked_v31')==='1')document.documentElement.classList.add('svter-resuming-lock');
+ if(store.getItem('svter_lock_reached_v1')==='1'||store.getItem('kamille_new_mail_received_v32')||store.getItem('shindo_church_link_unlocked_v30')==='1'||store.getItem('shindo_attachment_unlocked_v31')==='1'||store.getItem('shindo_attachment_bracelet_unlocked_v810')==='1')document.documentElement.classList.add('svter-resuming-lock');
 }catch(e){}
 </script><style>
 html.svter-resuming-lock #fiction-disclaimer,html.svter-resuming-lock #loading,html.svter-resuming-lock #title-interlude{display:none!important}
@@ -879,7 +879,7 @@ function openMail(kind,index){
   // The supplied church URL is an in-game internal destination, never an invented external URL.
   const safeBody=escapeMail(body).replace('카밀레교 사이트 링크 &gt; 링크','카밀레교 사이트 링크 &gt; <a href="church/" class="church-site-link">링크</a>');
   const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">답장</button><button type="button" data-compose="replyall" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">전체답장</button><button type="button" data-compose="forward" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">전달</button></div>`;
-  showPanel(`${mailToolbar(isInbox?'받은 메일함':'보낸 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${detailImportant?'is-important':'is-unimportant'}" data-detail-kind="${kind}" data-detail-index="${index}" aria-pressed="${detailImportant}">${detailImportant?'중요':'비중요'}</button><h2>${escapeMail(subject)}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>${escapeMail(from)}</span></div><div class="panel-person">받는 사람 <span>${escapeMail(to)}</span></div></div><div class="panel-body">${attachment?'<div class="attachment">첨부파일 <button type="button" title="첨부파일은 현재 열 수 없습니다">동생의 팔찌 사진 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>':''}${safeBody}</div>`);
+  showPanel(`${mailToolbar(isInbox?'받은 메일함':'보낸 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${detailImportant?'is-important':'is-unimportant'}" data-detail-kind="${kind}" data-detail-index="${index}" aria-pressed="${detailImportant}">${detailImportant?'중요':'비중요'}</button><h2>${escapeMail(subject)}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>${escapeMail(from)}</span></div><div class="panel-person">받는 사람 <span>${escapeMail(to)}</span></div></div><div class="panel-body">${attachment?'<div class="attachment">첨부파일 <button type="button" class="bracelet-attachment" title="동생의 팔찌 사진 열기">동생의 팔찌 사진 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>':''}${safeBody}</div>`);
 }
 
 function openCompose(self=false,to='',subject=''){
@@ -974,7 +974,7 @@ document.querySelectorAll('.nav-action').forEach((btn,i)=>btn.addEventListener('
 // Live clock and date are local to each player's device; mail timestamps still use the saved first launch.
 // Once the player reaches the lock screen, future refreshes resume here.
 const SVTER_LOCK_REACHED_KEY='svter_lock_reached_v1';
-function hasReachedLock(){try{return localStorage.getItem(SVTER_LOCK_REACHED_KEY)==='1'||!!localStorage.getItem('kamille_new_mail_received_v32')||localStorage.getItem('shindo_church_link_unlocked_v30')==='1'||localStorage.getItem('shindo_attachment_unlocked_v31')==='1'}catch(e){return false}}
+function hasReachedLock(){try{return localStorage.getItem(SVTER_LOCK_REACHED_KEY)==='1'||!!localStorage.getItem('kamille_new_mail_received_v32')||localStorage.getItem('shindo_church_link_unlocked_v30')==='1'||localStorage.getItem('shindo_attachment_unlocked_v31')==='1'||localStorage.getItem('shindo_attachment_bracelet_unlocked_v810')==='1'}catch(e){return false}}
 function rememberLockReached(){try{localStorage.setItem(SVTER_LOCK_REACHED_KEY,'1')}catch(e){}}
 const lockScreen=document.getElementById('svter-lock');
 const lockClock=document.getElementById('lock-clock');
@@ -1813,7 +1813,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="browser-v20.js?v=809"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=808"></script><script src="inventory-v109.js?v=807"></script><script>
+</script><script src="browser-v20.js?v=810"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=808"></script><script src="inventory-v109.js?v=807"></script><script>
 (()=>{
  const popup=document.createElement('div');popup.id='v749-sleep-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-labelledby','v749-sleep-copy');
  popup.innerHTML='<div class="v737-mail-popup"><p id="v749-sleep-copy">소집까지 얼마 남지 않았다.<br>이만 잘 시간이다.</p><button type="button">잠드시겠습니까?</button></div>';
