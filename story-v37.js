@@ -19615,16 +19615,164 @@ function v729RetryRecord(records,policy){
  return candidates[0]?.record;
 }
 // Add retry alongside each existing ending's restart without altering its timing.
+// V798: read-only save summaries, derived from the selected historical snapshot.
+// Never temporarily install a snapshot in localStorage to compute a card.
+function v798SavedJson(state,key,fallback){
+ try{const value=JSON.parse(state[key]??'null');return value===null?fallback:value;}catch(_){return fallback;}
+}
+function v798SavedArray(state,key){
+ const value=v798SavedJson(state,key,[]);return Array.isArray(value)?value:[];
+}
+function v798SavedPeople(state,record){
+ const met=new Set(v798SavedArray(state,'shindo_met_characters_v108'));
+ const legacy={석민:'shindo_seokmin_known_v99',찬:'shindo_chan_known_v99',순영:'shindo_soonyoung_known_v105',명호:'shindo_minghao_known_v105'};
+ const has=k=>state[k]==='1';
+ // Match the inventory's prologue fallback without reading the live cursor.
+ const logical=v544LogicalIndex(record.index);
+ for(const [name,flag] of [['승철','reveal'],['지훈','revealJihoon']]){
+  const at=scenes.findIndex(row=>row[flag]);if(at>=0&&logical>=at)met.add(name);
+ }
+ for(const [name,key] of Object.entries(legacy))if(has(key))met.add(name);
+
+ const visits=v798SavedJson(state,V422_MORNING_VISITS_KEY,{});
+ const history=v798SavedArray(state,'shindo_play_history_v107');
+ const validDay=d=>Number.isInteger(d)&&d>=2&&d<=13;
+ const visited=(key,label)=>(Array.isArray(visits?.[key])&&visits[key].some(validDay))||history.some(row=>row?.type==='선택'&&row.label===label&&validDay(Number(row.day)));
+ // The explicit Hansol encounter flag overrides even a stale name in the ledger.
+ const hansol=state.shindo_hansol_encounter_v556;
+ if(hansol==='1')met.add('한솔');
+ else{
+  const eligible=has('shindo_hansol_known_v99')||met.has('한솔');
+  const prayer=visited('prayer:1','기도관 활동: 단상 위 청소')||(state.shindo_day2_morning==='기도관'&&has('shindo_prayer_branch_v99'));
+  const art=validDay(Number(state.shindo_minghao_special_complete_day_v427))||(state.shindo_art_branch_v105==='4'&&visited('art:2','예술당 활동: 캔버스 옮기기'));
+  if(hansol!=='0'&&eligible&&(prayer||art))met.add('한솔');else met.delete('한솔');
+ }
+
+ // Reproduce the existing Joshua identity recovery on the stored timeline.
+ const today=Number(record.day),office=new Set((Array.isArray(visits?.['main:office'])?visits['main:office']:[]).filter(validDay));
+ const officeLabel=(label,day)=>V422_VISIT_LABELS['main:office'].includes(label)||sectionMatchMainHistoryLabel(label,day,'main:office');
+ let officeSeen=false,sameDayCompleted=false;
+ for(const row of history){
+  const day=Number(row?.day);if(!validDay(day)||row?.type!=='선택')continue;
+  const match=officeLabel(String(row.label||''),day);
+  if(match){office.add(day);if(day===today)officeSeen=true;}
+  else if(day===today&&officeSeen)sameDayCompleted=true;
+ }
+ if(state.shindo_day2_morning==='본당'&&has('shindo_main_branch_v160'))office.add(2);
+ const day3History=history.some(row=>Number(row?.day)===3&&row?.type==='선택'&&String(row?.label||'').startsWith('3일차 본당:'));
+ if(state.shindo_day3_location_v219==='본당'&&!day3History&&today<=3&&has(V219_MAIN_KEY))office.add(3);
+ const pastDawn=today>=4&&today<=13&&has('shindo_day3_joshua_intro_needed_v215')&&state.shindo_day3_prayer_result_v215==='참석';
+ if(has('shindo_joshua_known_v160')||(validDay(today)&&([...office].some(d=>d<today)||sameDayCompleted))||pastDawn)met.add('조슈아');
+ return V637_NAMES.filter(name=>met.has(name)).length;
+}
+function v798SavedSummary(record,source){
+ // Auto restores the pre-render checkpoint; manual restores the displayed snapshot.
+ const state=v541NormalizeState(record.type==='manual'?record.state:source.state,record);
+ const evidence=new Set(v798SavedArray(state,'shindo_evidence_items_v105'));
+ const acquired=new Set([...evidence,...v798SavedArray(state,'shindo_sub_items_v474')]);
+ return {
+  people:v798SavedPeople(state,record),
+  ending:V582_ENDING_ITEMS.filter(id=>evidence.has(id)).length,
+  items:[...acquired].filter(id=>typeof id==='string'&&id!=='yellow-key'&&!V582_ENDING_ITEMS.includes(id)).length
+ };
+}
+function v798SaveDay(record){
+ const day=Number(record.day);
+ return Number.isInteger(day)&&day>=1?day+'일차/'+v726Weekday(day):'일차 미확인';
+}
+function v798SaveLocation(record){
+ return (record.place||'장소 미확인')+(record.step&&!(record.type==='auto'&&record.place==='도입')?' · '+record.step+'번째 대사':'');
+}
+function v798SaveStamp(record){
+ const date=new Date(record.createdAt);
+ return Number.isFinite(date.getTime())?date.toLocaleString('ko-KR'):'';
+}
+function v798SaveRows(records,type){
+ // One column. Keep every record (including more than one manual save per day).
+ return records.filter(r=>r.type===type).sort((a,b)=>Number(a.day)-Number(b.day)||Number(b.createdAt)-Number(a.createdAt));
+}
 async function v778ChooseSave(group){
- if(overlay.querySelector('.v778-save-picker'))return;
- const panel=document.createElement('div');panel.className='v778-save-picker';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','시점 선택하여 다시 하기');
- const heading=document.createElement('h3');heading.textContent='시점 선택하여 다시 하기';panel.append(heading);
- const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=e=>{e.stopPropagation();panel.remove();};panel.append(close);
- const list=document.createElement('div');list.className='v778-save-list';list.textContent='저장 목록을 불러오는 중…';panel.append(list);panel.addEventListener('click',e=>e.stopPropagation());overlay.append(panel);
- try{const records=await window.SHINDO_saveArchiveV497.list();if(!panel.isConnected)return;list.replaceChildren();
- for(const type of ['auto','manual']){const title=document.createElement('h4');title.textContent=type==='auto'?'자동저장':'직접저장';list.append(title);const rows=records.filter(r=>r.type===type).sort((a,b)=>Number(b.createdAt)-Number(a.createdAt));if(!rows.length){const empty=document.createElement('p');empty.textContent='저장 기록 없음';list.append(empty);}
- for(const r of rows){const btn=document.createElement('button');btn.type='button';btn.textContent=r.day+'일차 · '+(r.place||'장소 미확인')+(r.step?' · '+r.step+'번째 대사':'')+' · '+new Date(r.createdAt).toLocaleString('ko-KR');try{v4973Validate(r);}catch(_){btn.disabled=true;btn.textContent+=' (복원 불가)';}btn.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;if(!confirm('선택한 시점으로 돌아갑니다. 이후 저장 기록은 삭제됩니다. 계속할까요?'))return;const buttons=[...panel.querySelectorAll('button')];const states=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{await window.SHINDO_v4973Restore(r.id);}catch(err){alert(err.message||'복원에 실패했습니다.');buttons.forEach((b,i)=>b.disabled=states[i]);}};list.append(btn);}}
- }catch(err){list.textContent=err.message||'저장 목록을 불러오지 못했습니다.';}
+ if(overlay.querySelector('.v778-save-picker')||v4973Restoring)return;
+ const create=(tag,cls='',text='')=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
+ const button=(cls,text)=>{const b=create('button',cls,text);b.type='button';return b;};
+ const panel=create('div','v778-save-picker');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','v798-save-heading');panel.tabIndex=-1;
+ const sheet=create('section','v798-save-sheet'),header=create('header','v798-save-header'),heading=create('h3','','시점 선택하여 다시 하기');
+ heading.id='v798-save-heading';
+ const close=button('v798-save-close','닫기');header.append(heading,close);sheet.append(header);
+ const tabs=create('div','v798-save-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','저장 종류');
+ const list=create('div','v778-save-list','저장 목록을 불러오는 중…');list.id='v798-save-list';list.setAttribute('role','tabpanel');
+ const tabButtons={};
+ for(const [type,label] of [['auto','자동저장'],['manual','직접저장']]){
+  const tab=button('v798-save-tab',label);tab.id='v798-tab-'+type;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',list.id);tab.setAttribute('aria-selected',String(type==='auto'));tab.tabIndex=type==='auto'?0:-1;tab.disabled=true;tabButtons[type]=tab;tabs.append(tab);
+ }
+ list.setAttribute('aria-labelledby',tabButtons.auto.id);
+ sheet.append(tabs,list);panel.append(sheet);
+ const end=group?.closest('.shindo-ending'),oldInert=end?.inert,priorFocus=document.activeElement;
+ let modal=null,busy=false,records=[],activeTab='auto';
+ const dismiss=()=>{if(busy)return;if(modal){modal.cancel();return;}panel.remove();if(end)end.inert=oldInert;if(priorFocus?.isConnected)priorFocus.focus({preventScroll:true});};
+ close.onclick=dismiss;
+ const openConfirm=(record,trigger)=>{
+  if(modal||busy||v4973Restoring)return;
+  const layer=create('div','v798-confirm-layer'),card=create('section','v798-confirm-card');
+  card.setAttribute('role','alertdialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','v798-confirm-title');card.setAttribute('aria-describedby','v798-confirm-note');
+  const title=create('h3','',v798SaveDay(record)+'로 이동하시겠습니까?');title.id='v798-confirm-title';
+  const destination=create('p','v798-confirm-destination',v798SaveLocation(record));
+  const note=create('p','v798-confirm-note','이 시점 이후의 저장 기록은 삭제됩니다.');note.id='v798-confirm-note';
+  const actions=create('div','v798-confirm-actions'),cancel=button('v798-confirm-cancel','취소'),accept=button('v798-confirm-accept','이동');
+  actions.append(cancel,accept);card.append(title,destination,note,actions);layer.append(card);panel.append(layer);sheet.inert=true;
+  const dismissConfirm=()=>{if(busy)return;layer.remove();modal=null;sheet.inert=false;if(trigger.isConnected)trigger.focus({preventScroll:true});};
+  modal={layer,card,cancel:dismissConfirm};cancel.onclick=dismissConfirm;
+  accept.onclick=async()=>{
+   if(busy||v4973Restoring)return;
+   busy=true;cancel.disabled=accept.disabled=true;accept.textContent='이동 중…';
+   try{await window.SHINDO_v4973Restore(record.id);}
+   catch(err){busy=false;cancel.disabled=accept.disabled=false;accept.textContent='이동';note.textContent=err.message||'복원에 실패했습니다. 다시 시도해 주세요.';}
+  };
+  cancel.focus({preventScroll:true});
+ };
+ const renderList=type=>{
+  activeTab=type;
+  for(const [name,tab] of Object.entries(tabButtons)){tab.setAttribute('aria-selected',String(name===type));tab.tabIndex=name===type?0:-1;}
+  list.setAttribute('aria-labelledby',tabButtons[type].id);list.replaceChildren();list.scrollTop=0;
+  const rows=v798SaveRows(records,type);
+  if(!rows.length){list.append(create('p','v798-save-empty','저장 기록 없음'));return;}
+  for(const r of rows){
+   let summary=null,valid=true,source;try{source=v4973Validate(r);}catch(_){valid=false;}
+   if(valid)try{summary=v798SavedSummary(r,source);}catch(_){/* A summary failure never blocks an otherwise valid save. */}
+   const row=create('article','v798-save-row'),body=create('div','v798-save-body');
+   const day=create('strong','v798-save-day',v798SaveDay(r));
+   const stats=create('div','v798-save-stats');
+   for(const [label,value] of [['캐릭터',summary?summary.people+'/13':'—'],['엔딩아이템',summary?summary.ending+'/10':'—'],['일반 아이템',summary?summary.items+'개':'—']]){
+    const metric=create('span','v798-save-metric');metric.append(create('span','',label),create('b','',value));stats.append(metric);
+   }
+   const stamp=v798SaveStamp(r),meta=create('div','v798-save-meta',v798SaveLocation(r)+(stamp?' · '+stamp:'')+(!valid?' · 복원 불가':''));
+   body.append(day,stats,meta);
+   const move=button('v798-save-move','이동');move.disabled=!valid;move.setAttribute('aria-label',v798SaveDay(r)+' '+v798SaveLocation(r)+' 이동');
+   move.onclick=()=>openConfirm(r,move);row.append(body,move);list.append(row);
+  }
+ };
+ for(const [type,tab] of Object.entries(tabButtons))tab.onclick=()=>{if(!modal&&!busy)renderList(type);};
+ panel.addEventListener('click',e=>e.stopPropagation());
+ panel.addEventListener('keydown',e=>{
+  // Stop the game's document-level Enter/Space handler from intercepting controls.
+  e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();dismiss();return;}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&Object.values(tabButtons).includes(e.target)&&!modal&&!busy){
+   e.preventDefault();const next=activeTab==='auto'?'manual':'auto';renderList(next);tabButtons[next].focus();return;
+  }
+  if(e.key!=='Tab')return;
+  const scope=modal?modal.card:sheet,focusable=[...scope.querySelectorAll('button:not([disabled])')].filter(b=>b.tabIndex!==-1);
+  if(!focusable.length){e.preventDefault();return;}
+  if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1).focus();}
+  else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0].focus();}
+ });
+ if(end)end.inert=true;
+ overlay.append(panel);close.focus({preventScroll:true});
+ try{
+  records=await window.SHINDO_saveArchiveV497.list();if(!panel.isConnected)return;
+  for(const tab of Object.values(tabButtons))tab.disabled=false;
+  renderList('auto');
+ }catch(err){if(panel.isConnected){list.replaceChildren(create('p','v798-save-empty',err.message||'저장 목록을 불러오지 못했습니다.'));}}
 }
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
@@ -19650,10 +19798,37 @@ function v4973AttachEndingButtons(){
  }
 }
 const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textContent=`
-#shindo-vn .v778-save-picker{position:absolute;z-index:99999;inset:8% max(12px,calc((100% - 560px)/2));background:#191919;color:white;border:1px solid #777;padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;box-sizing:border-box}
-#shindo-vn .v778-save-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
-#shindo-vn .v778-save-picker button{background:#292929;color:white;border:1px solid #777;padding:10px;cursor:pointer;font:inherit;white-space:normal}
+#shindo-vn .v778-save-picker{position:absolute;z-index:99999;inset:0;background:rgba(0,0,0,.84);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box;cursor:default;color:#fff;text-align:left}
+#shindo-vn .v798-save-sheet{width:min(100%,560px);max-height:min(84vh,760px);max-height:min(84dvh,760px);min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:13px;padding:18px;border:1px solid #3a3a3a;border-radius:14px;background:#0d0d0d;overflow:hidden}
+#shindo-vn .v798-save-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+#shindo-vn .v798-save-header h3{font-size:18px;font-weight:700;line-height:1.3;margin:0;letter-spacing:-.03em}
+#shindo-vn .v778-save-picker button{box-sizing:border-box;min-height:44px;background:#242424;color:#fff;border:1px solid #494949;border-radius:999px;padding:8px 15px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;touch-action:manipulation}
+#shindo-vn .v778-save-picker button:not(:disabled):hover{background:#333;border-color:#888}
+#shindo-vn .v778-save-picker button:focus-visible{outline:2px solid #ddd;outline-offset:2px}
 #shindo-vn .v778-save-picker button:disabled{opacity:.45;cursor:default}
+#shindo-vn .v778-save-picker .v798-save-close{min-width:62px}
+#shindo-vn .v798-save-tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:4px;border-radius:999px;padding:4px;background:#191919}
+#shindo-vn .v798-save-tabs .v798-save-tab{border-color:transparent;background:transparent;color:#aaa}
+#shindo-vn .v798-save-tabs .v798-save-tab[aria-selected="true"]{background:#363636;border-color:#555;color:#fff}
+#shindo-vn .v778-save-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent}
+#shindo-vn .v798-save-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;flex:none;padding:12px;border:1px solid #383838;border-radius:9px;background:#191919}
+#shindo-vn .v798-save-body{display:flex;flex-direction:column;min-width:0;gap:6px}
+#shindo-vn .v798-save-day{font-size:17px;font-weight:700;line-height:1.25;color:#fff;letter-spacing:-.03em}
+#shindo-vn .v798-save-stats{display:flex;flex-wrap:wrap;gap:3px 11px;line-height:1.45;color:#b7b7b7;font-size:12px}
+#shindo-vn .v798-save-metric{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+#shindo-vn .v798-save-metric b{color:#fff;font-weight:650;font-variant-numeric:tabular-nums}
+#shindo-vn .v798-save-meta{font-size:11px;line-height:1.4;color:#999;overflow-wrap:anywhere}
+#shindo-vn .v798-save-row .v798-save-move{min-width:59px;background:#262626}
+#shindo-vn .v798-save-empty{padding:24px 6px;text-align:center;font-size:14px;color:#aaa;margin:0}
+#shindo-vn .v798-confirm-layer{position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#shindo-vn .v798-confirm-card{width:min(100%,420px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#242424;border:1px solid #555;border-radius:16px;padding:22px;text-align:center}
+#shindo-vn .v798-confirm-card h3{margin:0;line-height:1.45;font-size:18px;font-weight:700;word-break:keep-all}
+#shindo-vn .v798-confirm-card p{margin:0;line-height:1.5;font-size:13px;word-break:keep-all;color:#bcbcbc;overflow-wrap:anywhere}
+#shindo-vn .v798-confirm-card .v798-confirm-destination{color:#eee}
+#shindo-vn .v798-confirm-actions{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#shindo-vn .v798-confirm-actions .v798-confirm-accept{background:#9b1717;border-color:#c33a3a;color:white}
+#shindo-vn .v798-confirm-actions .v798-confirm-accept:not(:disabled):hover{background:#b22323;border-color:#d64a4a}
+@media(max-width:430px){#shindo-vn .v798-save-sheet{padding:12px;gap:10px;max-height:90vh;max-height:90dvh}#shindo-vn .v798-save-header h3{font-size:16px}#shindo-vn .v798-save-row{padding:10px;gap:8px}#shindo-vn .v798-save-day{font-size:16px}#shindo-vn .v798-save-stats{font-size:11px;gap:3px 9px}#shindo-vn .v798-save-row .v798-save-move{min-width:52px;padding:8px 10px}}
 #shindo-vn .v4973-restart-group{position:absolute;top:calc(50% + 115px);left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;justify-content:center;max-width:96vw}
 #shindo-vn .v4973-restart-group .shindo-restart{position:static;transform:none;white-space:nowrap}
 #shindo-vn .v4973-restart-group .shindo-restart:disabled{opacity:.45;cursor:default}
