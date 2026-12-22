@@ -22710,18 +22710,19 @@ const V805_HINT_CONDITIONS=Object.freeze({
  #shindo-phone-panel .h805-art{position:relative;display:grid;place-items:center;aspect-ratio:3/2;margin:0;min-width:0;background:#191919;color:#555;border-radius:7px;overflow:hidden;text-align:center;font-size:clamp(13px,2.5vw,22px);font-weight:700}
  #shindo-phone-panel .h805-art.known{color:#D50000}
  #shindo-phone-panel .h805-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#191919}
- #shindo-phone-panel .h805-info{min-width:0;display:flex;flex-direction:column;gap:4px;padding:3px 0}
- #shindo-phone-panel .h805-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
- #shindo-phone-panel .h805-title{margin:0;min-width:0;flex:1 1 auto;font-size:18px;line-height:1.25;font-weight:700;color:#fff;overflow-wrap:anywhere}
+ #shindo-phone-panel .h805-info{min-width:0;display:flex;flex-direction:column;gap:4px;padding:0;align-self:center}
+ #shindo-phone-panel .h805-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;min-height:32px}
+ #shindo-phone-panel .h805-title{margin:0;min-width:0;flex:1 1 auto;display:flex;align-items:center;min-height:32px;font-size:18px;line-height:1.25;font-weight:700;color:#fff;overflow-wrap:anywhere}
  #shindo-phone-panel .h805-toggle{flex:0 0 auto;border:0;border-radius:999px;background:#191919;color:#fff;padding:5px 15px;min-height:32px;font:700 12px/1.2 Pretendard,sans-serif;letter-spacing:-.04em;white-space:nowrap;cursor:pointer;touch-action:manipulation}
  #shindo-phone-panel .h805-toggle:focus-visible,#shindo-phone-panel .h805-conditions:focus-visible{outline:2px solid #fff;outline-offset:2px}
  #shindo-phone-panel .h805-toggle:hover{background:#101010}
- #shindo-phone-panel .h805-conditions{box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0;color:#888888;font-size:12px;line-height:1.35}
+ #shindo-phone-panel .h805-conditions{box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0;min-height:calc(2.7em + 2px);color:#888888;font-size:12px;line-height:1.35}
  #shindo-phone-panel .h805-condition{flex:none;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:#888888}
  #shindo-phone-panel .h805-conditions.is-scrollable{max-height:35px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#666 #2C2C2C;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
  #shindo-phone-panel .h805-conditions.is-scrollable::-webkit-scrollbar{width:4px}
  #shindo-phone-panel .h805-conditions.is-scrollable::-webkit-scrollbar-thumb{background:#666;border-radius:4px}
  @media(max-width:480px){#shindo-phone-panel .h805-card{gap:9px;padding:8px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+ #shindo-phone-panel .h805-header,#shindo-phone-panel .h805-title{min-height:30px}
  #shindo-phone-panel .h805-title{font-size:15px}
  #shindo-phone-panel .h805-toggle{min-height:30px;padding:4px 12px;font-size:11px}
  #shindo-phone-panel .h805-conditions{font-size:12px}}
