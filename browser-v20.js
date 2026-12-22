@@ -27,7 +27,7 @@ function placeChrome(){if(mobileChrome.matches){if(bar.parentNode!==document.bod
 placeChrome();
 mobileChrome.addEventListener?.('change',placeChrome);
 const view=document.createElement('div');view.id='sh-browserview';view.innerHTML='<div class="sh-view-inner"><div class="sh-view-head"><div class="sh-view-titles"><h2 id="sh-view-title">새 탭 열기</h2><p id="sh-view-description" class="sh-view-description"></p></div><button type="button" class="sh-return" id="sh-view-return">← 돌아가기</button></div><div class="sh-view-section" id="sh-view-section"></div><div class="sh-list" id="sh-list"></div><div class="sh-list-add-wrap" id="sh-list-add-wrap"></div></div>';main.append(view);
-const church=document.createElement('div');church.id='sh-church-layer';church.innerHTML='<iframe id="sh-church-frame" src="church/?v=737" title="카밀레교 홈페이지"></iframe>';main.append(church);
+const church=document.createElement('div');church.id='sh-church-layer';church.innerHTML='<iframe id="sh-church-frame" src="church/?v=811" title="카밀레교 홈페이지"></iframe>';main.append(church);
 const documentLayer=document.createElement('div');documentLayer.id='sh-document-layer';documentLayer.innerHTML='<img src="shindo_application.png" alt="카밀레교 신도 신청서">';main.append(documentLayer);
 const toast=document.createElement('div');toast.id='sh-toast';toast.textContent='아직 이용할 수 없습니다.';document.body.append(toast);
 // V245: No artificial loading overlay for mail clicks, church navigation or tab changes.
@@ -92,7 +92,7 @@ const byId=id=>document.getElementById(id);
 const titleOf=t=>t.type==='mail'?'SVTER 메일함':t.type==='church'?'카밀레교':isDocumentType(t.type)?attachmentInfo[t.type].title:'새 탭 열기';
 const urlOf=t=>t.type==='mail'?mailAddress():t.type==='church'?churchAddress():isDocumentType(t.type)?attachmentInfo[t.type].address:'새 탭 열기';
 function mailAddress(){const panel=byId('mail-panel');if(!panel||!panel.classList.contains('active'))return 'mail.svter.com/mailinventory';if(panel.querySelector('.send-confirm'))return 'mail.svter.com/send';if(panel.querySelector('.compose-area'))return panel.querySelector('#compose-to')?.readOnly?'mail.svter.com/myself-send':'mail.svter.com/send-edit';const detail=panel.querySelector('[data-detail-kind]');if(detail)return 'mail.svter.com/'+(detail.dataset.detailKind==='sent'?'outbox':'inbox')+String(Number(detail.dataset.detailIndex)+1).padStart(2,'0');return 'mail.svter.com/mailinventory'}
-function churchAddress(){try{const doc=byId('sh-church-frame').contentDocument;const hash=byId('sh-church-frame').contentWindow.location.hash;const p=decodeURIComponent(hash.replace(/^#/,''));const m={'카밀레교의 소명':'info01','카밀레교의 역사':'info02','자주 묻는 질문':'info02','카밀레교의 교리':'info03','신도 등록':'newfam01','신도 새 모임':'newfam02','카밀레교 지도':'newfam03','예배 시간':'cele01','기도회 안내':'cele02','고해성사 안내':'cele03','교회 수련회':'training01','새 신도 환영회':'training02','교리대학':'training03'};return 'www.KamilleChurch.net/'+(m[p]||'home')}catch(e){return 'www.KamilleChurch.net/home'}}
+function churchAddress(){try{const doc=byId('sh-church-frame').contentDocument;const hash=byId('sh-church-frame').contentWindow.location.hash;const p=decodeURIComponent(hash.replace(/^#/,''));const m={'카밀레교의 소명':'info01','카밀레교의 역사':'info02','자주 묻는 질문':'info02','카밀레교의 교리':'info03','신도 등록':'newfam01','신도 새 모임':'newfam02','카밀레교 지도':'newfam03'};return 'www.KamilleChurch.net/'+(m[p]||'home')}catch(e){return 'www.KamilleChurch.net/home'}}
 // V251 — Show every real saved browser tab on the PC top strip, not only
 // the currently active page. The temporary V250 utility tab is separate.
 let renderedTabIds='';
