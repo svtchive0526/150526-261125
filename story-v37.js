@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -7257,7 +7257,7 @@ const V625_SKIP_UNLOCK='shindo_skip_ending_unlocked_v625';
 const V739_COLLECTION_PREFIX='shindo_ending_collection_v739_';
 const V739_COLLECTION=[
  [['salvation','구원'],['flight','도주'],['judgment','심판'],['escape','탈출']],
- [['gyeolsok','결속'],['dogodai','독고다이'],['gyeollyeol','결렬'],['gaekgi','객기'],['doksil','독실'],['tongkwae','통쾌'],['wiban','위반'],['hyungje','형제'],['sunjik','순직'],['revenge','복수'],['rapture','휴거'],['jilsi','질시'],['fanatic','광신도'],['mollak','몰락'],['shortfall','미달'],['gunshot','총살'],['opan','오판']]
+ [['gyeolsok','결속'],['dogodai','독고다이'],['gyeollyeol','결렬'],['gaekgi','객기'],['doksil','독실'],['tongkwae','통쾌'],['wiban','위반'],['hyungje','형제'],['sunjik','순직'],['revenge','복수'],['rapture','휴거'],['jilsi','질시'],['fanatic','광신도'],['mollak','몰락'],['shortfall','미달'],['gunshot','총살'],['opan','오판'],['haego','해고']]
 ];
 const V739_COLLECTION_IDS=new Set(V739_COLLECTION.flat().map(([id])=>id));
 function v739Unlocked(id){
@@ -7271,7 +7271,7 @@ function v739MarkEnding(end,id){
  try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
 }
 // V796: authored transparent ending-name art; original narrative, title timing and archive stay unchanged.
-const V796_ENDING_TITLES=Object.freeze({"jilsi":["질시","jilsi.png"],"doksil":["독실","doksil.png"],"escape":["탈출","escape.png"],"salvation":["구원","salvation.png"],"opan":["오판","opan.png"],"tongkwae":["통쾌","tongkwae.png"],"shortfall":["미달","shortfall.png"],"gunshot":["총살","gunshot.png"],"sunjik":["순직","sunjik.png"],"dogodai":["독고다이","dogodai.png"],"gyeollyeol":["결렬","gyeollyeol.png"],"gyeolsok":["결속","gyeolsok.png"],"hyungje":["형제","hyungje.png"],"wiban":["위반","wiban.png"],"gaekgi":["객기","gaekgi.png"],"judgment":["심판","judgment.png"],"revenge":["복수","revenge.png"],"fanatic":["광신도","fanatic.png"],"flight":["도주","flight.png"],"rapture":["휴거","rapture.png"],"mollak":["몰락","mollak.webp"]});
+const V796_ENDING_TITLES=Object.freeze({"jilsi":["질시","jilsi.png"],"doksil":["독실","doksil.png"],"escape":["탈출","escape.png"],"salvation":["구원","salvation.png"],"opan":["오판","opan.png"],"tongkwae":["통쾌","tongkwae.png"],"shortfall":["미달","shortfall.png"],"gunshot":["총살","gunshot.png"],"sunjik":["순직","sunjik.png"],"dogodai":["독고다이","dogodai.png"],"gyeollyeol":["결렬","gyeollyeol.png"],"gyeolsok":["결속","gyeolsok.png"],"hyungje":["형제","hyungje.png"],"wiban":["위반","wiban.png"],"gaekgi":["객기","gaekgi.png"],"judgment":["심판","judgment.png"],"revenge":["복수","revenge.png"],"fanatic":["광신도","fanatic.png"],"flight":["도주","flight.png"],"rapture":["휴거","rapture.png"],"mollak":["몰락","mollak.webp"],"haego":["해고","haego.png"]});
 function v796InstallEndingTitle(end){
  const entry=V796_ENDING_TITLES[end?.dataset.v739EndingId];
  if(!entry)return false;
@@ -7296,9 +7296,9 @@ function v796InstallEndingTitle(end){
 }
 // V740: reuse only existing route artwork; resolve late-bound constants at render time.
 function v740EndingArt(id){
- return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,dogodai:'story-illustrations/ending-jeonghan-v504.png',gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png'})[id]||'';
+ return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,dogodai:'story-illustrations/ending-jeonghan-v504.png',gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png',haego:V797_HAEGO_ART})[id]||'';
 }
-const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이다.", "flight": "가까스로 도주했다. 나도, 조슈아도.", "judgment": "오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-", "escape": "살아나왔다, 이걸로 된 걸까?", "gyeolsok": "거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.\n그 속에서 행복하기만 하다면.", "dogodai": "내민 손을 제때 잡는 것도 능력이다.", "gyeollyeol": "설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.\n\n들켰다. 다음에는 신중하기를.", "gaekgi": "중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.", "doksil": "신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.", "tongkwae": "사람이 하고 싶은 말은 하고 살아야지!\n물론 그러다 죽을 수도 있긴 하지만.", "wiban": "공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.", "hyungje": "보고 있어? 내가 네 복수를 했어.\n다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…", "sunjik": "정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.", "revenge": "등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.", "rapture": "인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?", "jilsi": "밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.", "fanatic": "도덕과 판단을 포기했다.\n무감각하다.\n행복하다.", "mollak": "아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.", "shortfall": "우리의 믿음을 허물기에 당신은 한참 부족합니다.", "gunshot": "잘 도망쳤어야지.", "opan": "탈출로 위치를 헷갈리면 어떡하니 봉봉아…"};
+const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이다.", "flight": "가까스로 도주했다. 나도, 조슈아도.", "judgment": "오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-", "escape": "살아나왔다, 이걸로 된 걸까?", "gyeolsok": "거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.\n그 속에서 행복하기만 하다면.", "dogodai": "내민 손을 제때 잡는 것도 능력이다.", "gyeollyeol": "설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.\n\n들켰다. 다음에는 신중하기를.", "gaekgi": "중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.", "doksil": "신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.", "tongkwae": "사람이 하고 싶은 말은 하고 살아야지!\n물론 그러다 죽을 수도 있긴 하지만.", "wiban": "공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.", "hyungje": "보고 있어? 내가 네 복수를 했어.\n다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…", "sunjik": "정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.", "revenge": "등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.", "rapture": "인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?", "jilsi": "밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.", "fanatic": "도덕과 판단을 포기했다.\n무감각하다.\n행복하다.", "mollak": "아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.", "shortfall": "우리의 믿음을 허물기에 당신은 한참 부족합니다.", "gunshot": "잘 도망쳤어야지.", "opan": "탈출로 위치를 헷갈리면 어떡하니 봉봉아…", "haego": "어 엄마 나 잠깐 본가에 좀 머무르려고."};
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
  const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
@@ -8139,6 +8139,8 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ v797Sync(scenes[index]);
+ if(scenes[index]?.v797Haego&&v797Prepare(scenes[index]))return;
  v759CaptureOpening(index);
  if(v757Prepare(scenes[index]))return;
  if(scenes[index]?.v765Day4Common)localStorage.setItem('shindo_current_story_day_v109','4');
@@ -11314,6 +11316,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
+ if(scenes[index]?.v797Haego&&['v797-haego-art','v797-haego-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.v672Mail==='play'||scenes[index]?.kind==='v695-control')return;
  if(v4973Restoring||scenes[index]?.kind==='v653-control'||scenes[index]?.v687Art||scenes[index]?.v687Ending||scenes[index]?.kind==='v687-choice')return;
  if(index===V312_DAY4_JOSHUA_END-1 && vnTypingTimer===null && !locked){locked=false;index=V312_DAY4_JOSHUA_END;save();render();return;}
@@ -17955,7 +17958,7 @@ function v589CompleteTestRestore(){
 function v585ReadTest(){try{return JSON.parse(localStorage.getItem(V585_TEST)||'null')}catch(_){return null}}
 function v585StartTest(count,dead,missing,joshuaAffinity=100){
  if(v585Testing()){alert("현재 테스트를 종료한 후 새 테스트를 시작해 주세요.");return;}
- count=Math.max(1,Math.min(10,Number(count)||1));
+ count=Math.max(0,Math.min(10,Number.isFinite(Number(count))?Math.floor(Number(count)):1));
  try{if(!v585Testing()){
   const session={};for(const k of [V4973_RESUME,'svter_v4972_cursor'])session[k]=sessionStorage.getItem(k);
   localStorage.setItem(V585_TEST,JSON.stringify({state:v4973RawState(),session}));
@@ -18067,7 +18070,7 @@ function v585InstallFeedback(){
  const panel=document.getElementById('shindo-feedback');if(!panel||panel.querySelector('#v585-test-panel'))return;
  const section=document.createElement('section');section.id='v585-test-panel';
  section.style.cssText='width:min(100%,540px);margin:30px auto 0;padding:18px;border:1px solid #819e85;border-radius:10px;background:white;display:grid;gap:12px;color:#222';
- section.innerHTML='<strong>12일차 탈출 테스트 (149번)</strong><label>엔딩아이템 개수 <select id="v585-count">'+Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}개</option>`).join('')+'</select></label><label>조슈아 친밀도 <select id="v602-joshua-affinity">'+Array.from({length:101},(_,i)=>`<option value="${i}"${i===100?' selected':''}>${i}</option>`).join('')+'</select></label><label><input type="checkbox" id="v585-dead"> 준휘 사망 판정</label><label><input type="checkbox" id="v585-missing"> 민규 실종 처리</label><button type="button" id="v585-launch">149번부터 테스트</button><button type="button" id="v585-exit">테스트 종료 · 기존 진행 복원</button><small>테스트는 일반 저장 목록과 분리됩니다.</small>';
+ section.innerHTML='<strong>12일차 탈출 테스트 (149번)</strong><label>엔딩아이템 개수 <select id="v585-count">'+Array.from({length:11},(_,i)=>`<option value="${i}"${i===1?' selected':''}>${i}개</option>`).join('')+'</select></label><label>조슈아 친밀도 <select id="v602-joshua-affinity">'+Array.from({length:101},(_,i)=>`<option value="${i}"${i===100?' selected':''}>${i}</option>`).join('')+'</select></label><label><input type="checkbox" id="v585-dead"> 준휘 사망 판정</label><label><input type="checkbox" id="v585-missing"> 민규 실종 처리</label><button type="button" id="v585-launch">149번부터 테스트</button><button type="button" id="v585-exit">테스트 종료 · 기존 진행 복원</button><small>테스트는 일반 저장 목록과 분리됩니다.</small>';
  panel.querySelector('.sf-bottom')?.after(section);
  section.querySelector('#v585-launch').onclick=()=>v585StartTest(section.querySelector('#v585-count').value,section.querySelector('#v585-dead').checked,section.querySelector('#v585-missing').checked,section.querySelector('#v602-joshua-affinity').value);
  section.querySelector('#v585-exit').onclick=()=>{if(v585Testing())v585ExitTest();};
@@ -19354,7 +19357,7 @@ function v4972EntryHook(scene){
      (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
   const prior=v4972Cursor();
   const opening=v751DayOpening(index);
-  const match=opening?[index,'도입',opening]:scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v4972Entries().find(([at])=>at===index);
+  const match=opening?[index,'도입',opening]:scene.v797Entry?[index,scene.v797Entry,scene.storyDay]:scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v4972Entries().find(([at])=>at===index);
   const day=opening|| (match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day()));
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
@@ -20376,6 +20379,8 @@ function v652Find(group,after,count,explored){
 }
 function v652Entry(delayed=false){
  if(delayed)localStorage.setItem('shindo_v701_delayed_escape','1');else localStorage.removeItem('shindo_v701_delayed_escape');
+ // V797: zero ending evidence overrides both final escape routes.
+ const haego=v797HaegoEntry(delayed?13:12,v582EndingCount());if(haego!==null)return haego;
  // V703: police-contact escape with no effective surviving officer enters fanatic ending.
  if(!v441PoliceContact())return v582EndingCount()<6?V637_AT(823):V585_AT(158);
  if(v684People().length===0&&v524State()?.phase!=='active')return V653_AT(1);
@@ -22435,10 +22440,10 @@ function v788Guide(id){
  function police(coop=true){rule('2일차 승관에게 기자 신분을 말한다.',pol);if(coop)rule('경찰의 협력 제안을 승낙한다.',get('shindo_police_coop_v178')==='1')}
  function general(){rule('2일차 승관에게 기자 신분을 말하지 않는다.',get('shindo_seungkwan_truth_branch_v177')==='2')}
  function evidence(){rule('엔딩아이템 6개 이상 수집',count>=6,count+' / 10')}
- function attempt(){rule('12일차에 바로 탈출하거나 하루 더 머물고 13일차에 탈출을 시도한다.',!!(scenes[index]?.v652Seq||scenes[index]?.v587Seq||scenes[index]?.v585Seq>=158&&scenes[index]?.v585Seq<=281||now))}
+ function attempt(){rule('12일차에 바로 탈출하거나 하루 더 머물고 13일차에 탈출을 시도한다.',!!(scenes[index]?.v797Haego||scenes[index]?.v652Seq||scenes[index]?.v587Seq||scenes[index]?.v585Seq>=158&&scenes[index]?.v585Seq<=281||now))}
  function failedDoor(){section('교주실 도어락');rule('10~11일차 야간순찰 중 교주실 탐색 또는 최종 탈출에서 비밀번호를 3회 틀린다.',[mail,door,v554State()].some(s=>s.failures>=3));rule('준휘 '+(id==='doksil'?'사망':'생존'),dead('준휘')===(id==='doksil'))}
  function route(){rule('준휘 생존 시 10초 안에 [쓰레기장에 있다.] 선택. 사망 시 자동 통과',dead('준휘')||did('쓰레기장에 있다.')||!!door.startedAt);rule('교주실 도어락을 3회 이내에 연다.',door.opened)}
- function team(){police();rule('참여 가능한 경찰 '+(id==='judgment'?'4명':'1~3명')+' 유지',id==='judgment'?n===4:n>0&&n<4,n+' / 4');section('정한·순영·석민·승관 중 친밀도가 잠기거나 구출에 실패한 석민은 제외합니다. 증거 개수 제한은 없습니다.');attempt();rule('교주실 도어락을 3회 이내에 연다.',mail.opened);rule('순영 생존 시 [내가 메일을 보낸다.] 선택. 맡겼다면 [그냥 내가 하자.]로 변경',dead('순영')||mail.mailChoice===0||mail.v687Decision===0);rule('100초 안에 메일 전송 완료. 전송에 15초가 걸립니다.',result?.success);rule('경찰과 함께 탈출 성공',now||scenes[index]?.v684Escape)}
+ function team(){police();rule('참여 가능한 경찰 '+(id==='judgment'?'4명':'1~3명')+' 유지',id==='judgment'?n===4:n>0&&n<4,n+' / 4');section('정한·순영·석민·승관 중 친밀도가 잠기거나 구출에 실패한 석민은 제외합니다. 0개일 경우 해고 엔딩으로 분기합니다.');rule('엔딩아이템 1개 이상 수집',count>=1,count+' / 10');attempt();rule('교주실 도어락을 3회 이내에 연다.',mail.opened);rule('순영 생존 시 [내가 메일을 보낸다.] 선택. 맡겼다면 [그냥 내가 하자.]로 변경',dead('순영')||mail.mailChoice===0||mail.v687Decision===0);rule('100초 안에 메일 전송 완료. 전송에 15초가 걸립니다.',result?.success);rule('경찰과 함께 탈출 성공',now||scenes[index]?.v684Escape)}
  section('진입 조건');
  switch(id){
  case 'salvation':case 'flight':
@@ -22449,15 +22454,16 @@ function v788Guide(id){
  rule('교주실의 네 곳을 모두 조사한다.',v587Visited().length===4,v587Visited().length+' / 4');
  rule('계단으로 숨는다.',door.escapeHide==='stairs');rule('사무실에 숨는다.',door.stairsExit==='office');rule('탈출로를 뚫는다.',door.finalExit==='exit');rule('최종 탈출 성공',now||scenes[index]?.v587Seq>=694&&scenes[index]?.v587Seq<=696);break;
  case 'judgment':case 'escape':team();break;
- case 'shortfall':general();rule('엔딩아이템 5개 이하',count<6,count+' / 10');attempt();break;
+ case 'shortfall':general();rule('엔딩아이템 1~5개 수집',count>=1&&count<6,count+' / 10');attempt();break;
+ case 'haego':rule('엔딩아이템 0개 수집',count===0,count+' / 10');attempt();section('일반루트와 경찰루트 모두 해당합니다. 일반 아이템은 증거 개수에 포함되지 않습니다.');break;
  case 'opan':general();evidence();attempt();rule('준휘 생존',!dead('준휘'));rule('탈출로 질문에서 [본당에 있다.] 또는 [생활관 뒤에 있다.] 선택, 혹은 10초 초과',did('본당에 있다.')||did('생활관 뒤에 있다.')||now);break;
  case 'gunshot':section('방법 1 · 일반루트');general();evidence();attempt();route();section('아래 중 하나만 해당해도 진입');
  rule('교주실 조사 중 선택 제한시간 10초 초과',scenes[index]?.v587Seq===491&&!door.escapeHide);
  rule('[옆방에 숨는다.] 선택 또는 10초 초과',door.escapeHide==='room');
  rule('계단에 숨은 뒤 [유리창을 깨고 나간다.] 선택 또는 10초 초과',door.stairsExit==='window');
  rule('사무실에 숨은 뒤 [정문을 넘는다.] 선택 또는 10초 초과',door.finalExit==='gate');
- section('방법 2 · 경찰루트');police();rule('경찰이 한 명 이상 참여',n>0);rule('최종 탈출 중 도어락 해제',mail.opened);rule('직접 메일을 보내되 100초 안에 전송을 마치지 못한다.',result?.success===false);break;
- case 'gaekgi':police();rule('순영 생존',!dead('순영'));attempt();rule('교주실 도어락 해제',mail.opened);rule('순영이 메일을 보낸다.',mail.mailChoice===1);rule('에이 이 정도는 하겠지.',mail.v687Decision===1);break;
+ section('방법 2 · 경찰루트');police();rule('엔딩아이템 1개 이상 수집',count>=1,count+' / 10');rule('경찰이 한 명 이상 참여',n>0);rule('최종 탈출 중 도어락 해제',mail.opened);rule('직접 메일을 보내되 100초 안에 전송을 마치지 못한다.',result?.success===false);break;
+ case 'gaekgi':police();rule('엔딩아이템 1개 이상 수집',count>=1,count+' / 10');rule('순영 생존',!dead('순영'));attempt();rule('교주실 도어락 해제',mail.opened);rule('순영이 메일을 보낸다.',mail.mailChoice===1);rule('에이 이 정도는 하겠지.',mail.v687Decision===1);break;
  case 'dogodai':police(false);rule('2일차 [협력 거절] 선택',get('shindo_police_coop_v178')==='2');break;
  case 'hyungje':case 'gyeolsok':range(4,6);rule('오후 고해소에서 [고발한다.] 선택',branch==='S01'&&+get(V316_PM_DAY_KEY)<=6);
  section('이름이 공개된 인물 중 13초 안에 선택하세요. 시간 초과 시 무작위로 결정됩니다.');
@@ -22477,7 +22483,7 @@ function v788Guide(id){
  rule('정한·순영·석민 중 두 명이 사망한 뒤 남은 한 명을 직접 고발한다.',v524State()||day>=7&&day<=10&&v524Eligible(t,pol,score('승관'),dead));section('공양제에서 세 명 모두 사망하면 진입합니다. 진입 후 승관 친밀도는 재검사하지 않습니다.');break;
  case 'rapture':range(7,11);rule('한솔 생존',!dead('한솔'));affinity('한솔',80);for(const name of ['준휘','명호'])rule(name+' 사망 또는 당일 고발',dead(name)||t===name);rule('조슈아 실종 또는 당일 고발',v513Read('shindo_character_status_v299',{})['조슈아']==='실종'||t==='조슈아');rule('복수 분기가 예약되거나 진행 중이지 않음',!v524State());rule('7~10일차 고해소 종료 또는 11일차에 인물을 고발한 뒤 고해소 종료',v528State()||now);section('11일차에는 [고발한다.]로 대상을 정해야 합니다. 고해소를 나가는 즉시 판정합니다.');break;
  case 'jilsi':rule('오전활동 종료 시 일반 3~10일차, 경찰 3~6·8~10일차',day>=3&&day<=10&&!(day===7&&pol));rule('찬의 부사제 질문에 아직 답하지 않음',!get(V298_JILSI_RESULT_KEY)&&!get(V298_JILSI_DAY_KEY));section('생존하고 실종되지 않은 사제 전원 · 조슈아 제외');for(const name of v299ActivePriests())affinity(name,80);rule('[글쎄요, 저는 그런 건 관심 없어서…] 선택 또는 10초 초과',get(V298_JILSI_RESULT_KEY)==='2');break;
- case 'fanatic':police();rule('복수 전용 스토리 진행 중이 아님',v524State()?.phase!=='active');section('방법 1 · 7~11일차 마지막 경찰 고발 또는 12일차까지 전원 사망');for(const name of V653_POLICE)rule(name+' 사망 또는 공양 예정',dead(name)||t===name&&day>=7&&day<=11);section('방법 2 · 최종 탈출 시도');rule('참여 가능한 경찰 0명. 친밀도 잠금·구출 실패 상태인 석민은 제외',n===0,n+'명');attempt();break;
+ case 'fanatic':police();rule('복수 전용 스토리 진행 중이 아님',v524State()?.phase!=='active');section('방법 1 · 7~11일차 마지막 경찰 고발 또는 12일차까지 전원 사망');for(const name of V653_POLICE)rule(name+' 사망 또는 공양 예정',dead(name)||t===name&&day>=7&&day<=11);section('방법 2 · 최종 탈출 시도');rule('엔딩아이템 1개 이상 수집',count>=1,count+' / 10');rule('참여 가능한 경찰 0명. 친밀도 잠금·구출 실패 상태인 석민은 제외',n===0,n+'명');attempt();break;
  }
  return out;
 }
@@ -22633,6 +22639,82 @@ function v795Next(at){
  if(at<V795_JILSI_INTRO_START||at>=V795_JILSI_INTRO_END)return null;
  return at===V795_JILSI_INTRO_END-1?V299_CHAN_COMMON_START+9:at+1;
 }
+
+// V797: final zero-evidence common ending, independent of police contact.
+// Append rather than renumber old scenes: old saves and checkpoints remain valid.
+const V797_HAEGO_ART='story-illustrations/ending-haego-v797.webp';
+const V797_HAEGO_LINES=[{"kind":"narration","text":"솔직히 물증 하나 없이 돌아가려니 좀 쪽팔리긴 한다.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"v797Entry":"생활관 개인실"},{"kind":"dialogue","text":"13일간 바캉스나 다녀왔냐는 말을 들을지도 몰라.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"아니 나라고 뭐 탱자탱자 놀기만 한 줄 알아?","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"오전에는 신도들과 대화도 나누고!","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"매일 고해성사 거리 만들어내랴, 사제 의심도 피하랴.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"얼마나 힘들었는지 아냐고.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"오후 활동을 좀 대충해서 그렇지.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"마지막으로 나가면서 그런 생각이 들긴 했다.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래도 하나쯤은 뭔가를 가지고 가야 하지 않을까?","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"교주실을 마지막으로 뒤져본다거나….","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"에이 그게 무슨 무모한 생각이야 김봉봉.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"설마 그런 선택을 하는 사람이 있겠냐고.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"죽고 싶어 환장하는 게 아니라면.","v797Haego":true,"v486Story":true,"activityType":"생활관 개인실","backdrop":"bg-bongbong-room.jpg","clearPortrait":true},{"kind":"narration","text":"그러나 돌아가자마자 나는 즉시 해고당했다.","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"v797Entry":"봉봉아티클"},{"kind":"dialogue","text":"아니 봉봉씨 일을 이따구로 해오면 어떡해!!","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장"},{"kind":"dialogue","text":"OO일간 어디 뭐 바캉스 다녀왔어?","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장","boldAll":true},{"kind":"dialogue","text":"팔자 편하네?","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장","boldAll":true},{"kind":"dialogue","text":"아니 그걸 바캉스라고 하시면….","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"따뜻한 침대 있어, 제때 밥 따박따박 나와.","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장","boldAll":true},{"kind":"dialogue","text":"일 안 해도 되고 제때 자서 제때 일어나.","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장","boldAll":true},{"kind":"dialogue","text":"이게 바캉스가 아니면 뭡니까?","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"편집장","boldAll":true},{"kind":"dialogue","text":"…….","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"입이 열 개라도 할 말이 없다.","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true},{"kind":"dialogue","text":"그래 뭐! 위험한 기자 하지 말고 다른 일이나 하자!","v797Haego":true,"v486Story":true,"activityType":"봉봉아티클","backdrop":"bg-epilogue-bongbong-article.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"사무실을 박차고 나왔다.","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true,"v797Entry":"길거리"},{"kind":"narration","text":"남들 다 일하는 시간에 밖에 나와 있으니 묘한 해방감도 들었다.","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true},{"kind":"dialogue","text":"요즘 같은 시대에 평생 직장이 어딨냐!","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"다른 거 하면 되지. 그냥 내 1인분만 하면 되는 거다.","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"dialogue","text":"근데 앞으로 뭐 하고 먹고 살지….","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true,"speaker":"주인공"},{"kind":"narration","text":"올려다본 하늘은 얄미울 만큼 맑았다.","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true},{"kind":"dialogue","text":"…그래도 살아서 나왔으니 됐나.","v797Haego":true,"v486Story":true,"activityType":"길거리","backdrop":"bg-epilogue-street.jpg","clearPortrait":true,"speaker":"주인공"}];
+const V797_HAEGO_START={};
+for(const day of [12,13]){
+ V797_HAEGO_START[day]=scenes.length;
+ for(const row of V797_HAEGO_LINES)scenes.push({...row,storyDay:day,text:row.text.replace('OO일간',String(day+1)+'일간')});
+ scenes.push({kind:'v797-haego-art',text:'',v797Haego:true,v486Story:true,storyDay:day,clearPortrait:true},
+ {kind:'v797-haego-end',text:'',v797Haego:true,v486Story:true,storyDay:day,clearPortrait:true});
+}
+function v797HaegoEntry(day,count){return (day===12||day===13)&&count===0?V797_HAEGO_START[day]:null;}
+function v797Next(at){
+ const row=scenes[at];if(!row?.v797Haego)return null;
+ return ['v797-haego-art','v797-haego-end'].includes(row.kind)?at:at+1;
+}
+let v797ArtLayer=null,v797ArtWatch=null,v797Preload=null;
+function v797ClearArt(){
+ clearTimeout(v797ArtWatch);v797ArtWatch=null;
+ if(v797ArtLayer){v797ArtLayer.remove();v797ArtLayer=null;v573CancelDay11Transition();}
+}
+function v797Sync(row){
+ if(row?.kind!=='v797-haego-art'||!overlay.classList.contains('active'))v797ClearArt();
+ if(!row?.v797Haego)v797Preload=null;
+}
+function v797Prepare(row){
+ localStorage.setItem('shindo_current_story_day_v109',String(row.storyDay));
+ if(row.kind==='v797-haego-art'){v797ShowArt(row);return true;}
+ if(row.kind==='v797-haego-end'){v797ShowEnding(row);return true;}
+ overlay.classList.remove('confession-blackout','v293-day4-title','sleep-fadeout');
+ if(!v797Preload){v797Preload=new Image();v797Preload.src=V797_HAEGO_ART;}
+ return false;
+}
+function v797ShowArt(scene){
+ if(v797ArtLayer?.isConnected)return;
+ v631StopSkip();stopVnTyping(false);v554Hide();locked=true;
+ const layer=document.createElement('div');layer.className='v797-haego-art';
+ layer.style.cssText='position:absolute;inset:0;z-index:10079;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease';
+ const img=document.createElement('img');img.alt='해고 엔딩 일러스트';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1;transition:opacity .65s ease';
+ layer.append(img);overlay.append(layer);v797ArtLayer=layer;
+ let started=false;
+ const active=()=>v797ArtLayer===layer&&layer.isConnected&&scenes[index]===scene&&overlay.classList.contains('active');
+ const begin=()=>{
+  if(started||!active())return;started=true;clearTimeout(v797ArtWatch);v797ArtWatch=null;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!active())return;layer.style.opacity='1';
+   // Hold three full seconds after the entrance fade; then fade the art to black.
+   v573ScheduleDay11(scene,500,()=>{
+    if(!active())return;
+    v573ScheduleDay11(scene,3000,()=>{
+     if(!active())return;img.style.opacity='0';
+     v573ScheduleDay11(scene,650,()=>{
+      if(!active())return;
+      overlay.classList.add('confession-blackout');storyBackdrop.style.opacity='0';
+      layer.remove();v797ArtLayer=null;v471Move(index+1);
+     });
+    });
+   });
+  }));
+ };
+ img.onload=begin;img.onerror=()=>{img.style.visibility='hidden';begin();};
+ v797ArtWatch=setTimeout(begin,10000);img.src=V797_HAEGO_ART;
+ if(img.complete){if(!img.naturalWidth)img.style.visibility='hidden';begin();}
+}
+function v797ShowEnding(scene){
+ if(overlay.querySelector('.v797-haego-ending'))return;
+ v797ClearArt();v631StopSkip();stopGongyangBell();stopVnTyping(false);v554Hide();locked=true;
+ overlay.classList.add('confession-blackout');storyBackdrop.style.opacity='0';
+ const end=document.createElement('div');end.className='shindo-ending v205-ending v797-haego-ending';v739MarkEnding(end,'haego');
+ end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title">해고</h1><p></p></div>';
+ end.querySelector('p').textContent=V742_ENDING_DESCRIPTIONS.haego;v796InstallEndingTitle(end);overlay.append(end);
+ endingTimers.push(setTimeout(()=>{if(end.isConnected)v739ShowCollection(end);},2000));
+ endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);},4000));
+}
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v797ClearArt();}).observe(overlay,{attributes:true,attributeFilter:['class']});
 
 v589CompleteTestRestore();
 v585InstallFeedback();
