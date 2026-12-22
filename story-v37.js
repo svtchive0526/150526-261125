@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v799Next(current)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -8519,7 +8519,7 @@ function v631RenderCore(){
  // day to 4 merely because the former Day-4 library script was selected.
  try{
   const alreadyLaterMorning=v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4;
-  const keepDay=v576AfternoonActive()||v554AfternoonActive()||v524AfternoonActive()||v519Day8Activity()||v510Day7Activity()||scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
+  const keepDay=scene.v799TrashRepeat||v576AfternoonActive()||v554AfternoonActive()||v524AfternoonActive()||v519Day8Activity()||v510Day7Activity()||scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
    scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v484Day7||scene.v486Story||scene.v425PrayerRepeat||
@@ -10043,7 +10043,7 @@ function showV178Holding(type){
     if(activityDay>=3){if(activityDay>=6)v480EndDay6Activity();else if(activityDay===5)v453EndDay5Activity();else v293EndActivity();return;}
    }
    const targets={
-    '쓰레기장':hasEvidenceItem('escape-route')?V197_DENY_TRASH_CHOICE_OFFSET:V197_DENY_TRASH_OFFSET,
+    '쓰레기장':hasEvidenceItem('escape-route')?V799_TRASH_REPEAT_START:V197_DENY_TRASH_OFFSET,
     '야간순찰 자원':activityDay===6?V769_PATROL_START:V201_PATROL_START,
     '탈출 시도':V205_ESCAPE_START,
     '그냥 자자':V208_SLEEP_START
@@ -19173,6 +19173,7 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V316_PM_START,'오후 고해소',0],
   [V291_DAY3_PM_START,'오후 고해소',0],
   [V197_DENY_TRASH_OFFSET,'쓰레기장',0],
+  [V799_TRASH_REPEAT_START,'쓰레기장',0],
   [V197_DENY_TRASH_CHOICE_OFFSET,'쓰레기장',0,true],
   [V197_DENY_RECYCLING_OFFSET,'쓰레기장 분리수거함',0],
   [V197_DENY_INCINERATOR_CHECK_OFFSET,'쓰레기장 소각로',0],
@@ -22592,7 +22593,7 @@ window.addEventListener('pagehide',()=>v775Stop(true));
 var v776Audio=null,v776Fade=null,v776Wanted=false,v776Pending=false,v776Target=0;
 function v776Eligible(scene,at){
  if(!scene||scene.endingRoute)return false;
- if(scene.v769Patrol)return true;
+ if(scene.v769Patrol||scene.v799TrashRepeat)return true;
  return V216_DAY2_ACTIVITY_SEGMENTS.slice(0,10).some(([start,end])=>at>=start&&at<end)&&!['trash-return','patrol-return'].includes(scene.v178Hold);
 }
 function v776Special(scene){return !!(v488BgmSceneAllowed(scene)||v650Group||v304ChanBgm||v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice||v558LeaderTrack||v585Music||v587Bgm||v688Track||v207EscapeMusic||v528Tracks.size);}
@@ -22890,6 +22891,21 @@ function v797ShowEnding(scene){
  endingTimers.push(setTimeout(()=>{if(!end.isConnected)return;const b=document.createElement('button');b.className='shindo-restart';b.textContent=v585Testing()?'테스트 종료':'처음부터 다시 하기';if(v585Testing())b.dataset.v4973Bound='1';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}end.remove();restartFromDay1();};end.append(b);},4000));
 }
 new MutationObserver(()=>{if(!overlay.classList.contains('active'))v797ClearArt();}).observe(overlay,{attributes:true,attributeFilter:['class']});
+
+// V799: trash-yard repeat introduction, only when escape-route is already owned.
+// Append-only: retain every existing scene index and the original choice node.
+const V799_TRASH_REPEAT_START=scenes.length;
+for(const [kind,text] of [
+ ['narration','공양실 옆 샛길을 따라가자 쓰레기장이 나왔다.'],
+ ['dialogue','오늘은 또 뭐가 없으려나...'],
+ ['dialogue','일단 찾아봐야지.'],
+ ['narration','쓰레기장 여기저기를 뒤져봤지만, 소득이 없다.'],
+ ['dialogue','여긴 더 이상 뭐가 없나보군.']
+])scenes.push({kind,text,...(kind==='dialogue'?{speaker:'주인공'}:{}),eveningDay2:true,eveningLocation:'trash',v178:true,v799TrashRepeat:true,clearPortrait:true});
+function v799Next(at){
+ if(!scenes[at]?.v799TrashRepeat)return null;
+ return at===V799_TRASH_REPEAT_START+4?V197_DENY_TRASH_CHOICE_OFFSET:at+1;
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
