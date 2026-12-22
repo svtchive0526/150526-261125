@@ -738,6 +738,7 @@ function render(){
   `<div class="mail-row openable ${state[kind][i].checked?'row-checked':''} ${kind==='inbox'&&!state.inbox[i].read?'is-unread':''}" data-mail-kind="${kind}" data-mail-index="${i}"><input type="checkbox" class="check" data-index="${i}" aria-label="${position+1}번 메일 선택" ${state[kind][i].checked?'checked':''}><button class="important ${state[kind][i].important?'on':''}" type="button" data-index="${i}" aria-label="${position+1}번 메일 중요도 변경" aria-pressed="${state[kind][i].important}">중요</button><div class="sender">${escapeMail(name)}</div><div class="subject">${escapeMail(subject)}</div><div class="date">${escapeMail(date)}</div></div>`).join('');
  document.getElementById('empty-label').textContent=folder==='all'?'더 이상 메일이 존재하지 않습니다.':`더 이상 ${folder==='inbox'?'받은':'보낸'} 메일이 존재하지 않습니다.`;
  updateMailCounts();
+ window.SHINDO_browser?.mailPageChanged?.();
 }
 document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault();const user=document.getElementById('user').value.trim();const pass=document.getElementById('password').value;const valid=(user==='Bong2'||user==='Bong2@carat.kr')&&pass==='bongbong526**';document.getElementById('login-error').hidden=valid;document.getElementById('password-field').classList.toggle('error',!valid);if(valid){try{if(document.getElementById('svter-remember-login').checked)localStorage.setItem('svter_mail_remembered_v77','1');else localStorage.removeItem('svter_mail_remembered_v77')}catch(e){}v523OpenAuthenticatedInbox()}});document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.clear);el.value='';el.focus()}));document.getElementById('ip-toggle').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});document.querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>{folder=b.dataset.folder;closeMobileMailMenu();closeMailPanel();render()}));
 document.getElementById('mail-home').addEventListener('click',returnToInbox);
@@ -822,7 +823,7 @@ window.SHINDO_recoverVisibleMail=()=>{
 function returnToInbox(){folder="inbox";closeMobileMailMenu();closeMailPanel();render();window.scrollTo({top:0,behavior:"smooth"})}
 // V236: distinguish reading a mail from composing/sending; preserve existing panel actions.
 function closeMailPanel(){mailPanel.classList.remove('active');mailContent.classList.remove('panel-mode','mail-reading');mailContent.closest('.mail-layout')?.classList.remove('mail-reading');mailPanel.innerHTML=''}
-function showPanel(html){closeMobileMailMenu();mailContent.classList.add('panel-mode');mailPanel.classList.add('active');mailPanel.innerHTML=html;const reading=!mailPanel.querySelector('.compose-area,.send-confirm');mailContent.classList.toggle('mail-reading',reading);mailContent.closest('.mail-layout')?.classList.toggle('mail-reading',reading);mailContent.scrollIntoView({block:'start',behavior:'smooth'})}
+function showPanel(html){closeMobileMailMenu();mailContent.classList.add('panel-mode');mailPanel.classList.add('active');mailPanel.innerHTML=html;const reading=!mailPanel.querySelector('.compose-area,.send-confirm');mailContent.classList.toggle('mail-reading',reading);mailContent.closest('.mail-layout')?.classList.toggle('mail-reading',reading);mailContent.scrollIntoView({block:'start',behavior:'smooth'});window.SHINDO_browser?.mailPageChanged?.()}
 function mailToolbar(label){return `<div class="panel-top"><button type="button" class="panel-menu-toggle" data-mobile-menu aria-label="메일 메뉴 열기">메뉴</button><span class="panel-label">${label}</span><div class="panel-mobile-chips">${label==='보낸 메일함'?'<span class="panel-mobile-chip active">보낸 메일함</span>':'<span class="panel-mobile-chip active">받은 메일함</span>'}</div></div>`}
 function formatKoreanMailDate(label){const m=/^(\d\d)\.(\d\d)\.(\d\d) (\d\d):(\d\d)$/.exec(label||'');if(!m)return escapeMail(label);return `${m[1]}.${m[2]}.${m[3]} ${Number(m[4])<12?'오전':'오후'} ${two(Number(m[4])%12||12)}:${m[5]}`}
 function openWelcomeMail(record,index){
@@ -831,8 +832,9 @@ function openWelcomeMail(record,index){
  const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="kamillechurch@daem.net" data-subject="${subject}">답장</button><button type="button" data-compose="forward" data-target="kamillechurch@daem.net" data-subject="${subject}">전달</button><button type="button" data-compose="replyall" data-target="kamillechurch@daem.net" data-subject="${subject}">전체답장</button></div>`;
  showPanel(`${mailToolbar('받은 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${state.inbox[index].important?'is-important':'is-unimportant'}" data-detail-kind="inbox" data-detail-index="${index}" aria-pressed="${state.inbox[index].important}">${state.inbox[index].important?'중요':'비중요'}</button><h2>${subject}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>카밀레교 &lt;kamillechurch@daem.net&gt;</span></div><div class="panel-person">받는 사람 <span>Bong2</span></div></div><div class="panel-body"><div class="attachment">첨부파일 <button type="button" class="pending-attachment" title="첨부 자료는 추후 제공될 예정입니다">카밀레 새 가족 안내 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><div class="welcome-copy">${body}</div><a class="church-site-link" href="church/">카밀레교 사이트</a></div>`);
 }
+let v809ReplayingMail=false;
 function openKamilleFollowupMail(record,index){
- window.SHINDO_v749SleepDelay?.();
+ if(!v809ReplayingMail)window.SHINDO_v749SleepDelay?.();
  window.SHINDO_unlockSleepButton?.();
 
  try{localStorage.setItem(KAMILLE_NEWMAIL_READ_KEY,'1')}catch(e){}
@@ -919,6 +921,55 @@ mailPanel.addEventListener('click',event=>{
  if(reply){const mode=reply.dataset.compose;const title=reply.dataset.subject||'';openCompose(false,reply.dataset.target||'',(mode==='forward'?'FW: ':'RE: ')+title)}
 });
 document.querySelectorAll('.nav-action').forEach((btn,i)=>btn.addEventListener('click',()=>openCompose(i===1)));
+
+
+// V809: view-only navigation bridge. No game state or passwords are stored in history.
+(()=>{
+ const identities=new WeakMap();let serial=0;
+ const id=s=>document.getElementById(s);
+ const currentMail=(kind,index)=>(kind==='inbox'?inbox:sent)[index];
+ function snapshot(){
+  if(getComputedStyle(id('mail-page')).display==='none'||getComputedStyle(id('login-page')).display!=='none')return null;
+  const base={folder};
+  if(!mailPanel.classList.contains('active'))return {...base,view:'list',key:'list:'+folder};
+  const detail=mailPanel.querySelector('[data-detail-kind]');
+  if(detail){
+   let identity=identities.get(detail);
+   if(!identity){const kind=detail.dataset.detailKind,record=currentMail(kind,Number(detail.dataset.detailIndex));if(!record)return {...base,view:'list',key:'list:'+folder};identity={kind,mailId:svterMailId(kind,record)};identities.set(detail,identity);}
+   return {...base,...identity,view:'detail',key:'detail:'+folder+':'+identity.mailId};
+  }
+  const compose=mailPanel.querySelector('.compose-area'),confirm=mailPanel.querySelector('.send-confirm'),node=compose||confirm;
+  if(!node)return {...base,view:'list',key:'list:'+folder};
+  let key=identities.get(node);if(!key){key=(compose?'compose:':'confirm:')+(++serial);identities.set(node,key);}
+  if(compose)return {...base,view:'compose',key,self:!!id('compose-to')?.readOnly,to:id('compose-to')?.value||'',subject:id('compose-subject')?.value||'',body:id('compose-body')?.value||'',important:id('compose-importance')?.getAttribute('aria-pressed')==='true'};
+  return {...base,view:'confirm',key,html:mailPanel.innerHTML};
+ }
+ function restore(page){
+  if(!page||!snapshot())return false;
+  folder=['all','sent','inbox'].includes(page.folder)?page.folder:'inbox';
+  closeMobileMailMenu();closeMailPanel();render();
+  if(page.view==='detail'){
+   const list=page.kind==='inbox'?inbox:sent;
+   const index=list.findIndex(record=>svterMailId(page.kind,record)===page.mailId);
+   if(index>=0){v809ReplayingMail=true;try{openMail(page.kind,index)}finally{v809ReplayingMail=false;}}
+  }else if(page.view==='compose'){
+   openCompose(page.self,page.to,page.subject);
+   id('compose-body').value=page.body;
+   const importance=id('compose-importance');if(page.important){importance.setAttribute('aria-pressed','true');importance.classList.remove('is-unimportant');importance.classList.add('is-important');importance.textContent='중요';}
+   identities.set(mailPanel.querySelector('.compose-area'),page.key);
+  }else if(page.view==='confirm'){
+   // Restore the receipt only; never execute sendComposedMail again.
+   showPanel(page.html);identities.set(mailPanel.querySelector('.send-confirm'),page.key);
+  }
+  return true;
+ }
+ function refreshLogin(){
+  id('login-form')?.reset();id('login-error').hidden=true;id('password-field').classList.remove('error');
+ }
+ window.SHINDO_mailNavigation={snapshot,restore,refreshLogin};
+ mailPanel.addEventListener('input',()=>window.SHINDO_browser?.mailPageChanged?.());
+ mailPanel.addEventListener('click',()=>window.SHINDO_browser?.mailPageChanged?.());
+})();
 
 // Live clock and date are local to each player's device; mail timestamps still use the saved first launch.
 // Once the player reaches the lock screen, future refreshes resume here.
@@ -1762,7 +1813,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="browser-v20.js?v=737"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=808"></script><script src="inventory-v109.js?v=807"></script><script>
+</script><script src="browser-v20.js?v=809"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=808"></script><script src="inventory-v109.js?v=807"></script><script>
 (()=>{
  const popup=document.createElement('div');popup.id='v749-sleep-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-labelledby','v749-sleep-copy');
  popup.innerHTML='<div class="v737-mail-popup"><p id="v749-sleep-copy">소집까지 얼마 남지 않았다.<br>이만 잘 시간이다.</p><button type="button">잠드시겠습니까?</button></div>';

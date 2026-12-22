@@ -1,7 +1,7 @@
 
 (function(){
 const main=document.querySelector('#app .main');if(!main)return;
-const bar=document.createElement('div');bar.id='sh-browserbar';bar.innerHTML=`<div class="sh-tab-strip"><div class="sh-real-tabs" id="sh-real-tabs" role="tablist" aria-label="현재 열려 있는 페이지 탭"></div><button type="button" class="sh-circle" id="sh-plus" title="새 탭 열기" aria-label="새 탭 열기">+</button></div><div class="sh-toolbar"><span class="sh-browser-nav" aria-hidden="true">‹</span><span class="sh-browser-nav sh-browser-nav-disabled" aria-hidden="true">›</span><span class="sh-browser-nav sh-browser-reload" aria-hidden="true">↻</span><div class="sh-address" id="sh-address">mail.svter.com/mailinventory</div><span class="sh-tablabel" id="sh-tab-b" hidden>열려있는 탭 주소</span><div class="sh-chrome-spacer"></div><button type="button" class="sh-count" id="sh-count" title="현재 열려있는 탭" aria-label="현재 열려있는 탭">1</button><button type="button" class="sh-menu" id="sh-menu" title="게임 설정" aria-label="게임 설정"><span class="sh-settings-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15Z"/></svg></span><span>설정</span></button></div>`;
+const bar=document.createElement('div');bar.id='sh-browserbar';bar.innerHTML=`<div class="sh-tab-strip"><div class="sh-real-tabs" id="sh-real-tabs" role="tablist" aria-label="현재 열려 있는 페이지 탭"></div><button type="button" class="sh-circle" id="sh-plus" title="새 탭 열기" aria-label="새 탭 열기">+</button></div><div class="sh-toolbar"><span id="sh-back" class="sh-browser-nav sh-browser-nav-disabled" role="button" tabindex="-1" aria-disabled="true" title="이전으로 가기" aria-label="이전으로 가기">‹</span><span id="sh-forward" class="sh-browser-nav sh-browser-nav-disabled" role="button" tabindex="-1" aria-disabled="true" title="이후로 가기" aria-label="이후로 가기">›</span><span id="sh-refresh" class="sh-browser-nav sh-browser-reload" role="button" tabindex="0" title="새로고침" aria-label="새로고침">↻</span><div class="sh-address" id="sh-address">mail.svter.com/mailinventory</div><span class="sh-tablabel" id="sh-tab-b" hidden>열려있는 탭 주소</span><div class="sh-chrome-spacer"></div><button type="button" class="sh-count" id="sh-count" title="현재 열려있는 탭" aria-label="현재 열려있는 탭">1</button><button type="button" class="sh-menu" id="sh-menu" title="게임 설정" aria-label="게임 설정"><span class="sh-settings-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15Z"/></svg></span><span>설정</span></button></div>`;
 main.prepend(bar);
 // V250: A visible, temporary desktop tab for the browser's own utility pages.
 // This is a presentation tab, not a stored mail/church/document tab.
@@ -125,6 +125,123 @@ function revealStripTab(id){
  if(r.right>bounds.right)realTabStrip.scrollLeft+=r.right-bounds.right+5;
  else if(r.left<bounds.left)realTabStrip.scrollLeft+=r.left-bounds.left-5;
 }
+
+// V809: internal navigation, isolated per fictional tab; never use the host
+// browser's history or reload the top-level game.
+const pageHistories=new Map();
+let restoringPage=false;
+const currentTab=()=>tabs.find(t=>t.id===active);
+const currentChurchPage=()=>{
+ try{return decodeURIComponent(byId('sh-church-frame').contentWindow.location.hash.slice(1))||'교회 안내';}
+ catch(e){return null;}
+};
+function snapshotPage(tab=currentTab()){
+ if(!tab)return null;
+ if(tab.type==='mail')return window.SHINDO_mailNavigation?.snapshot()||null;
+ if(tab.type==='church'){
+  const page=currentChurchPage();return page?{key:'church:'+page,page}:null;
+ }
+ if(tab.type==='document')return {key:'document'};
+ return null;
+}
+function navEnabled(el,on){
+ el.classList.toggle('sh-browser-nav-disabled',!on);el.setAttribute('aria-disabled',String(!on));
+ el.tabIndex=on?0:-1;el.style.setProperty('cursor',on?'pointer':'default','important');el.style.setProperty('pointer-events',on?'auto':'none','important');
+}
+function updateNavigation(){
+ const h=pageHistories.get(active);
+ navEnabled(byId('sh-back'),!mode&&!!h&&h.index>0);
+ navEnabled(byId('sh-forward'),!mode&&!!h&&h.index<h.pages.length-1);
+ navEnabled(byId('sh-refresh'),!!mode||!!currentTab());
+}
+function rememberPage(){
+ if(restoringPage||mode)return;
+ const tab=currentTab(),page=snapshotPage(tab);
+ if(!tab||!page)return;
+ let h=pageHistories.get(tab.id);
+ if(!h){h={pages:[],index:-1};pageHistories.set(tab.id,h);}
+ if(h.pages[h.index]?.key===page.key){h.pages[h.index]=page;return false;}
+ else{
+  h.pages.splice(h.index+1);h.pages.push(page);h.index=h.pages.length-1;
+  // Bound transient history memory (including unsent drafts).
+  if(h.pages.length>100){h.pages.shift();h.index--;}
+ }
+ updateNavigation();return true;
+}
+function restorePage(tab,page){
+ if(!tab||!page)return false;
+ restoringPage=true;
+ try{
+  if(tab.type==='mail')return !!window.SHINDO_mailNavigation?.restore(page);
+  if(tab.type==='church'){
+   if(!churchUnlocked())return false;
+   const frame=byId('sh-church-frame');
+   if(typeof frame.contentWindow?.render!=='function')return false;
+   frame.contentWindow.render(page.page);return true;
+  }
+  return tab.type==='document'&&documentUnlocked();
+ }finally{restoringPage=false;}
+}
+function restoreSelectedTab(){
+ const tab=currentTab(),h=pageHistories.get(active);
+ if(tab&&h&&restorePage(tab,h.pages[h.index])){
+  const page=snapshotPage(tab);if(page)h.pages[h.index]=page;
+ }
+}
+function travelPage(delta){
+ if(mode||restoringPage)return;
+ rememberPage();
+ const tab=currentTab(),h=pageHistories.get(active);
+ const next=h?h.index+delta:-1;
+ if(!h||next<0||next>=h.pages.length)return;
+ if(restorePage(tab,h.pages[next])){
+  h.index=next;const page=snapshotPage(tab);if(page)h.pages[next]=page;
+  sync();scrollTopNow();
+ }
+}
+function refreshPage(){
+ if(restoringPage)return;
+ if(mode==='new'){openNew();return;}
+ if(mode==='tabs'){openTabs();return;}
+ const tab=currentTab();if(!tab)return;
+ rememberPage();
+ const page=snapshotPage(tab);
+ if(tab.type==='mail'&&!page)window.SHINDO_mailNavigation?.refreshLogin();
+ else if(tab.type==='document'&&documentUnlocked()){
+  const img=documentLayer.querySelector('img');
+  if(img){const url=new URL(img.src);url.searchParams.set('sh-refresh',String(Date.now()));img.src=url.href;}
+ }else if(tab.type==='church'&&page&&churchUnlocked()){
+  try{byId('sh-church-frame').contentWindow.location.reload();}catch(e){restorePage(tab,page);}
+ }else if(page)restorePage(tab,page);
+ const h=pageHistories.get(active),refreshed=snapshotPage(tab);if(h&&refreshed)h.pages[h.index]=refreshed;
+ sync();scrollTopNow();
+}
+function bindNavigation(id,fn){
+ const el=byId(id),run=()=>{if(el.getAttribute('aria-disabled')!=='true')fn();};
+ el.addEventListener('click',run);
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}});
+}
+bindNavigation('sh-back',()=>travelPage(-1));bindNavigation('sh-forward',()=>travelPage(1));bindNavigation('sh-refresh',refreshPage);
+// Existing church navigation uses replaceState in its local same-origin frame.
+// Observe that real page change; do not insert entries into the host's history.
+function attachChurchNavigation(){
+ try{
+  const frame=byId('sh-church-frame'),child=frame.contentWindow,childHistory=child.history;
+  if(typeof child.render!=='function'||childHistory.__sh809Navigation)return;
+  const replace=childHistory.replaceState;
+  childHistory.replaceState=function(...args){
+   const result=replace.apply(this,args);
+   if(!restoringPage&&!mode&&currentTab()?.type==='church'){rememberPage();sync();}
+   return result;
+  };
+  childHistory.__sh809Navigation=true;
+  child.addEventListener('hashchange',()=>{if(!restoringPage&&!mode&&currentTab()?.type==='church'){rememberPage();sync();}});
+ }catch(e){/* A foreign or not-yet-loaded frame is not navigable. */}
+}
+function mailPageChanged(){
+ if(!restoringPage&&!mode&&currentTab()?.type==='mail'&&rememberPage())sync();
+}
+
 function sync(){
  const real=tabs.find(t=>t.id===active)||tabs[0]||null;
  const t=real||{type:'new'};
@@ -146,6 +263,7 @@ function sync(){
  view.classList.toggle('active',!!mode);
  for(const layer of [church,documentLayer,view]){const shown=layer.classList.contains('active');layer.style.visibility=shown?'visible':'hidden';layer.style.pointerEvents=shown?'':'none';}
  if(t.type==='mail'&&!mode){document.querySelector('#login-page')?.removeAttribute('inert');}
+ updateNavigation();
 }
 // V712: restore the existing mail surface after leaving a fixed iframe.
 let mailRevealEpoch=0;
@@ -163,7 +281,7 @@ function revealMailSurface(){
  };
  requestAnimationFrame(repair);
 }
-function select(id){const selected=tabs.find(t=>t.id===id);if(selected?.type==='document'&&!documentUnlocked()){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}sync();revealStripTab(id);scrollTopNow();if(selected?.type==='mail')revealMailSurface()}
+function select(id,forceRestore=false){const selected=tabs.find(t=>t.id===id);if(selected?.type==='document'&&!documentUnlocked()){lockedNotice();return}if(selected?.type==='church'&&!churchUnlocked()){lockedNotice();return}const switching=forceRestore||active!==id;if(!forceRestore)rememberPage();active=id;mode=tabs.length?'':'new';persist();if(!tabs.length){openNew();return}if(switching)restoreSelectedTab();rememberPage();sync();revealStripTab(id);scrollTopNow();if(selected?.type==='mail')revealMailSurface()}
 function create(type){if((type==='church'&&!churchUnlocked())||(type==='document'&&!documentUnlocked())){lockedNotice();return}const label=type==='mail'?'SVTER 메일함':type==='church'?'카밀레교':'첨부파일: 카밀레 새 가족';const tab={id:++seq,type,label};tabs.push(tab);select(tab.id)}
 // V249: White, monochrome C-style portal lists for both tab views.
 const shTabIcons={
@@ -206,17 +324,19 @@ function shAddNewTabRow(){
 }
 function closeTab(id){
  const index=tabs.findIndex(t=>t.id===id);if(index<0)return;
+ rememberPage();const closedActive=active===id;pageHistories.delete(id);
  tabs.splice(index,1);
  if(active===id)active=tabs[Math.max(0,index-1)]?.id??null;
  if(previous===id)previous=active;
+ if(mode&&closedActive)restoreSelectedTab();
  persist();
  if(mode==='new')openNew();
  else if(mode==='tabs')openTabs();
- else if(tabs.length)select(active);
+ else if(tabs.length)select(active,closedActive);
  else openNew();
 }
-function openNew(){previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility')}
-function openTabs(){previous=active;mode='tabs';scrollTopNow();byId('sh-view-title').textContent='현재 열려 있는 탭';byId('sh-view-description').textContent='열려 있는 페이지를 선택하거나 탭을 닫을 수 있어요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='열려 있는 페이지 · '+tabs.length+'개';const list=byId('sh-list');list.replaceChildren();tabs.forEach(t=>list.append(tile(t,false)));shAddNewTabRow();sync();revealStripTab('utility')}
+function openNew(){rememberPage();previous=active;mode='new';scrollTopNow();byId('sh-view-title').textContent='새 탭 열기';byId('sh-view-description').textContent='접속할 페이지를 선택해 주세요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='페이지 선택';const list=byId('sh-list');list.replaceChildren();[{type:'mail'},{type:'church'},{type:'document'}].forEach(t=>list.append(tile(t,true)));byId('sh-list-add-wrap').replaceChildren();sync();revealStripTab('utility')}
+function openTabs(){rememberPage();previous=active;mode='tabs';scrollTopNow();byId('sh-view-title').textContent='현재 열려 있는 탭';byId('sh-view-description').textContent='열려 있는 페이지를 선택하거나 탭을 닫을 수 있어요.';byId('sh-view-return').textContent='← 돌아가기';byId('sh-view-section').textContent='열려 있는 페이지 · '+tabs.length+'개';const list=byId('sh-list');list.replaceChildren();tabs.forEach(t=>list.append(tile(t,false)));shAddNewTabRow();sync();revealStripTab('utility')}
 // Closing the temporary utility tab or clicking the underlying real tab returns
 // to the original page. The underlying tab's X still closes that real tab.
 function returnToRealTab(){if(tabs.length)select(tabs.some(t=>t.id===previous)?previous:(tabs.some(t=>t.id===active)?active:tabs[0].id));else openNew();}
@@ -228,9 +348,9 @@ byId('sh-plus').addEventListener('click',openNew);byId('sh-count').addEventListe
 // The mail attachment and church links navigate inside the fictional browser, not away from the game.
 document.addEventListener('click',e=>{const attachment=e.target.closest('.pending-attachment');if(attachment){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem(DOCUMENT_UNLOCK_KEY,'1');create('document');return}const link=e.target.closest('a.church-site-link');if(link){e.preventDefault();e.stopImmediatePropagation();localStorage.setItem(CHURCH_UNLOCK_KEY,'1');create('church');return}},true);
 // Keep the visible address in sync with the existing mail panel and church navigation.
-const observer=new MutationObserver(()=>{if(!mode)requestAnimationFrame(sync)});observer.observe(byId('mail-panel'),{childList:true,subtree:true});
-byId('sh-church-frame').addEventListener('load',()=>{attachChurchClickSound();sync();try{byId('sh-church-frame').contentWindow.addEventListener('hashchange',sync);byId('sh-church-frame').contentDocument.addEventListener('click',()=>setTimeout(sync,50))}catch(e){}});
-attachChurchClickSound();
+const observer=new MutationObserver(()=>{if(!mode)requestAnimationFrame(()=>{rememberPage();sync()})});observer.observe(byId('mail-panel'),{childList:true,subtree:true});
+byId('sh-church-frame').addEventListener('load',()=>{attachChurchClickSound();attachChurchNavigation();if(currentTab()?.type==='church'&&!mode){restoreSelectedTab();rememberPage();}sync();try{byId('sh-church-frame').contentWindow.addEventListener('hashchange',sync);byId('sh-church-frame').contentDocument.addEventListener('click',()=>setTimeout(sync,50))}catch(e){}});
+attachChurchClickSound();attachChurchNavigation();
 // A browser tab remains open while another tab is selected; the underlying mail DOM stays mounted.
 // Persist the browser session across refresh/lock; reset the viewport on each page transition.
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -367,7 +487,7 @@ document.addEventListener('keydown',e=>{
 },true);
 // Useful for manual QA without changing any normal player-facing controls.
 window.SHINDO_browserGuide={replay:k=>{if(!SH_GUIDE_COPY[k])return;shGuideFinish(false);shGuideSessionSeen.delete(k);try{localStorage.removeItem(SH_GUIDE_KEYS[k])}catch(e){}shGuideMaybeIntro()},isActive:()=>shGuideActive};
-persist();if(!tabs.length)openNew();else sync();scrollTopNow();window.SHINDO_browser={openNew,openTabs,openAttachment:()=>create('document'),openChurch:()=>create('church'),selectMail:()=>{const mail=tabs.find(t=>t.type==='mail');if(mail)select(mail.id);else create('mail')}};
+persist();if(!tabs.length)openNew();else{rememberPage();sync();}scrollTopNow();window.SHINDO_browser={openNew,openTabs,mailPageChanged,openAttachment:()=>create('document'),openChurch:()=>create('church'),selectMail:()=>{const mail=tabs.find(t=>t.type==='mail');if(mail)select(mail.id);else create('mail')}};
 // V523: consume the remembered-session inbox request once, after the tab API exists.
 if(window.__shindoV523ResumeInbox){delete window.__shindoV523ResumeInbox;window.SHINDO_browser.selectMail();}
 shGuideMaybeIntro();
