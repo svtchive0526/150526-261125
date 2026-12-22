@@ -22738,12 +22738,16 @@ function v788Guide(id){
  #shindo-phone-panel .inv-shell .inv-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
  #shindo-phone-panel .inv-shell .inv-tabs .inv-tab{padding-inline:1px;word-break:keep-all}
  @media(max-width:370px),(min-width:751px) and (max-width:1050px){#shindo-phone-panel .inv-shell .inv-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
- #shindo-phone-panel .h788{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- #shindo-phone-panel .h788.main{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #666;padding-bottom:16px;margin-bottom:16px}
- #shindo-phone-panel .h788 button,.hint788 button{border-radius:7px;border:1px solid #444;background:#222;color:white;min-height:44px;padding:6px 2px;font:600 14px Pretendard,sans-serif;cursor:pointer;touch-action:manipulation}
- #shindo-phone-panel .h788.main button{min-height:54px}
+ /* V804: one full-width hint card per row, matching the inventory item list.
+    Keep the two ending groups and all detail-dialog styles unchanged. */
+ #shindo-phone-panel .h788{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ #shindo-phone-panel .h788.main{border-bottom:1px solid #666;padding-bottom:16px;margin-bottom:16px}
+ #shindo-phone-panel .h788 button{box-sizing:border-box;width:100%;min-width:0;min-height:54px;border:1px solid #575757;background:#252525;color:#fff;border-radius:8px;padding:12px 14px;text-align:left;overflow-wrap:anywhere;font:700 15px Pretendard,sans-serif;cursor:pointer;touch-action:manipulation;transition:border-color .16s ease,background-color .16s ease}
  #shindo-phone-panel .h788.main button.known{color:#D50000;background:#191919}
- #shindo-phone-panel .h788 button:hover,.hint788 button:hover{border-color:#bbb}
+ #shindo-phone-panel .h788 button:hover{border-color:#969696;background:#303033}
+ #shindo-phone-panel .h788 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ .hint788 button{border-radius:7px;border:1px solid #444;background:#222;color:white;min-height:44px;padding:6px 2px;font:600 14px Pretendard,sans-serif;cursor:pointer;touch-action:manipulation}
+ .hint788 button:hover{border-color:#bbb}
  dialog.hint788{box-sizing:border-box;width:min(430px,92vw);max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:#141414;color:white;border:1px solid #424242;border-radius:14px;padding:20px;margin:auto;font:15px/1.55 Pretendard,sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
  .hint788::backdrop{background:rgba(0,0,0,.78)}
  .hint788 header,.hint788 footer,.hint788 .condition{display:flex;align-items:center;justify-content:space-between;gap:10px}
