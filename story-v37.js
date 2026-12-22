@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v799Next(current)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v800Next(current)??v799Next(current)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -8150,6 +8150,7 @@ function v631RenderCore(){
   localStorage.setItem('shindo_current_story_day_v109',String(v750Scene.storyDay));
   if(v750Scene.v750LibraryHint&&v750LibraryHintHidden()){v471Move(index+1);return;}
  }
+ if(v800PrepareConfessionIntro(index))return;
  if(v711PreparePatrol(index))return;
  // V709: retain the retired dialogue index for existing saves; do not display it.
  if(scenes[index]?.v709SkipRemovedLine){v471Move(index+1);return;}
@@ -12075,6 +12076,52 @@ scenes.push(
  v454Line('dialogue','너무 오래 있다간 들킬지도 모른다.','주인공'),
  v454Line('dialogue','딱 5분만 보고 나가자.','주인공',{v461PostDoorLast:true})
 );
+// V800: reuse the original scene indices, lockpick and timer. A prior completed
+// calendar-day selection (not morning confession) triggers the repeat wording.
+// The day ledger survives reloads; recover earlier versions from the exact choice log.
+const V800_CONFESSION_VISITS='shindo_v800_confession_visit_days';
+function v800VisitDays(){
+ const days=new Set();
+ const add=value=>{const d=Number(value);if(Number.isInteger(d)&&d>=5&&d<=11)days.add(d);};
+ try{
+  const saved=JSON.parse(localStorage.getItem(V800_CONFESSION_VISITS)||'[]');
+  if(Array.isArray(saved))saved.forEach(add);
+ }catch(_){}
+ try{
+  const log=JSON.parse(localStorage.getItem('shindo_play_history_v107')||'[]');
+  if(Array.isArray(log))for(const entry of log){
+   if(entry?.type!=='선택')continue;
+   const match=String(entry.label||'').match(/^(\d+)일차 야간순찰 자원: 고해소 탐색$/);
+   if(match)add(match[1]);
+  }
+ }catch(_){}
+ return [...days].sort((a,b)=>a-b);
+}
+function v800RememberVisit(){
+ const day=v481CurrentConfessionDay();
+ if(!Number.isInteger(day)||day<5||day>11)return;
+ const days=v800VisitDays();if(!days.includes(day))days.push(day);
+ localStorage.setItem(V800_CONFESSION_VISITS,JSON.stringify(days.sort((a,b)=>a-b)));
+}
+function v800RepeatConfession(){
+ const day=v481CurrentConfessionDay();
+ return v800VisitDays().some(prior=>prior<day);
+}
+function v800Next(at){
+ // Skip only the key-search narration; return null for every other scene.
+ return at===V454_INTRO&&v800RepeatConfession()?V454_INTRO+2:null;
+}
+function v800PrepareConfessionIntro(at){
+ // Reapply from saved state on every relevant render, including older saves
+ // and same-document rollback. Do not mutate other dialogue or scene flags.
+ if(at!==V454_INTRO&&at!==V454_INTRO+1&&at!==V454_INTRO+2&&at!==V461_POST_DOOR_START+1)return false;
+ const repeat=v800RepeatConfession();
+ if(at===V454_INTRO+1&&repeat){v471Move(V454_INTRO+2);return true;}
+ if(at===V454_INTRO)scenes[at].text=repeat?'고해소 건물이 오늘도 달빛 아래 창백하게 빛난다.':'고해소 건물이 달빛 아래 창백하게 빛난다.';
+ else if(at===V454_INTRO+2)scenes[at].text=repeat?'능숙하게 탈출 패키지에 있던 포켓나이프를 꺼냈다.':'대신 탈출 패키지에 있던 포켓나이프를 꺼냈다.';
+ else if(at===V461_POST_DOOR_START+1)scenes[at].text=repeat?'오늘도 딱 5분만 보고 나가자.':'딱 5분만 보고 나가자.';
+ return false;
+}
 // V466: Day-5 confessional locked drawer. APPEND ONLY: preserve every V465 scene index.
 // Existing door lockpick remains separate. The original dial-lock game is copied,
 // never overwritten, into a drawer-specific HTML file with password 717.
@@ -12594,7 +12641,7 @@ function v454KeepTimer(){
 }
 function v454StartExploration(){
  // The lockpick stage is untimed. Clear stale V458 pre-unlock deadlines.
- v454StopTimer();locked=false;index=V454_INTRO;save();render();
+ v454StopTimer();v800RememberVisit();locked=false;index=V454_INTRO;save();render();
 }
 function v454Jump(target){
  if(!v454Tick())return;
