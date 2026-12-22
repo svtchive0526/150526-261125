@@ -8147,6 +8147,7 @@ function v631RenderCore(){
   localStorage.setItem('shindo_current_story_day_v109',String(v750Scene.storyDay));
   if(v750Scene.v750LibraryHint&&v750LibraryHintHidden()){v471Move(index+1);return;}
  }
+ if(v803ResumeLegacyEmpty(index))return;
  v802Prepare(scenes[index]);
  if(v800PrepareConfessionIntro(index))return;
  if(v711PreparePatrol(index))return;
@@ -10146,7 +10147,7 @@ function showV178Dogodai(){stopGongyangBell();v207StopEscapeMusic();
  endingTimers.push(setTimeout(()=>{const b=document.createElement('button');b.className='shindo-restart';b.textContent='1일차부터 다시 시작';b.onclick=e=>{e.stopPropagation();end.remove();restartFromDay1()};end.appendChild(b)},4000));
 }
 function showV197IncineratorCheck(){
- const target=hasEvidenceItem('missing-bracelet')?(hasEvidenceItem('destroyed-document-1')?V801_EMPTY_START.incinerator:V197_DENY_DOCUMENT1_OFFSET):V197_DENY_BRACELET_OFFSET;
+ const target=hasEvidenceItem('missing-bracelet')?(hasEvidenceItem('destroyed-document-1')?v803EmptyTarget('incinerator'):V197_DENY_DOCUMENT1_OFFSET):V197_DENY_BRACELET_OFFSET;
  if(Number.isInteger(target)){locked=false;index=target;save();render();return}
  locked=false;next();
 }
@@ -11344,7 +11345,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
  if(v782BeforeAdvance(scenes[index],userAdvance))return;
- if(scenes[index]?.v801EmptyLast){v471Move(v801Next(index));return;}
+ if(v803AdvanceEmpty(scenes[index]))return;
  if(v587BeforeAdvance(scenes[index]))return;
  if(v585BeforeAdvance(scenes[index]))return;
  if(v554BeforeAdvance(scenes[index]))return;
@@ -19242,6 +19243,10 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V801_EMPTY_START.incinerator,'쓰레기장 소각로',0],
   [V801_EMPTY_START.library,'본당 도서실',0],
   [V801_EMPTY_START.office,'본당 사무실',0],
+  [V803_SECOND_EMPTY_START.recycling,'쓰레기장 분리수거함',0],
+  [V803_SECOND_EMPTY_START.incinerator,'쓰레기장 소각로',0],
+  [V803_SECOND_EMPTY_START.library,'본당 도서실',0],
+  [V803_SECOND_EMPTY_START.office,'본당 사무실',0],
   [V802_AFTERNOON_MENU,'생활관 · 오후활동',0],
   [V802_SLEEP_START,'생활관 개인실',0],
   [V205_ESCAPE_START,'탈출 시도',0],
@@ -22999,16 +23004,16 @@ for(const [key,location,name,returnAt] of [
  });
 }
 function v801Next(at){
- const row=scenes[at];return row?.v801Empty?(row.v801EmptyLast?V802_EMPTY_CHOICE[row.v802EmptyLocation]:at+1):null;
+ const row=scenes[at];return row?.v801Empty?(row.v801EmptyLast?(row.v803SecondEmpty?V802_SLEEP_START:V802_EMPTY_CHOICE[row.v802EmptyLocation]):at+1):null;
 }
 function v801TrashTarget(value){
- if(value===1)return hasEvidenceItem('destroyed-document-4')?V801_EMPTY_START.recycling:V197_DENY_RECYCLING_OFFSET;
- if(value===2)return hasEvidenceItem('missing-bracelet')&&hasEvidenceItem('destroyed-document-1')?V801_EMPTY_START.incinerator:V197_DENY_INCINERATOR_CHECK_OFFSET;
+ if(value===1)return hasEvidenceItem('destroyed-document-4')?v803EmptyTarget('recycling'):V197_DENY_RECYCLING_OFFSET;
+ if(value===2)return hasEvidenceItem('missing-bracelet')&&hasEvidenceItem('destroyed-document-1')?v803EmptyTarget('incinerator'):V197_DENY_INCINERATOR_CHECK_OFFSET;
  return -1;
 }
 function v801PatrolTarget(value){
- if(value===1)return hasEvidenceItem('believer-register')?V801_EMPTY_START.library:V201_PATROL_LIBRARY;
- if(value===2)return hasEvidenceItem('accounting-ledger')?V801_EMPTY_START.office:V201_PATROL_OFFICE;
+ if(value===1)return hasEvidenceItem('believer-register')?v803EmptyTarget('library'):V201_PATROL_LIBRARY;
+ if(value===2)return hasEvidenceItem('accounting-ledger')?v803EmptyTarget('office'):V201_PATROL_OFFICE;
  return -1;
 }
 
@@ -23109,6 +23114,59 @@ function v802FinishSleep(){
  console.warn('[SHINDO V802] Unexpected empty-search day:',day);
 }
 
+
+// V803: the second failed investigation of the same day uses its own
+// immutable scene indices and goes directly to the existing neutral bedtime.
+const V803_SECOND_EMPTY_START={};
+for(const [key,start] of Object.entries(V801_EMPTY_START)){
+ const location=scenes[start].eveningLocation;
+ const name=key==='library'?'도서실':key==='office'?'사무실':'쓰레기장';
+ V803_SECOND_EMPTY_START[key]=scenes.length;
+ const lines=[
+  ['dialogue','두 번 허탕은 아니겠지.'],
+  ['narration','기대를 가진 채 '+name+'에 도착했다.'],
+  ['dialogue','또 열심히 찾아볼까나.'],
+  ['dialogue','뭐든 좋으니 증거가 될 만한 게 나왔으면.'],
+  ['narration','그러나...'],
+  ['narration','놀리기라도 하는 듯이 아무것도 나오지 않았다.'],
+  ['dialogue',name+'에서도 더 이상 찾을 게 없나 보네...'],
+  ['dialogue','2회 연속 허탕이다.']
+ ];
+ for(const [n,[kind,text]] of lines.entries())scenes.push({
+  kind,text,...(kind==='dialogue'?{speaker:'주인공'}:{}),eveningDay2:true,
+  eveningLocation:location,v178:true,v801Empty:true,v803SecondEmpty:true,clearPortrait:true,
+  ...(n===lines.length-1?{v801EmptyLast:true,v802EmptyLocation:key}:{})
+ });
+}
+function v803EmptyTarget(key,day=v782Day()){
+ return v802HadEmpty(day)?V803_SECOND_EMPTY_START[key]:V801_EMPTY_START[key];
+}
+function v803ResumeLegacyEmpty(at){
+ const row=scenes[at];
+ if(!row?.v801Empty||row.v803SecondEmpty||!v802HadEmpty(v782Day()))return false;
+ // V802 direct saves/refreshes inside a second search still point at
+ // the old first-search rows. Preserve the line offset on upgrade.
+ const key=Object.keys(V801_EMPTY_START).find(k=>at>=V801_EMPTY_START[k]&&at<V801_EMPTY_START[k]+8);
+ if(!key)return false;
+ const target=V803_SECOND_EMPTY_START[key]+at-V801_EMPTY_START[key];
+ const pending=v779Pending();
+ if(pending?.kind==='end'&&pending.index===at){
+  localStorage.setItem(V779_PENDING,JSON.stringify({...pending,index:target}));
+ }
+ v471Move(target);return true;
+}
+function v803RememberSecond(day,key){
+ const state=v802ReadEmpty(),list=Array.isArray(state[day])?state[day]:[];
+ // A second attempt at the same location remains a distinct attempt.
+ // The cap also keeps reload/duplicate advance from counting it twice.
+ if(list.length<2){state[day]=[...list,key];localStorage.setItem(V802_EMPTY_DAYS,JSON.stringify(state));}
+}
+function v803AdvanceEmpty(scene){
+ if(!scene?.v801EmptyLast)return false;
+ if(scene.v803SecondEmpty)v803RememberSecond(v782Day(),scene.v802EmptyLocation);
+ v471Move(v801Next(index));
+ return true;
+}
 
 v589CompleteTestRestore();
 v585InstallFeedback();
