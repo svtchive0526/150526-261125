@@ -2301,7 +2301,7 @@ for(let offset=40;offset<=45;offset++){
  scene.v279SquareDark=true;
 }
 function v279NextIndexFor(current){
- return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v801Next(current)??v800Next(current)??v799Next(current)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
+ return (v544LogicalIndex(current)<DAY2_START?scenes[current]?.v279NextIndex:null)??v802Next(current)??v801Next(current)??v800Next(current)??v799Next(current)??v797Next(current)??v795Next(current)??v794Next(current)??v769Next(current)??v768Next(current)??v767Next(current)??v765Next(current)??v764Next(current)??v757Next(current)??v750Next(current)??v693Next(scenes[current])??v653Next(current)??v652Next(current)??v587Next(current)??v585Next(current)??v584Next(current)??v583Next(current)??v582Next(current)??v580Next(current)??v578Next(current)??v576Next(current)??v574Next(current)??v571Next(current)??v569BedNext(current)??v554Next(current)??v553Next(current)??v550Next(current)??v528Next(current)??v524Next(current)??v513Next(current)??v290GongyangNextIndex(current);
 }
 function v279BgmRecoveryIndex(scene){
  const order=Number(scene?.v279ParentOrder);
@@ -8147,6 +8147,7 @@ function v631RenderCore(){
   localStorage.setItem('shindo_current_story_day_v109',String(v750Scene.storyDay));
   if(v750Scene.v750LibraryHint&&v750LibraryHintHidden()){v471Move(index+1);return;}
  }
+ v802Prepare(scenes[index]);
  if(v800PrepareConfessionIntro(index))return;
  if(v711PreparePatrol(index))return;
  // V709: retain the retired dialogue index for existing saves; do not display it.
@@ -8517,7 +8518,7 @@ function v631RenderCore(){
  // day to 4 merely because the former Day-4 library script was selected.
  try{
   const alreadyLaterMorning=v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=4;
-  const keepDay=scene.v801Empty||scene.v799TrashRepeat||v576AfternoonActive()||v554AfternoonActive()||v524AfternoonActive()||v519Day8Activity()||v510Day7Activity()||scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
+  const keepDay=scene.v802EmptyChoice||scene.v802AfternoonChoice||scene.v802Sleep||scene.v801Empty||scene.v799TrashRepeat||v576AfternoonActive()||v554AfternoonActive()||v524AfternoonActive()||v519Day8Activity()||v510Day7Activity()||scene.v299Chan||scene.v298Jilsi||v293Day3EveningScene(scene)||((v453Day5Active()||v480Day6Active())&&!!scene.eveningDay2&&!!scene.v178)||scene.v270Wiban||
    scene.v289MorningConf||scene.v407Day4Afternoon||alreadyLaterMorning||
    (scene.confMorning&&v219IsDay3Activity()&&Math.floor(Number(localStorage.getItem('shindo_current_story_day_v109'))||0)>=3)||
    scene.v312Day4||scene.v419Day4Bedtime||scene.v419Day5||scene.v452Day5||scene.v478Day6||scene.v480Day6||scene.v482Day6||scene.v484Day7||scene.v486Story||scene.v425PrayerRepeat||
@@ -8553,6 +8554,9 @@ const fadingOutOfSquare=scene.kind==='day2-morning-choice'&&currentSceneBackdrop
   storyUnderlay.classList.add('visible');storyUnderlay.style.opacity='1';
  }else if(!scene.v344Hyungje)overlay.classList.remove('v344-black-scene','v344-art-scene');
 applySceneBackdrop(index,scene);
+ if(scene.v802EmptyChoice){v802ShowEmptyChoice();return;}
+ if(scene.v802AfternoonChoice){areaSkipButton.hidden=true;showV178Holding('deny');return;}
+ if(scene.v802SleepEnd){v802FinishSleep();return;}
  if(scene.kind==='v750-menu'||scene.kind==='v750-prayer'){v750ShowMenu(scene);return;}
  if(scene.kind==='v750-end'){v292ContinueAfterMorning();return;}
  if(scene.v298Jilsi||scene.v299Chan){stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}else if(scene.eveningDay2){if(scene.eveningLocation==='dark'&&!scene.v178){eveningLivingEntered=false;startEveningTick()}else if(scene.eveningLocation==='living'&&!scene.v178)enterEveningLiving();else stopEveningTick()}else{stopEveningTick();stopEveningWalk();eveningLivingEntered=false;}
@@ -10031,6 +10035,7 @@ function showV178Holding(type){
    e.stopPropagation();
    const value=Number(button.dataset.v197Night)||0;
    const selected=available.find(choice=>choice.value===value);if(!selected)return;
+   if(selected.name==='그냥 자자'&&v802HadEmpty(activityDay)){v802SelectAfterEmpty(true,activityDay);return;}
    if(selected.name==='야간순찰 자원')v711RecordPatrolSelection();
    window.SHINDO_addPlayRecord?.('선택',activityDay+'일차 저녁 활동: '+selected.name,activityDay);
    // V801: defer trash-yard affinity until the selected subactivity is known.
@@ -11339,6 +11344,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
  if(v782BeforeAdvance(scenes[index],userAdvance))return;
+ if(scenes[index]?.v801EmptyLast){v471Move(v801Next(index));return;}
  if(v587BeforeAdvance(scenes[index]))return;
  if(v585BeforeAdvance(scenes[index]))return;
  if(v554BeforeAdvance(scenes[index]))return;
@@ -15789,7 +15795,8 @@ function v538ExcludeAccusation(name,day){const r=v538State();return name==='민�
 function v538BeforeBed(scene){
  const r=v538State();if(!r||r.bedStarted||r.day!==v4972Day())return false;
  // 9일차 has fixed office investigation rather than generic free afternoon activity.
- if(!((r.day===7&&scene?.v510Seq===110)||(r.day===8&&scene?.v521Seq===453)||(r.day===9&&scene?.v522Seq===136)))return false;
+ if(!((r.day===7&&scene?.v510Seq===110)||(r.day===8&&scene?.v521Seq===453)||(r.day===9&&scene?.v522Seq===136)||
+      (scene?.v802SleepEnd&&[7,8].includes(r.day)&&!v524AfternoonActive())))return false;
  r.bedStarted=true;r.bedReturn=index;v538Write(r);v471Move(V538_AT(336));return true;
 }
 function v538BeforeOffering(){
@@ -19235,6 +19242,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V801_EMPTY_START.incinerator,'쓰레기장 소각로',0],
   [V801_EMPTY_START.library,'본당 도서실',0],
   [V801_EMPTY_START.office,'본당 사무실',0],
+  [V802_AFTERNOON_MENU,'생활관 · 오후활동',0],
+  [V802_SLEEP_START,'생활관 개인실',0],
   [V205_ESCAPE_START,'탈출 시도',0],
   [V208_SLEEP_START,'생활관 개인실',0],
   [V293_DAY3_BEDTIME_START,'생활관 개인실',0],
@@ -22648,7 +22657,7 @@ window.addEventListener('pagehide',()=>v775Stop(true));
 var v776Audio=null,v776Fade=null,v776Wanted=false,v776Pending=false,v776Target=0;
 function v776Eligible(scene,at){
  if(!scene||scene.endingRoute)return false;
- if(scene.v769Patrol||scene.v799TrashRepeat||scene.v801Empty)return true;
+ if(scene.v769Patrol||scene.v799TrashRepeat||scene.v801Empty||scene.v802EmptyChoice)return true;
  return V216_DAY2_ACTIVITY_SEGMENTS.slice(0,10).some(([start,end])=>at>=start&&at<end)&&!['trash-return','patrol-return'].includes(scene.v178Hold);
 }
 function v776Special(scene){return !!(v488BgmSceneAllowed(scene)||v650Group||v304ChanBgm||v336GyeolsokAudio||v334TongkwaeAudio||v344AftermathAudio||v411MingyuBgmAudio||v524Audio||v503Music||v270Music||v462ConfessionBgm||v653Voice||v558LeaderTrack||v585Music||v587Bgm||v688Track||v207EscapeMusic||v528Tracks.size);}
@@ -22986,11 +22995,11 @@ for(const [key,location,name,returnAt] of [
  for(const [n,[kind,text]] of lines.entries())scenes.push({
   kind,text,...(kind==='dialogue'?{speaker:'주인공'}:{}),eveningDay2:true,
   eveningLocation:location,v178:true,v801Empty:true,clearPortrait:true,
-  ...(n===lines.length-1?{v801EmptyLast:true,v801Return:returnAt}:{})
+  ...(n===lines.length-1?{v801EmptyLast:true,v801Return:returnAt,v802EmptyLocation:key}:{})
  });
 }
 function v801Next(at){
- const row=scenes[at];return row?.v801Empty?(row.v801EmptyLast?row.v801Return:at+1):null;
+ const row=scenes[at];return row?.v801Empty?(row.v801EmptyLast?V802_EMPTY_CHOICE[row.v802EmptyLocation]:at+1):null;
 }
 function v801TrashTarget(value){
  if(value===1)return hasEvidenceItem('destroyed-document-4')?V801_EMPTY_START.recycling:V197_DENY_RECYCLING_OFFSET;
@@ -23002,6 +23011,104 @@ function v801PatrolTarget(value){
  if(value===2)return hasEvidenceItem('accounting-ledger')?V801_EMPTY_START.office:V201_PATROL_OFFICE;
  return -1;
 }
+
+// V802: persist empty investigation outcomes by day, then offer another
+// investigation or a neutral bedtime. Scene IDs are append-only.
+const V802_EMPTY_DAYS='shindo_v802_empty_search_days';
+const V802_EMPTY_CHOICE={};
+for(const [key,start] of Object.entries(V801_EMPTY_START)){
+ V802_EMPTY_CHOICE[key]=scenes.length;
+ scenes.push({kind:'v802-empty-choice',v802EmptyChoice:key,eveningDay2:true,
+  eveningLocation:scenes[start].eveningLocation,v178:true,clearPortrait:true});
+}
+const V802_AFTERNOON_MENU=scenes.length;
+scenes.push({kind:'v802-afternoon-choice',v802AfternoonChoice:true,eveningDay2:true,
+ eveningLocation:'living',v178:true,clearPortrait:true});
+const V802_SLEEP_START=scenes.length;
+for(const [n,[kind,text]] of [
+ ['narration','그냥 방으로 돌아왔다.'],
+ ['dialogue','이런, 허탕이라니.'],
+ ['dialogue','오늘은 오후 소득이 하나도 없잖아.'],
+ ['dialogue','일단 지금까지...'],
+ ['dialogue','얻은 증거 개수가 모두 O개네.'],
+ ['dialogue',''],
+ ['narration','허탕이라 그럴까, 잠이 몰려왔다.'],
+ ['dialogue','일단 자야겠다...']
+].entries())scenes.push({kind,text,...(kind==='dialogue'?{speaker:'주인공'}:{}),
+ v802Sleep:true,v802SleepLine:n,eveningDay2:true,eveningLocation:'bongbong',v178:true,clearPortrait:true});
+const V802_SLEEP_END=scenes.length;
+scenes.push({kind:'v802-sleep-end',v802Sleep:true,v802SleepEnd:true,eveningDay2:true,
+ eveningLocation:'bongbong',v178:true,clearPortrait:true});
+function v802ReadEmpty(){
+ try{const x=JSON.parse(localStorage.getItem(V802_EMPTY_DAYS)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(_){return {}}
+}
+function v802HadEmpty(day){return Array.isArray(v802ReadEmpty()[day])&&v802ReadEmpty()[day].length>0;}
+function v802RememberEmpty(day,key){
+ const state=v802ReadEmpty(),list=Array.isArray(state[day])?state[day]:[];
+ if(!list.includes(key)){state[day]=[...list,key];localStorage.setItem(V802_EMPTY_DAYS,JSON.stringify(state));}
+}
+function v802Response(count){
+ return count===10?'이 정도면 그래도 지금 탈출해도 될 수준이지.':
+ count>=6?'이 정도면 그래도 충분해.':
+ count>=1?'이 정도면 조금 더 모아야 할 텐데...':
+ '약간 비상상황이다. 어떻게 해야 하지.';
+}
+function v802Prepare(scene){
+ if(scene?.v802EmptyChoice)v802RememberEmpty(v782Day(),scene.v802EmptyChoice);
+ if(scene?.v802SleepLine===4)scene.text='얻은 증거 개수가 모두 '+v582EndingCount()+'개네.';
+ if(scene?.v802SleepLine===5)scene.text=v802Response(v582EndingCount());
+}
+function v802Next(at){
+ const scene=scenes[at];return scene?.v802Sleep&&Number.isInteger(scene.v802SleepLine)?at+1:null;
+}
+function v802SelectAfterEmpty(sleep,day=v782Day()){
+ // No affinity event, and no normal "slept without activity" marker:
+ // the player already investigated something this afternoon.
+ const label=sleep?'그냥 자자.':'다른 곳을 한 번 더 둘러보자.';
+ window.SHINDO_addPlayRecord?.('선택',day+'일차 허탕 후: '+label,day);
+ v471Move(sleep?V802_SLEEP_START:V802_AFTERNOON_MENU);
+}
+function v802ShowEmptyChoice(){
+ stopV178Bell();v178Patrol(null);stopEveningTick();stopEveningWalk();
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ let menu=overlay.querySelector('.shindo-choices');
+ if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
+ menu.classList.remove('shindo-morning-grid','shindo-prayer-grid','shindo-art-grid');
+ menu.innerHTML='<h2>이제 어떻게 할까...?</h2><div class="shindo-morning-options"><button type="button" data-v802-choice="0">다른 곳을 한 번 더 둘러보자.</button><button type="button" data-v802-choice="1">그냥 자자.</button></div>';
+ menu.style.display='flex';
+ const at=index,day=v782Day();
+ menu.querySelectorAll('[data-v802-choice]').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();if(index!==at)return;
+  v802SelectAfterEmpty(b.dataset.v802Choice==='1',day);
+ });
+}
+function v802FinishSleep(){
+ const day=v782Day(),isolation=v524AfternoonActive();
+ v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();
+ stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();stopV178Bell();
+ const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
+ localStorage.removeItem(V453_DAY5_PM_KEY);localStorage.removeItem(V407_DAY4_PM_KEY);
+ localStorage.removeItem(V480_DAY6_PM_KEY);
+ if(day>=6&&day<=9)localStorage.setItem('shindo_v480_day6_afternoon_finish_reason','normal');
+ if(day===10)v554Set({otherActivity:'normal',day10LeaderExplored:false});
+ if(day===11)localStorage.setItem('shindo_v576_day11_finish_reason','normal');
+ // Preserve the authored special-route title and the Day-3 ghost event.
+ if(isolation){v471Move(V524_AT(63));return;}
+ if(day===3){v471Move(V764_NIGHT_START);return;}
+ if(day===2){v471FadeJump(V208_SLEEP_START+6,850);return;}
+ if(day===4){v471FadeJump(V419_DAY5_TITLE,850);return;}
+ if(day===5){v471FadeJump(V475_DAY6_TITLE,850);return;}
+ if(day===6){v471FadeJump(V482_DAY7_TITLE,850);return;}
+ if(day===7){v471Move(V510_AT(118));return;}
+ if(day===8){v471Move(V521_AT(460));return;}
+ if(day===9){v471Move(V522_AT(142));return;}
+ if(day===10){v471Move(V554_AT(913));return;}
+ if(day===11){v471Move(V582_AT(10));return;}
+ // The shared activity menu is never used on Days 12–13.
+ console.warn('[SHINDO V802] Unexpected empty-search day:',day);
+}
+
 
 v589CompleteTestRestore();
 v585InstallFeedback();
